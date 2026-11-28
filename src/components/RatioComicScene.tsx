@@ -195,7 +195,7 @@ const Stickman: React.FC<{
   );
 };
 
-/* 감전 뼈다귀 졸라맨 */
+/* 감전 뼈다귀 J-man */
 const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number; strokeColor?: string }> = ({
   x,
   y,

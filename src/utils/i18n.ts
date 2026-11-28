@@ -156,6 +156,12 @@ export interface UiTranslations {
   pwError: string;
   pwCancel: string;
   pwConfirm: string;
+  conceptOnePageBtn: string;
+  conceptOnePageDesc: string;
+  conceptOnePagePrint: string;
+  haebolMathPromoTitle: string;
+  haebolMathPromoDesc: string;
+  haebolMathPromoBtn: string;
   unitLabels: Record<UnitId, string>;
 }
 
@@ -214,6 +220,12 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     pwError: '비밀번호가 일치하지 않습니다.',
     pwCancel: '취소',
     pwConfirm: '확인',
+    conceptOnePageBtn: '개념 1장',
+    conceptOnePageDesc: '단원 핵심 포카 6장을 A4 1장에 모았어요 (선생님이 없어도 혼자 읽고 이해!)',
+    conceptOnePagePrint: 'A4 1장 인쇄',
+    haebolMathPromoTitle: '이 단원 연산 문제도 풀고 싶다면?',
+    haebolMathPromoDesc: '선수학습부터 누적복습·오늘목표까지 해볼수학에서 무료 학습지를 바로 풀고 인쇄해 보세요.',
+    haebolMathPromoBtn: '해볼수학 문제 풀러가기',
     unitLabels: {
       '1-2-3': '1-2 덧셈과 뺄셈(1)',
       '1-2-4': '1-2 시계 보기',
@@ -304,6 +316,12 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     pwError: 'Incorrect password.',
     pwCancel: 'Cancel',
     pwConfirm: 'Confirm',
+    conceptOnePageBtn: '1-Page Sheet',
+    conceptOnePageDesc: '6 core concept photocards gathered onto 1 A4 sheet for self-study',
+    conceptOnePagePrint: 'Print A4 Sheet',
+    haebolMathPromoTitle: 'Want practice drills for this unit too?',
+    haebolMathPromoDesc: 'Solve and print free cumulative & drill worksheets for this unit on Haebol Math.',
+    haebolMathPromoBtn: 'Practice on Haebol Math',
     unitLabels: {
       '1-2-3': '1-2 Add & Subtract (1)',
       '1-2-4': '1-2 Telling Time',
@@ -384,6 +402,12 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     pwError: 'Mật khẩu không đúng.',
     pwCancel: 'Hủy',
     pwConfirm: 'Xác nhận',
+    conceptOnePageBtn: 'Tóm tắt 1 trang',
+    conceptOnePageDesc: '6 thẻ khái niệm cốt lõi trên 1 trang A4 giúp tự học dễ dàng',
+    conceptOnePagePrint: 'In 1 trang A4',
+    haebolMathPromoTitle: 'Bạn muốn làm thêm bài tập tính toán cho bài này?',
+    haebolMathPromoDesc: 'Luyện tập và in phiếu bài tập miễn phí theo từng bài trên Haebol Math.',
+    haebolMathPromoBtn: 'Đi tới Haebol Math',
     unitLabels: {
       '1-2-3': '1-2 Cộng và Trừ (1)',
       '1-2-4': '1-2 Xem đồng hồ',
@@ -490,6 +514,12 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     pwError: 'পাসওয়ার্ড সঠিক নয়।',
     pwCancel: 'বাতিল',
     pwConfirm: 'নিশ্চিত করুন',
+    conceptOnePageBtn: '১ পৃষ্ঠার সারসংক্ষেপ',
+    conceptOnePageDesc: 'নিজেই পড়ার জন্য ৬টি মূল ধারণার কার্ড ১টি A4 পৃষ্ঠায় সাজানো হয়েছে',
+    conceptOnePagePrint: 'A4 ১ পৃষ্ঠা প্রিন্ট',
+    haebolMathPromoTitle: 'এই অধ্যায়ের অঙ্ক অনুশীলন করতে চান?',
+    haebolMathPromoDesc: 'Haebol Math-এ এই অধ্যায়ের ফ্রি ওয়ার্কশিট সমাধান ও প্রিন্ট করুন।',
+    haebolMathPromoBtn: 'Haebol Math-এ যান',
     unitLabels: {
       '1-2-3': '1-2 যোগ ও বিয়োগ (১)',
       '1-2-4': '1-2 ঘড়ি দেখা',

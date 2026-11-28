@@ -23,6 +23,7 @@ import {
 import { BINDER_PRESETS } from '../data/fractionCards';
 import { UNIT_METADATA } from '../data/gugudanCards';
 import { ConceptPhotocard } from './ConceptPhotocard';
+import { A4Concept6SheetCanvas } from './ConceptOnePageSheet';
 import {
   exportElementAsPng,
   exportPagesAsPdf,
@@ -237,8 +238,8 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
             <div key={idx} className="w-full border-b border-slate-200 h-5" />
           ))}
         </div>
-        <div className="text-[9px] text-slate-400 font-body text-center">
-          어려웠던 {unitMeta.worksheetSubject} 문제나 나만의 비법을 적어 보세요!
+        <div className="text-[8.5px] text-slate-400 font-body text-center">
+          어려웠던 {unitMeta.worksheetSubject} 문제나 나만의 비법을 적어 보세요 · 연산 연습은 해볼수학(math.haebol.com)
         </div>
       </div>
     );
@@ -539,6 +540,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   const isSingleOriginal = printLayoutMode === 'single_original';
   const isPhotocard3x3 = printLayoutMode === 'photocard_3x3';
   const isWorksheetMode = printLayoutMode === 'worksheet_2up';
+  const isConcept6Up = printLayoutMode === 'concept_6up';
 
   const originalCards = selectCardsForSheetMode(
     cards,
@@ -553,7 +555,9 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     worksheetDuplexMode
   );
 
-  const totalPreviewPages = isSingleOriginal
+  const totalPreviewPages = isConcept6Up
+    ? 1
+    : isSingleOriginal
     ? originalCards.length
     : isWorksheetMode
     ? worksheetSpreads.length
@@ -562,8 +566,8 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   const safePageIdx = Math.min(currentPageIdx, Math.max(0, totalPreviewPages - 1));
 
   const mmToPx = 3.7795275591;
-  const basePreviewWidthPx = (isWorksheetMode ? 297 : 210) * mmToPx;
-  const basePreviewHeightPx = (isWorksheetMode ? 210 : 297) * mmToPx;
+  const basePreviewWidthPx = (isWorksheetMode || isConcept6Up ? 297 : 210) * mmToPx;
+  const basePreviewHeightPx = (isWorksheetMode || isConcept6Up ? 210 : 297) * mmToPx;
   const previewScale = Math.min(0.68, Math.max(0.25, (previewWidth - 4) / basePreviewWidthPx));
 
   useEffect(() => {
@@ -588,7 +592,9 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
 
   const inkSuffix =
     inkMode === 'full' ? '풀컬러' : inkMode === 'ink_saver' ? '잉크절약' : '흑백';
-  const layoutPrefix = isSingleOriginal
+  const layoutPrefix = isConcept6Up
+    ? '개념1장'
+    : isSingleOriginal
     ? '원본'
     : isPhotocard3x3
     ? '포카3x3'
@@ -604,6 +610,8 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
       const card = originalCards[safePageIdx];
       const name = isSingleOriginal
         ? `${card.cardCode}_${card.badgeLabel}_${inkSuffix}.png`
+        : isConcept6Up
+        ? `J-man수학_${unitMeta.fileSlug}_개념1장_${inkSuffix}.png`
         : `J-man수학_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.png`;
       await exportElementAsPng(targetEl, name, 3);
     } finally {
@@ -616,10 +624,12 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     setExportState({ busy: true, label: 'PDF 저장 중...' });
     try {
       const targetEl = previewTargetRef.current;
-      const orientation = isWorksheetMode ? 'landscape' : 'portrait';
+      const orientation = isWorksheetMode || isConcept6Up ? 'landscape' : 'portrait';
       const card = originalCards[safePageIdx];
       const name = isSingleOriginal
         ? `${card.cardCode}_${card.badgeLabel}_${inkSuffix}.pdf`
+        : isConcept6Up
+        ? `J-man수학_${unitMeta.fileSlug}_개념1장_${inkSuffix}.pdf`
         : `J-man수학_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.pdf`;
       await exportPagesAsPdf(
         async () => targetEl,
@@ -636,7 +646,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     if (exportState.busy) return;
     setExportState({ busy: true, label: `전체 PDF 생성 중 (0/${totalPreviewPages})` });
     try {
-      const orientation = isWorksheetMode ? 'landscape' : 'portrait';
+      const orientation = isWorksheetMode || isConcept6Up ? 'landscape' : 'portrait';
       await exportPagesAsPdf(
         (idx) => renderStagingPage('a4', idx),
         totalPreviewPages,
@@ -700,6 +710,15 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         <ConceptPhotocard
           card={c}
           widthPx={550}
+          inkMode={inkMode}
+        />
+      );
+    }
+    if (isConcept6Up) {
+      return (
+        <A4Concept6SheetCanvas
+          cards={cards}
+          activeUnit={activeUnit}
           inkMode={inkMode}
         />
       );
@@ -800,12 +819,13 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
               </select>
             )}
 
-            {/* Layout 3-Segment */}
+            {/* Layout 4-Segment */}
             <div className="inline-flex h-7 border border-slate-300 bg-white shrink-0">
               {[
                 { id: 'single_original', label: '원본' },
                 { id: 'photocard_3x3', label: '3×3' },
                 { id: 'worksheet_2up', label: '1/2지' },
+                { id: 'concept_6up', label: '개념1장' },
               ].map((opt, idx) => {
                 const active = printLayoutMode === opt.id;
                 return (
@@ -817,7 +837,9 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                         ? '원본(1장씩 따로)'
                         : opt.id === 'photocard_3x3'
                         ? '포카 3×3'
-                        : '1/2 학습지'
+                        : opt.id === 'worksheet_2up'
+                        ? '1/2 학습지'
+                        : '개념 1장 (포카 6장 요약)'
                     }
                     onClick={() => {
                       const nextMode = opt.id as PrintLayoutMode;
@@ -1156,7 +1178,13 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             }}
           >
             <div ref={previewTargetRef} className="inline-block">
-              {isWorksheetMode ? (
+              {isConcept6Up ? (
+                <A4Concept6SheetCanvas
+                  cards={cards}
+                  activeUnit={activeUnit}
+                  inkMode={inkMode}
+                />
+              ) : isWorksheetMode ? (
                 <A4LandscapeWorksheetCanvas
                   spread={worksheetSpreads[safePageIdx]}
                   activeUnit={activeUnit}

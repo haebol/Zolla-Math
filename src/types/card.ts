@@ -449,6 +449,10 @@ export interface BinderSizePreset {
 }
 
 export type PrintInkMode = 'full' | 'ink_saver' | 'bw_worksheet';
-export type PrintLayoutMode = 'single_original' | 'photocard_3x3' | 'worksheet_2up';
+export type PrintLayoutMode =
+  | 'single_original'
+  | 'photocard_3x3'
+  | 'worksheet_2up'
+  | 'concept_6up';
 export type WorksheetDuplexMode = 'single' | 'booklet';
 export type PrintPageScope = 'current' | 'all';

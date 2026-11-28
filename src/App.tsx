@@ -16,6 +16,8 @@ import {
   Volume2,
   VolumeX,
   Heart,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -50,6 +52,10 @@ import { INITIAL_FOURDIGIT_CARDS } from './data/fourDigitCards';
 import { INITIAL_CLOCK_CARDS } from './data/clockCards';
 import { INITIAL_FRACDEC3_CARDS } from './data/fracDec3Cards';
 import { ConceptPhotocard } from './components/ConceptPhotocard';
+import {
+  A4Concept6SheetCanvas,
+  ConceptOnePageModal,
+} from './components/ConceptOnePageSheet';
 import { HandwritingCardCreator } from './components/HandwritingCardCreator';
 import { BlogStudioView } from './components/BlogStudioView';
 import { YouTubeStudioView } from './components/YouTubeStudioView';
@@ -57,6 +63,7 @@ import { AdminStudioView } from './components/AdminStudioView';
 import { LanguageSelector } from './components/LanguageSelector';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
+import { buildHaebolMathUrl } from './utils/haebolLinks';
 import {
   detectInitialLang,
   persistLang,
@@ -232,18 +239,68 @@ export default function App() {
     document.documentElement.lang = uiLang;
   }, [uiLang]);
 
+  const initialDeepLink = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { unitId: '3-2-4' as UnitId, openConceptOnePage: false };
+    }
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawUnit = params.get('unit')?.trim() ?? '';
+      const rawGrade = params.get('grade')?.trim() ?? '';
+      const rawView = params.get('view')?.trim() ?? '';
+      const rawMode = params.get('mode')?.trim() ?? '';
+      let matchedUnit: UnitId | null = null;
+      if (rawUnit && PUBLIC_UNIT_SET.has(rawUnit as UnitId)) {
+        matchedUnit = rawUnit as UnitId;
+      } else if (rawGrade && rawUnit) {
+        const combined = `${rawGrade}-${rawUnit}` as UnitId;
+        if (PUBLIC_UNIT_SET.has(combined)) {
+          matchedUnit = combined;
+        }
+      }
+      const openConceptOnePage =
+        rawView === 'concept' ||
+        rawMode === 'concept1' ||
+        params.get('concept') === '1';
+      return {
+        unitId: matchedUnit ?? (PUBLIC_UNIT_IDS[0] ?? ('3-2-4' as UnitId)),
+        openConceptOnePage,
+      };
+    } catch {
+      return {
+        unitId: PUBLIC_UNIT_IDS[0] ?? ('3-2-4' as UnitId),
+        openConceptOnePage: false,
+      };
+    }
+  }, []);
+
   const [activeView, setActiveView] = useState<ActiveView>('gallery');
-  const [gradeFilter, setGradeFilter] = useState<GradeFilter>('3');
+  const [gradeFilter, setGradeFilter] = useState<GradeFilter>(
+    () => UNIT_METADATA[initialDeepLink.unitId].grade
+  );
   const [domainPhase, setDomainPhase] = useState<DomainPhase>('init');
   const [showDomainMenu, setShowDomainMenu] = useState<boolean>(false);
   const domainMenuRef = useRef<HTMLDivElement>(null);
-  const [activeUnit, setActiveUnit] = useState<UnitId>('3-2-4');
+  const [activeUnit, setActiveUnit] = useState<UnitId>(initialDeepLink.unitId);
   const [deckFilter, setDeckFilter] = useState<DeckFilter>('ALL');
   const [galleryColMode, setGalleryColMode] = useState<GalleryColMode>(() =>
     typeof window !== 'undefined' && window.innerWidth >= 768 ? 4 : 2
   );
   const hasManualColModeRef = useRef<boolean>(false);
   const [zoomedCard, setZoomedCard] = useState<ConceptCard | null>(null);
+  const [showConceptOnePage, setShowConceptOnePage] = useState<boolean>(
+    initialDeepLink.openConceptOnePage
+  );
+  const [conceptPrintInkMode, setConceptPrintInkMode] = useState<PrintInkMode>('full');
+  const [printingConceptOnePage, setPrintingConceptOnePage] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onAfterPrint = () => {
+      setPrintingConceptOnePage(false);
+    };
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, []);
   const [favoriteCardIds, setFavoriteCardIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('haebol-math-favorites-v1');
@@ -573,7 +630,15 @@ export default function App() {
 
   const handlePrint = (scope: PrintPageScope = 'all') => {
     flushSync(() => {
+      setPrintingConceptOnePage(false);
       setPrintPageScope(scope);
+    });
+    window.print();
+  };
+
+  const handlePrintConceptOnePage = () => {
+    flushSync(() => {
+      setPrintingConceptOnePage(true);
     });
     window.print();
   };
@@ -583,6 +648,7 @@ export default function App() {
 
   const isSingleOriginal = printLayoutMode === 'single_original';
   const isWorksheetMode = printLayoutMode === 'worksheet_2up';
+  const isConcept6Up = printLayoutMode === 'concept_6up';
 
   const originalCards = selectCardsForSheetMode(
     cards,
@@ -889,7 +955,7 @@ export default function App() {
                   }
                   logoClickTimerRef.current = window.setTimeout(() => {
                     logoClickTimerRef.current = null;
-                    window.location.href = 'https://haebol.com';
+                    window.location.href = `https://haebol.com?lang=${encodeURIComponent(uiLang)}`;
                   }, 320);
                 }}
                 onDoubleClick={() => {
@@ -1215,6 +1281,18 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center justify-end gap-1.5 shrink-0">
+                    {!showFavoritesOnly && PUBLIC_UNIT_SET.has(activeUnit) && (
+                      <button
+                        type="button"
+                        onClick={() => setShowConceptOnePage(true)}
+                        title={t.conceptOnePageDesc}
+                        className="px-2 py-1 border border-slate-900 bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors leading-4"
+                      >
+                        <FileText className="w-3.5 h-3.5 shrink-0" />
+                        <span>{t.conceptOnePageBtn}</span>
+                      </button>
+                    )}
+
                     <div
                       role="group"
                       aria-label={t.colGroupAria}
@@ -1388,6 +1466,32 @@ export default function App() {
                         </div>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Decoupled Bottom Promo Banner to math.haebol.com (automatic for every unlocked unit) */}
+                {!showFavoritesOnly && (
+                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <p className="font-game text-base sm:text-lg text-slate-900">
+                        {t.haebolMathPromoTitle}
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-600 font-body">
+                        {t.haebolMathPromoDesc}
+                      </p>
+                    </div>
+                    <a
+                      href={buildHaebolMathUrl(activeUnit, uiLang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    >
+                      <span>{t.haebolMathPromoBtn}</span>
+                      <span className="font-mono-num text-[11px] opacity-75">
+                        (math.haebol.com)
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </a>
                   </div>
                 )}
               </>
@@ -1805,7 +1909,7 @@ export default function App() {
               </button>
 
               <div
-                className="shadow-2xl touch-pan-y select-none"
+                className="relative overflow-hidden shadow-2xl touch-pan-y select-none"
                 onTouchStart={(e) => {
                   const touch = e.touches[0];
                   if (!touch) return;
@@ -1950,53 +2054,91 @@ export default function App() {
 
 
 
-      {/* Dynamic @page orientation for Portrait (Original/3x3) vs Landscape (1/2 Worksheet) */}
-      <style>{`@media print { @page { size: A4 ${isWorksheetMode ? 'landscape' : 'portrait'}; margin: 0; } }`}</style>
+      {/* Unit 1-Page Core Concept Summary Modal (6 photocards on 1 A4 sheet) */}
+      {showConceptOnePage && PUBLIC_UNIT_SET.has(activeUnit) && (
+        <ConceptOnePageModal
+          cards={cards}
+          activeUnit={activeUnit}
+          unitLabel={t.unitLabels[activeUnit]}
+          uiLang={uiLang}
+          inkMode={conceptPrintInkMode}
+          onChangeInkMode={setConceptPrintInkMode}
+          onPrint={handlePrintConceptOnePage}
+          onClose={() => {
+            setPrintingConceptOnePage(false);
+            setShowConceptOnePage(false);
+          }}
+          titleLabel={t.conceptOnePageBtn}
+          descLabel={t.conceptOnePageDesc}
+          printBtnLabel={t.conceptOnePagePrint}
+          promoBtnLabel={t.haebolMathPromoBtn}
+          closeLabel={t.pwClose}
+        />
+      )}
+
+      {/* Dynamic @page orientation for Portrait (Original/3x3) vs Landscape (1/2 Worksheet / Concept 1-page) */}
+      <style>{`@media print { @page { size: A4 ${
+        isWorksheetMode || isConcept6Up || printingConceptOnePage ? 'landscape' : 'portrait'
+      }; margin: 0; } }`}</style>
 
       {/* Hidden millimeter-exact A4 sheet(s) rendered only during @media print */}
       <div className="hidden print-only-sheet">
-        {isSingleOriginal
-          ? originalPrintList.map((card, idx) => (
-              <A4OriginalCardCanvas
-                key={card.id}
-                card={card}
-                activeUnit={activeUnit}
-                inkMode={inkMode}
-                pageLabel={
-                  originalPrintList.length > 1
-                    ? `${idx + 1}/${originalPrintList.length}`
-                    : undefined
-                }
-              />
-            ))
-          : isWorksheetMode
-          ? worksheetPrintList.map((spread, idx) => (
-              <A4LandscapeWorksheetCanvas
-                key={idx}
-                spread={spread}
-                activeUnit={activeUnit}
-                duplexMode={worksheetDuplexMode}
-                inkMode={inkMode}
-              />
-            ))
-          : photocardPrintList.map((pageCards, idx) => (
-              <A4SheetCanvas
-                key={idx}
-                cardsToPrint={pageCards}
-                activeUnit={activeUnit}
-                widthMm={activePreset.widthMm}
-                heightMm={activePreset.heightMm}
-                showCropMarks={showCropMarks}
-                showCornerGuide={showCornerGuide}
-                inkMode={inkMode}
-                tightCut={tightCut}
-                pageLabel={
-                  photocardPrintList.length > 1
-                    ? `${idx + 1}/${photocardPrintList.length}페이지`
-                    : undefined
-                }
-              />
-            ))}
+        {printingConceptOnePage ? (
+          <A4Concept6SheetCanvas
+            cards={cards}
+            activeUnit={activeUnit}
+            inkMode={conceptPrintInkMode}
+          />
+        ) : isConcept6Up ? (
+          <A4Concept6SheetCanvas
+            cards={cards}
+            activeUnit={activeUnit}
+            inkMode={inkMode}
+          />
+        ) : isSingleOriginal ? (
+          originalPrintList.map((card, idx) => (
+            <A4OriginalCardCanvas
+              key={card.id}
+              card={card}
+              activeUnit={activeUnit}
+              inkMode={inkMode}
+              pageLabel={
+                originalPrintList.length > 1
+                  ? `${idx + 1}/${originalPrintList.length}`
+                  : undefined
+              }
+            />
+          ))
+        ) : isWorksheetMode ? (
+          worksheetPrintList.map((spread, idx) => (
+            <A4LandscapeWorksheetCanvas
+              key={idx}
+              spread={spread}
+              activeUnit={activeUnit}
+              duplexMode={worksheetDuplexMode}
+              inkMode={inkMode}
+            />
+          ))
+        ) : (
+          photocardPrintList.map((pageCards, idx) => (
+            <A4SheetCanvas
+              key={idx}
+              cardsToPrint={pageCards}
+              activeUnit={activeUnit}
+              widthMm={activePreset.widthMm}
+              heightMm={activePreset.heightMm}
+              showCropMarks={showCropMarks}
+              showCornerGuide={showCornerGuide}
+              inkMode={inkMode}
+              tightCut={tightCut}
+              pageLabel={
+                photocardPrintList.length > 1
+                  ? `${idx + 1}/${photocardPrintList.length}페이지`
+                  : undefined
+              }
+            />
+          ))
+        )}
       </div>
     </div>
   );

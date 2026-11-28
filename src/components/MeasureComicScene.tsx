@@ -1041,7 +1041,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
       );
     }
 
-    /* 12. 스페셜! 길이 나라 졸라맨 (머리카락 1mm, 자 일부분 1cm, 키 1m, 집~학교 1km) */
+    /* 12. 스페셜! 길이 나라 J-man (머리카락 1mm, 자 일부분 1cm, 키 1m, 집~학교 1km) */
     case 'measure_length_special': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1055,7 +1055,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
           <line x1="120" y1="30" x2="120" y2="220" stroke="#DDD6FE" strokeWidth="2" strokeDasharray="4 3" />
           <line x1="14" y1="126" x2="226" y2="126" stroke="#DDD6FE" strokeWidth="2" strokeDasharray="4 3" />
 
-          {/* Quadrant 1 (Top-Left): 1 mm = 졸라맨 머리카락 */}
+          {/* Quadrant 1 (Top-Left): 1 mm = J-man 머리카락 */}
           <g transform="translate(10, 32)">
             <rect x="4" y="2" width="38" height="16" rx="2" fill="#DC2626" />
             <text x="23" y="13.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#FFFFFF">
@@ -1138,7 +1138,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
             </text>
           </g>
 
-          {/* Quadrant 3 (Bottom-Left): 1 m = 졸라맨 키 */}
+          {/* Quadrant 3 (Bottom-Left): 1 m = J-man 키 */}
           <g transform="translate(10, 132)">
             <rect x="4" y="2" width="34" height="16" rx="2" fill="#059669" />
             <text x="21" y="13.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#FFFFFF">

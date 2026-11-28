@@ -176,7 +176,7 @@ const Stickman: React.FC<{
   );
 };
 
-/* 감전 뼈다귀 졸라맨 */
+/* 감전 뼈다귀 J-man */
 const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number }> = ({
   x,
   y,
@@ -816,7 +816,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
       );
     }
 
-    /* 09. 자연수를 분모에 곱하면 절대 땡! (골키퍼 졸라맨) */
+    /* 09. 자연수를 분모에 곱하면 절대 땡! (골키퍼 J-man) */
     case 'fracmul_whole_denom_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">

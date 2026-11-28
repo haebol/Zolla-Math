@@ -180,7 +180,7 @@ const Stickman: React.FC<{
   );
 };
 
-/* 감전 뼈다귀 졸라맨 */
+/* 감전 뼈다귀 J-man */
 const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number; rotate?: number }> = ({
   x,
   y,
@@ -366,7 +366,7 @@ export const AddSubComicScene: React.FC<AddSubComicSceneProps> = ({
       );
     }
 
-    /* 02. [선수학습] 10의 보수 5쌍 외우기! — 무지개 10 짝꿍 다리 + 바벨 졸라맨 */
+    /* 02. [선수학습] 10의 보수 5쌍 외우기! — 무지개 10 짝꿍 다리 + 바벨 J-man */
     case 'addsub_complement_10': {
       const pairs = [
         { a: '1', b: '9', color: '#DC2626', r: 90, y: 120 },
@@ -1120,7 +1120,7 @@ export const AddSubComicScene: React.FC<AddSubComicSceneProps> = ({
       );
     }
 
-    /* 12. 덧셈표 · 뺄셈표 대각선 비밀! — 돋보기 탐정 졸라맨 */
+    /* 12. 덧셈표 · 뺄셈표 대각선 비밀! — 돋보기 탐정 J-man */
     case 'addsub_table_pattern': {
       const cells = [
         ['+', '2', '3', '4', '5'],

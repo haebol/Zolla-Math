@@ -667,7 +667,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* #02: 분수만큼은? 10의 3/5는? — 1단계 빨간 타원(÷) + 2단계 파란 타원(×) + 생각하는 졸라맨 */
+    /* #02: 분수만큼은? 10의 3/5는? — 1단계 빨간 타원(÷) + 2단계 파란 타원(×) + 생각하는 J-man */
     case 'fraction_of_set_heavy': {
       const clusters = Math.max(2, Math.min(5, d));
       const active = Math.min(n, clusters);
@@ -791,7 +791,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* #03: 진분수 — 짧은 1/2 펭귄다리, 몸통이 거의 땅에 닿는 정상 비율 졸라맨 */
+    /* #03: 진분수 — 짧은 1/2 펭귄다리, 몸통이 거의 땅에 닿는 정상 비율 J-man */
     case 'proper_normal_stickman': {
       const topNum = Math.min(n, d - 1);
       return (
@@ -841,7 +841,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* #04: 가분수 — 짧은 1/2 펭귄다리, 몸통이 거의 땅에 닿는 1:1 & 대두 졸라맨 */
+    /* #04: 가분수 — 짧은 1/2 펭귄다리, 몸통이 거의 땅에 닿는 1:1 & 대두 J-man */
     case 'improper_bighead_1to1': {
       const bigNum = Math.max(d + 1, n);
       return (
@@ -1539,7 +1539,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* #11: 수직선 기초 (1/2, 1/3, 2/3 빈칸 네모 + 졸라맨 서 있음!) */
+    /* #11: 수직선 기초 (1/2, 1/3, 2/3 빈칸 네모 + J-man 서 있음!) */
     case 'numberline_basic': {
       const lines = [
         { y: 48, parts: 2, target: 1 },
@@ -1699,7 +1699,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* #13: 보스모드! 단순화 — 정답 초록박스·파랑선·5/4·상단바 삭제, 함정만 유지 + 빈칸 + "졸라맨이 서 있는 곳을 분수로 써보자" */
+    /* #13: 보스모드! 단순화 — 정답 초록박스·파랑선·5/4·상단바 삭제, 함정만 유지 + 빈칸 + "J-man이 서 있는 곳을 분수로 써보자" */
     case 'numberline_boss_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">

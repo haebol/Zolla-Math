@@ -202,7 +202,7 @@ const Stickman: React.FC<{
   );
 };
 
-/* 감전 뼈다귀 졸라맨 */
+/* 감전 뼈다귀 J-man */
 const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number; strokeColor?: string }> = ({
   x,
   y,
@@ -962,7 +962,7 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
       );
     }
 
-    /* 09. (세 자리)÷(한 자리) 486 ÷ 2 = 243 — 3층 계단 내려오는 졸라맨! */
+    /* 09. (세 자리)÷(한 자리) 486 ÷ 2 = 243 — 3층 계단 내려오는 J-man! */
     case 'division_3by1_basic': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
