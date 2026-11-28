@@ -120,7 +120,7 @@ const Stickman: React.FC<{
       ? '#FB923C'
       : isUpsideDown
         ? '#1E293B'
-        : '#EF4444';
+        : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
@@ -423,7 +423,7 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
           </g>
 
           <text x="148" y="54" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
-            외우다 털리지 마!!
+            구구단 겁내지 마!!
           </text>
           <text x="148" y="71" textAnchor="middle" className="font-game" fontSize="10.2" fill="#EA580C">
             치트키 18장으로 구구단 1초 컷!
@@ -486,7 +486,9 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             <line x1="8" y1="-5" x2="11" y2="-7" stroke="#F59E0B" strokeWidth="1.6" />
           </g>
 
-          <Stickman x={48} y={120} scale={0.78} pose="sunglasses" armL={[-12, 22]} armR={[14, 14]} />
+          <g transform="translate(52, 122) rotate(45, 0, 20)">
+            <Stickman x={0} y={0} scale={0.78} pose="sunglasses" armL={[-12, 22]} armR={[14, 14]} />
+          </g>
 
           {/* Blue Plus -> Purple Times */}
           <g transform="translate(107, 134)">
@@ -614,19 +616,19 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             &apos;호잇짜! +2!&apos;
           </text>
 
-          {/* Motion lines + jumping Jollaman */}
-          <line x1="126" y1="84" x2="140" y2="90" stroke="#60A5FA" strokeWidth="2.2" strokeLinecap="round" />
-          <line x1="123" y1="98" x2="138" y2="101" stroke="#60A5FA" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Motion lines + high-jumping J-man with legs kicked up wide */}
+          <line x1="126" y1="88" x2="140" y2="95" stroke="#60A5FA" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="123" y1="103" x2="138" y2="107" stroke="#60A5FA" strokeWidth="2.2" strokeLinecap="round" />
           <Stickman
             x={168}
-            y={78}
-            scale={0.86}
+            y={82}
+            scale={0.84}
             pose="sunglasses"
             sweat
-            armL={[-15, 22]}
-            armR={[15, 11]}
-            legL={[-12, 43]}
-            legR={[12, 43]}
+            armL={[-17, 5]}
+            armR={[17, 5]}
+            legL={[-24, 22]}
+            legR={[24, 22]}
           />
 
           {/* Ground line (right jump track only so 2×9=18 stays completely unobstructed) + Hop arcs + 2-4-6-8-10 circles */}
@@ -762,8 +764,13 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
           {/* Mountain */}
           <polygon points="103,214 168,112 233,214" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
 
-          {/* Amazed Headband Jollaman */}
-          <Stickman x={135} y={108} scale={0.78} pose="panic_headband" />
+          {/* Left-tilted & Right-tilted J-man sliding down both mountain slopes */}
+          <g transform="translate(132, 118) rotate(-30, 0, 20)">
+            <Stickman x={0} y={0} scale={0.66} pose="panic_headband" armL={[-16, 6]} armR={[15, 10]} />
+          </g>
+          <g transform="translate(204, 118) rotate(30, 0, 20)">
+            <Stickman x={0} y={0} scale={0.66} pose="sunglasses" armL={[-15, 10]} armR={[16, 6]} />
+          </g>
 
           {/* Clean white pill backing so mountain slope never cuts through -4 / +4 text */}
           <rect x="106" y="164" width="52" height="31" rx="4" fill={softBg('#FFFFFF')} fillOpacity="0.88" />
@@ -1066,24 +1073,27 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             );
           })}
 
-          {/* Up & Down arrows */}
-          <line x1="101" y1="112" x2="101" y2="39" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" />
-          <polyline points="96,46 101,38 106,46" fill="none" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Both arrows pointing downward (8→6→4→2→0) */}
+          <line x1="101" y1="39" x2="101" y2="111" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" />
+          <polyline points="96,104 101,112 106,104" fill="none" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <line x1="101" y1="133" x2="101" y2="203" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="101" y1="127" x2="101" y2="203" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
           <polyline points="96,196 101,204 106,196" fill="none" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="172" y="54" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
-            위: 8·6·4·2
-          </text>
-          <text x="172" y="72" textAnchor="middle" className="font-game" fontSize="10" fill={INK}>
-            (나 8×5=40)
+          <text x="171" y="44" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
+            위: 8·6·4·2·0
           </text>
 
-          <path d="M 94 123 L 128 143 L 216 143" fill="none" stroke="#D97706" strokeWidth="2.2" strokeDasharray="3.5 3.5" />
-          <Stickman x={169} y={98} scale={0.78} pose="upside_down" />
+          {/* Top upside-down diving J-man */}
+          <Stickman x={171} y={71} scale={0.62} pose="upside_down" />
 
-          <text x="172" y="184" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
+          {/* Exact center orange dashed divider aligned with 8×5=40 */}
+          <line x1="96" y1="117" x2="226" y2="117" stroke="#D97706" strokeWidth="2.2" strokeDasharray="3.5 3.5" />
+
+          {/* Bottom upside-down diving J-man (matching pose) */}
+          <Stickman x={171} y={142} scale={0.62} pose="upside_down" />
+
+          <text x="171" y="201" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
             아래: 8·6·4·2
           </text>
         </svg>
@@ -1095,8 +1105,8 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F7F5FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.2" fill="#6D28D9">
-            내려갈수록 앞 +1 · 뒤 -1 마법!
+          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#6D28D9">
+            9단 매직
           </text>
 
           {Array.from({ length: 9 }, (_, i) => {
@@ -1145,12 +1155,7 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
           <line x1="197" y1="73" x2="197" y2="112" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" />
           <polyline points="191,105 197,113 203,105" fill="none" stroke="#DC2626" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
-          <Stickman x={169} y={134} scale={0.82} pose="surprised" sweat armL={[-16, 4]} armR={[16, 4]} />
-
-          <rect x="115" y="191" width="108" height="21" rx="10.5" fill={hlBg('#FEF08A')} />
-          <text x="169" y="206" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            합 = 무조건 9!
-          </text>
+          <Stickman x={169} y={144} scale={1.15} pose="surprised" sweat armL={[-18, -4]} armR={[16, 32]} />
         </svg>
       );
     }
@@ -1170,47 +1175,127 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
 
           <line x1="120" y1="30" x2="120" y2="218" stroke="#CBD5E1" strokeWidth="2" strokeDasharray="4 5" />
 
-          {/* Mirror Room */}
-          <ellipse cx="60" cy="82" rx="50" ry="42" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="2.8" />
-          <text x="60" y="70" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+          {/* Mirror Room (Left): True vertical mirror boundary at x=60 */}
+          <text x="60" y="45" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
             9 × 1 = 9
           </text>
-          <text x="60" y="96" textAnchor="middle" className="font-game" fontSize="10.2" fill="#2563EB">
-            졸라맨×1=졸라맨
-          </text>
-          <Stickman x={60} y={158} scale={0.82} pose="astronaut" />
-
-          {/* Black Hole */}
-          <text x="180" y="45" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-            9 × 0 = <tspan fill="#DC2626">0</tspan>
-          </text>
-          <text x="180" y="62" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            졸라맨 × 0 = 0
+          <text x="60" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#2563EB">
+            J × 1 = J
           </text>
 
-          <circle cx="182" cy="99" r="26" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeDasharray="5 4" />
-          <circle cx="182" cy="99" r="19" fill={isBw ? '#334155' : '#0F172A'} stroke="#EA580C" strokeWidth="2.5" />
-          <text x="182" y="106" textAnchor="middle" className="font-game" fontSize="20" fill="#FACC15">
-            0
-          </text>
+          {/* Stand Mirror Frame (left half holds reflection, boundary line x=60) */}
+          <rect x="10" y="78" width="50" height="92" rx="5" fill={hlBg('#E0F2FE')} stroke="#2563EB" strokeWidth="2.4" />
+          {/* Mirror glass sheen lines */}
+          <line x1="16" y1="96" x2="29" y2="83" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="16" y1="108" x2="38" y2="86" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
 
-          {/* 3 wavy suction lines pulling Jollaman upward into 0 */}
-          <path d="M 164 152 Q 160 140 166 132 Q 171 124 168 117" fill="none" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M 182 148 Q 178 138 183 130 Q 188 123 183 119" fill="none" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M 200 152 Q 204 140 198 132 Q 193 124 196 117" fill="none" stroke="#EA580C" strokeWidth="1.8" strokeLinecap="round" />
-
-          {/* Jollaman being sucked up with arms stretched upward */}
-          <g transform="translate(182, 168) rotate(-8)">
+          {/* Reflected J-man inside mirror facing the mirror plane */}
+          <g opacity="0.8" transform="translate(37, 130) scale(-0.72, 0.72)">
             <Stickman
               x={0}
               y={0}
-              scale={0.76}
-              pose="panic"
-              armL={[-11, -18]}
-              armR={[11, -18]}
-              legL={[-6, 48]}
-              legR={[7, 46]}
+              scale={1}
+              pose="astronaut"
+              armL={[-32, 10]}
+              armR={[13, 25]}
+              legL={[-11, 46]}
+              legR={[9, 48]}
             />
+          </g>
+
+          {/* Mirror boundary glass edge highlight */}
+          <line x1="60" y1="78" x2="60" y2="170" stroke="#1D4ED8" strokeWidth="2.6" />
+
+          {/* Real J-man standing in front of mirror touching hands at x=60 */}
+          <g transform="translate(83, 130) scale(0.72)">
+            <Stickman
+              x={0}
+              y={0}
+              scale={1}
+              pose="astronaut"
+              armL={[-32, 10]}
+              armR={[13, 25]}
+              legL={[-11, 46]}
+              legR={[9, 48]}
+            />
+          </g>
+
+          {/* Mirror floor line */}
+          <line x1="10" y1="170" x2="108" y2="170" stroke="#93C5FD" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="60" y="194" textAnchor="middle" className="font-game" fontSize="9.8" fill="#1D4ED8">
+            거울 속 나 그대로!
+          </text>
+
+          {/* Black Hole (Right) */}
+          <text x="180" y="45" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
+            9 × 0 = <tspan fill="#DC2626">0</tspan>
+          </text>
+          <text x="180" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            J × 0 = 0
+          </text>
+
+          <circle cx="182" cy="94" r="24" fill="none" stroke="#EA580C" strokeWidth="2" strokeDasharray="5 4" />
+          <circle cx="182" cy="94" r="17.5" fill={isBw ? '#334155' : '#0F172A'} stroke="#EA580C" strokeWidth="2.4" />
+          <text x="182" y="101" textAnchor="middle" className="font-game" fontSize="19" fill="#FACC15">
+            0
+          </text>
+
+          {/* Suction swirl lines */}
+          <path d="M 150 132 Q 154 118 164 110" fill="none" stroke="#EA580C" strokeWidth="1.6" strokeDasharray="3 3" strokeLinecap="round" />
+          <path d="M 212 134 Q 208 119 198 110" fill="none" stroke="#EA580C" strokeWidth="1.6" strokeDasharray="3 3" strokeLinecap="round" />
+
+          {/* Exaggerated wavy & stretched spaghettified J-man sucked into black hole */}
+          <g>
+            {/* Wavy elongated arms reaching into black hole */}
+            <path d="M 176 144 Q 160 132 167 121 Q 173 114 171 108" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+            <circle cx="171" cy="108" r="2.2" fill="#FFFFFF" stroke={INK} strokeWidth="1.3" />
+            <path d="M 183 144 Q 199 133 192 121 Q 186 114 191 108" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+            <circle cx="191" cy="108" r="2.2" fill="#FFFFFF" stroke={INK} strokeWidth="1.3" />
+
+            {/* Stretched wavy torso */}
+            <path
+              d="M 179 138 C 166 150, 195 162, 175 174 C 163 182, 189 190, 178 197"
+              fill="none"
+              stroke={INK}
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+
+            {/* Stretched wavy legs + signature purple shoes */}
+            <path
+              d="M 178 197 Q 165 204 172 211 Q 176 215 170 218"
+              fill="none"
+              stroke={INK}
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 178 197 Q 192 204 186 211 Q 182 215 188 218"
+              fill="none"
+              stroke={INK}
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <ellipse cx="168" cy="219.5" rx="4.2" ry="2.2" fill="#7C3AED" stroke={INK} strokeWidth="1.2" transform="rotate(-14 168 219.5)" />
+            <ellipse cx="190" cy="219.5" rx="4.2" ry="2.2" fill="#7C3AED" stroke={INK} strokeWidth="1.2" transform="rotate(14 190 219.5)" />
+
+            {/* Vertically stretched panic head pulled toward black hole */}
+            <g transform="translate(179, 128) rotate(-6)">
+              <path d="M 0 -12.5 C -2 -19, 6 -19, 3.5 -12.5" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+              <ellipse cx="0" cy="0" rx="9.2" ry="12.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.5" />
+              <circle cx="-3.6" cy="-3" r="2.4" fill="#FFFFFF" stroke={INK} strokeWidth="1.4" />
+              <circle cx="-3.6" cy="-3" r="0.9" fill={INK} />
+              <circle cx="3.6" cy="-3" r="2.4" fill="#FFFFFF" stroke={INK} strokeWidth="1.4" />
+              <circle cx="3.6" cy="-3" r="0.9" fill={INK} />
+              <ellipse cx="0" cy="5.2" rx="2.8" ry="4.2" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            </g>
+
+            <text x="148" y="168" textAnchor="middle" className="font-game" fontSize="8.5" fill="#DC2626" transform="rotate(-10 148 168)">
+              흐물~
+            </text>
+            <text x="210" y="182" textAnchor="middle" className="font-game" fontSize="8.5" fill="#EA580C" transform="rotate(8 210 182)">
+              쭈욱!
+            </text>
           </g>
         </svg>
       );
@@ -1225,8 +1310,8 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F8FBFF')} />
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            곱셈표: 가로(→)와 세로(↓)가 만나는 칸!
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
+            너는 내 운명
           </text>
 
           {/* Table Outer (10x10) */}
@@ -1335,18 +1420,43 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             strokeOpacity="0.6"
           />
 
-          {/* Right symmetry callout */}
-          <text x="204" y="76" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
+          {/* Right decalcomania symmetry callout + mirror-paired J-man */}
+          <text x="205" y="72" textAnchor="middle" className="font-game" fontSize="11.2" fill="#DC2626">
             3×5=15
           </text>
-          <text x="204" y="95" textAnchor="middle" className="font-game" fontSize="9.5" fill="#059669">
+          <text x="205" y="91" textAnchor="middle" className="font-game" fontSize="9.2" fill="#059669">
             ↕ 데칼코마니!
           </text>
-          <text x="204" y="114" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
+          <text x="205" y="110" textAnchor="middle" className="font-game" fontSize="11.2" fill="#2563EB">
             5×3=15
           </text>
 
-          <Stickman x={204} y={148} scale={0.8} pose="sunglasses" armL={[-15, 11]} armR={[13, 14]} />
+          {/* True Mirror Decalcomania J-man Pair */}
+          <line x1="205" y1="126" x2="205" y2="202" stroke="#16A34A" strokeWidth="1.6" strokeDasharray="3 3" />
+          <g transform="translate(189, 154) scale(0.52)">
+            <Stickman
+              x={0}
+              y={0}
+              scale={1}
+              pose="sunglasses"
+              armL={[-16, 22]}
+              armR={[24, 6]}
+              legL={[-15, 48]}
+              legR={[8, 50]}
+            />
+          </g>
+          <g transform="translate(221, 154) scale(-0.52, 0.52)">
+            <Stickman
+              x={0}
+              y={0}
+              scale={1}
+              pose="sunglasses"
+              armL={[-16, 22]}
+              armR={[24, 6]}
+              legL={[-15, 48]}
+              legR={[8, 50]}
+            />
+          </g>
         </svg>
       );
     }
@@ -1494,32 +1604,16 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
           <rect x="120" y="0" width="120" height="230" fill={softBg('#FFF5F5')} />
           <line x1="120" y1="8" x2="120" y2="222" stroke="#CBD5E1" strokeWidth="2" strokeDasharray="4 4" />
 
-          {/* Left Speech Bubble */}
-          <rect x="14" y="10" width="94" height="24" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <polygon points="56,34 62,34 60,40" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
-          <rect x="55" y="32" width="10" height="3" fill="#FFFFFF" />
-          <text x="61" y="25.5" textAnchor="middle" className="font-game" fontSize="8.8" fill="#2563EB">
-            ⚡ 12 12 12 12...
-          </text>
-
-          {/* Right Speech Bubble */}
-          <rect x="132" y="10" width="94" height="24" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <polygon points="178,34 184,34 179,40" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
-          <rect x="177" y="32" width="10" height="3" fill="#FFFFFF" />
-          <text x="179" y="25.5" textAnchor="middle" className="font-game" fontSize="8.8" fill="#DC2626">
-            18 18 18 18... 🔥
-          </text>
-
-          <Stickman x={59} y={56} scale={0.7} pose="headband" armL={[-13, 18]} armR={[13, 18]} />
+          <Stickman x={59} y={38} scale={0.84} pose="headband" armL={[-15, 16]} armR={[15, 16]} />
           <line x1="22" y1="95" x2="98" y2="95" stroke="#BFDBFE" strokeWidth="2.5" />
 
-          <Stickman x={181} y={56} scale={0.7} pose="sunglasses" sweat armL={[-13, 18]} armR={[13, 18]} />
+          <Stickman x={181} y={38} scale={0.84} pose="sunglasses" sweat armL={[-15, 16]} armR={[15, 16]} />
           <line x1="142" y1="95" x2="218" y2="95" stroke="#FECACA" strokeWidth="2.5" />
 
-          {/* 2~9단 hint pill */}
+          {/* 1단은 빼고 hint pill */}
           <rect x="88" y="88" width="64" height="15" rx="7.5" fill="#FFFFFF" stroke={INK} strokeWidth="1.4" />
-          <text x="120" y="98.5" textAnchor="middle" className="font-game" fontSize="7.6" fill="#6D28D9">
-            2~9단 안에서!
+          <text x="120" y="98.5" textAnchor="middle" className="font-game" fontSize="8" fill="#6D28D9">
+            1단은 빼고!
           </text>
 
           {/* VS Badge */}
@@ -1596,9 +1690,9 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
       const goldText = isBw ? INK : '#FACC15';
       const bosses = [
         { x: 64, y: 69, text: '6 × 7 = ?' },
-        { x: 176, y: 69, text: '6 × 8 = ?' },
+        { x: 176, y: 69, text: '8 × 8 = ?' },
         { x: 64, y: 120, text: '7 × 8 = ?' },
-        { x: 176, y: 120, text: '8 × 9 = ?' },
+        { x: 176, y: 120, text: '6 × 6 = ?' },
       ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1634,7 +1728,7 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             6·7이 42가 좋다고? 흥!!
           </text>
           <text x="150" y="196" textAnchor="middle" className="font-game" fontSize="11.2" fill={isBw ? INK : '#FCA5A5'}>
-            8×9는 어려울 걸??
+            7×8은 어려울걸
           </text>
         </svg>
       );
@@ -1690,7 +1784,7 @@ export const GugudanComicScene: React.FC<GugudanComicSceneProps> = ({
             2~9단 · 0·1 함정 · 마의 보스전 정복!
           </text>
           <text x="119" y="178" textAnchor="middle" className="font-game" fontSize="9.4" fill="#DC2626">
-            ★ 졸라수학맨 공식 구구단 챔피언 ★
+            ★ J-man수학 공식 구구단 챔피언 ★
           </text>
 
           <text x="120" y="210" textAnchor="middle" className="font-game" fontSize="11.2" fill={goldText}>

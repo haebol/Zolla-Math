@@ -25,7 +25,7 @@ const TEXT_TAG_NAMES = new Set([
 
 async function ensureFontsLoadedForText(text: string): Promise<void> {
   await document.fonts.ready;
-  const sample = Array.from(new Set(text)).join('') || '졸라수학맨0123456789';
+  const sample = Array.from(new Set(text)).join('') || 'J-man수학0123456789';
   await Promise.all([
     document.fonts.load('400 16px "Jua"', sample).catch(() => []),
     document.fonts.load('400 16px "Gowun Dodum"', sample).catch(() => []),

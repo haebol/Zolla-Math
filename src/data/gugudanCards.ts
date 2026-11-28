@@ -74,6 +74,14 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
     fileSlug: '3-1시간',
     worksheetSubject: '시간',
   },
+  '3-1-6': {
+    id: '3-1-6',
+    grade: '3',
+    shortLabel: '3-1 분수와 소수',
+    fullLabel: '3-1-6 분수와 소수',
+    fileSlug: '3-1분수와소수',
+    worksheetSubject: '분수와 소수',
+  },
   '3-2-1': {
     id: '3-2-1',
     grade: '3',
@@ -382,7 +390,7 @@ export const INITIAL_GUGUDAN_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText: '곱셈표에서 두 수를 바꿔 곱해도(3×5=5×3) 값은 같아! 대각선으로 반 접으면 외울 게 절반!',
-    easyTipText: '가로·세로 만나는 칸이 곱! 대각선 반 접으면 똑같아!',
+    easyTipText: '너는 내 운명! 대각선 반 접으면 데칼코마니처럼 똑같아!',
   },
   {
     id: 'gugu-13',
@@ -412,7 +420,7 @@ export const INITIAL_GUGUDAN_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText: '6×7=42(사이) → 7×7=49(사구) → 8×8=64(육사라면) → 9×9=81(구구콘 81원) 스토리로 한 방 컷!',
-    easyTipText: '6·7은 42좋은친구, 77맞게 4고치9, 88끓는 64라면먹고 99콘81원주고 사먹었대요',
+    easyTipText: '6×7은 42좋은친구, 77맞게 4고치9, 88끓는 64라면먹고 99콘81원주고 사먹었대요',
   },
   {
     id: 'gugu-15',
@@ -426,8 +434,8 @@ export const INITIAL_GUGUDAN_CARDS: ConceptCard[] = [
     denominator: 2,
     numerator: 1,
     whole: 0,
-    tipText: '2~9단 안에서 답이 12인 짝꿍(2×6, 3×4, 4×3, 6×2)과 18인 짝꿍(2×9, 3×6, 6×3, 9×2)을 찾아봐!',
-    easyTipText: '2~9단에서 답이 12·18인 구구단을 빈 네모에 채워 봐! (앞뒤 바꾸기)',
+    tipText: '1단은 빼고! 2~9단 안에서 답이 12인 짝꿍(2×6, 3×4, 4×3, 6×2)과 18인 짝꿍(2×9, 3×6, 6×3, 9×2)을 찾아봐!',
+    easyTipText: '1단은 빼고! 답이 12·18인 구구단을 빈 네모에 채워 봐! (앞뒤 바꾸기)',
   },
   {
     id: 'gugu-16',
@@ -441,8 +449,8 @@ export const INITIAL_GUGUDAN_CARDS: ConceptCard[] = [
     denominator: 2,
     numerator: 1,
     whole: 0,
-    tipText: '가장 많이 헷갈리는 6×7=42, 6×8=48, 7×8=56, 8×9=72! 56=7×8 치트키로 5초 컷!',
-    easyTipText: '보스 4대장: 6×7=42 · 6×8=48 · 7×8=56 · 8×9=72!',
+    tipText: '치트키 외웠으면 5초 컷! 6×7=42, 8×8=64, 7×8=56, 6×6=36 보스 4대장을 물리치자!',
+    easyTipText: '치트키 보스전: 6×7=42 · 8×8=64 · 7×8=56 · 6×6=36!',
   },
   {
     id: 'gugu-17',

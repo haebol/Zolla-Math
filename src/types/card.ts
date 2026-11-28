@@ -1,6 +1,24 @@
-export type UnitId = '1-2-3' | '1-2-4' | '1-2-6' | '2-2-1' | '2-2-2' | '2-2-4' | '3-1-5L' | '3-1-5' | '3-2-1' | '3-2-2' | '3-2-3' | '3-2-4' | '3-2-5' | '4-2-1' | '4-2-3' | '5-1-6' | '5-2-1' | '5-2-2' | '5-2-4' | '6-2-1' | '6-2-2' | '6-2-4';
+export type UnitId = '1-2-3' | '1-2-4' | '1-2-6' | '2-2-1' | '2-2-2' | '2-2-4' | '3-1-5L' | '3-1-5' | '3-1-6' | '3-2-1' | '3-2-2' | '3-2-3' | '3-2-4' | '3-2-5' | '4-2-1' | '4-2-3' | '5-1-6' | '5-2-1' | '5-2-2' | '5-2-4' | '6-2-1' | '6-2-2' | '6-2-4';
 
 export type EpisodeSceneType =
+  | 'fracdec3_guide'
+  | 'fracdec3_prereq_equal'
+  | 'fracdec3_prereq_10mm'
+  | 'fracdec3_meaning'
+  | 'fracdec3_read_write'
+  | 'fracdec3_shaded_trap'
+  | 'fracdec3_complement'
+  | 'fracdec3_whole_one'
+  | 'fracdec3_unit_fraction'
+  | 'fracdec3_compare_same_den'
+  | 'fracdec3_compare_unit_trap'
+  | 'fracdec3_decimal_birth'
+  | 'fracdec3_decimal_read'
+  | 'fracdec3_decimal_blocks'
+  | 'fracdec3_whole_decimal'
+  | 'fracdec3_decimal_compare_trap'
+  | 'fracdec3_boss'
+  | 'fracdec3_praise'
   | 'area5_guide'
   | 'area5_prereq_poly'
   | 'area5_prereq_unit_len'

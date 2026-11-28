@@ -593,7 +593,7 @@ export function renderFractionVideoFrame(
     ctx.font = 'bold 11px "JetBrains Mono", monospace';
     ctx.fillStyle = '#94A3B8';
     ctx.textAlign = 'right';
-    ctx.fillText('졸라수학맨 | haebol.com', cardX + colW, 812);
+    ctx.fillText('J-man수학 | haebol.com', cardX + colW, 812);
   } else {
     // =========================================================================
     // 16:9 WIDE LAYOUT (1280 x 720) — Real Card Left, Hook + Checkpoint Right
@@ -692,6 +692,6 @@ export function renderFractionVideoFrame(
     ctx.font = 'bold 12px "JetBrains Mono", monospace';
     ctx.fillStyle = '#94A3B8';
     ctx.textAlign = 'right';
-    ctx.fillText('졸라수학맨 | haebol.com', width - pad, height - 18);
+    ctx.fillText('J-man수학 | haebol.com', width - pad, height - 18);
   }
 }

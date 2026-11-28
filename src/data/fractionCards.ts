@@ -139,7 +139,7 @@ export const INITIAL_FRACTION_CARDS: ConceptCard[] = [
     denominator: 5,
     numerator: 3,
     whole: 0,
-    tipText: '머리(분자)가 작고 몸통(분모)이 날씬한 정상 비율 졸라맨! 항상 1보다 작아.',
+    tipText: '머리(분자)가 작고 몸통(분모)이 날씬한 정상 비율 J-man! 항상 1보다 작아.',
     easyTipText: '위가 아래보다 작으면 진분수! 1보다 작아.',
   },
   {
@@ -184,7 +184,7 @@ export const INITIAL_FRACTION_CARDS: ConceptCard[] = [
     denominator: 4,
     numerator: 1,
     whole: 1,
-    tipText: '자연수 + 진분수 졸라맨이 옆으로 나란히 서서 문에 꽉 끼면([[1|1/4]]) 대분수!',
+    tipText: '자연수 + 진분수 J-man이 옆으로 나란히 서서 문에 꽉 끼면([[1|1/4]]) 대분수!',
     easyTipText: '뚱뚱이 대분수 = 자연수 + {{진분수}}!\n(가분수 붙으면 땡!)',
   },
   {

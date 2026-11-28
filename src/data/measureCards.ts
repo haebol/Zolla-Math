@@ -211,16 +211,16 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '스페셜',
     memeStat: '측정 스페셜 콜라보',
-    title: '스페셜! 길이 나라 졸라맨',
+    title: '스페셜! 길이 나라 J-man',
     themeColor: 'violet',
     sceneType: 'measure_length_special',
     denominator: 2,
     numerator: 1,
     whole: 0,
     tipText:
-      '졸라맨 머리카락(1 mm) → 자 한 칸(1 cm = 10 mm) → 졸라맨 키(1 m = 100 cm) → 집~학교(1 km = 1000 m)!',
+      'J-man 머리카락(1 mm) → 자 한 칸(1 cm = 10 mm) → J-man 키(1 m = 100 cm) → 집~학교(1 km = 1000 m)!',
     easyTipText:
-      '머리카락 1mm · 자 눈금 1cm · 졸라맨 키 1m · 집~학교 1km 한 방 암기!',
+      '머리카락 1mm · 자 눈금 1cm · J-man 키 1m · 집~학교 1km 한 방 암기!',
   },
   {
     id: 'measure-13',
@@ -269,7 +269,7 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText:
-      'L·mL부터 kg·g·t, 그리고 길이 나라 졸라맨 스페셜까지 전부 클리어! 너는 공식 측정 마스터!',
+      'L·mL부터 kg·g·t, 그리고 길이 나라 J-man 스페셜까지 전부 클리어! 너는 공식 측정 마스터!',
     easyTipText:
       '들이·무게·길이 16장 전부 모았다! 완벽한 측정 마스터 등극!',
   },

@@ -398,8 +398,8 @@ export const YouTubeStudioView: React.FC<YouTubeStudioViewProps> = ({
       const a = document.createElement('a');
       a.href = url;
       a.download = stitchUnitMode
-        ? `졸라수학맨_3-2분수_단원전체_${format.replace(':', 'x')}.webm`
-        : `졸라수학맨_${activeScript.cardCode}_${format.replace(':', 'x')}.webm`;
+        ? `J-man수학_3-2분수_단원전체_${format.replace(':', 'x')}.webm`
+        : `J-man수학_${activeScript.cardCode}_${format.replace(':', 'x')}.webm`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }

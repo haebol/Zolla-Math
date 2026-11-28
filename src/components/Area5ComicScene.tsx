@@ -64,7 +64,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>

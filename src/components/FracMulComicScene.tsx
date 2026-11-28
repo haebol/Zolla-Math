@@ -57,7 +57,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
@@ -198,8 +198,8 @@ const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number }> = ({
     <circle cx="17" cy="10" r="3" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
     <line x1="0" y1="36" x2="-8" y2="50" stroke={INK} strokeWidth="3" strokeLinecap="round" />
     <line x1="0" y1="36" x2="8" y2="50" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-    <ellipse cx="-10" cy="52" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
-    <ellipse cx="10" cy="52" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="-10" cy="52" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="10" cy="52" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
   </g>
 );
 
@@ -1428,7 +1428,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             약분·통분부터 대분수·세 분수의 곱셈까지 정복!
           </text>
           <text x="119" y="182" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
-            ★ 졸라수학맨 공식 분수곱셈 마스터 ★
+            ★ J-man수학 공식 분수곱셈 마스터 ★
           </text>
 
           <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11" fill={goldText}>

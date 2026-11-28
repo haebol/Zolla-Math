@@ -11,9 +11,11 @@ import {
   KeyRound,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   ArrowLeft,
   LayoutGrid,
+  Volume2,
+  VolumeX,
+  Heart,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -46,11 +48,26 @@ import { INITIAL_RATIO_CARDS } from './data/ratioCards';
 import { INITIAL_GUGUDAN_CARDS, UNIT_METADATA } from './data/gugudanCards';
 import { INITIAL_FOURDIGIT_CARDS } from './data/fourDigitCards';
 import { INITIAL_CLOCK_CARDS } from './data/clockCards';
+import { INITIAL_FRACDEC3_CARDS } from './data/fracDec3Cards';
 import { ConceptPhotocard } from './components/ConceptPhotocard';
 import { HandwritingCardCreator } from './components/HandwritingCardCreator';
 import { BlogStudioView } from './components/BlogStudioView';
 import { YouTubeStudioView } from './components/YouTubeStudioView';
 import { AdminStudioView } from './components/AdminStudioView';
+import { LanguageSelector } from './components/LanguageSelector';
+import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
+import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
+import {
+  detectInitialLang,
+  persistLang,
+  UI_TRANSLATIONS,
+  UiLang,
+} from './utils/i18n';
+import {
+  setRetroBgmPaused,
+  startRetroBgm,
+  stopRetroBgm,
+} from './utils/retroBgm';
 import {
   A4LandscapeWorksheetCanvas,
   A4OriginalCardCanvas,
@@ -80,6 +97,7 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '2-2-4': 'measure',
   '3-1-5L': 'measure',
   '3-1-5': 'measure',
+  '3-1-6': 'calc',
   '3-2-1': 'calc',
   '3-2-2': 'calc',
   '3-2-3': 'shape',
@@ -117,6 +135,7 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '2-2-4',
   '3-1-5L',
   '3-1-5',
+  '3-1-6',
   '3-2-1',
   '3-2-2',
   '3-2-3',
@@ -134,8 +153,6 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
 ];
 
 const CUSTOM_CARDS_STORAGE_KEY = 'jollaman-custom-handwriting-cards-v1';
-const ADMIN_UNIT_ORDER_KEY = 'jollaman-admin-unit-order-v1';
-const ADMIN_CARD_ORDER_KEY = 'jollaman-admin-card-order-v1';
 const TEACHER_SESSION_KEY = 'haebol-teacher-unlocked';
 const TEACHER_PASSWORD_STORAGE_KEY = 'haebol-teacher-password';
 const DEFAULT_TEACHER_PASSWORD = '1234';
@@ -154,6 +171,7 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '2-2-4': INITIAL_CLOCK_CARDS,
   '3-1-5L': INITIAL_LENGTH3_CARDS,
   '3-1-5': INITIAL_TIME3_CARDS,
+  '3-1-6': INITIAL_FRACDEC3_CARDS,
   '3-2-1': INITIAL_MUL3_CARDS,
   '3-2-2': INITIAL_DIVISION_CARDS,
   '3-2-3': INITIAL_CIRCLE_CARDS,
@@ -194,64 +212,25 @@ export default function App() {
     return EMPTY_CUSTOM_CARDS;
   });
 
-  const [unitOrder, setUnitOrder] = useState<UnitId[]>(() => {
-    try {
-      const saved = localStorage.getItem(ADMIN_UNIT_ORDER_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as UnitId[];
-        if (Array.isArray(parsed)) {
-          const validSaved = parsed.filter((uid) =>
-            GALLERY_UNIT_ORDER.includes(uid)
-          );
-          const missing = GALLERY_UNIT_ORDER.filter(
-            (uid) => !validSaved.includes(uid)
-          );
-          return [...validSaved, ...missing];
-        }
-      }
-    } catch {
-      // Fallback to default unit order
-    }
-    return GALLERY_UNIT_ORDER;
-  });
-
-  const [cardOrderByUnit, setCardOrderByUnit] = useState<
-    Partial<Record<UnitId, string[]>>
-  >(() => {
-    try {
-      const saved = localStorage.getItem(ADMIN_CARD_ORDER_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<Record<UnitId, string[]>>;
-        if (parsed && typeof parsed === 'object') return parsed;
-      }
-    } catch {
-      // Fallback to default card order
-    }
-    return {};
-  });
+  const unitOrder = GALLERY_UNIT_ORDER;
 
   const decks = useMemo<Record<UnitId, ConceptCard[]>>(
     () =>
-      buildUnitMap((uid) => {
-        const base = [...DEFAULT_DECKS[uid], ...customCardsByUnit[uid]];
-        const savedOrder = cardOrderByUnit[uid];
-        if (!Array.isArray(savedOrder) || savedOrder.length === 0) return base;
-        const byId = new Map(base.map((c) => [c.id, c]));
-        const ordered: ConceptCard[] = [];
-        for (const id of savedOrder) {
-          const found = byId.get(id);
-          if (found) {
-            ordered.push(found);
-            byId.delete(id);
-          }
-        }
-        for (const card of byId.values()) {
-          ordered.push(card);
-        }
-        return ordered;
-      }),
-    [customCardsByUnit, cardOrderByUnit]
+      buildUnitMap((uid) => [...DEFAULT_DECKS[uid], ...customCardsByUnit[uid]]),
+    [customCardsByUnit]
   );
+
+  const [uiLang, setUiLang] = useState<UiLang>(() => detectInitialLang());
+  const t = UI_TRANSLATIONS[uiLang];
+
+  const handleChangeLang = (nextLang: UiLang) => {
+    setUiLang(nextLang);
+    persistLang(nextLang);
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
 
   const [activeView, setActiveView] = useState<ActiveView>('gallery');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('3');
@@ -265,6 +244,31 @@ export default function App() {
   );
   const hasManualColModeRef = useRef<boolean>(false);
   const [zoomedCard, setZoomedCard] = useState<ConceptCard | null>(null);
+  const [favoriteCardIds, setFavoriteCardIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('haebol-math-favorites-v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return Array.from(
+            new Set(parsed.filter((item): item is string => typeof item === 'string'))
+          );
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return [];
+  });
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
+  const [isBgmMuted, setIsBgmMuted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('haebol-card-bgm-muted-v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const zoomTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>(() =>
     typeof window === 'undefined'
       ? { w: 1024, h: 768 }
@@ -297,7 +301,10 @@ export default function App() {
   const [confirmPwInput, setConfirmPwInput] = useState<string>('');
   const [changePwError, setChangePwError] = useState<string>('');
   const [changePwToast, setChangePwToast] = useState<string>('');
+  const lastTitleTapRef = useRef<number>(0);
+  const titleClickTimerRef = useRef<number | null>(null);
   const lastBrandTapRef = useRef<number>(0);
+  const logoClickTimerRef = useRef<number | null>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
   // Print configuration
@@ -322,13 +329,35 @@ export default function App() {
   }, [showPasswordModal]);
 
   useEffect(() => {
-    if (!zoomedCard) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedCard(null);
+    return () => {
+      stopRetroBgm();
+      if (titleClickTimerRef.current !== null) {
+        window.clearTimeout(titleClickTimerRef.current);
+      }
+      if (logoClickTimerRef.current !== null) {
+        window.clearTimeout(logoClickTimerRef.current);
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedCard]);
+  }, []);
+
+  useEffect(() => {
+    if (!zoomedCard) {
+      stopRetroBgm();
+      return;
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopRetroBgm();
+      } else if (!isBgmMuted) {
+        setRetroBgmPaused(false);
+        startRetroBgm();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [zoomedCard, isBgmMuted]);
 
   useEffect(() => {
     if (!showDomainMenu) return;
@@ -423,9 +452,9 @@ export default function App() {
 
   const zoomedCardWidth = useMemo(() => {
     const { w, h } = viewportSize;
-    const availH = Math.max(360, h - 96);
+    const availH = Math.max(330, h - 136);
     const maxWByHeight = (availH * 275) / 425;
-    return Math.round(Math.max(240, Math.min(340, w - 36, maxWByHeight)));
+    return Math.round(Math.max(240, Math.min(340, w - 40, maxWByHeight)));
   }, [viewportSize]);
 
   const openTeacherAccess = () => {
@@ -457,7 +486,7 @@ export default function App() {
       setTeacherSubTab('admin_manager');
       setActiveView('haebol');
     } else {
-      setPasswordError('비밀번호가 일치하지 않습니다.');
+      setPasswordError(t.pwError);
       passwordInputRef.current?.select();
     }
   };
@@ -507,7 +536,6 @@ export default function App() {
   };
 
   const cards = decks[activeUnit];
-  const activeUnitMeta = UNIT_METADATA[activeUnit];
 
   const switchUnit = (nextUnit: UnitId) => {
     setActiveUnit(nextUnit);
@@ -569,13 +597,45 @@ export default function App() {
     worksheetDuplexMode
   );
 
-  const basicCount = cards.filter((c) => c.badgeLabel === '기본').length;
-  const skillCount = cards.filter((c) => c.badgeLabel === '필살').length;
-  const specialCount = cards.filter((c) =>
+  const favoriteIdSet = useMemo(() => new Set(favoriteCardIds), [favoriteCardIds]);
+
+  const toggleFavoriteCard = (cardId: string) => {
+    setFavoriteCardIds((prev) => {
+      const exists = prev.includes(cardId);
+      const next = exists ? prev.filter((id) => id !== cardId) : [...prev, cardId];
+      try {
+        localStorage.setItem('haebol-math-favorites-v1', JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+  };
+
+  const favoriteCardsPool = useMemo(() => {
+    const result: ConceptCard[] = [];
+    const seen = new Set<string>();
+    for (const uid of unitOrder) {
+      if (!PUBLIC_UNIT_SET.has(uid)) continue;
+      for (const card of decks[uid]) {
+        if (favoriteIdSet.has(card.id) && !seen.has(card.id)) {
+          seen.add(card.id);
+          result.push(card);
+        }
+      }
+    }
+    return result;
+  }, [unitOrder, decks, favoriteIdSet]);
+
+  const baseGalleryCards = showFavoritesOnly ? favoriteCardsPool : cards;
+
+  const basicCount = baseGalleryCards.filter((c) => c.badgeLabel === '기본').length;
+  const skillCount = baseGalleryCards.filter((c) => c.badgeLabel === '필살').length;
+  const specialCount = baseGalleryCards.filter((c) =>
     ['도감', '핵심', '함정', '도전', '스페셜', '보스', '칭찬', '손필기'].includes(c.badgeLabel)
   ).length;
 
-  const visibleCards = cards.filter((c) => {
+  const visibleCards = baseGalleryCards.filter((c) => {
     if (deckFilter === 'BASIC') return c.badgeLabel === '기본';
     if (deckFilter === 'SKILL') return c.badgeLabel === '필살';
     if (deckFilter === 'SPECIAL_BOSS') {
@@ -586,45 +646,58 @@ export default function App() {
     return true;
   });
 
-  const handleMoveUnitOrder = (uid: UnitId, direction: 'up' | 'down') => {
-    setUnitOrder((prev) => {
-      const idx = prev.indexOf(uid);
-      if (idx < 0) return prev;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
-      const next = [...prev];
-      [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
-      try {
-        localStorage.setItem(ADMIN_UNIT_ORDER_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage error
-      }
-      return next;
-    });
+  const zoomedCardIndex = zoomedCard
+    ? visibleCards.findIndex((c) => c.id === zoomedCard.id)
+    : -1;
+  const prevZoomCard = zoomedCardIndex > 0 ? visibleCards[zoomedCardIndex - 1] : null;
+  const nextZoomCard =
+    zoomedCardIndex >= 0 && zoomedCardIndex < visibleCards.length - 1
+      ? visibleCards[zoomedCardIndex + 1]
+      : null;
+
+  const openZoomCard = (card: ConceptCard) => {
+    setZoomedCard(card);
+    setRetroBgmPaused(isBgmMuted);
+    if (!isBgmMuted) {
+      startRetroBgm();
+    }
   };
 
-  const handleMoveCardOrder = (
-    uid: UnitId,
-    cardId: string,
-    direction: 'up' | 'down'
-  ) => {
-    const currentIds = (decks[uid] ?? []).map((c) => c.id);
-    const idx = currentIds.indexOf(cardId);
-    if (idx < 0) return;
-    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-    if (targetIdx < 0 || targetIdx >= currentIds.length) return;
-    const nextIds = [...currentIds];
-    [nextIds[idx], nextIds[targetIdx]] = [nextIds[targetIdx], nextIds[idx]];
-    setCardOrderByUnit((prev) => {
-      const next = { ...prev, [uid]: nextIds };
-      try {
-        localStorage.setItem(ADMIN_CARD_ORDER_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage error
-      }
-      return next;
-    });
+  const closeZoomCard = () => {
+    setZoomedCard(null);
+    stopRetroBgm();
   };
+
+  const toggleBgmMute = () => {
+    const nextMuted = !isBgmMuted;
+    setIsBgmMuted(nextMuted);
+    try {
+      localStorage.setItem('haebol-card-bgm-muted-v1', nextMuted ? '1' : '0');
+    } catch {
+      // Ignore storage error
+    }
+    setRetroBgmPaused(nextMuted);
+    if (nextMuted) {
+      stopRetroBgm();
+    } else if (zoomedCard) {
+      startRetroBgm();
+    }
+  };
+
+  useEffect(() => {
+    if (!zoomedCard) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeZoomCard();
+      } else if (e.key === 'ArrowLeft' && prevZoomCard) {
+        setZoomedCard(prevZoomCard);
+      } else if (e.key === 'ArrowRight' && nextZoomCard) {
+        setZoomedCard(nextZoomCard);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedCard, prevZoomCard, nextZoomCard]);
 
   const publicGrades = useMemo(
     () => new Set(PUBLIC_UNIT_IDS.map((uid) => UNIT_METADATA[uid].grade)),
@@ -753,65 +826,155 @@ export default function App() {
       {/* Top Single-Row Brand + Menu Header (Learner & Print View) */}
       {!(activeView === 'haebol' && isTeacherUnlocked) && (
         <header className="no-print sticky top-0 z-30 bg-white border-b border-slate-200">
-          <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                const now = Date.now();
-                if (now - lastBrandTapRef.current < 340) {
-                  lastBrandTapRef.current = 0;
-                  openTeacherAccess();
-                  return;
-                }
-                lastBrandTapRef.current = now;
-                setActiveView('gallery');
-              }}
-              onDoubleClick={() => {
-                lastBrandTapRef.current = 0;
-                openTeacherAccess();
-              }}
-              className="inline-flex items-center gap-2 cursor-pointer shrink-0 touch-manipulation select-none"
-            >
-              <span className="font-game text-xl sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap">
-                졸라수학맨
-              </span>
-              <img
-                src="/assets/jollaman-logo.png"
-                alt="졸라수학맨 로고"
-                className="h-8 sm:h-9 w-auto object-contain shrink-0"
+          <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
+            <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0 select-none">
+              <HaebolFamilyMenu
+                currentSiteId="jm"
+                lang={uiLang}
+                menuLabel={t.familyMenuLabel}
+                homeLabel={t.familyHomeLabel}
+                onItemClick={() => setShowDomainMenu(false)}
               />
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const now = Date.now();
+                  if (now - lastTitleTapRef.current < 360) {
+                    lastTitleTapRef.current = 0;
+                    if (titleClickTimerRef.current !== null) {
+                      window.clearTimeout(titleClickTimerRef.current);
+                      titleClickTimerRef.current = null;
+                    }
+                    openTeacherAccess();
+                    return;
+                  }
+                  lastTitleTapRef.current = now;
+                  if (titleClickTimerRef.current !== null) {
+                    window.clearTimeout(titleClickTimerRef.current);
+                  }
+                  titleClickTimerRef.current = window.setTimeout(() => {
+                    titleClickTimerRef.current = null;
+                    window.location.reload();
+                  }, 320);
+                }}
+                onDoubleClick={() => {
+                  lastTitleTapRef.current = 0;
+                  if (titleClickTimerRef.current !== null) {
+                    window.clearTimeout(titleClickTimerRef.current);
+                    titleClickTimerRef.current = null;
+                  }
+                  openTeacherAccess();
+                }}
+                className="font-game text-[17px] sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap cursor-pointer touch-manipulation"
+              >
+                J-man수학
+              </button>
+              <button
+                type="button"
+                aria-label="haebol.com"
+                onClick={() => {
+                  const now = Date.now();
+                  if (now - lastBrandTapRef.current < 340) {
+                    lastBrandTapRef.current = 0;
+                    if (logoClickTimerRef.current !== null) {
+                      window.clearTimeout(logoClickTimerRef.current);
+                      logoClickTimerRef.current = null;
+                    }
+                    openTeacherAccess();
+                    return;
+                  }
+                  lastBrandTapRef.current = now;
+                  if (logoClickTimerRef.current !== null) {
+                    window.clearTimeout(logoClickTimerRef.current);
+                  }
+                  logoClickTimerRef.current = window.setTimeout(() => {
+                    logoClickTimerRef.current = null;
+                    window.location.href = 'https://haebol.com';
+                  }, 320);
+                }}
+                onDoubleClick={() => {
+                  lastBrandTapRef.current = 0;
+                  if (logoClickTimerRef.current !== null) {
+                    window.clearTimeout(logoClickTimerRef.current);
+                    logoClickTimerRef.current = null;
+                  }
+                  openTeacherAccess();
+                }}
+                className="inline-flex items-center cursor-pointer shrink-0 touch-manipulation"
+              >
+                <img
+                  src="/assets/jollaman-logo.png"
+                  alt={t.brandLogoAlt}
+                  className="h-7 sm:h-9 w-auto object-contain shrink-0"
+                />
+              </button>
+            </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-              <nav aria-label="주 메뉴" className="flex items-center gap-1 sm:gap-2">
-                {[
-                  { id: 'gallery', label: '도감' },
-                  ...(isTeacherUnlocked ? [{ id: 'haebol', label: '해볼쌤전용' }] : []),
-                ].map((item) => {
-                  const active = activeView === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        if (item.id === 'haebol') {
-                          setTeacherSubTab('admin_manager');
-                        }
-                        setActiveView(item.id as ActiveView);
-                      }}
-                      className={`px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
-                        active
-                          ? 'text-violet-700 border-violet-600'
-                          : 'text-slate-600 border-transparent hover:text-slate-900'
+            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+              <nav aria-label={t.navAriaLabel} className="flex items-stretch gap-0.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFavoritesOnly(false);
+                    setDeckFilter('ALL');
+                    setActiveView('gallery');
+                  }}
+                  className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+                    activeView === 'gallery' && !showFavoritesOnly
+                      ? 'text-violet-700 border-violet-600'
+                      : 'text-slate-600 border-transparent hover:text-slate-900'
+                  }`}
+                >
+                  {t.navGallery}
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={t.navFavorites}
+                  title={t.navFavorites}
+                  onClick={() => {
+                    setShowFavoritesOnly(true);
+                    setDeckFilter('ALL');
+                    setActiveView('gallery');
+                  }}
+                  className={`px-1 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 inline-flex items-center justify-center cursor-pointer ${
+                    activeView === 'gallery' && showFavoritesOnly
+                      ? 'text-violet-700 border-violet-600'
+                      : 'text-slate-600 border-transparent hover:text-slate-900'
+                  }`}
+                >
+                  {uiLang === 'ko' ? (
+                    <span>{t.navFavorites}</span>
+                  ) : (
+                    <Heart
+                      className={`w-4 h-4 ${
+                        activeView === 'gallery' && showFavoritesOnly
+                          ? 'fill-rose-500 text-rose-500'
+                          : 'text-slate-600'
                       }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+                    />
+                  )}
+                </button>
+
+                {isTeacherUnlocked && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTeacherSubTab('admin_manager');
+                      setActiveView('haebol');
+                    }}
+                    className={`px-1.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+                      activeView === 'haebol'
+                        ? 'text-violet-700 border-violet-600'
+                        : 'text-slate-600 border-transparent hover:text-slate-900'
+                    }`}
+                  >
+                    {t.navTeacher}
+                  </button>
+                )}
               </nav>
 
-              <span className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" aria-hidden="true" />
+              <span className="h-4 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
 
               <button
                 type="button"
@@ -829,7 +992,7 @@ export default function App() {
                       }
                     : undefined
                 }
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold border-2 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-2 sm:px-3.5 py-1.5 text-xs font-bold border-2 inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 ${
                   !PUBLIC_PRINT_ENABLED
                     ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                     : activeView === 'print'
@@ -837,9 +1000,14 @@ export default function App() {
                     : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 cursor-pointer'
                 }`}
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>인쇄</span>
+                <span>{t.printBtn}</span>
               </button>
+
+              <LanguageSelector
+                lang={uiLang}
+                onChangeLang={handleChangeLang}
+                ariaLabel={t.langMenuAriaLabel}
+              />
             </div>
           </div>
         </header>
@@ -849,206 +1017,185 @@ export default function App() {
       <main className="no-print pb-12 bg-white flex-1">
         {activeView === 'gallery' && (
           <div className="max-w-[1200px] mx-auto px-3 sm:px-6 pt-4">
-            {/* Grade Bar + Unit Selector */}
-            <div className="pb-4 border-b border-slate-200 space-y-3">
-              <div className="flex flex-nowrap items-center gap-x-2 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-[13px] sm:text-sm font-bold tracking-tight overflow-x-auto md:overflow-visible">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGradeFilter('ALL');
-                    setDomainPhase('init');
-                    setShowDomainMenu(false);
-                    if (!PUBLIC_UNIT_SET.has(activeUnit)) {
-                      const firstOpen = unitOrder.find((uid) => PUBLIC_UNIT_SET.has(uid));
-                      if (firstOpen) switchUnit(firstOpen);
-                    }
-                  }}
-                  className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
-                    gradeFilter === 'ALL' && activeDomainFilter === 'ALL'
-                      ? 'text-violet-700 border-violet-600'
-                      : 'text-slate-800 border-transparent hover:text-violet-700'
-                  }`}
-                >
-                  전체
-                </button>
-                <span className="text-slate-300 select-none shrink-0" aria-hidden="true">/</span>
-                {(['1', '2', '3', '4', '5', '6'] as const).map((g) => {
-                  const isGradeOpen = publicGrades.has(g);
-                  return (
-                    <button
-                      key={g}
-                      type="button"
-                      disabled={!isGradeOpen}
-                      aria-disabled={!isGradeOpen}
-                      onClick={
-                        isGradeOpen
-                          ? () => {
-                              const nextDomain = activeDomainFilter;
-                              const matching = getFilteredUnits(g, nextDomain);
-                              const firstOpenInGrade = matching.find((uid) =>
-                                PUBLIC_UNIT_SET.has(uid)
-                              );
-                              setGradeFilter(g);
-                              setShowDomainMenu(false);
-                              if (
-                                (!PUBLIC_UNIT_SET.has(activeUnit) ||
-                                  !matching.includes(activeUnit)) &&
-                                firstOpenInGrade
-                              ) {
-                                switchUnit(firstOpenInGrade);
-                              }
-                            }
-                          : undefined
-                      }
-                      className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-                        !isGradeOpen
-                          ? 'text-slate-300 border-transparent cursor-not-allowed'
-                          : gradeFilter === g
-                          ? 'text-violet-700 border-violet-600 cursor-pointer'
-                          : 'text-slate-800 border-transparent hover:text-violet-700 cursor-pointer'
-                      }`}
-                    >
-                      {g}학년
-                    </button>
-                  );
-                })}
-                {/* Mobile domain toggle (cycles only across open domains) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    const openCycle: DomainPhase[] = ['init'];
-                    if (publicDomains.has('calc')) openCycle.push('calc');
-                    if (publicDomains.has('measure')) openCycle.push('measure');
-                    if (publicDomains.has('shape')) openCycle.push('shape');
-                    if (publicDomains.has('other')) openCycle.push('other');
-                    const curIdx = openCycle.indexOf(domainPhase);
-                    const nextPhase = openCycle[(curIdx + 1) % openCycle.length];
-                    applyDomainPhase(nextPhase);
-                  }}
-                  className={`md:hidden px-2 sm:px-2.5 py-0.5 text-xs font-bold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    currentDomainConfig.isActiveStyle
-                      ? 'bg-violet-100 text-violet-700 border-violet-300 hover:bg-violet-200/70'
-                      : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
-                  }`}
-                >
-                  {activeDomainFilter === 'ALL' ? '계통' : currentDomainConfig.label}
-                </button>
-
-                {/* Tablet & PC (768px+) 계통 dropdown menu */}
-                <div ref={domainMenuRef} className="hidden md:block relative shrink-0">
+            {/* Grade Bar + Unit Selector (hidden in Favorites view) */}
+            {!showFavoritesOnly && (
+              <div className="pb-4 border-b border-slate-200 space-y-3">
+                <div className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible">
+                  {/* Mobile domain toggle (same style & leftmost position as old 전체 button) */}
                   <button
                     type="button"
-                    aria-expanded={showDomainMenu}
-                    aria-haspopup="menu"
-                    onClick={() => setShowDomainMenu((prev) => !prev)}
-                    className={`px-2.5 py-0.5 text-xs font-bold border whitespace-nowrap inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                      currentDomainConfig.isActiveStyle
-                        ? 'bg-violet-100 text-violet-700 border-violet-300 hover:bg-violet-200/70'
-                        : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200/70'
+                    onClick={() => {
+                      const openCycle: DomainPhase[] = ['init'];
+                      if (publicDomains.has('calc')) openCycle.push('calc');
+                      if (publicDomains.has('measure')) openCycle.push('measure');
+                      if (publicDomains.has('shape')) openCycle.push('shape');
+                      if (publicDomains.has('other')) openCycle.push('other');
+                      const curIdx = openCycle.indexOf(domainPhase);
+                      const nextPhase = openCycle[(curIdx + 1) % openCycle.length];
+                      applyDomainPhase(nextPhase);
+                    }}
+                    className={`md:hidden pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                      activeDomainFilter !== 'ALL'
+                        ? 'text-violet-700 border-violet-600'
+                        : 'text-slate-800 border-transparent hover:text-violet-700'
                     }`}
                   >
-                    <span>
-                      {activeDomainFilter === 'ALL' ? '계통' : currentDomainConfig.label}
-                    </span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform ${
-                        showDomainMenu ? 'rotate-180' : ''
-                      }`}
-                    />
+                    {activeDomainFilter === 'ALL'
+                      ? t.domainMenuBtn
+                      : t.domains[activeDomainFilter]}
                   </button>
-                  {showDomainMenu && (
-                    <div
-                      role="menu"
-                      aria-label="계통 선택"
-                      className="absolute left-0 top-full mt-1.5 z-40 min-w-[96px] bg-slate-100 border border-slate-300 shadow-md p-1 flex flex-col gap-0.5"
-                    >
-                      {(
-                        [
-                          { phase: 'calc', label: '연산' },
-                          { phase: 'measure', label: '측정' },
-                          { phase: 'shape', label: '도형' },
-                          { phase: 'other', label: '기타' },
-                        ] as const
-                      ).map((item) => {
-                        const isDomainOpen = publicDomains.has(item.phase);
-                        const isSelected = activeDomainFilter === item.phase;
-                        return (
-                          <button
-                            key={item.phase}
-                            type="button"
-                            role="menuitem"
-                            disabled={!isDomainOpen}
-                            aria-disabled={!isDomainOpen}
-                            onClick={
-                              isDomainOpen
-                                ? () => {
-                                    applyDomainPhase(isSelected ? 'init' : item.phase);
-                                    setShowDomainMenu(false);
-                                  }
-                                : undefined
-                            }
-                            className={`w-full text-left px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                              !isDomainOpen
-                                ? 'text-slate-400 cursor-not-allowed'
-                                : isSelected
-                                ? 'bg-violet-100 text-violet-700 cursor-pointer'
-                                : 'text-slate-700 hover:bg-slate-200/80 cursor-pointer'
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
 
-              {filteredGalleryUnits.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  {filteredGalleryUnits.map((uid) => {
-                    const meta = UNIT_METADATA[uid];
-                    const selected = activeUnit === uid;
+                  {/* Tablet & PC (768px+) 계통 dropdown trigger (same style & leftmost position as old 전체 button) */}
+                  <div ref={domainMenuRef} className="hidden md:block relative shrink-0">
+                    <button
+                      type="button"
+                      aria-expanded={showDomainMenu}
+                      aria-haspopup="menu"
+                      onClick={() => setShowDomainMenu((prev) => !prev)}
+                      className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                        activeDomainFilter !== 'ALL'
+                          ? 'text-violet-700 border-violet-600'
+                          : 'text-slate-800 border-transparent hover:text-violet-700'
+                      }`}
+                    >
+                      {activeDomainFilter === 'ALL'
+                        ? t.domainMenuBtn
+                        : t.domains[activeDomainFilter]}
+                    </button>
+                    {showDomainMenu && (
+                      <div
+                        role="menu"
+                        aria-label={t.domainMenuAriaLabel}
+                        className="absolute left-0 top-full mt-1.5 z-40 min-w-[104px] bg-slate-100 border border-slate-300 shadow-md p-1 flex flex-col gap-0.5"
+                      >
+                        {(['calc', 'measure', 'shape', 'other'] as const).map((phase) => {
+                          const isDomainOpen = publicDomains.has(phase);
+                          const isSelected = activeDomainFilter === phase;
+                          return (
+                            <button
+                              key={phase}
+                              type="button"
+                              role="menuitem"
+                              disabled={!isDomainOpen}
+                              aria-disabled={!isDomainOpen}
+                              onClick={
+                                isDomainOpen
+                                  ? () => {
+                                      applyDomainPhase(isSelected ? 'init' : phase);
+                                      setShowDomainMenu(false);
+                                    }
+                                  : undefined
+                              }
+                              className={`w-full text-left px-2.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                                !isDomainOpen
+                                  ? 'text-slate-400 cursor-not-allowed'
+                                  : isSelected
+                                  ? 'bg-violet-100 text-violet-700 cursor-pointer'
+                                  : 'text-slate-700 hover:bg-slate-200/80 cursor-pointer'
+                              }`}
+                            >
+                              {t.domains[phase]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-slate-300 select-none shrink-0" aria-hidden="true">/</span>
+
+                  {(['1', '2', '3', '4', '5', '6'] as const).map((g) => {
+                    const isGradeOpen = publicGrades.has(g);
                     return (
                       <button
-                        key={uid}
+                        key={g}
                         type="button"
-                        onClick={() => switchUnit(uid)}
-                        className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1 cursor-pointer ${
-                          selected
-                            ? 'bg-violet-600 text-white border-2 border-slate-900'
-                            : 'bg-white text-slate-800 border-2 border-slate-900 hover:bg-slate-50'
+                        disabled={!isGradeOpen}
+                        aria-disabled={!isGradeOpen}
+                        onClick={
+                          isGradeOpen
+                            ? () => {
+                                const nextDomain = activeDomainFilter;
+                                const matching = getFilteredUnits(g, nextDomain);
+                                const firstOpenInGrade = matching.find((uid) =>
+                                  PUBLIC_UNIT_SET.has(uid)
+                                );
+                                setGradeFilter(g);
+                                setShowDomainMenu(false);
+                                if (
+                                  (!PUBLIC_UNIT_SET.has(activeUnit) ||
+                                    !matching.includes(activeUnit)) &&
+                                  firstOpenInGrade
+                                ) {
+                                  switchUnit(firstOpenInGrade);
+                                }
+                              }
+                            : undefined
+                        }
+                        className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                          !isGradeOpen
+                            ? 'text-slate-300 border-transparent cursor-not-allowed'
+                            : gradeFilter === g
+                            ? 'text-violet-700 border-violet-600 cursor-pointer'
+                            : 'text-slate-800 border-transparent hover:text-violet-700 cursor-pointer'
                         }`}
                       >
-                        <span>{meta.shortLabel}</span>
+                        <span className="sm:hidden">{t.gradeShortLabel(g)}</span>
+                        <span className="hidden sm:inline">{t.gradeLabel(g)}</span>
                       </button>
                     );
                   })}
                 </div>
-              )}
-            </div>
+
+                {filteredGalleryUnits.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    {filteredGalleryUnits.map((uid) => {
+                      const selected = activeUnit === uid;
+                      return (
+                        <button
+                          key={uid}
+                          type="button"
+                          onClick={() => switchUnit(uid)}
+                          className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-1 cursor-pointer ${
+                            selected
+                              ? 'bg-violet-600 text-white border-2 border-slate-900'
+                              : 'bg-white text-slate-800 border-2 border-slate-900 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span>{t.unitLabels[uid]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Unit Heading + 모아보기 + Filter Strip */}
-            {filteredGalleryUnits.length > 0 && PUBLIC_UNIT_SET.has(activeUnit) && (
+            {(showFavoritesOnly ||
+              (filteredGalleryUnits.length > 0 && PUBLIC_UNIT_SET.has(activeUnit))) && (
               <>
-                <div className="pt-4 pb-3 border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                <div
+                  className={`${
+                    showFavoritesOnly ? 'pt-0' : 'pt-4'
+                  } pb-3 border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5`}
+                >
                   <div className="flex flex-wrap items-center justify-between md:justify-start gap-x-4 gap-y-2">
                     <div className="flex items-baseline gap-1.5 shrink-0">
                       <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight">
-                        {activeUnitMeta.shortLabel}
+                        {showFavoritesOnly ? t.favoritesTitle : t.unitLabels[activeUnit]}
                       </h1>
                       <span className="font-game text-base sm:text-lg text-violet-700 tabular-nums">
-                        ({cards.length})
+                        ({baseGalleryCards.length})
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-bold">
+                    <div className="flex flex-nowrap items-center justify-between md:justify-start gap-2 sm:gap-4 text-[11px] sm:text-sm font-bold">
                       {(
                         [
-                          { id: 'ALL', label: `전체 ${cards.length}` },
-                          { id: 'BASIC', label: `기본 ${basicCount}` },
-                          { id: 'SKILL', label: `필살 ${skillCount}` },
-                          { id: 'SPECIAL_BOSS', label: `스페셜 ${specialCount}` },
+                          { id: 'ALL', label: t.deckAll(baseGalleryCards.length) },
+                          { id: 'BASIC', label: t.deckBasic(basicCount) },
+                          { id: 'SKILL', label: t.deckSkill(skillCount) },
+                          { id: 'SPECIAL_BOSS', label: t.deckSpecial(specialCount) },
                         ] as { id: DeckFilter; label: string }[]
                       ).map((tab) => (
                         <button
@@ -1070,15 +1217,15 @@ export default function App() {
                   <div className="flex items-center justify-end gap-1.5 shrink-0">
                     <div
                       role="group"
-                      aria-label="열 보기 선택"
-                      className="inline-flex items-center border border-slate-900 bg-white text-xs font-bold whitespace-nowrap shrink-0"
+                      aria-label={t.colGroupAria}
+                      className="inline-flex items-center border border-slate-900 bg-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0"
                     >
                       {(
                         [
-                          { mode: 'auto', label: '1열', pcOnly: false },
-                          { mode: 2, label: '2열', pcOnly: false },
-                          { mode: 3, label: '3열', pcOnly: false },
-                          { mode: 4, label: '4열', pcOnly: true },
+                          { mode: 'auto', label: t.colLabel('auto'), pcOnly: false },
+                          { mode: 2, label: t.colLabel(2), pcOnly: false },
+                          { mode: 3, label: t.colLabel(3), pcOnly: false },
+                          { mode: 4, label: t.colLabel(4), pcOnly: true },
                         ] as const
                       ).map((opt) => {
                         const active = galleryColMode === opt.mode;
@@ -1090,14 +1237,14 @@ export default function App() {
                             : '';
                         return (
                           <button
-                            key={opt.label}
+                            key={String(opt.mode)}
                             type="button"
                             onClick={() => {
                               hasManualColModeRef.current = true;
                               setGalleryColMode(opt.mode);
                               if (opt.mode === 'auto') setZoomedCard(null);
                             }}
-                            className={`${opt.pcOnly ? 'hidden md:inline-block ' : ''}px-2 py-1 leading-4 cursor-pointer transition-colors ${borderRightClass} ${
+                            className={`${opt.pcOnly ? 'hidden md:inline-block ' : ''}px-1.5 sm:px-2 py-1 leading-4 cursor-pointer transition-colors ${borderRightClass} ${
                               active
                                 ? 'bg-violet-100 text-violet-700'
                                 : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -1109,88 +1256,140 @@ export default function App() {
                       })}
                     </div>
 
-                    <div
-                      role="group"
-                      aria-label="이전·다음 단원 이동"
-                      className="inline-flex items-center border border-slate-900 bg-white text-xs font-bold whitespace-nowrap shrink-0"
-                    >
-                      <button
-                        type="button"
-                        disabled={!prevUnitId}
-                        onClick={() => prevUnitId && navigateGalleryUnit(prevUnitId)}
-                        title={
-                          prevUnitId
-                            ? `이전 단원: ${UNIT_METADATA[prevUnitId].shortLabel}`
-                            : '이전 단원'
-                        }
-                        aria-label="이전 단원"
-                        className="px-1.5 py-1 border-r border-slate-900 text-slate-800 hover:bg-slate-50 disabled:opacity-30 cursor-pointer disabled:cursor-default inline-flex items-center justify-center transition-colors"
+                    {!showFavoritesOnly && (
+                      <div
+                        role="group"
+                        aria-label={t.unitNavGroupAria}
+                        className="inline-flex items-center border border-slate-900 bg-white text-xs font-bold whitespace-nowrap shrink-0"
                       >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!nextUnitId}
-                        onClick={() => nextUnitId && navigateGalleryUnit(nextUnitId)}
-                        title={
-                          nextUnitId
-                            ? `다음 단원: ${UNIT_METADATA[nextUnitId].shortLabel}`
-                            : '다음 단원'
-                        }
-                        aria-label="다음 단원"
-                        className="px-1.5 py-1 text-slate-800 hover:bg-slate-50 disabled:opacity-30 cursor-pointer disabled:cursor-default inline-flex items-center justify-center transition-colors"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          disabled={!prevUnitId}
+                          onClick={() => prevUnitId && navigateGalleryUnit(prevUnitId)}
+                          title={
+                            prevUnitId
+                              ? t.prevUnitTitle(t.unitLabels[prevUnitId])
+                              : t.prevUnitAria
+                          }
+                          aria-label={t.prevUnitAria}
+                          className="px-1.5 py-1 border-r border-slate-900 text-slate-800 hover:bg-slate-50 disabled:opacity-30 cursor-pointer disabled:cursor-default inline-flex items-center justify-center transition-colors"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!nextUnitId}
+                          onClick={() => nextUnitId && navigateGalleryUnit(nextUnitId)}
+                          title={
+                            nextUnitId
+                              ? t.nextUnitTitle(t.unitLabels[nextUnitId])
+                              : t.nextUnitAria
+                          }
+                          aria-label={t.nextUnitAria}
+                          className="px-1.5 py-1 text-slate-800 hover:bg-slate-50 disabled:opacity-30 cursor-pointer disabled:cursor-default inline-flex items-center justify-center transition-colors"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Clean Collectible Grid */}
-                <div
-                  className={`mt-6 grid justify-items-center ${
-                    galleryColMode === 4
-                      ? 'grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-5'
-                      : galleryColMode === 2
-                      ? 'grid-cols-2 gap-2 sm:gap-5'
-                      : galleryColMode === 3
-                      ? 'grid-cols-3 gap-1.5 sm:gap-5'
-                      : 'grid-cols-1 gap-4 sm:gap-5'
-                  }`}
-                >
-                  {visibleCards.map((card) => {
-                    const canZoom =
-                      galleryColMode === 2 ||
-                      galleryColMode === 3 ||
-                      galleryColMode === 4;
-                    return (
-                      <div
-                        key={card.id}
-                        onClick={canZoom ? () => setZoomedCard(card) : undefined}
-                        className={`relative group ${canZoom ? 'cursor-pointer' : ''}`}
+                {/* Clean Collectible Grid or Empty Favorites State */}
+                {showFavoritesOnly && visibleCards.length === 0 ? (
+                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-6 py-10 text-center space-y-3">
+                    <div className="inline-flex w-11 h-11 border-2 border-slate-900 bg-white items-center justify-center text-rose-500">
+                      <Heart className="w-5 h-5" />
+                    </div>
+                    <p className="font-game text-lg text-slate-900">
+                      {t.favoritesEmptyTitle}
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-600">
+                      {t.favoritesEmptyDesc}
+                    </p>
+                    {baseGalleryCards.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowFavoritesOnly(false);
+                          setDeckFilter('ALL');
+                        }}
+                        className="mt-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold border-2 border-slate-900 cursor-pointer transition-colors"
                       >
-                        <ConceptPhotocard
-                          card={card}
-                          widthPx={galleryCardWidth}
-                        />
-                        {isTeacherUnlocked && card.customHandwriting && (
+                        {t.backToGallery}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    className={`mt-6 grid justify-items-center ${
+                      galleryColMode === 4
+                        ? 'grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-5'
+                        : galleryColMode === 2
+                        ? 'grid-cols-2 gap-2 sm:gap-5'
+                        : galleryColMode === 3
+                        ? 'grid-cols-3 gap-1.5 sm:gap-5'
+                        : 'grid-cols-1 gap-4 sm:gap-5'
+                    }`}
+                  >
+                    {visibleCards.map((card) => {
+                      const canZoom =
+                        galleryColMode === 2 ||
+                        galleryColMode === 3 ||
+                        galleryColMode === 4;
+                      const isFav = favoriteIdSet.has(card.id);
+                      return (
+                        <div
+                          key={card.id}
+                          onClick={canZoom ? () => openZoomCard(card) : undefined}
+                          className={`relative group ${canZoom ? 'cursor-pointer' : ''}`}
+                        >
+                          <ConceptPhotocard
+                            card={card}
+                            widthPx={galleryCardWidth}
+                          />
                           <button
                             type="button"
+                            aria-label={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
+                            aria-pressed={isFav}
+                            title={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleDeleteCustomCard(activeUnit, card.id);
+                              toggleFavoriteCard(card.id);
                             }}
-                            title="손글씨 포카 삭제"
-                            aria-label="손글씨 포카 삭제"
-                            className="absolute top-2 right-2 p-1.5 bg-rose-600 hover:bg-rose-700 text-white border border-slate-900 opacity-90 group-hover:opacity-100 transition-opacity cursor-pointer"
+                            className={`absolute bottom-1.5 right-1.5 w-6 h-6 sm:w-7 sm:h-7 border border-slate-300 bg-white/60 hover:bg-white/80 items-center justify-center cursor-pointer transition-colors z-10 ${
+                              galleryColMode === 3 ? 'hidden md:inline-flex' : 'inline-flex'
+                            } ${
+                              isFav
+                                ? 'text-rose-500'
+                                : 'text-slate-400 hover:text-rose-500'
+                            }`}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Heart
+                              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                                isFav ? 'fill-current' : ''
+                              }`}
+                            />
                           </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                          {isTeacherUnlocked && card.customHandwriting && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteCustomCard(activeUnit, card.id);
+                              }}
+                              title={t.deleteCustomCard}
+                              aria-label={t.deleteCustomCard}
+                              className="absolute top-2 right-2 p-1.5 bg-rose-600 hover:bg-rose-700 text-white border border-slate-900 opacity-90 group-hover:opacity-100 transition-opacity cursor-pointer z-10"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -1204,6 +1403,7 @@ export default function App() {
             unitCounts={{
               '1-2-6': decks['1-2-6'].length,
               '2-2-2': decks['2-2-2'].length,
+              '3-1-6': decks['3-1-6'].length,
               '3-2-2': decks['3-2-2'].length,
               '3-2-3': decks['3-2-3'].length,
               '3-2-4': decks['3-2-4'].length,
@@ -1268,7 +1468,7 @@ export default function App() {
                 <div className="flex items-center gap-1 overflow-x-auto">
                   {(
                     [
-                      { id: 'admin_manager', label: '3단 관리', Icon: LayoutGrid },
+                      { id: 'admin_manager', label: '단원 무대', Icon: LayoutGrid },
                       { id: 'full_print', label: '인쇄·학습지', Icon: Printer },
                       { id: 'blog', label: '블로그', Icon: BookOpen },
                       { id: 'youtube', label: '유튜브', Icon: Youtube },
@@ -1405,11 +1605,10 @@ export default function App() {
               <AdminStudioView
                 unitOrder={unitOrder}
                 unitDomainMap={UNIT_DOMAIN}
+                publicUnitSet={PUBLIC_UNIT_SET}
                 decks={decks}
                 activeUnit={activeUnit}
                 onSelectUnit={switchUnit}
-                onMoveUnitOrder={handleMoveUnitOrder}
-                onMoveCardOrder={handleMoveCardOrder}
               />
             )}
 
@@ -1422,6 +1621,7 @@ export default function App() {
                   unitCounts={{
                     '1-2-6': decks['1-2-6'].length,
                     '2-2-2': decks['2-2-2'].length,
+                    '3-1-6': decks['3-1-6'].length,
                     '3-2-2': decks['3-2-2'].length,
                     '3-2-3': decks['3-2-3'].length,
                     '3-2-4': decks['3-2-4'].length,
@@ -1505,36 +1705,165 @@ export default function App() {
 
       {/* Bottom Footer (Learner & Print View, hidden in Admin & Print) */}
       {!(activeView === 'haebol' && isTeacherUnlocked) && (
-        <footer className="no-print border-t border-slate-200 bg-white">
-          <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-4 text-center text-xs text-slate-500 font-body">
-            졸라수학맨 haebol.com | 수학포카, 어디까지 모아 봤니
-          </div>
-        </footer>
+        <HaebolFamilyFooter
+          currentSiteId="jm"
+          lang={uiLang}
+          tagline="수학포카, 어디까지 모아봤니?"
+          mobileContent={`J-man수학 haebol.com | ${t.footerTagline}`}
+        />
       )}
 
-      {/* Tap-to-Zoom Single Card Modal (2열 / 3열) */}
+      {/* Tap-to-Zoom Single Card Modal (2열 / 3열 / 4열 + < > / Swipe + 8-bit BGM) */}
       {zoomedCard && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${zoomedCard.title} 확대 보기`}
-          className="no-print fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4"
-          onClick={() => setZoomedCard(null)}
+          aria-label={t.zoomModalAria(zoomedCard.title)}
+          className="no-print fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-3 sm:p-4"
+          onClick={closeZoomCard}
         >
           <div
-            className="relative flex flex-col items-center gap-2"
+            className="relative flex flex-col items-center gap-2 max-w-full"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              aria-label="확대 닫기"
-              onClick={() => setZoomedCard(null)}
-              className="self-end w-8 h-8 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer"
+            {/* Top Bar: Counter + BGM Toggle + Close */}
+            <div
+              className="w-full flex items-center justify-between gap-2"
+              style={{ width: zoomedCardWidth }}
             >
-              <X className="w-4 h-4" />
-            </button>
-            <div className="shadow-2xl">
-              <ConceptPhotocard card={zoomedCard} widthPx={zoomedCardWidth} />
+              <span className="px-2 py-1 border-2 border-slate-900 bg-white text-slate-900 text-xs font-bold font-mono-num shadow-md">
+                {zoomedCardIndex >= 0
+                  ? `${zoomedCardIndex + 1} / ${visibleCards.length}`
+                  : ''}
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={
+                    favoriteIdSet.has(zoomedCard.id)
+                      ? t.favoriteRemoveAria
+                      : t.favoriteAddAria
+                  }
+                  aria-pressed={favoriteIdSet.has(zoomedCard.id)}
+                  title={
+                    favoriteIdSet.has(zoomedCard.id)
+                      ? t.favoriteRemoveAria
+                      : t.favoriteAddAria
+                  }
+                  onClick={() => toggleFavoriteCard(zoomedCard.id)}
+                  className={`w-8 h-8 border-2 border-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer transition-colors ${
+                    favoriteIdSet.has(zoomedCard.id)
+                      ? 'bg-rose-50 hover:bg-rose-100 text-rose-500'
+                      : 'bg-white hover:bg-slate-100 text-slate-400 hover:text-rose-500'
+                  }`}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      favoriteIdSet.has(zoomedCard.id) ? 'fill-current' : ''
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  aria-label={isBgmMuted ? t.bgmUnmuteAria : t.bgmMuteAria}
+                  title={isBgmMuted ? t.bgmUnmuteAria : t.bgmMuteAria}
+                  onClick={toggleBgmMute}
+                  className={`w-8 h-8 border-2 border-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer transition-colors ${
+                    isBgmMuted
+                      ? 'bg-slate-100 hover:bg-slate-200 text-slate-500'
+                      : 'bg-violet-600 hover:bg-violet-700 text-white'
+                  }`}
+                >
+                  {isBgmMuted ? (
+                    <VolumeX className="w-4 h-4" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t.zoomClose}
+                  onClick={closeZoomCard}
+                  className="w-8 h-8 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Card + Desktop Flanking Prev/Next Buttons + Touch Swipe Area */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={!prevZoomCard}
+                aria-label={t.prevCardAria}
+                onClick={() => prevZoomCard && setZoomedCard(prevZoomCard)}
+                className="hidden sm:inline-flex w-10 h-10 border-2 border-slate-900 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-900 items-center justify-center shadow-md cursor-pointer disabled:cursor-default transition-colors shrink-0"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <div
+                className="shadow-2xl touch-pan-y select-none"
+                onTouchStart={(e) => {
+                  const touch = e.touches[0];
+                  if (!touch) return;
+                  zoomTouchStartRef.current = { x: touch.clientX, y: touch.clientY };
+                }}
+                onTouchEnd={(e) => {
+                  const start = zoomTouchStartRef.current;
+                  zoomTouchStartRef.current = null;
+                  const touch = e.changedTouches[0];
+                  if (!start || !touch) return;
+                  const dx = touch.clientX - start.x;
+                  const dy = touch.clientY - start.y;
+                  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                    if (dx < 0 && nextZoomCard) {
+                      setZoomedCard(nextZoomCard);
+                    } else if (dx > 0 && prevZoomCard) {
+                      setZoomedCard(prevZoomCard);
+                    }
+                  }
+                }}
+              >
+                <ConceptPhotocard card={zoomedCard} widthPx={zoomedCardWidth} />
+              </div>
+
+              <button
+                type="button"
+                disabled={!nextZoomCard}
+                aria-label={t.nextCardAria}
+                onClick={() => nextZoomCard && setZoomedCard(nextZoomCard)}
+                className="hidden sm:inline-flex w-10 h-10 border-2 border-slate-900 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-900 items-center justify-center shadow-md cursor-pointer disabled:cursor-default transition-colors shrink-0"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Mobile Bottom Prev/Next Controls */}
+            <div
+              className="sm:hidden flex items-center justify-between gap-2"
+              style={{ width: zoomedCardWidth }}
+            >
+              <button
+                type="button"
+                disabled={!prevZoomCard}
+                aria-label={t.prevCardAria}
+                onClick={() => prevZoomCard && setZoomedCard(prevZoomCard)}
+                className="flex-1 h-9 border-2 border-slate-900 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer disabled:cursor-default transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                disabled={!nextZoomCard}
+                aria-label={t.nextCardAria}
+                onClick={() => nextZoomCard && setZoomedCard(nextZoomCard)}
+                className="flex-1 h-9 border-2 border-slate-900 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer disabled:cursor-default transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
             </div>
           </div>
         </div>
@@ -1560,12 +1889,12 @@ export default function App() {
                   id="teacher-pw-title"
                   className="font-game text-lg text-slate-900"
                 >
-                  해볼쌤 전용 입장
+                  {t.pwModalTitle}
                 </h2>
               </div>
               <button
                 type="button"
-                aria-label="닫기"
+                aria-label={t.pwClose}
                 onClick={() => setShowPasswordModal(false)}
                 className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
               >
@@ -1579,7 +1908,7 @@ export default function App() {
                   htmlFor="teacher-pw-input"
                   className="block text-xs font-bold text-slate-700"
                 >
-                  비밀번호를 입력하세요
+                  {t.pwPrompt}
                 </label>
                 <input
                   id="teacher-pw-input"
@@ -1591,7 +1920,7 @@ export default function App() {
                     setPasswordInput(e.target.value);
                     if (passwordError) setPasswordError('');
                   }}
-                  placeholder="비밀번호"
+                  placeholder={t.pwPlaceholder}
                   className="w-full px-3 py-2 border-2 border-slate-900 bg-white text-sm font-mono-num focus:outline-none focus:border-violet-600"
                 />
                 {passwordError && (
@@ -1605,13 +1934,13 @@ export default function App() {
                   onClick={() => setShowPasswordModal(false)}
                   className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer"
                 >
-                  취소
+                  {t.pwCancel}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
                 >
-                  확인
+                  {t.pwConfirm}
                 </button>
               </div>
             </form>

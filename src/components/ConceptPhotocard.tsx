@@ -493,7 +493,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
                 style={{ color: '#94A3B8' }}
                 className="absolute bottom-[2.5px] right-[6px] font-mono-num text-[5.8px] leading-none tracking-tight pointer-events-none select-none"
               >
-                졸라수학맨 | haebol.com
+                J-man수학 | haebol.com
               </span>
             )}
           </div>

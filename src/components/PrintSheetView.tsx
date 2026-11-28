@@ -74,7 +74,7 @@ export const A4OriginalCardCanvas: React.FC<A4OriginalCardCanvasProps> = ({
         style={{ top: '7mm' }}
         className="absolute left-0 right-0 text-center text-[8.5px] text-slate-400 font-body pointer-events-none"
       >
-        졸라수학맨 · {unitMeta.shortLabel} 원본 ({card.cardCode}
+        J-man수학 · {unitMeta.shortLabel} 원본 ({card.cardCode}
         {inkMode === 'ink_saver' ? ' · 잉크절약' : inkMode === 'bw_worksheet' ? ' · 흑백' : ' · 풀컬러'})
         {pageLabel ? ` · ${pageLabel}` : ''}
       </div>
@@ -128,7 +128,7 @@ export const A4SheetCanvas: React.FC<A4SheetCanvasProps> = ({
         style={{ top: '6mm' }}
         className="absolute left-0 right-0 text-center text-[9px] text-slate-400 font-body pointer-events-none"
       >
-        졸라수학맨 · {unitMeta.shortLabel} 포카 ({widthMm}×{heightMm}mm
+        J-man수학 · {unitMeta.shortLabel} 포카 ({widthMm}×{heightMm}mm
         {tightCut ? ' · 칼질 1번 딱 붙임' : ''}
         {inkMode === 'ink_saver' ? ' · 잉크절약' : inkMode === 'bw_worksheet' ? ' · 흑백' : ' · 풀컬러'})
         {pageLabel ? ` · ${pageLabel}` : ''}
@@ -228,7 +228,7 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
       <div className="w-full h-full flex flex-col justify-between px-[10mm] py-[8.5mm] box-border">
         <div className="flex items-center justify-between border-b border-slate-300 pb-1">
           <span className="font-game text-[11px] text-slate-700">
-            졸라수학맨 · {unitMeta.worksheetSubject} 연습장 &amp; 오답노트
+            J-man수학 · {unitMeta.worksheetSubject} 연습장 &amp; 오답노트
           </span>
           <span className="font-mono-num text-[9px] text-slate-400">MEMO</span>
         </div>
@@ -273,12 +273,12 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
       <div className="flex items-center justify-center gap-1 text-[8px] text-slate-400 font-body shrink-0">
         <img
           src="/assets/jollaman-logo.png"
-          alt="졸라맨 로고"
+          alt="J-man 로고"
           className={`h-[11px] w-auto object-contain shrink-0 ${
             inkMode === 'bw_worksheet' ? 'grayscale' : ''
           }`}
         />
-        <span>졸라수학맨 haebol.com | 수학 개념 포카</span>
+        <span>J-man수학 haebol.com | 수학 개념 포카</span>
       </div>
     </div>
   );
@@ -454,6 +454,7 @@ interface PrintSheetViewProps {
 const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
   { id: '1-2-6', label: '1-2 덧셈·뺄셈(3)' },
   { id: '2-2-2', label: '2-2 곱셈구구' },
+  { id: '3-1-6', label: '3-1 분수와 소수' },
   { id: '3-2-2', label: '3-2 나눗셈' },
   { id: '3-2-3', label: '3-2 원' },
   { id: '3-2-4', label: '3-2 분수' },
@@ -603,7 +604,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
       const card = originalCards[safePageIdx];
       const name = isSingleOriginal
         ? `${card.cardCode}_${card.badgeLabel}_${inkSuffix}.png`
-        : `졸라수학맨_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.png`;
+        : `J-man수학_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.png`;
       await exportElementAsPng(targetEl, name, 3);
     } finally {
       setExportState({ busy: false, label: '' });
@@ -619,7 +620,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
       const card = originalCards[safePageIdx];
       const name = isSingleOriginal
         ? `${card.cardCode}_${card.badgeLabel}_${inkSuffix}.pdf`
-        : `졸라수학맨_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.pdf`;
+        : `J-man수학_${layoutPrefix}_${safePageIdx + 1}쪽_${inkSuffix}.pdf`;
       await exportPagesAsPdf(
         async () => targetEl,
         1,
@@ -640,7 +641,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         (idx) => renderStagingPage('a4', idx),
         totalPreviewPages,
         orientation,
-        `졸라수학맨_${unitMeta.fileSlug}_${layoutPrefix}_전체_${inkSuffix}.pdf`,
+        `J-man수학_${unitMeta.fileSlug}_${layoutPrefix}_전체_${inkSuffix}.pdf`,
         (cur, tot) => setExportState({ busy: true, label: `전체 PDF 생성 중 (${cur}/${tot})` })
       );
     } finally {
@@ -663,7 +664,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
           return `${String(idx + 1).padStart(2, '0')}_${layoutPrefix}_${inkSuffix}.png`;
         },
         totalPreviewPages,
-        `졸라수학맨_${unitMeta.fileSlug}_${layoutPrefix}_PNG모음_${inkSuffix}.zip`,
+        `J-man수학_${unitMeta.fileSlug}_${layoutPrefix}_PNG모음_${inkSuffix}.zip`,
         3,
         (cur, tot) => setExportState({ busy: true, label: `ZIP 생성 중 (${cur}/${tot})` })
       );

@@ -53,7 +53,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
@@ -170,7 +170,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
     case 'measure_guide': {
       const legend = [
         { color: '#2563EB', tag: '기본', rank: '★ N', desc: '들이(L·mL) · 무게(kg·g·t) 기본 (4장)' },
-        { color: '#D97706', tag: '핵심/스페셜', rank: '★★★ SR', desc: '덧셈 받아올림 + 길이 나라 졸라맨 (3장)' },
+        { color: '#D97706', tag: '핵심/스페셜', rank: '★★★ SR', desc: '덧셈 받아올림 + 길이 나라 J-man (3장)' },
         { color: '#059669', tag: '필살', rank: '★★ R', desc: '비커 눈금 · 실생활 단위 고르기 (2장)' },
         { color: '#7C3AED', tag: '함정/도전', rank: '★★★ SR', desc: '1000 빌려오기 · 솜vs쇠 함정 (4장)' },
         { color: '#0F172A', tag: '보스/칭찬', rank: '★★★★ SSR', desc: '총정리 보스 + 완주 포카 (2장)' },
@@ -1048,7 +1048,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
 
           <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
-            스페셜! 졸라맨으로 보는 길이 단위 4총사
+            스페셜! J-man으로 보는 길이 단위 4총사
           </text>
 
           {/* Clean dashed crosshairs dividing 2x2 open layout (no 4 heavy boxes!) */}
@@ -1145,7 +1145,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
               1 m
             </text>
             <text x="72" y="13.5" textAnchor="middle" className="font-game" fontSize="9" fill={INK}>
-              졸라맨 키!
+              J-man 키!
             </text>
 
             <Stickman

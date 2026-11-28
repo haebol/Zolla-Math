@@ -73,7 +73,7 @@ const DEFAULT_BEATS = (sfx2: CartoonSfxCue): FractionVideoBeat[] => [
 ];
 
 /**
- * Curated 14 Global-Ready Fraction Cards (졸라한글맨 글로벌 보조용)
+ * Curated 14 Global-Ready Fraction Cards (J-man한글 글로벌 보조용)
  * - 한국어 문장 설명이 과도하거나 국내 교육과정 안내용인 6장(00, 05, 11, 13, 18, 19) 제외
  * - 그림/숫자/슬랩스틱 + 핵심 한글 단어 1~2개만으로 직관 이해되는 14장 선별
  */

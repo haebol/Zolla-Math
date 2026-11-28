@@ -65,7 +65,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
@@ -205,8 +205,8 @@ const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number }> = ({
     <circle cx="17" cy="10" r="3" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
     <line x1="0" y1="36" x2="-8" y2="50" stroke={INK} strokeWidth="3" strokeLinecap="round" />
     <line x1="0" y1="36" x2="8" y2="50" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-    <ellipse cx="-10" cy="52" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
-    <ellipse cx="10" cy="52" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="-10" cy="52" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="10" cy="52" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
   </g>
 );
 

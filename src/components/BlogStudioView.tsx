@@ -32,7 +32,7 @@ function getDefaultHeroConfig(kind: BlogPostKind, chapterIdx: number): HeroCusto
   if (kind === 'intro') {
     return {
       badge: bundle.heroBadge,
-      title: '외우다 지치는 수학은 끝!\n졸라수학맨 개념 포카',
+      title: '외우다 지치는 수학은 끝!\nJ-man수학 개념 포카',
       subtitle: bundle.heroSubtitle,
       cardIds: ['gugu-01', 'frac-sp1', 'gugu-14'],
     };
@@ -62,6 +62,17 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
 
   const cardCount = featuredCards.length;
 
+  const maxTitleLineLen = Math.max(
+    0,
+    ...config.title.split('\n').map((line) => line.trim().length)
+  );
+  const titleSizeClass =
+    maxTitleLineLen >= 19
+      ? 'text-[31px]'
+      : maxTitleLineLen >= 17
+      ? 'text-[34px]'
+      : 'text-[37px]';
+
   return (
     <div
       style={{
@@ -81,17 +92,17 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
       <div className="relative z-10 pb-3 border-b-[3px] border-violet-600 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <span className="font-game text-[28px] tracking-tight text-slate-900 leading-none">
-            졸라수학맨
+            J-man수학
           </span>
           <img
             src="/assets/jollaman-logo.png"
-            alt="졸라수학맨"
+            alt="J-man수학"
             className="h-9 w-auto object-contain"
           />
         </div>
 
         <span className="px-3 py-1 bg-violet-600 text-white text-[13px] font-bold border-2 border-slate-900 whitespace-nowrap leading-tight">
-          {config.badge || '졸라수학맨 개념포카'}
+          {config.badge || 'J-man수학 개념포카'}
         </span>
       </div>
 
@@ -99,7 +110,7 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
       <div className="relative z-10 pt-3.5 pb-1 space-y-1.5 shrink-0">
         <h2
           style={{ textWrap: 'balance' }}
-          className="font-game text-[37px] leading-[1.18] text-slate-900 tracking-tight whitespace-pre-line break-keep"
+          className={`font-game ${titleSizeClass} leading-[1.18] text-slate-900 tracking-tight whitespace-pre-line break-keep`}
         >
           {config.title}
         </h2>
@@ -406,6 +417,12 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const [heroConfigs, setHeroConfigs] = useState<Record<string, HeroCustomConfig>>(
     () => {
       const defaults = buildDefaultHeroConfigs();
+      const staleTitlesByKey: Record<string, string> = {
+        '2-2-2-0': '덧셈이 45° 돌면 곱셈!\n2·3단 리듬 타기',
+        '2-2-2-1': '다 외우지 마!\n×5 기준점과 달력 7단',
+        '2-2-2-2': '끝자리 86420 패턴 &\n×0 블랙홀 함정 탈출',
+        '2-2-2-3': '6·7=42 마의 구간!\n꿀잼 치트키 & 보스 클리어',
+      };
       try {
         const saved = localStorage.getItem(BLOG_HERO_CONFIGS_STORAGE_KEY);
         if (saved) {
@@ -413,6 +430,9 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             for (const [key, val] of Object.entries(parsed)) {
               if (!val || typeof val !== 'object') continue;
+              if (staleTitlesByKey[key] && val.title === staleTitlesByKey[key]) {
+                continue;
+              }
               const base = defaults[key];
               defaults[key] = {
                 badge: typeof val.badge === 'string' ? val.badge : base?.badge ?? '',
@@ -661,8 +681,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       if (el) {
         const filename =
           postKind === 'intro'
-            ? '졸라수학맨_소개글_대표이미지_1x1.png'
-            : `졸라수학맨_${getUnitSlugLabel(postKind)}_${activeHeroIdx + 1}편_대표이미지_1x1.png`;
+            ? 'J-man수학_소개글_대표이미지_1x1.png'
+            : `J-man수학_${getUnitSlugLabel(postKind)}_${activeHeroIdx + 1}편_대표이미지_1x1.png`;
         await exportElementAsPng(el, filename, 3);
       }
     } finally {
@@ -684,7 +704,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         if (el) {
           await exportElementAsPng(
             el,
-            `졸라수학맨_${unitLabel}_${i + 1}편_대표이미지_1x1.png`,
+            `J-man수학_${unitLabel}_${i + 1}편_대표이미지_1x1.png`,
             3
           );
         }

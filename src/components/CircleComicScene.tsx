@@ -55,7 +55,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
@@ -962,7 +962,7 @@ export const CircleComicScene: React.FC<CircleComicSceneProps> = ({
             중심·반지름·지름·컴퍼스 완벽 정복!
           </text>
           <text x="119" y="182" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
-            ★ 졸라수학맨 공식 원 마스터 인증 ★
+            ★ J-man수학 공식 원 마스터 인증 ★
           </text>
 
           <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11" fill={goldText}>

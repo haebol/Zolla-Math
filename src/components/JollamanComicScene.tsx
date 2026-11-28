@@ -21,6 +21,7 @@ import { Clock1ComicScene } from './Clock1ComicScene';
 import { Time3ComicScene } from './Time3ComicScene';
 import { Length3ComicScene } from './Length3ComicScene';
 import { Area5ComicScene } from './Area5ComicScene';
+import { FracDec3ComicScene } from './FracDec3ComicScene';
 
 interface JollamanComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -254,8 +255,8 @@ const WhiteFractionJollaman: React.FC<{
       {/* Legs + Red Sneakers (short splayed penguin style when penguinLegs=true) */}
       <line x1={-5} y1={bodyBottom + 1} x2={-legSpread} y2={bodyBottom + legLen} stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
       <line x1={5} y1={bodyBottom + 1} x2={legSpread} y2={bodyBottom + legLen} stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-      <ellipse cx={-shoeOffset} cy={bodyBottom + legLen + 2} rx="6" ry="3.3" fill="#EF4444" stroke={INK} strokeWidth="1.5" />
-      <ellipse cx={shoeOffset} cy={bodyBottom + legLen + 2} rx="6" ry="3.3" fill="#EF4444" stroke={INK} strokeWidth="1.5" />
+      <ellipse cx={-shoeOffset} cy={bodyBottom + legLen + 2} rx="6" ry="3.3" fill="#7C3AED" stroke={INK} strokeWidth="1.5" />
+      <ellipse cx={shoeOffset} cy={bodyBottom + legLen + 2} rx="6" ry="3.3" fill="#7C3AED" stroke={INK} strokeWidth="1.5" />
     </g>
   );
 };
@@ -337,6 +338,9 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('area5_')) {
     return <Area5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('fracdec3_')) {
+    return <FracDec3ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
 
   switch (sceneType) {
@@ -542,8 +546,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 21 L -16 29" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="38" x2="-9" y2="56" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="38" x2="9" y2="56" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           {/* Dialogue */}
@@ -633,8 +637,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <circle cx="19" cy="11" r="3.4" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
             <line x1="0" y1="38" x2="-10" y2="54" stroke={skelStroke} strokeWidth="3.6" strokeLinecap="round" />
             <line x1="0" y1="38" x2="10" y2="54" stroke={skelStroke} strokeWidth="3.6" strokeLinecap="round" />
-            <ellipse cx="-12" cy="56" rx="6" ry="3.5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="12" cy="56" rx="6" ry="3.5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-12" cy="56" rx="6" ry="3.5" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="12" cy="56" rx="6" ry="3.5" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           {/* Big crossed-out 4 -> "4묶음이 아님! 2묶음!" */}
@@ -946,8 +950,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             {/* Legs + Red Sneakers planted on floor y=190 */}
             <line x1="-6" y1="-2" x2="-8" y2="26" stroke={oneArmStroke} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="6" y1="-2" x2="8" y2="26" stroke={oneArmStroke} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-10" cy="27" rx="6" ry="3.3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="10" cy="27" rx="6" ry="3.3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-10" cy="27" rx="6" ry="3.3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="10" cy="27" rx="6" ry="3.3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           <rect x="108" y="12" width="124" height="40" rx="2" fill={isInkSaving ? '#E2E8F0' : '#FACC15'} />
@@ -1024,8 +1028,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <ellipse cx="-16" cy="-54" rx="2.2" ry="3.8" fill="#38BDF8" />
             <line x1="-8" y1="14" x2="-10" y2="42" stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
             <line x1="8" y1="14" x2="10" y2="42" stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
-            <ellipse cx="-12" cy="44" rx="6.5" ry="3.5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="12" cy="44" rx="6.5" ry="3.5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-12" cy="44" rx="6.5" ry="3.5" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="12" cy="44" rx="6.5" ry="3.5" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           {/* Proper fraction stickman inside door */}
@@ -1083,8 +1087,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M -3.5 -31 Q 0.5 -29.5 4.5 -33.5" fill="none" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
             <line x1="-5" y1="12" x2="-7" y2="26" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
             <line x1="5" y1="12" x2="7" y2="26" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
-            <ellipse cx="-9" cy="28" rx="4.8" ry="2.7" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
-            <ellipse cx="9" cy="28" rx="4.8" ry="2.7" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="-9" cy="28" rx="4.8" ry="2.7" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="28" rx="4.8" ry="2.7" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
             {/* Red dashed chop lines dividing the ㅣ bar into exact equal thirds */}
             {Array.from({ length: d - 1 }, (_, i) => (
               <line
@@ -1469,8 +1473,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 21 L -15 26" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="38" x2="-9" y2="54" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="38" x2="9" y2="54" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-11" cy="56" rx="5.5" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="11" cy="56" rx="5.5" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-11" cy="56" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="11" cy="56" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
           <text x="59" y="161" textAnchor="middle" className="font-game" fontSize="10.2" fill="#1D4ED8">
             가분수로 바꾸는 중
@@ -1495,13 +1499,13 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <line x1="10" y1="-26" x2="10" y2="-14" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
             <line x1="16" y1="-23" x2="16" y2="-12" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
 
-            {/* Back kneeling leg (shortened) + red shoe */}
+            {/* Back kneeling leg (shortened) + purple shoe */}
             <path d="M 8 8 L 4 17 L 13 17" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx="15" cy="17" rx="3.8" ry="2.2" fill="#EF4444" stroke={INK} strokeWidth="1.1" />
+            <ellipse cx="15" cy="17" rx="3.8" ry="2.2" fill="#7C3AED" stroke={INK} strokeWidth="1.1" />
 
-            {/* Front kneeling leg (shortened) + red shoe */}
+            {/* Front kneeling leg (shortened) + purple shoe */}
             <path d="M 11 7 L 7 16 L 17 16" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-            <ellipse cx="19" cy="16" rx="4" ry="2.3" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="19" cy="16" rx="4" ry="2.3" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
 
             {/* Slumped torso */}
             <path d="M 11 7 Q 1 -1 -10 4" fill="none" stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
@@ -1598,8 +1602,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
                   <line x1="0" y1="2" x2="7" y2="-2" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
                   <line x1="0" y1="8" x2="-4" y2="13.5" stroke={INK} strokeWidth="2" strokeLinecap="round" />
                   <line x1="0" y1="8" x2="4" y2="13.5" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-                  <ellipse cx="-4.5" cy="14.5" rx="2.6" ry="1.5" fill="#EF4444" stroke={INK} strokeWidth="0.9" />
-                  <ellipse cx="4.5" cy="14.5" rx="2.6" ry="1.5" fill="#EF4444" stroke={INK} strokeWidth="0.9" />
+                  <ellipse cx="-4.5" cy="14.5" rx="2.6" ry="1.5" fill="#7C3AED" stroke={INK} strokeWidth="0.9" />
+                  <ellipse cx="4.5" cy="14.5" rx="2.6" ry="1.5" fill="#7C3AED" stroke={INK} strokeWidth="0.9" />
                 </g>
 
                 {/* Blank fraction box to fill in! */}
@@ -1609,7 +1613,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
           })}
 
           <text x="120" y="220" textAnchor="middle" className="font-game" fontSize="12" fill="#1E40AF">
-            졸라맨이 서 있는 곳을 분수로 써 보자!
+            J-man이 서 있는 곳을 분수로 써 보자!
           </text>
         </svg>
       );
@@ -1677,8 +1681,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <line x1="0" y1="-6" x2="0" y2="10" stroke={INK} strokeWidth="3" />
             <line x1="0" y1="10" x2="-34" y2="22" stroke={INK} strokeWidth="3" strokeLinecap="round" />
             <line x1="0" y1="10" x2="34" y2="22" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-            <ellipse cx="-36" cy="23" rx="4.5" ry="2.6" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
-            <ellipse cx="36" cy="23" rx="4.5" ry="2.6" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="-36" cy="23" rx="4.5" ry="2.6" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="36" cy="23" rx="4.5" ry="2.6" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
           {/* Small tiptoe hop 1 -> 1과 1/3 (x=120 to 152) */}
@@ -1761,12 +1765,12 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <line x1="0" y1="5" x2="10" y2="-1" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
             <line x1="0" y1="15" x2="-6" y2="25" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
             <line x1="0" y1="15" x2="6" y2="25" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-            <ellipse cx="-7" cy="26" rx="4" ry="2.2" fill="#EF4444" stroke={INK} strokeWidth="1.1" />
-            <ellipse cx="7" cy="26" rx="4" ry="2.2" fill="#EF4444" stroke={INK} strokeWidth="1.1" />
+            <ellipse cx="-7" cy="26" rx="4" ry="2.2" fill="#7C3AED" stroke={INK} strokeWidth="1.1" />
+            <ellipse cx="7" cy="26" rx="4" ry="2.2" fill="#7C3AED" stroke={INK} strokeWidth="1.1" />
           </g>
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
-            졸라맨이 서 있는 곳을 분수로 써 보자!
+            J-man이 서 있는 곳을 분수로 써 보자!
           </text>
         </svg>
       );
@@ -1816,8 +1820,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 20 L -14 14" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="36" x2="-8" y2="52" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="36" x2="8" y2="52" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-10" cy="54" rx="5.2" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="10" cy="54" rx="5.2" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-10" cy="54" rx="5.2" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="10" cy="54" rx="5.2" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
           <text x="64" y="188" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
             “사기야!!”
@@ -1852,8 +1856,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 20 L -14 28" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="36" x2="-8" y2="52" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="36" x2="8" y2="52" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-10" cy="54" rx="5.2" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="10" cy="54" rx="5.2" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-10" cy="54" rx="5.2" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="10" cy="54" rx="5.2" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           <text x="120" y="218" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
@@ -1906,8 +1910,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 21 L -15 12" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="38" x2="-9" y2="55" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="38" x2="9" y2="55" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
           </g>
 
           {/* Key Question Panel: 3/5은 1/5이 몇 개? */}
@@ -1987,8 +1991,8 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={isInkSaving ? INK : '#FFFFFF'} strokeWidth="1.2" />
-            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#EF4444" stroke={isInkSaving ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={isInkSaving ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={isInkSaving ? INK : '#FFFFFF'} strokeWidth="1.2" />
           </g>
 
           <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="11.5" fill={bossTextColor}>
@@ -2099,7 +2103,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             3-2 분수 개념 포카 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            ★ 졸라수학맨 공식 마스터 인증 ★
+            ★ J-man수학 공식 마스터 인증 ★
           </text>
 
           {/* Bottom Champion Title */}
@@ -2110,7 +2114,7 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
       );
     }
 
-    /* 00 GUIDE: 졸라분수맨 포카 도감 설명서 (만화책 표지 스타일 + 역할/희귀도 피라미드) */
+    /* 00 GUIDE: J-man 포카 도감 설명서 (만화책 표지 스타일 + 역할/희귀도 피라미드) */
     case 'guide_deck_manual': {
       const legend = [
         { color: '#2563EB', tag: '기본', rank: '★ N', desc: '단원 필수 기본기 (9장)' },
@@ -2135,15 +2139,15 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
             <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
             <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
-            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
-            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#EF4444" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
           <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            졸라분수맨 포카 도감!
+            J-man 포카 도감!
           </text>
           <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
-            오늘도 숫자한테 당하는 분수맨 모으기!
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
           {/* 1. Order bar */}

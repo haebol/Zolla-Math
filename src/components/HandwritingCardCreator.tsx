@@ -34,6 +34,7 @@ interface HandwritingCardCreatorProps {
 const UNIT_ORDER: UnitId[] = [
   '1-2-6',
   '2-2-2',
+  '3-1-6',
   '3-2-2',
   '3-2-3',
   '3-2-4',

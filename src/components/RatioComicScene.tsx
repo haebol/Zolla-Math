@@ -66,7 +66,7 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [16, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#EF4444';
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
@@ -217,8 +217,8 @@ const SkeletonJollaman: React.FC<{ x: number; y: number; scale?: number; strokeC
     <circle cx="18" cy="10" r="3.2" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
     <line x1="0" y1="37" x2="-9" y2="52" stroke={strokeColor} strokeWidth="3.2" strokeLinecap="round" />
     <line x1="0" y1="37" x2="9" y2="52" stroke={strokeColor} strokeWidth="3.2" strokeLinecap="round" />
-    <ellipse cx="-11" cy="54" rx="5.5" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
-    <ellipse cx="11" cy="54" rx="5.5" ry="3" fill="#EF4444" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="-11" cy="54" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
+    <ellipse cx="11" cy="54" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.3" />
   </g>
 );
 
@@ -288,10 +288,10 @@ export const RatioComicScene: React.FC<RatioComicSceneProps> = ({
           />
 
           <text x="136" y="24" textAnchor="middle" className="font-game" fontSize="13.2" fill={INK}>
-            졸라비례식맨 포카 도감!
+            J-man 포카 도감!
           </text>
           <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.6" fill="#D97706">
-            외항=내항 줄타기 하는 비례맨 모으기!
+            외항=내항 줄타기 하는 J-man 모으기!
           </text>
 
           <rect x="12" y="54" width="218" height="29" rx="2" fill={shadowInk} />
@@ -1417,7 +1417,7 @@ export const RatioComicScene: React.FC<RatioComicSceneProps> = ({
             비의 성질 · 외항=내항 · 비례배분 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            ★ 졸라수학맨 공식 마스터 인증 ★
+            ★ J-man수학 공식 마스터 인증 ★
           </text>
 
           <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
