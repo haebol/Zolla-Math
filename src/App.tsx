@@ -249,7 +249,6 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
 ];
 
 const CUSTOM_CARDS_STORAGE_KEY = 'jollaman-custom-handwriting-cards-v1';
-const TEACHER_SESSION_KEY = 'haebol-teacher-unlocked';
 const ADMIN_LAST_UNIT_STORAGE_KEY = 'haebol-admin-last-unit-v1';
 const ADMIN_LAST_SUBTAB_STORAGE_KEY = 'haebol-admin-last-subtab-v1';
 
@@ -451,14 +450,9 @@ export default function App() {
       : { w: window.innerWidth, h: window.innerHeight }
   );
 
-  // 세션 스토리지(브라우저 탭/창이 켜져 있는 동안만 유지, 브라우저 종료 시 자동 잠김)
-  const [isTeacherUnlocked, setIsTeacherUnlocked] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(TEACHER_SESSION_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  // 발급받은 Bearer 토큰은 브라우저 저장소가 아닌 React 메모리(useState)에만 보관
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const isTeacherUnlocked = adminToken !== null;
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>(() => {
     try {
       const saved = sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY);
@@ -482,6 +476,15 @@ export default function App() {
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [passwordError, setPasswordError] = useState<string>('');
   const [isVerifyingPassword, setIsVerifyingPassword] = useState<boolean>(false);
+  const [adminAuthStatus, setAdminAuthStatus] = useState<{
+    loading: boolean;
+    configured: boolean;
+    cfManagedNotice: boolean;
+  }>({
+    loading: false,
+    configured: false,
+    cfManagedNotice: false,
+  });
   const lastTitleTapRef = useRef<number>(0);
   const titleClickTimerRef = useRef<number | null>(null);
   const lastBrandTapRef = useRef<number>(0);
@@ -504,10 +507,10 @@ export default function App() {
   const [printPageScope, setPrintPageScope] = useState<PrintPageScope>('current');
 
   useEffect(() => {
-    if (showPasswordModal) {
+    if (showPasswordModal && !adminAuthStatus.loading && adminAuthStatus.configured) {
       setTimeout(() => passwordInputRef.current?.focus(), 20);
     }
-  }, [showPasswordModal]);
+  }, [showPasswordModal, adminAuthStatus.loading, adminAuthStatus.configured]);
 
   useEffect(() => {
     return () => {
@@ -638,32 +641,52 @@ export default function App() {
     return Math.round(Math.max(240, Math.min(340, w - 40, maxWByHeight)));
   }, [viewportSize]);
 
-  const openTeacherAccess = () => {
-    let unlocked = isTeacherUnlocked;
-    if (!unlocked) {
-      try {
-        unlocked = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1';
-      } catch {
-        unlocked = false;
-      }
+  const fetchAdminAuthStatus = async (token?: string | null) => {
+    setAdminAuthStatus((prev) => ({ ...prev, loading: true }));
+    try {
+      const res = await fetch('/api/admin/auth/status', {
+        method: 'GET',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        configured?: boolean;
+        cfManagedNotice?: boolean;
+        authenticated?: boolean;
+      };
+      const configured = Boolean(data.configured);
+      const cfManagedNotice = Boolean(data.cfManagedNotice) || !configured;
+      const authenticated = Boolean(data.authenticated);
+      setAdminAuthStatus({ loading: false, configured, cfManagedNotice });
+      return { configured, cfManagedNotice, authenticated };
+    } catch {
+      setAdminAuthStatus({
+        loading: false,
+        configured: false,
+        cfManagedNotice: false,
+      });
+      setPasswordError('관리자 인증 서버에 연결할 수 없습니다.');
+      return { configured: false, cfManagedNotice: false, authenticated: false };
     }
-    if (unlocked) {
-      if (!isTeacherUnlocked) setIsTeacherUnlocked(true);
-      setActiveView('haebol');
-      return;
-    }
-    setShowPasswordModal((prev) => {
-      if (!prev) {
-        setPasswordInput('');
-        setPasswordError('');
+  };
+
+  const openTeacherAccess = async () => {
+    if (adminToken) {
+      const status = await fetchAdminAuthStatus(adminToken);
+      if (status.authenticated) {
+        setActiveView('haebol');
+        return;
       }
-      return true;
-    });
+      setAdminToken(null);
+    }
+    setPasswordInput('');
+    setPasswordError('');
+    setShowPasswordModal(true);
+    await fetchAdminAuthStatus(null);
   };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isVerifyingPassword) return;
+    if (isVerifyingPassword || !adminAuthStatus.configured) return;
     const passcode = passwordInput.trim();
     if (!passcode) {
       setPasswordError(t.pwError);
@@ -674,23 +697,19 @@ export default function App() {
     setIsVerifyingPassword(true);
     setPasswordError('');
     try {
-      const res = await fetch('/api/verify-admin', {
+      const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode }),
       });
       const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
+        token?: string;
         error?: string;
+        code?: string;
       };
 
-      if (res.ok && data.ok) {
-        setIsTeacherUnlocked(true);
-        try {
-          sessionStorage.setItem(TEACHER_SESSION_KEY, '1');
-        } catch {
-          // Ignore storage error
-        }
+      if (res.ok && typeof data.token === 'string' && data.token.length > 0) {
+        setAdminToken(data.token);
         setShowPasswordModal(false);
         setPasswordInput('');
         setPasswordError('');
@@ -698,11 +717,14 @@ export default function App() {
         return;
       }
 
-      if (res.status === 503 || data.error === 'ADMIN_PASSCODE_NOT_CONFIGURED') {
-        setPasswordError('서버 환경 변수(ADMIN_PASSCODE)가 설정되지 않았습니다.');
-      } else {
-        setPasswordError(t.pwError);
+      if (data.code === 'CF_ENV_MISSING') {
+        setAdminAuthStatus({
+          loading: false,
+          configured: false,
+          cfManagedNotice: true,
+        });
       }
+      setPasswordError(data.error || t.pwError);
       passwordInputRef.current?.select();
     } catch {
       setPasswordError('관리자 인증 서버에 연결할 수 없습니다.');
@@ -712,12 +734,8 @@ export default function App() {
   };
 
   const handleLockTeacherMode = () => {
-    setIsTeacherUnlocked(false);
-    try {
-      sessionStorage.removeItem(TEACHER_SESSION_KEY);
-    } catch {
-      // Ignore
-    }
+    fetch('/api/admin/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setAdminToken(null);
     setActiveView('gallery');
   };
 
@@ -2419,51 +2437,82 @@ export default function App() {
               </button>
             </div>
 
-            <form onSubmit={handlePasswordSubmit} className="space-y-3">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="teacher-pw-input"
-                  className="block text-xs font-bold text-slate-700"
-                >
-                  {t.pwPrompt}
-                </label>
-                <input
-                  id="teacher-pw-input"
-                  ref={passwordInputRef}
-                  type="password"
-                  autoComplete="off"
-                  disabled={isVerifyingPassword}
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    if (passwordError) setPasswordError('');
-                  }}
-                  placeholder={t.pwPlaceholder}
-                  className="w-full px-3 py-2 border-2 border-slate-900 bg-white text-sm font-mono-num focus:outline-none focus:border-violet-600 disabled:bg-slate-100"
-                />
+            {adminAuthStatus.loading ? (
+              <div className="py-4 text-center text-xs font-bold text-slate-600">
+                관리자 인증 상태를 확인하는 중...
+              </div>
+            ) : adminAuthStatus.cfManagedNotice ? (
+              <div className="space-y-3">
+                <div className="border-2 border-amber-500 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950 font-medium">
+                  Cloudflare 설정 → 변수 및 비밀에 <strong className="font-mono-num">ADMIN_PASSCODE</strong>를 추가해 주세요.
+                </div>
                 {passwordError && (
                   <p className="text-xs font-bold text-rose-600">{passwordError}</p>
                 )}
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordModal(false)}
+                    className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer"
+                  >
+                    {t.pwCancel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fetchAdminAuthStatus(null)}
+                    className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                  >
+                    다시 확인
+                  </button>
+                </div>
               </div>
+            ) : (
+              <form onSubmit={handlePasswordSubmit} className="space-y-3">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="teacher-pw-input"
+                    className="block text-xs font-bold text-slate-700"
+                  >
+                    {t.pwPrompt}
+                  </label>
+                  <input
+                    id="teacher-pw-input"
+                    ref={passwordInputRef}
+                    type="password"
+                    autoComplete="off"
+                    disabled={isVerifyingPassword || !adminAuthStatus.configured}
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (passwordError) setPasswordError('');
+                    }}
+                    placeholder={t.pwPlaceholder}
+                    className="w-full px-3 py-2 border-2 border-slate-900 bg-white text-sm font-mono-num focus:outline-none focus:border-violet-600 disabled:bg-slate-100"
+                  />
+                  {passwordError && (
+                    <p className="text-xs font-bold text-rose-600">{passwordError}</p>
+                  )}
+                </div>
 
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={isVerifyingPassword}
-                  onClick={() => setShowPasswordModal(false)}
-                  className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
-                >
-                  {t.pwCancel}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isVerifyingPassword}
-                  className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
-                >
-                  {isVerifyingPassword ? '확인 중...' : t.pwConfirm}
-                </button>
-              </div>
-            </form>
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={isVerifyingPassword}
+                    onClick={() => setShowPasswordModal(false)}
+                    className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
+                  >
+                    {t.pwCancel}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isVerifyingPassword || !adminAuthStatus.configured}
+                    className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {isVerifyingPassword ? '확인 중...' : t.pwConfirm}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
