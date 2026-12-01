@@ -204,6 +204,7 @@ interface ConceptPhotocardProps {
   heightMm?: number;
   showCornerGuide?: boolean;
   inkMode?: PrintInkMode;
+  tipMode?: 'easy' | 'detail';
 }
 
 const VIRTUAL_W = 275;
@@ -217,15 +218,26 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
   heightMm,
   showCornerGuide = false,
   inkMode = 'full',
+  tipMode = 'easy',
 }) => {
   const palette = THEME_PALETTES[card.themeColor] ?? THEME_PALETTES.blue;
   const isBoss = card.themeColor === 'boss';
   const isFractionUnit = card.cardCode.startsWith('3-2-4');
-  const isLargePrint = widthMm !== undefined && widthMm >= 100;
   const isInkSaver = inkMode === 'ink_saver';
   const isBw = inkMode === 'bw_worksheet';
   const isLightPrint = inkMode !== 'full';
-  const displayTipText = card.easyTipText ? card.easyTipText : card.tipText;
+  const useEasyTip = tipMode === 'easy' && Boolean(card.easyTipText);
+  const displayTipText = useEasyTip && card.easyTipText ? card.easyTipText : card.tipText;
+  const plainTipLen = displayTipText.replace(/\[\[|\]\]|\{\{|\}\}/g, '').length;
+  const plainTitleLen = card.title.replace(/\[\[|\]\]/g, '').length;
+  const titleSizeClass =
+    plainTitleLen >= 27
+      ? 'text-[10.8px] leading-[1.15]'
+      : plainTitleLen >= 16
+      ? 'text-[12.2px] leading-[1.15]'
+      : plainTitleLen >= 12
+      ? 'text-[14.2px] leading-[1.12]'
+      : 'text-[17px] leading-[1.08]';
 
   let containerStyle: React.CSSProperties;
   let scaleX: number;
@@ -322,7 +334,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
     : '#141B29';
   const resolvedTipBoxBg = isLightPrint ? '#FFFFFF' : palette.tipBoxBg;
 
-  const resolvedTipTagLabel = card.easyTipText ? '쉬운말' : palette.tipTagLabel;
+  const resolvedTipTagLabel = useEasyTip ? '쉬운말' : palette.tipTagLabel;
 
   return (
     <div
@@ -385,9 +397,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
             borderColor: resolvedPanelBorder,
             boxShadow: isLightPrint || isFractionUnit ? 'none' : `3px 3px 0px ${palette.shadowColor}`,
           }}
-          className={`h-[38px] w-full rounded-[2px] ${
+          className={`h-[42px] w-full rounded-[2px] ${
             isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[2.5px]'
-          } px-[8px] flex items-center gap-[8px] shrink-0`}
+          } px-[6px] flex items-center gap-[6px] shrink-0 overflow-hidden`}
         >
           <span
             style={{
@@ -395,7 +407,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               color: resolvedBadgeText,
               borderColor: resolvedBadgeBorder,
             }}
-            className={`font-game text-[11.5px] px-[7px] py-[2.5px] rounded-[2px] ${
+            className={`font-game text-[11px] px-[6px] py-[2.5px] rounded-[2px] ${
               isLightPrint ? 'border-[1.4px]' : 'border-[2px]'
             } leading-none shrink-0 -skew-x-10`}
           >
@@ -410,13 +422,13 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
                 ? '1.5px 1.5px 0px #000000'
                 : '1.5px 1.5px 0px rgba(20,27,41,0.55)',
             }}
-            className={`font-game ${
-              card.title.replace(/\[\[|\]\]/g, '').length >= 13
-                ? 'text-[15.2px]'
-                : 'text-[17.5px]'
-            } leading-none tracking-tight truncate pt-[1px]`}
+            className={`font-game flex-1 min-w-0 ${titleSizeClass} tracking-tight break-keep line-clamp-2`}
           >
-            <RichFractionText text={card.title} onDarkHeader={!isLightPrint} />
+            <RichFractionText
+              text={card.title}
+              small={plainTitleLen >= 16}
+              onDarkHeader={!isLightPrint}
+            />
           </h2>
         </div>
 
@@ -462,9 +474,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
             }}
             className={`relative h-[86px] w-full rounded-[2px] ${
               isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[2.5px]'
-            } px-[9px] ${
-              isFractionUnit ? 'pt-[5px] pb-[9px]' : 'py-[6px]'
-            } shrink-0 flex items-center overflow-hidden`}
+            } px-[9px] pt-[5px] pb-[12px] shrink-0 flex items-center overflow-hidden`}
           >
             <div className="w-full flex items-start gap-[7px]">
               <span
@@ -480,22 +490,22 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               <p
                 style={{ color: palette.tipBoxText }}
                 className={`flex-1 min-w-0 font-body font-bold ${
-                  isLargePrint
-                    ? 'text-[9.2px] leading-[1.35]'
-                    : 'text-[10.8px] leading-[1.36]'
+                  plainTipLen >= 60
+                    ? 'text-[8.9px] leading-[1.24]'
+                    : plainTipLen >= 42
+                    ? 'text-[9.7px] leading-[1.28]'
+                    : 'text-[10.8px] leading-[1.35]'
                 } break-keep whitespace-pre-line`}
               >
                 <RichFractionText text={displayTipText} small />
               </p>
             </div>
-            {card.cardCode.startsWith('3-2-4') && (
               <span
                 style={{ color: '#94A3B8' }}
-                className="absolute bottom-[2.5px] right-[6px] font-mono-num text-[5.8px] leading-none tracking-tight pointer-events-none select-none"
+                className="absolute bottom-[2.5px] right-[6px] font-mono-num text-[7px] font-normal leading-none tracking-tight pointer-events-none select-none"
               >
                 J-man수학 | haebol.com
               </span>
-            )}
           </div>
         )}
       </div>

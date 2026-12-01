@@ -58,7 +58,7 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '선수학습 · 10배 vs 1/10배',
-    title: '[선수학습] 10배 하면 오른쪽, 1/10배 하면 왼쪽!',
+    title: '[선수학습] 10배 하면 오른쪽, [[1/10]]배 하면 왼쪽!',
     themeColor: 'gold',
     sceneType: 'decadd_prereq_10x_shift',
     denominator: 10,
@@ -67,7 +67,7 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     tipText:
       '0.01을 {{10배}} 하면 오른쪽으로 한 자리 커져 0.1, 다시 10배 하면 1! 반대로 {{[[1/10]]배}} 하면 왼쪽으로 한 자리 작아져 1 → 0.1 → 0.01!',
     easyTipText:
-      '10배 하면 숫자가 커지고(소수점 오른쪽), 1/10배 하면 작아져(소수점 왼쪽)!',
+      '10배 하면 숫자가 커지고(소수점 오른쪽), [[1/10]]배 하면 작아져(소수점 왼쪽)!',
   },
   {
     id: 'decadd-04',

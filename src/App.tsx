@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
   Printer,
@@ -16,8 +16,9 @@ import {
   Volume2,
   VolumeX,
   Heart,
-  FileText,
   ExternalLink,
+  Gamepad2,
+  FileText,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -32,21 +33,43 @@ import { BINDER_PRESETS, INITIAL_FRACTION_CARDS } from './data/fractionCards';
 import { INITIAL_ADDSUB1_CARDS } from './data/addSub1Cards';
 import { INITIAL_CLOCK1_CARDS } from './data/clock1Cards';
 import { INITIAL_ADDSUB_CARDS } from './data/addSubCards';
+import { INITIAL_DIV3_1_CARDS } from './data/div3_1Cards';
+import { INITIAL_MUL3_1_CARDS } from './data/mul3_1Cards';
 import { INITIAL_LENGTH3_CARDS } from './data/length3Cards';
 import { INITIAL_TIME3_CARDS } from './data/time3Cards';
 import { INITIAL_MUL3_CARDS } from './data/mul3Cards';
 import { INITIAL_DIVISION_CARDS } from './data/divisionCards';
 import { INITIAL_CIRCLE_CARDS } from './data/circleCards';
 import { INITIAL_MEASURE_CARDS } from './data/measureCards';
+import { INITIAL_BIGNUM4_CARDS } from './data/bigNum4Cards';
+import { INITIAL_ANGLE4_CARDS } from './data/angle4Cards';
+import { INITIAL_MULDIV4_CARDS } from './data/mulDiv4Cards';
 import { INITIAL_FRACADD_CARDS } from './data/fracAddCards';
+import { INITIAL_TRI4_CARDS } from './data/tri4Cards';
 import { INITIAL_DECADD_CARDS } from './data/decAddCards';
+import { INITIAL_QUAD4_CARDS } from './data/quad4Cards';
+import { INITIAL_MIXED5_CARDS } from './data/mixed5Cards';
+import { INITIAL_DIVMUL5_CARDS } from './data/divMul5Cards';
+import { INITIAL_REDFRAC5_CARDS } from './data/redFrac5Cards';
+import { INITIAL_FRACADD5_CARDS } from './data/fracAdd5Cards';
 import { INITIAL_AREA5_CARDS } from './data/area5Cards';
 import { INITIAL_FRACMUL_CARDS } from './data/fracMulCards';
+import { INITIAL_SYM5_CARDS } from './data/sym5Cards';
 import { INITIAL_DECMUL_CARDS } from './data/decMulCards';
+import { INITIAL_CUBOID5_CARDS } from './data/cuboid5Cards';
+import { INITIAL_AVG5_CARDS } from './data/avg5Cards';
 import { INITIAL_RANGE_CARDS } from './data/rangeCards';
+import { INITIAL_FRACDIV6_1_CARDS } from './data/fracDiv6_1Cards';
+import { INITIAL_PRISM6_CARDS } from './data/prism6Cards';
 import { INITIAL_FRACDIV_CARDS } from './data/fracDivCards';
 import { INITIAL_DECDIV_CARDS } from './data/decDivCards';
+import { INITIAL_DECDIV6_1_CARDS } from './data/decDiv6_1Cards';
+import { INITIAL_RATIORATE6_CARDS } from './data/ratioRate6Cards';
+import { INITIAL_VOL6_CARDS } from './data/vol6Cards';
+import { INITIAL_SPACE6_CARDS } from './data/space6Cards';
 import { INITIAL_RATIO_CARDS } from './data/ratioCards';
+import { INITIAL_CIRCLEAREA6_CARDS } from './data/circleArea6Cards';
+import { INITIAL_SOLID6_CARDS } from './data/solid6Cards';
 import { INITIAL_GUGUDAN_CARDS, UNIT_METADATA } from './data/gugudanCards';
 import { INITIAL_FOURDIGIT_CARDS } from './data/fourDigitCards';
 import { INITIAL_CLOCK_CARDS } from './data/clockCards';
@@ -54,16 +77,24 @@ import { INITIAL_FRACDEC3_CARDS } from './data/fracDec3Cards';
 import { ConceptPhotocard } from './components/ConceptPhotocard';
 import {
   A4Concept6SheetCanvas,
-  ConceptOnePageModal,
+  selectConcept6Cards,
 } from './components/ConceptOnePageSheet';
 import { HandwritingCardCreator } from './components/HandwritingCardCreator';
 import { BlogStudioView } from './components/BlogStudioView';
 import { YouTubeStudioView } from './components/YouTubeStudioView';
 import { AdminStudioView } from './components/AdminStudioView';
+import { FractionPlayStudio } from './components/FractionPlayStudio';
+import { VacationPacket32View } from './components/VacationPacket32View';
+import { UnitSummarySheetView } from './components/UnitSummarySheetView';
 import { LanguageSelector } from './components/LanguageSelector';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
 import { buildHaebolMathUrl } from './utils/haebolLinks';
+
+const FractionWorksheetView = lazy(() => import('./components/FractionWorksheetView'));
+const GugudanWorksheetView = lazy(() => import('./components/GugudanWorksheetView'));
+const DivisionWorksheetView = lazy(() => import('./components/DivisionWorksheetView'));
+const CircleWorksheetView = lazy(() => import('./components/CircleWorksheetView'));
 import {
   detectInitialLang,
   persistLang,
@@ -87,7 +118,22 @@ import {
 } from './components/PrintSheetView';
 
 type ActiveView = 'gallery' | 'print' | 'haebol';
-type TeacherSubTab = 'admin_manager' | 'full_print' | 'blog' | 'youtube' | 'handwriting';
+type TeacherSubTab =
+  | 'admin_manager'
+  | 'full_print'
+  | 'lab_worksheet'
+  | 'blog'
+  | 'youtube'
+  | 'handwriting';
+type AdminLabTool =
+  | 'hub'
+  | 'fraction_lab'
+  | 'fraction_worksheet'
+  | 'gugudan_worksheet'
+  | 'division_worksheet'
+  | 'circle_worksheet'
+  | 'vacation_packet_32'
+  | 'summary_sheet';
 type DeckFilter = 'ALL' | 'BASIC' | 'SKILL' | 'SPECIAL_BOSS';
 type GradeFilter = 'ALL' | '1' | '2' | '3' | '4' | '5' | '6';
 type DomainPhase = 'init' | 'measure' | 'shape' | 'all' | 'calc' | 'other';
@@ -102,6 +148,8 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '2-2-1': 'calc',
   '2-2-2': 'calc',
   '2-2-4': 'measure',
+  '3-1-3': 'calc',
+  '3-1-4': 'calc',
   '3-1-5L': 'measure',
   '3-1-5': 'measure',
   '3-1-6': 'calc',
@@ -110,15 +158,35 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '3-2-3': 'shape',
   '3-2-4': 'calc',
   '3-2-5': 'measure',
+  '4-1-1': 'calc',
+  '4-1-2': 'shape',
+  '4-1-3': 'calc',
   '4-2-1': 'calc',
+  '4-2-2': 'shape',
   '4-2-3': 'calc',
+  '4-2-4': 'shape',
+  '5-1-1': 'calc',
+  '5-1-2': 'calc',
+  '5-1-4': 'calc',
+  '5-1-5': 'calc',
   '5-1-6': 'measure',
   '5-2-1': 'calc',
   '5-2-2': 'calc',
+  '5-2-3': 'shape',
   '5-2-4': 'calc',
+  '5-2-5': 'shape',
+  '5-2-6': 'other',
+  '6-1-1': 'calc',
+  '6-1-2': 'shape',
+  '6-1-3': 'calc',
+  '6-1-4': 'other',
+  '6-1-6': 'measure',
   '6-2-1': 'calc',
   '6-2-2': 'calc',
+  '6-2-3': 'shape',
   '6-2-4': 'other',
+  '6-2-5': 'measure',
+  '6-2-6': 'shape',
 };
 
 const DOMAIN_PHASE_CONFIG: Record<
@@ -140,6 +208,8 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '2-2-1',
   '2-2-2',
   '2-2-4',
+  '3-1-3',
+  '3-1-4',
   '3-1-5L',
   '3-1-5',
   '3-1-6',
@@ -148,20 +218,43 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '3-2-3',
   '3-2-4',
   '3-2-5',
+  '4-1-1',
+  '4-1-2',
+  '4-1-3',
   '4-2-1',
+  '4-2-2',
   '4-2-3',
+  '4-2-4',
+  '5-1-1',
+  '5-1-2',
+  '5-1-4',
+  '5-1-5',
   '5-1-6',
   '5-2-1',
   '5-2-2',
+  '5-2-3',
   '5-2-4',
+  '5-2-5',
+  '5-2-6',
+  '6-1-1',
+  '6-1-2',
+  '6-1-3',
+  '6-1-4',
+  '6-1-6',
   '6-2-1',
   '6-2-2',
+  '6-2-3',
   '6-2-4',
+  '6-2-5',
+  '6-2-6',
 ];
 
 const CUSTOM_CARDS_STORAGE_KEY = 'jollaman-custom-handwriting-cards-v1';
 const TEACHER_SESSION_KEY = 'haebol-teacher-unlocked';
+const TEACHER_UNLOCKED_STORAGE_KEY = 'haebol-teacher-unlocked-v1';
 const TEACHER_PASSWORD_STORAGE_KEY = 'haebol-teacher-password';
+const ADMIN_LAST_UNIT_STORAGE_KEY = 'haebol-admin-last-unit-v1';
+const ADMIN_LAST_SUBTAB_STORAGE_KEY = 'haebol-admin-last-subtab-v1';
 const DEFAULT_TEACHER_PASSWORD = '1234';
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
@@ -176,6 +269,8 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '2-2-1': INITIAL_FOURDIGIT_CARDS,
   '2-2-2': INITIAL_GUGUDAN_CARDS,
   '2-2-4': INITIAL_CLOCK_CARDS,
+  '3-1-3': INITIAL_DIV3_1_CARDS,
+  '3-1-4': INITIAL_MUL3_1_CARDS,
   '3-1-5L': INITIAL_LENGTH3_CARDS,
   '3-1-5': INITIAL_TIME3_CARDS,
   '3-1-6': INITIAL_FRACDEC3_CARDS,
@@ -184,15 +279,35 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '3-2-3': INITIAL_CIRCLE_CARDS,
   '3-2-4': INITIAL_FRACTION_CARDS,
   '3-2-5': INITIAL_MEASURE_CARDS,
+  '4-1-1': INITIAL_BIGNUM4_CARDS,
+  '4-1-2': INITIAL_ANGLE4_CARDS,
+  '4-1-3': INITIAL_MULDIV4_CARDS,
   '4-2-1': INITIAL_FRACADD_CARDS,
+  '4-2-2': INITIAL_TRI4_CARDS,
   '4-2-3': INITIAL_DECADD_CARDS,
+  '4-2-4': INITIAL_QUAD4_CARDS,
+  '5-1-1': INITIAL_MIXED5_CARDS,
+  '5-1-2': INITIAL_DIVMUL5_CARDS,
+  '5-1-4': INITIAL_REDFRAC5_CARDS,
+  '5-1-5': INITIAL_FRACADD5_CARDS,
   '5-1-6': INITIAL_AREA5_CARDS,
   '5-2-1': INITIAL_RANGE_CARDS,
   '5-2-2': INITIAL_FRACMUL_CARDS,
+  '5-2-3': INITIAL_SYM5_CARDS,
   '5-2-4': INITIAL_DECMUL_CARDS,
+  '5-2-5': INITIAL_CUBOID5_CARDS,
+  '5-2-6': INITIAL_AVG5_CARDS,
+  '6-1-1': INITIAL_FRACDIV6_1_CARDS,
+  '6-1-2': INITIAL_PRISM6_CARDS,
+  '6-1-3': INITIAL_DECDIV6_1_CARDS,
+  '6-1-4': INITIAL_RATIORATE6_CARDS,
+  '6-1-6': INITIAL_VOL6_CARDS,
   '6-2-1': INITIAL_FRACDIV_CARDS,
   '6-2-2': INITIAL_DECDIV_CARDS,
+  '6-2-3': INITIAL_SPACE6_CARDS,
   '6-2-4': INITIAL_RATIO_CARDS,
+  '6-2-5': INITIAL_CIRCLEAREA6_CARDS,
+  '6-2-6': INITIAL_SOLID6_CARDS,
 };
 
 const buildUnitMap = <T,>(fn: (uid: UnitId) => T): Record<UnitId, T> =>
@@ -239,68 +354,75 @@ export default function App() {
     document.documentElement.lang = uiLang;
   }, [uiLang]);
 
-  const initialDeepLink = useMemo(() => {
-    if (typeof window === 'undefined') {
-      return { unitId: '3-2-4' as UnitId, openConceptOnePage: false };
-    }
+  const initialDeepLinkUnit = useMemo<UnitId>(() => {
+    const fallback = PUBLIC_UNIT_IDS[0] ?? ('3-2-4' as UnitId);
+    if (typeof window === 'undefined') return fallback;
     try {
       const params = new URLSearchParams(window.location.search);
       const rawUnit = params.get('unit')?.trim() ?? '';
       const rawGrade = params.get('grade')?.trim() ?? '';
-      const rawView = params.get('view')?.trim() ?? '';
-      const rawMode = params.get('mode')?.trim() ?? '';
-      let matchedUnit: UnitId | null = null;
       if (rawUnit && PUBLIC_UNIT_SET.has(rawUnit as UnitId)) {
-        matchedUnit = rawUnit as UnitId;
-      } else if (rawGrade && rawUnit) {
+        return rawUnit as UnitId;
+      }
+      if (rawGrade && rawUnit) {
         const combined = `${rawGrade}-${rawUnit}` as UnitId;
         if (PUBLIC_UNIT_SET.has(combined)) {
-          matchedUnit = combined;
+          return combined;
         }
       }
-      const openConceptOnePage =
-        rawView === 'concept' ||
-        rawMode === 'concept1' ||
-        params.get('concept') === '1';
-      return {
-        unitId: matchedUnit ?? (PUBLIC_UNIT_IDS[0] ?? ('3-2-4' as UnitId)),
-        openConceptOnePage,
-      };
+      return fallback;
     } catch {
-      return {
-        unitId: PUBLIC_UNIT_IDS[0] ?? ('3-2-4' as UnitId),
-        openConceptOnePage: false,
-      };
+      return fallback;
     }
   }, []);
 
   const [activeView, setActiveView] = useState<ActiveView>('gallery');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(
-    () => UNIT_METADATA[initialDeepLink.unitId].grade
+    () => UNIT_METADATA[initialDeepLinkUnit].grade
   );
   const [domainPhase, setDomainPhase] = useState<DomainPhase>('init');
   const [showDomainMenu, setShowDomainMenu] = useState<boolean>(false);
   const domainMenuRef = useRef<HTMLDivElement>(null);
-  const [activeUnit, setActiveUnit] = useState<UnitId>(initialDeepLink.unitId);
+  const [activeUnit, setActiveUnit] = useState<UnitId>(initialDeepLinkUnit);
+  const [adminUnit, setAdminUnit] = useState<UnitId>(() => {
+    try {
+      const saved = localStorage.getItem(ADMIN_LAST_UNIT_STORAGE_KEY) as UnitId | null;
+      if (saved && GALLERY_UNIT_ORDER.includes(saved)) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return initialDeepLinkUnit;
+  });
   const [deckFilter, setDeckFilter] = useState<DeckFilter>('ALL');
   const [galleryColMode, setGalleryColMode] = useState<GalleryColMode>(() =>
     typeof window !== 'undefined' && window.innerWidth >= 768 ? 4 : 2
   );
   const hasManualColModeRef = useRef<boolean>(false);
   const [zoomedCard, setZoomedCard] = useState<ConceptCard | null>(null);
-  const [showConceptOnePage, setShowConceptOnePage] = useState<boolean>(
-    initialDeepLink.openConceptOnePage
-  );
-  const [conceptPrintInkMode, setConceptPrintInkMode] = useState<PrintInkMode>('full');
-  const [printingConceptOnePage, setPrintingConceptOnePage] = useState<boolean>(false);
-
-  useEffect(() => {
-    const onAfterPrint = () => {
-      setPrintingConceptOnePage(false);
-    };
-    window.addEventListener('afterprint', onAfterPrint);
-    return () => window.removeEventListener('afterprint', onAfterPrint);
-  }, []);
+  const [concept6IdsByUnit, setConcept6IdsByUnit] = useState<
+    Partial<Record<UnitId, string[]>>
+  >(() => {
+    try {
+      const saved = localStorage.getItem('haebol-concept6-ids-v1');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Record<string, unknown>;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const clean: Partial<Record<UnitId, string[]>> = {};
+          for (const [k, v] of Object.entries(parsed)) {
+            if (Array.isArray(v)) {
+              clean[k as UnitId] = v.filter((id): id is string => typeof id === 'string');
+            }
+          }
+          return clean;
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return {};
+  });
   const [favoriteCardIds, setFavoriteCardIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('haebol-math-favorites-v1');
@@ -325,6 +447,7 @@ export default function App() {
       return false;
     }
   });
+  const [zoomTipMode, setZoomTipMode] = useState<'easy' | 'detail'>('easy');
   const zoomTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>(() =>
     typeof window === 'undefined'
@@ -332,7 +455,7 @@ export default function App() {
       : { w: window.innerWidth, h: window.innerHeight }
   );
 
-  // Hidden 해볼쌤전용 access state (invisible to general users until double-click + password)
+  // 세션 스토리지(브라우저 탭/창이 켜져 있는 동안만 유지, 브라우저 종료 시 자동 잠김)
   const [isTeacherUnlocked, setIsTeacherUnlocked] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem(TEACHER_SESSION_KEY) === '1';
@@ -348,7 +471,25 @@ export default function App() {
       return DEFAULT_TEACHER_PASSWORD;
     }
   });
-  const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>('admin_manager');
+  const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>(() => {
+    try {
+      const saved = sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY);
+      if (
+        saved === 'admin_manager' ||
+        saved === 'full_print' ||
+        saved === 'lab_worksheet' ||
+        saved === 'blog' ||
+        saved === 'youtube' ||
+        saved === 'handwriting'
+      ) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return 'admin_manager';
+  });
+  const [adminLabTool, setAdminLabTool] = useState<AdminLabTool>('hub');
   const [showPasswordModal, setShowPasswordModal] = useState<boolean>(false);
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [passwordError, setPasswordError] = useState<string>('');
@@ -515,7 +656,16 @@ export default function App() {
   }, [viewportSize]);
 
   const openTeacherAccess = () => {
-    if (isTeacherUnlocked) {
+    let unlocked = isTeacherUnlocked;
+    if (!unlocked) {
+      try {
+        unlocked = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1';
+      } catch {
+        unlocked = false;
+      }
+    }
+    if (unlocked) {
+      if (!isTeacherUnlocked) setIsTeacherUnlocked(true);
       setActiveView('haebol');
       return;
     }
@@ -535,12 +685,11 @@ export default function App() {
       try {
         sessionStorage.setItem(TEACHER_SESSION_KEY, '1');
       } catch {
-        // Ignore sessionStorage restriction
+        // Ignore storage error
       }
       setShowPasswordModal(false);
       setPasswordInput('');
       setPasswordError('');
-      setTeacherSubTab('admin_manager');
       setActiveView('haebol');
     } else {
       setPasswordError(t.pwError);
@@ -593,6 +742,8 @@ export default function App() {
   };
 
   const cards = decks[activeUnit];
+  const effectiveUnit = activeView === 'haebol' ? adminUnit : activeUnit;
+  const effectiveCards = decks[effectiveUnit];
 
   const switchUnit = (nextUnit: UnitId) => {
     setActiveUnit(nextUnit);
@@ -600,6 +751,30 @@ export default function App() {
     setCurrentPageIdx(0);
     const nextCards = decks[nextUnit];
     setRepeatCardId(nextCards[1]?.id ?? nextCards[0]?.id ?? '');
+  };
+
+  const selectTeacherSubTab = (nextSubTab: TeacherSubTab) => {
+    setTeacherSubTab(nextSubTab);
+    if (nextSubTab !== 'lab_worksheet') {
+      setAdminLabTool('hub');
+    }
+    try {
+      sessionStorage.setItem(ADMIN_LAST_SUBTAB_STORAGE_KEY, nextSubTab);
+    } catch {
+      // Ignore storage error
+    }
+  };
+
+  const switchAdminUnit = (nextUnit: UnitId) => {
+    setAdminUnit(nextUnit);
+    setCurrentPageIdx(0);
+    const nextCards = decks[nextUnit];
+    setRepeatCardId(nextCards[1]?.id ?? nextCards[0]?.id ?? '');
+    try {
+      localStorage.setItem(ADMIN_LAST_UNIT_STORAGE_KEY, nextUnit);
+    } catch {
+      // Ignore storage error
+    }
   };
 
   const persistCustomCards = (next: Record<UnitId, ConceptCard[]>): boolean => {
@@ -630,17 +805,31 @@ export default function App() {
 
   const handlePrint = (scope: PrintPageScope = 'all') => {
     flushSync(() => {
-      setPrintingConceptOnePage(false);
       setPrintPageScope(scope);
     });
     window.print();
   };
 
-  const handlePrintConceptOnePage = () => {
-    flushSync(() => {
-      setPrintingConceptOnePage(true);
+  const activeConcept6CardIds = useMemo(() => {
+    const saved = concept6IdsByUnit[effectiveUnit];
+    if (saved !== undefined) {
+      const validIds = new Set(effectiveCards.map((c) => c.id));
+      return saved.filter((id) => validIds.has(id)).slice(0, 6);
+    }
+    return selectConcept6Cards(effectiveCards).map((c) => c.id);
+  }, [concept6IdsByUnit, effectiveUnit, effectiveCards]);
+
+  const handleChangeConcept6CardIds = (nextIds: string[]) => {
+    const cleanIds = Array.from(new Set(nextIds)).slice(0, 6);
+    setConcept6IdsByUnit((prev) => {
+      const next = { ...prev, [effectiveUnit]: cleanIds };
+      try {
+        localStorage.setItem('haebol-concept6-ids-v1', JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
     });
-    window.print();
   };
 
   const activePreset =
@@ -651,13 +840,13 @@ export default function App() {
   const isConcept6Up = printLayoutMode === 'concept_6up';
 
   const originalCards = selectCardsForSheetMode(
-    cards,
+    effectiveCards,
     sheetMode === 'single_repeat' ? 'all_pages' : sheetMode,
     repeatCardId
   );
-  const printPages = buildPrintPages(cards, sheetMode, repeatCardId);
+  const printPages = buildPrintPages(effectiveCards, sheetMode, repeatCardId);
   const worksheetSpreads = buildWorksheetSpreads(
-    cards,
+    effectiveCards,
     sheetMode,
     repeatCardId,
     worksheetDuplexMode
@@ -887,10 +1076,22 @@ export default function App() {
     printPageScope === 'current' ? [worksheetSpreads[safeWorksheetIdx]] : worksheetSpreads
   ).filter(Boolean);
 
+  const topPrintActionEnabled = PUBLIC_PRINT_ENABLED;
+  const isFullScreenWorksheet =
+    activeView === 'haebol' &&
+    isTeacherUnlocked &&
+    teacherSubTab === 'lab_worksheet' &&
+    (adminLabTool === 'fraction_worksheet' ||
+      adminLabTool === 'gugudan_worksheet' ||
+      adminLabTool === 'division_worksheet' ||
+      adminLabTool === 'circle_worksheet' ||
+      adminLabTool === 'vacation_packet_32' ||
+      adminLabTool === 'summary_sheet');
+
   return (
     <div className="app-print-root min-h-screen bg-white text-slate-900 flex flex-col">
       {/* Top Single-Row Brand + Menu Header (Learner & Print View) */}
-      {!(activeView === 'haebol' && isTeacherUnlocked) && (
+      {!(activeView === 'haebol' && isTeacherUnlocked) && !isFullScreenWorksheet && (
         <header className="no-print sticky top-0 z-30 bg-white border-b border-slate-200">
           <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
             <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0 select-none">
@@ -1022,32 +1223,16 @@ export default function App() {
                   )}
                 </button>
 
-                {isTeacherUnlocked && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTeacherSubTab('admin_manager');
-                      setActiveView('haebol');
-                    }}
-                    className={`px-1.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
-                      activeView === 'haebol'
-                        ? 'text-violet-700 border-violet-600'
-                        : 'text-slate-600 border-transparent hover:text-slate-900'
-                    }`}
-                  >
-                    {t.navTeacher}
-                  </button>
-                )}
               </nav>
 
               <span className="h-4 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
 
               <button
                 type="button"
-                disabled={!PUBLIC_PRINT_ENABLED}
-                aria-disabled={!PUBLIC_PRINT_ENABLED}
+                disabled={!topPrintActionEnabled}
+                aria-disabled={!topPrintActionEnabled}
                 onClick={
-                  PUBLIC_PRINT_ENABLED
+                  topPrintActionEnabled
                     ? () => {
                         if (activeView === 'print') {
                           handlePrint('current');
@@ -1059,7 +1244,7 @@ export default function App() {
                     : undefined
                 }
                 className={`px-2 sm:px-3.5 py-1.5 text-xs font-bold border-2 inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 ${
-                  !PUBLIC_PRINT_ENABLED
+                  !topPrintActionEnabled
                     ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                     : activeView === 'print'
                     ? 'bg-violet-600 hover:bg-violet-700 text-white border-slate-900 cursor-pointer'
@@ -1080,7 +1265,11 @@ export default function App() {
       )}
 
       {/* Main Workspace */}
-      <main className="no-print pb-12 bg-white flex-1">
+      <main
+        className={`${
+          isFullScreenWorksheet ? 'bg-slate-200 print:bg-white' : 'no-print pb-12 bg-white'
+        } flex-1`}
+      >
         {activeView === 'gallery' && (
           <div className="max-w-[1200px] mx-auto px-3 sm:px-6 pt-4">
             {/* Grade Bar + Unit Selector (hidden in Favorites view) */}
@@ -1281,18 +1470,6 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center justify-end gap-1.5 shrink-0">
-                    {!showFavoritesOnly && PUBLIC_UNIT_SET.has(activeUnit) && (
-                      <button
-                        type="button"
-                        onClick={() => setShowConceptOnePage(true)}
-                        title={t.conceptOnePageDesc}
-                        className="px-2 py-1 border border-slate-900 bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors leading-4"
-                      >
-                        <FileText className="w-3.5 h-3.5 shrink-0" />
-                        <span>{t.conceptOnePageBtn}</span>
-                      </button>
-                    )}
-
                     <div
                       role="group"
                       aria-label={t.colGroupAria}
@@ -1469,9 +1646,9 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Decoupled Bottom Promo Banner to math.haebol.com (automatic for every unlocked unit) */}
+                {/* Decoupled Bottom Promo Banner to math.haebol.com + Blog Bundle Button */}
                 {!showFavoritesOnly && (
-                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <p className="font-game text-base sm:text-lg text-slate-900">
                         {t.haebolMathPromoTitle}
@@ -1480,18 +1657,26 @@ export default function App() {
                         {t.haebolMathPromoDesc}
                       </p>
                     </div>
-                    <a
-                      href={buildHaebolMathUrl(activeUnit, uiLang)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                    >
-                      <span>{t.haebolMathPromoBtn}</span>
-                      <span className="font-mono-num text-[11px] opacity-75">
-                        (math.haebol.com)
-                      </span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    </a>
+                    <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
+                      <a
+                        href="https://blog.naver.com/do_mandu/224487919199"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 sm:flex-initial min-w-0 px-2 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-900 text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        <span>개념카드 PDF (블로그)</span>
+                        <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                      </a>
+                      <a
+                        href={buildHaebolMathUrl(activeUnit, uiLang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 sm:flex-initial min-w-0 px-2 sm:px-4 py-2 sm:py-2.5 bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        <span>{t.haebolMathPromoBtn}</span>
+                        <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                      </a>
+                    </div>
                   </div>
                 )}
               </>
@@ -1507,15 +1692,38 @@ export default function App() {
             unitCounts={{
               '1-2-6': decks['1-2-6'].length,
               '2-2-2': decks['2-2-2'].length,
+              '3-1-3': decks['3-1-3'].length,
+              '3-1-4': decks['3-1-4'].length,
               '3-1-6': decks['3-1-6'].length,
               '3-2-2': decks['3-2-2'].length,
               '3-2-3': decks['3-2-3'].length,
               '3-2-4': decks['3-2-4'].length,
               '3-2-5': decks['3-2-5'].length,
+              '4-1-1': decks['4-1-1'].length,
+              '4-1-2': decks['4-1-2'].length,
+              '4-1-3': decks['4-1-3'].length,
               '4-2-1': decks['4-2-1'].length,
+              '4-2-2': decks['4-2-2'].length,
+              '4-2-4': decks['4-2-4'].length,
+              '5-1-1': decks['5-1-1'].length,
+              '5-1-2': decks['5-1-2'].length,
+              '5-1-4': decks['5-1-4'].length,
+              '5-1-5': decks['5-1-5'].length,
+              '5-1-6': decks['5-1-6'].length,
               '5-2-2': decks['5-2-2'].length,
+              '5-2-3': decks['5-2-3'].length,
+              '5-2-5': decks['5-2-5'].length,
+              '5-2-6': decks['5-2-6'].length,
+              '6-1-1': decks['6-1-1'].length,
+              '6-1-2': decks['6-1-2'].length,
+              '6-1-3': decks['6-1-3'].length,
+              '6-1-4': decks['6-1-4'].length,
+              '6-1-6': decks['6-1-6'].length,
               '6-2-1': decks['6-2-1'].length,
+              '6-2-3': decks['6-2-3'].length,
               '6-2-4': decks['6-2-4'].length,
+              '6-2-5': decks['6-2-5'].length,
+              '6-2-6': decks['6-2-6'].length,
             }}
             binderSize={binderSize}
             onChangeBinderSize={setBinderSize}
@@ -1538,6 +1746,8 @@ export default function App() {
             currentPageIdx={currentPageIdx}
             onChangeCurrentPageIdx={setCurrentPageIdx}
             onTriggerPrint={handlePrint}
+            concept6CardIds={activeConcept6CardIds}
+            onChangeConcept6CardIds={handleChangeConcept6CardIds}
             accessMode="public"
             lockedUnitIds={
               new Set(unitOrder.filter((uid) => !PUBLIC_UNIT_SET.has(uid)))
@@ -1546,108 +1756,170 @@ export default function App() {
         )}
 
         {activeView === 'haebol' && isTeacherUnlocked && (
-          <div className="w-full min-h-screen bg-slate-50">
-            {/* Full-Width Admin Header Bar */}
-            <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={handleReturnToLearnerView}
-                  className="h-8 px-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>학습자 화면으로 돌아가기</span>
-                </button>
-
-                <span className="font-game text-base sm:text-lg text-slate-900 whitespace-nowrap">
-                  해볼쌤 관리자
-                </span>
-
-                <span className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold font-mono-num whitespace-nowrap">
-                  전체 단원 {totalAdminUnits}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-                <div className="flex items-center gap-1 overflow-x-auto">
-                  {(
-                    [
-                      { id: 'admin_manager', label: '단원 무대', Icon: LayoutGrid },
-                      { id: 'full_print', label: '인쇄·학습지', Icon: Printer },
-                      { id: 'blog', label: '블로그', Icon: BookOpen },
-                      { id: 'youtube', label: '유튜브', Icon: Youtube },
-                      { id: 'handwriting', label: '손글씨', Icon: ImagePlus },
-                    ] as const
-                  ).map(({ id, label, Icon }) => {
-                    const active = teacherSubTab === id;
-                    return (
+          <div className="w-full min-h-screen bg-slate-50 overflow-x-hidden">
+            {/* Compact Admin Header Bar (Hidden when previewing full-screen KSL workbook) */}
+            {!isFullScreenWorksheet && (
+              <header className="print:hidden md:sticky md:top-0 z-30 bg-white border-b border-slate-200">
+                <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-3">
+                  {/* Top Strip: Back + Brand + Utility Icons (mobile/tablet) */}
+                  <div className="h-10 lg:h-11 flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
                       <button
-                        key={id}
                         type="button"
-                        onClick={() => setTeacherSubTab(id)}
-                        className={`h-7 px-2 text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-                          active
-                            ? 'text-violet-700 border-violet-600 bg-violet-50/70'
-                            : 'text-slate-600 border-transparent hover:text-slate-900'
+                        onClick={handleReturnToLearnerView}
+                        className="h-7 px-2 sm:px-2.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                        <span className="sm:hidden">학습자</span>
+                        <span className="hidden sm:inline">학습자 화면으로</span>
+                      </button>
+
+                      <span className="font-game text-sm sm:text-base text-slate-900 whitespace-nowrap truncate">
+                        해볼쌤 관리자
+                      </span>
+
+                      <span className="hidden sm:inline-block px-1.5 py-0.5 bg-slate-100 text-slate-600 border border-slate-200 text-[10.5px] font-bold font-mono-num whitespace-nowrap shrink-0">
+                        {totalAdminUnits}단원
+                      </span>
+                    </div>
+
+                    {/* Mobile/Tablet Utility Icons right on Row 1 */}
+                    <div className="flex lg:hidden items-center gap-0.5 shrink-0">
+                      {changePwToast && (
+                        <span className="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 whitespace-nowrap">
+                          {changePwToast}
+                        </span>
+                      )}
+                      <a
+                        href="https://ais-pre-7wcsulllmgtfhtrjdjdatx-1007155345996.asia-east1.run.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="독립웹 새 창으로 열기 (인쇄 가능)"
+                        aria-label="독립웹 새 창으로 열기"
+                        className="w-7 h-7 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <span aria-hidden="true">🌐</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (showChangePwModal) {
+                            setShowChangePwModal(false);
+                          } else {
+                            handleOpenChangePwModal();
+                          }
+                        }}
+                        title="비밀번호 변경"
+                        aria-label="비밀번호 변경"
+                        className={`w-7 h-7 inline-flex items-center justify-center transition-colors cursor-pointer ${
+                          showChangePwModal
+                            ? 'bg-violet-100 text-violet-700'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span>{label}</span>
+                        <KeyRound className="w-3.5 h-3.5" />
                       </button>
-                    );
-                  })}
-                </div>
+                      <button
+                        type="button"
+                        onClick={handleLockTeacherMode}
+                        title="해볼쌤 전용 잠그기"
+                        aria-label="잠그기"
+                        className="w-7 h-7 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
 
-                <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-slate-200">
-                  {changePwToast && (
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 whitespace-nowrap">
-                      {changePwToast}
-                    </span>
-                  )}
-                  <a
-                    href="https://ais-pre-7wcsulllmgtfhtrjdjdatx-1007155345996.asia-east1.run.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="독립웹 새 창으로 열기 (인쇄 가능)"
-                    aria-label="독립웹 새 창으로 열기"
-                    className="w-7 h-7 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <span aria-hidden="true">🌐</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (showChangePwModal) {
-                        setShowChangePwModal(false);
-                      } else {
-                        handleOpenChangePwModal();
-                      }
-                    }}
-                    title="비밀번호 변경"
-                    aria-label="비밀번호 변경"
-                    className={`w-7 h-7 inline-flex items-center justify-center transition-colors cursor-pointer ${
-                      showChangePwModal
-                        ? 'bg-violet-100 text-violet-700'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <KeyRound className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleLockTeacherMode}
-                    title="해볼쌤 전용 잠그기"
-                    aria-label="잠그기"
-                    className="w-7 h-7 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <Lock className="w-3.5 h-3.5" />
-                  </button>
+                  {/* Sub-tabs + Desktop Utility Icons */}
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 lg:border-t-0">
+                    <nav
+                      aria-label="관리자 메뉴"
+                      className="grid grid-cols-3 sm:grid-cols-6 lg:flex lg:items-center lg:gap-1 w-full lg:w-auto"
+                    >
+                      {(
+                        [
+                          { id: 'admin_manager', label: '단원 무대', shortLabel: '단원', Icon: LayoutGrid },
+                          { id: 'full_print', label: '인쇄·학습지', shortLabel: '인쇄', Icon: Printer },
+                          { id: 'lab_worksheet', label: '실험·KSL학습', shortLabel: '실험·KSL', Icon: Gamepad2 },
+                          { id: 'blog', label: '블로그', shortLabel: '블로그', Icon: BookOpen },
+                          { id: 'youtube', label: '유튜브', shortLabel: '유튜브', Icon: Youtube },
+                          { id: 'handwriting', label: '손글씨', shortLabel: '손글씨', Icon: ImagePlus },
+                        ] as const
+                      ).map(({ id, label, shortLabel, Icon }) => {
+                        const active = teacherSubTab === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => selectTeacherSubTab(id)}
+                            className={`h-8 sm:h-9 px-1 sm:px-2.5 text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                              active
+                                ? 'text-violet-700 border-violet-600 bg-violet-50/70'
+                                : 'text-slate-600 border-transparent hover:text-slate-900'
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5 shrink-0" />
+                            <span className="sm:hidden">{shortLabel}</span>
+                            <span className="hidden sm:inline">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </nav>
+
+                  {/* PC Utility Icons */}
+                  <div className="hidden lg:flex items-center gap-1 shrink-0 pl-2 border-l border-slate-200">
+                    {changePwToast && (
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 whitespace-nowrap">
+                        {changePwToast}
+                      </span>
+                    )}
+                    <a
+                      href="https://ais-pre-7wcsulllmgtfhtrjdjdatx-1007155345996.asia-east1.run.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="독립웹 새 창으로 열기 (인쇄 가능)"
+                      aria-label="독립웹 새 창으로 열기"
+                      className="w-7 h-7 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <span aria-hidden="true">🌐</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (showChangePwModal) {
+                          setShowChangePwModal(false);
+                        } else {
+                          handleOpenChangePwModal();
+                        }
+                      }}
+                      title="비밀번호 변경"
+                      aria-label="비밀번호 변경"
+                      className={`w-7 h-7 inline-flex items-center justify-center transition-colors cursor-pointer ${
+                        showChangePwModal
+                          ? 'bg-violet-100 text-violet-700'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLockTeacherMode}
+                      title="해볼쌤 전용 잠그기"
+                      aria-label="잠그기"
+                      className="w-7 h-7 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </header>
+            )}
 
             {/* Inline Password Change Strip (No Modal Popup) */}
-            {showChangePwModal && (
+            {!isFullScreenWorksheet && showChangePwModal && (
               <form
                 onSubmit={handleChangePasswordSubmit}
                 className="bg-violet-50/60 border-b border-violet-200 px-3 sm:px-5 py-2 flex flex-wrap items-center gap-2 text-xs"
@@ -1711,30 +1983,274 @@ export default function App() {
                 unitDomainMap={UNIT_DOMAIN}
                 publicUnitSet={PUBLIC_UNIT_SET}
                 decks={decks}
-                activeUnit={activeUnit}
-                onSelectUnit={switchUnit}
+                activeUnit={adminUnit}
+                onSelectUnit={switchAdminUnit}
               />
+            )}
+
+            {teacherSubTab === 'lab_worksheet' && (
+              <div>
+                {adminLabTool === 'hub' && (
+                  <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-5 space-y-4">
+                    <div className="border-2 border-slate-900 bg-white p-4 sm:p-5 space-y-1">
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-amber-100 border border-slate-900 text-[11px] font-bold text-amber-900">
+                        검수 중 · 관리자 전용 (비공개)
+                      </div>
+                      <h2 className="font-game text-xl sm:text-2xl text-slate-900 pt-1">
+                        실험실 &amp; 한국어 강사·중도입국 가정용 학습지 스튜디오
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 font-body break-keep">
+                        공개 검수 전 단계로 관리자 탭에서만 열립니다. A4 단독 인쇄 및 A4 절반(1장 2매) 중철 양면인쇄를 지원합니다.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <div className="border-2 border-slate-900 bg-sky-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-sky-800">
+                            3-2 분수 · 인터랙티브 실험실
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            3-2 분수 실험실 (피자·수직선·묶기)
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            피자·레고 블록 만들기, 수직선 점프, 전체의 분수만큼(÷×)을 직접 조작해 보는 교구 실험실입니다.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('fraction_lab')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Gamepad2 className="w-4 h-4" />
+                          <span>분수 실험실 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-violet-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-violet-800">
+                            3-2 분수 · KSL 브릿지 워크북 (7~8쪽)
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            3-2 분수 한국어·수학 학습지
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            분모+분의+분자 역순 규칙, 한자어 숫자표, 18개 개념 만화, 실전 4대 미션, 오려 쓰는 미니 포카 6장 및 지도 가이드 포함.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('fraction_worksheet')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>3-2 분수 학습지 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-amber-900">
+                            2-2 곱셈구구 · KSL 브릿지 워크북 (7~8쪽)
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            2-2 곱셈구구 한국어·수학 학습지
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            한국어 구구단 리듬(은/는 vs 두 자리), 2~9단 전체표, ×5 깃발·치트키 만화, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('gugudan_worksheet')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>2-2 구구단 학습지 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-emerald-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-emerald-900">
+                            3-2 나눗셈 · KSL 브릿지 워크북 (6~7쪽)
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            3-2 나눗셈 한국어·수학 학습지
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            나누기·몫[목]·나머지·검산 용어, 왼쪽부터 세로셈·0 함정·3대 철칙, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('division_worksheet')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>3-2 나눗셈 학습지 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-indigo-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-indigo-900">
+                            3-2 원 · KSL 브릿지 워크북 (6~7쪽)
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            3-2 원 한국어·수학 학습지
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            원(₩ vs ○) 동음이의어, 중심 ㅇ·반지름·지름 어원 연결, 컴퍼스 3단계·함정, 정사각형 상자 속 원 미션, 미니 포카 6장 포함.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('circle_worksheet')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>3-2 원 학습지 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
+                            3학년 2학기 총복습 · 방학용 개념카드 묶음
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            3-2 방학용 개념카드 묶음 (1/2 A4 중철 소책자 · 세로 3×3)
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            도감·도전·퀴즈·보스·완주트로피를 제외한 3-2 핵심 개념카드 64장 기본 구성 + 전 학년 개별 카드 추가·제외 커스텀 및 J-man 도감 스타일 흰색 바탕 표지 수록. 1/2 A4 중철 소책자 및 단원별 세로 A4 3×3 인쇄(잉크절약 기본).
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('vacation_packet_32')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>3-2 방학용 개념카드 묶음 열기 →</span>
+                        </button>
+                      </div>
+
+                      <div className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col justify-between gap-3">
+                        <div className="space-y-1.5 break-keep">
+                          <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
+                            총정리실 · 개념카드 규격 핵심 총정리 (8장)
+                          </span>
+                          <h3 className="font-game text-lg text-slate-900">
+                            단원별 총정리 포카 (2-2 구구단 · 3-2 전 단원)
+                          </h3>
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            기존 수학 개념카드 규격·만화 레이아웃 그대로 2-2 곱셈구구(2장)·3-2 곱셈·나눗셈·원·분수(2장)·들이와 무게의 핵심 개념만 눌러 담은 총정리 포카 8장 세트입니다. 3×3 포카·1/2 A4 큰 포카·개별 PNG로 바로 저장·인쇄할 수 있습니다.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('summary_sheet')}
+                          className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>총정리실 열기 →</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {adminLabTool === 'fraction_lab' && (
+                  <FractionPlayStudio
+                    cards={decks['3-2-4']}
+                    backLabel="목록"
+                    onBackToGallery={() => setAdminLabTool('hub')}
+                    onOpenWorksheet={() => setAdminLabTool('fraction_worksheet')}
+                  />
+                )}
+
+                {adminLabTool === 'fraction_worksheet' && (
+                  <Suspense
+                    fallback={
+                      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-bold text-slate-700">
+                        3-2 분수 학습지 불러오는 중...
+                      </div>
+                    }
+                  >
+                    <FractionWorksheetView
+                      cards={decks['3-2-4']}
+                      onBack={() => setAdminLabTool('hub')}
+                    />
+                  </Suspense>
+                )}
+
+                {adminLabTool === 'gugudan_worksheet' && (
+                  <Suspense
+                    fallback={
+                      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-bold text-slate-700">
+                        2-2 곱셈구구 학습지 불러오는 중...
+                      </div>
+                    }
+                  >
+                    <GugudanWorksheetView
+                      cards={decks['2-2-2']}
+                      onBack={() => setAdminLabTool('hub')}
+                    />
+                  </Suspense>
+                )}
+
+                {adminLabTool === 'division_worksheet' && (
+                  <Suspense
+                    fallback={
+                      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-bold text-slate-700">
+                        3-2 나눗셈 학습지 불러오는 중...
+                      </div>
+                    }
+                  >
+                    <DivisionWorksheetView
+                      cards={decks['3-2-2']}
+                      onBack={() => setAdminLabTool('hub')}
+                    />
+                  </Suspense>
+                )}
+
+                {adminLabTool === 'circle_worksheet' && (
+                  <Suspense
+                    fallback={
+                      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-bold text-slate-700">
+                        3-2 원 학습지 불러오는 중...
+                      </div>
+                    }
+                  >
+                    <CircleWorksheetView
+                      cards={decks['3-2-3']}
+                      onBack={() => setAdminLabTool('hub')}
+                    />
+                  </Suspense>
+                )}
+
+                {adminLabTool === 'vacation_packet_32' && (
+                  <VacationPacket32View
+                    decks={decks}
+                    onBack={() => setAdminLabTool('hub')}
+                  />
+                )}
+
+                {adminLabTool === 'summary_sheet' && (
+                  <UnitSummarySheetView onBack={() => setAdminLabTool('hub')} />
+                )}
+              </div>
             )}
 
             {teacherSubTab === 'full_print' && (
               <div className="bg-white">
                 <PrintSheetView
-                  cards={cards}
-                  activeUnit={activeUnit}
-                  onChangeActiveUnit={switchUnit}
-                  unitCounts={{
-                    '1-2-6': decks['1-2-6'].length,
-                    '2-2-2': decks['2-2-2'].length,
-                    '3-1-6': decks['3-1-6'].length,
-                    '3-2-2': decks['3-2-2'].length,
-                    '3-2-3': decks['3-2-3'].length,
-                    '3-2-4': decks['3-2-4'].length,
-                    '3-2-5': decks['3-2-5'].length,
-                    '4-2-1': decks['4-2-1'].length,
-                    '5-2-2': decks['5-2-2'].length,
-                    '6-2-1': decks['6-2-1'].length,
-                    '6-2-4': decks['6-2-4'].length,
-                  }}
+                  cards={decks[adminUnit]}
+                  activeUnit={adminUnit}
+                  onChangeActiveUnit={switchAdminUnit}
+                  unitCounts={buildUnitMap((uid) => decks[uid].length)}
                   binderSize={binderSize}
                   onChangeBinderSize={setBinderSize}
                   sheetMode={sheetMode}
@@ -1756,6 +2272,8 @@ export default function App() {
                   currentPageIdx={currentPageIdx}
                   onChangeCurrentPageIdx={setCurrentPageIdx}
                   onTriggerPrint={handlePrint}
+                  concept6CardIds={activeConcept6CardIds}
+                  onChangeConcept6CardIds={handleChangeConcept6CardIds}
                   accessMode="teacher"
                 />
               </div>
@@ -1765,13 +2283,14 @@ export default function App() {
               <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3">
                 <BlogStudioView
                   decks={decks}
-                  activeUnit={activeUnit}
+                  activeUnit={adminUnit}
+                  onSelectUnit={switchAdminUnit}
                   onOpenFullPrint={(unit) => {
-                    switchUnit(unit);
+                    switchAdminUnit(unit);
                     setPrintLayoutMode('worksheet_2up');
                     setInkMode('ink_saver');
                     setWorksheetDuplexMode('booklet');
-                    setTeacherSubTab('full_print');
+                    selectTeacherSubTab('full_print');
                   }}
                 />
               </div>
@@ -1786,19 +2305,20 @@ export default function App() {
             {teacherSubTab === 'handwriting' && (
               <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3">
                 <HandwritingCardCreator
-                  activeUnit={activeUnit}
+                  activeUnit={adminUnit}
                   decks={decks}
                   customCardsByUnit={customCardsByUnit}
                   onAddCustomCard={handleAddCustomCard}
                   onDeleteCustomCard={handleDeleteCustomCard}
+                  onSelectUnit={switchAdminUnit}
                   onOpenGalleryForUnit={(uid) => {
                     switchUnit(uid);
                     setGradeFilter('ALL');
                     setActiveView('gallery');
                   }}
                   onOpenPrintForUnit={(uid) => {
-                    switchUnit(uid);
-                    setTeacherSubTab('full_print');
+                    switchAdminUnit(uid);
+                    selectTeacherSubTab('full_print');
                   }}
                 />
               </div>
@@ -1807,13 +2327,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Footer (Learner & Print View, hidden in Admin & Print) */}
-      {!(activeView === 'haebol' && isTeacherUnlocked) && (
+      {/* Bottom Footer (Learner & Print View, hidden in Admin & Full-screen Worksheet) */}
+      {!(activeView === 'haebol' && isTeacherUnlocked) && !isFullScreenWorksheet && (
         <HaebolFamilyFooter
           currentSiteId="jm"
           lang={uiLang}
-          tagline="수학포카, 어디까지 모아봤니?"
-          mobileContent={`J-man수학 haebol.com | ${t.footerTagline}`}
+          tagline="© J-man수학 (haebol.com) | 수학포카, 어디까지 모아봤니?"
+          mobileContent={`© J-man수학 (haebol.com) | ${t.footerTagline}`}
         />
       )}
 
@@ -1842,6 +2362,23 @@ export default function App() {
               </span>
 
               <div className="flex items-center gap-1.5">
+                {zoomedCard.easyTipText && zoomedCard.tipText && (
+                  <button
+                    type="button"
+                    aria-pressed={zoomTipMode === 'detail'}
+                    title={zoomTipMode === 'easy' ? '상세설명 보기' : '쉬운말 보기'}
+                    onClick={() =>
+                      setZoomTipMode((m) => (m === 'easy' ? 'detail' : 'easy'))
+                    }
+                    className={`h-8 px-2.5 border-2 border-slate-900 text-xs font-bold inline-flex items-center justify-center shadow-md cursor-pointer transition-colors whitespace-nowrap ${
+                      zoomTipMode === 'detail'
+                        ? 'bg-amber-300 text-slate-900'
+                        : 'bg-white hover:bg-slate-100 text-slate-800'
+                    }`}
+                  >
+                    {zoomTipMode === 'detail' ? '상세설명' : '쉬운말'}
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-label={
@@ -1931,7 +2468,11 @@ export default function App() {
                   }
                 }}
               >
-                <ConceptPhotocard card={zoomedCard} widthPx={zoomedCardWidth} />
+                <ConceptPhotocard
+                  card={zoomedCard}
+                  widthPx={zoomedCardWidth}
+                  tipMode={zoomTipMode}
+                />
               </div>
 
               <button
@@ -2054,92 +2595,68 @@ export default function App() {
 
 
 
-      {/* Unit 1-Page Core Concept Summary Modal (6 photocards on 1 A4 sheet) */}
-      {showConceptOnePage && PUBLIC_UNIT_SET.has(activeUnit) && (
-        <ConceptOnePageModal
-          cards={cards}
-          activeUnit={activeUnit}
-          unitLabel={t.unitLabels[activeUnit]}
-          uiLang={uiLang}
-          inkMode={conceptPrintInkMode}
-          onChangeInkMode={setConceptPrintInkMode}
-          onPrint={handlePrintConceptOnePage}
-          onClose={() => {
-            setPrintingConceptOnePage(false);
-            setShowConceptOnePage(false);
-          }}
-          titleLabel={t.conceptOnePageBtn}
-          descLabel={t.conceptOnePageDesc}
-          printBtnLabel={t.conceptOnePagePrint}
-          promoBtnLabel={t.haebolMathPromoBtn}
-          closeLabel={t.pwClose}
-        />
+      {/* Dynamic @page orientation for Photocard Print View (disabled in Full-screen Color Worksheet so index.css 6mm A4 portrait applies) */}
+      {!isFullScreenWorksheet && (
+        <>
+          <style>{`@media print { @page { size: A4 ${
+            isWorksheetMode ? 'landscape' : 'portrait'
+          }; margin: 0; } }`}</style>
+
+          {/* Hidden millimeter-exact A4 sheet(s) rendered only during @media print */}
+          <div className="hidden print-only-sheet">
+            {isConcept6Up ? (
+              <A4Concept6SheetCanvas
+                cards={effectiveCards}
+                selectedCardIds={activeConcept6CardIds}
+                inkMode={inkMode}
+              />
+            ) : isSingleOriginal ? (
+              originalPrintList.map((card, idx) => (
+                <A4OriginalCardCanvas
+                  key={card.id}
+                  card={card}
+                  activeUnit={effectiveUnit}
+                  inkMode={inkMode}
+                  pageLabel={
+                    originalPrintList.length > 1
+                      ? `${idx + 1}/${originalPrintList.length}`
+                      : undefined
+                  }
+                />
+              ))
+            ) : isWorksheetMode ? (
+              worksheetPrintList.map((spread, idx) => (
+                <A4LandscapeWorksheetCanvas
+                  key={idx}
+                  spread={spread}
+                  activeUnit={effectiveUnit}
+                  duplexMode={worksheetDuplexMode}
+                  inkMode={inkMode}
+                />
+              ))
+            ) : (
+              photocardPrintList.map((pageCards, idx) => (
+                <A4SheetCanvas
+                  key={idx}
+                  cardsToPrint={pageCards}
+                  activeUnit={effectiveUnit}
+                  widthMm={activePreset.widthMm}
+                  heightMm={activePreset.heightMm}
+                  showCropMarks={showCropMarks}
+                  showCornerGuide={showCornerGuide}
+                  inkMode={inkMode}
+                  tightCut={tightCut}
+                  pageLabel={
+                    photocardPrintList.length > 1
+                      ? `${idx + 1}/${photocardPrintList.length}페이지`
+                      : undefined
+                  }
+                />
+              ))
+            )}
+          </div>
+        </>
       )}
-
-      {/* Dynamic @page orientation for Portrait (Original/3x3) vs Landscape (1/2 Worksheet / Concept 1-page) */}
-      <style>{`@media print { @page { size: A4 ${
-        isWorksheetMode || isConcept6Up || printingConceptOnePage ? 'landscape' : 'portrait'
-      }; margin: 0; } }`}</style>
-
-      {/* Hidden millimeter-exact A4 sheet(s) rendered only during @media print */}
-      <div className="hidden print-only-sheet">
-        {printingConceptOnePage ? (
-          <A4Concept6SheetCanvas
-            cards={cards}
-            activeUnit={activeUnit}
-            inkMode={conceptPrintInkMode}
-          />
-        ) : isConcept6Up ? (
-          <A4Concept6SheetCanvas
-            cards={cards}
-            activeUnit={activeUnit}
-            inkMode={inkMode}
-          />
-        ) : isSingleOriginal ? (
-          originalPrintList.map((card, idx) => (
-            <A4OriginalCardCanvas
-              key={card.id}
-              card={card}
-              activeUnit={activeUnit}
-              inkMode={inkMode}
-              pageLabel={
-                originalPrintList.length > 1
-                  ? `${idx + 1}/${originalPrintList.length}`
-                  : undefined
-              }
-            />
-          ))
-        ) : isWorksheetMode ? (
-          worksheetPrintList.map((spread, idx) => (
-            <A4LandscapeWorksheetCanvas
-              key={idx}
-              spread={spread}
-              activeUnit={activeUnit}
-              duplexMode={worksheetDuplexMode}
-              inkMode={inkMode}
-            />
-          ))
-        ) : (
-          photocardPrintList.map((pageCards, idx) => (
-            <A4SheetCanvas
-              key={idx}
-              cardsToPrint={pageCards}
-              activeUnit={activeUnit}
-              widthMm={activePreset.widthMm}
-              heightMm={activePreset.heightMm}
-              showCropMarks={showCropMarks}
-              showCornerGuide={showCornerGuide}
-              inkMode={inkMode}
-              tightCut={tightCut}
-              pageLabel={
-                photocardPrintList.length > 1
-                  ? `${idx + 1}/${photocardPrintList.length}페이지`
-                  : undefined
-              }
-            />
-          ))
-        )}
-      </div>
     </div>
   );
 }

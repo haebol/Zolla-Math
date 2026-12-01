@@ -30,10 +30,10 @@ const InlineFraction: React.FC<InlineFractionProps> = ({
         className={`font-game font-bold leading-none ${
           onDarkHeader ? 'text-white' : 'text-orange-600'
         } ${
-          onDarkHeader
-            ? 'text-[11px] pb-[1px]'
-            : small
+          small
             ? 'text-[9.5px] pb-[1px]'
+            : onDarkHeader
+            ? 'text-[11px] pb-[1px]'
             : 'text-[10.5px] pb-[1.5px]'
         }`}
       >
@@ -41,19 +41,23 @@ const InlineFraction: React.FC<InlineFractionProps> = ({
       </span>
       <span
         className={`w-full rounded-full ${
-          onDarkHeader ? 'bg-white h-[1.8px] min-w-[12px]' : 'bg-slate-900'
+          onDarkHeader ? 'bg-white' : 'bg-slate-900'
         } ${
-          !onDarkHeader && (small ? 'h-[1.3px] min-w-[10px]' : 'h-[1.6px] min-w-[12px]')
+          small
+            ? 'h-[1.3px] min-w-[10px]'
+            : onDarkHeader
+            ? 'h-[1.8px] min-w-[12px]'
+            : 'h-[1.6px] min-w-[12px]'
         }`}
       />
       <span
         className={`font-game font-bold leading-none ${
           onDarkHeader ? 'text-white' : 'text-blue-700'
         } ${
-          onDarkHeader
-            ? 'text-[11px] pt-[1px]'
-            : small
+          small
             ? 'text-[9.5px] pt-[1px]'
+            : onDarkHeader
+            ? 'text-[11px] pt-[1px]'
             : 'text-[10.5px] pt-[1.5px]'
         }`}
       >

@@ -303,7 +303,7 @@ export const INITIAL_LENGTH3_CARDS: ConceptCard[] = [
     numerator: 18,
     whole: 1,
     tipText:
-      'mm·cm·m·km 단위 계단(k=1000, c=1/100, m=1/1000)부터 10·1000 받아올림/받아내림까지 전부 정복! 측정 왕 등극!',
+      'mm·cm·m·km 단위 계단(k=1000, c=[[1/100]], m=[[1/1000]])부터 10·1000 받아올림/받아내림까지 전부 정복! 측정 왕 등극!',
     easyTipText:
       '이제 들이(L·mL)·무게(kg·g)·시간(60진법)까지 모든 단위를 하나로 연결하는 측정 천재야!',
   },

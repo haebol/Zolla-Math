@@ -10,6 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
+  RotateCcw,
+  ExternalLink,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -23,7 +25,10 @@ import {
 import { BINDER_PRESETS } from '../data/fractionCards';
 import { UNIT_METADATA } from '../data/gugudanCards';
 import { ConceptPhotocard } from './ConceptPhotocard';
-import { A4Concept6SheetCanvas } from './ConceptOnePageSheet';
+import {
+  A4Concept6SheetCanvas,
+  selectConcept6Cards,
+} from './ConceptOnePageSheet';
 import {
   exportElementAsPng,
   exportPagesAsPdf,
@@ -86,6 +91,13 @@ export const A4OriginalCardCanvas: React.FC<A4OriginalCardCanvasProps> = ({
         heightMm={259.6}
         inkMode={inkMode}
       />
+
+      <div
+        style={{ bottom: '5mm' }}
+        className="absolute left-0 right-0 text-center text-[8.5px] text-slate-500 font-body pointer-events-none"
+      >
+        J-man수학 | haebol.com · {unitMeta.shortLabel}
+      </div>
     </div>
   );
 };
@@ -201,10 +213,9 @@ export const A4SheetCanvas: React.FC<A4SheetCanvasProps> = ({
 
       <div
         style={{ bottom: '5mm' }}
-        className="absolute left-0 right-0 text-center text-[8.5px] text-slate-400 font-body pointer-events-none"
+        className="absolute left-0 right-0 text-center text-[8.5px] text-slate-500 font-body pointer-events-none"
       >
-        인쇄 설정에서 ‘배율: 100% (실제 크기)’ · ‘여백: 없음’ 선택 후{' '}
-        {tightCut ? '경계선 눈금을 따라 일직선으로 한 번에 재단하세요.' : '단면 출력하세요.'}
+        J-man수학 | haebol.com · {unitMeta.shortLabel}
       </div>
     </div>
   );
@@ -238,8 +249,8 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
             <div key={idx} className="w-full border-b border-slate-200 h-5" />
           ))}
         </div>
-        <div className="text-[8.5px] text-slate-400 font-body text-center">
-          어려웠던 {unitMeta.worksheetSubject} 문제나 나만의 비법을 적어 보세요 · 연산 연습은 해볼수학(math.haebol.com)
+        <div className="text-[8.5px] text-slate-500 font-body text-center">
+          J-man수학 | haebol.com · {unitMeta.shortLabel}
         </div>
       </div>
     );
@@ -271,15 +282,8 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-1 text-[8px] text-slate-400 font-body shrink-0">
-        <img
-          src="/assets/jollaman-logo.png"
-          alt="J-man 로고"
-          className={`h-[11px] w-auto object-contain shrink-0 ${
-            inkMode === 'bw_worksheet' ? 'grayscale' : ''
-          }`}
-        />
-        <span>J-man수학 haebol.com | 수학 개념 포카</span>
+      <div className="flex items-center justify-center text-[8px] text-slate-500 font-body shrink-0">
+        <span>J-man수학 | haebol.com · {unitMeta.shortLabel}</span>
       </div>
     </div>
   );
@@ -448,22 +452,58 @@ interface PrintSheetViewProps {
   currentPageIdx: number;
   onChangeCurrentPageIdx: (idx: number) => void;
   onTriggerPrint: (scope: PrintPageScope) => void;
+  concept6CardIds?: string[];
+  onChangeConcept6CardIds?: (ids: string[]) => void;
   accessMode?: 'public' | 'teacher';
   lockedUnitIds?: Set<UnitId>;
 }
 
 const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
+  { id: '1-2-3', label: '1-2 덧셈·뺄셈(1)' },
+  { id: '1-2-4', label: '1-2 시계 보기' },
   { id: '1-2-6', label: '1-2 덧셈·뺄셈(3)' },
+  { id: '2-2-1', label: '2-2 네 자리 수' },
   { id: '2-2-2', label: '2-2 곱셈구구' },
+  { id: '2-2-4', label: '2-2 시각과 시간' },
+  { id: '3-1-3', label: '3-1 나눗셈' },
+  { id: '3-1-4', label: '3-1 곱셈' },
+  { id: '3-1-5L', label: '3-1 길이' },
+  { id: '3-1-5', label: '3-1 시간' },
   { id: '3-1-6', label: '3-1 분수와 소수' },
+  { id: '3-2-1', label: '3-2 곱셈' },
   { id: '3-2-2', label: '3-2 나눗셈' },
   { id: '3-2-3', label: '3-2 원' },
   { id: '3-2-4', label: '3-2 분수' },
   { id: '3-2-5', label: '3-2 들이·무게' },
+  { id: '4-1-1', label: '4-1 큰 수' },
+  { id: '4-1-2', label: '4-1 각도' },
+  { id: '4-1-3', label: '4-1 곱셈과 나눗셈' },
   { id: '4-2-1', label: '4-2 분수 덧·뺄셈' },
+  { id: '4-2-2', label: '4-2 삼각형' },
+  { id: '4-2-3', label: '4-2 소수 덧·뺄셈' },
+  { id: '4-2-4', label: '4-2 사각형' },
+  { id: '5-1-1', label: '5-1 혼합 계산' },
+  { id: '5-1-2', label: '5-1 약수와 배수' },
+  { id: '5-1-4', label: '5-1 약분과 통분' },
+  { id: '5-1-5', label: '5-1 분수 덧·뺄셈' },
+  { id: '5-1-6', label: '5-1 다각형 둘레·넓이' },
+  { id: '5-2-1', label: '5-2 수의 범위·어림' },
   { id: '5-2-2', label: '5-2 분수의 곱셈' },
+  { id: '5-2-3', label: '5-2 합동과 대칭' },
+  { id: '5-2-4', label: '5-2 소수의 곱셈' },
+  { id: '5-2-5', label: '5-2 직육면체' },
+  { id: '5-2-6', label: '5-2 평균과 가능성' },
+  { id: '6-1-1', label: '6-1 분수의 나눗셈' },
+  { id: '6-1-2', label: '6-1 각기둥과 각뿔' },
+  { id: '6-1-3', label: '6-1 소수 나눗셈' },
+  { id: '6-1-4', label: '6-1 비와 비율' },
+  { id: '6-1-6', label: '6-1 직육면체 부피·겉넓이' },
   { id: '6-2-1', label: '6-2 분수의 나눗셈' },
+  { id: '6-2-2', label: '6-2 소수의 나눗셈' },
+  { id: '6-2-3', label: '6-2 공간과 입체' },
   { id: '6-2-4', label: '6-2 비례식·배분' },
+  { id: '6-2-5', label: '6-2 원의 둘레·넓이' },
+  { id: '6-2-6', label: '6-2 원기둥·원뿔·구' },
 ];
 
 export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
@@ -492,10 +532,27 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   currentPageIdx,
   onChangeCurrentPageIdx,
   onTriggerPrint,
+  concept6CardIds,
+  onChangeConcept6CardIds,
   accessMode = 'public',
   lockedUnitIds,
 }) => {
   const unitMeta = UNIT_METADATA[activeUnit];
+  const effectiveConcept6Ids =
+    concept6CardIds !== undefined
+      ? concept6CardIds
+      : selectConcept6Cards(cards).map((c) => c.id);
+
+  const toggleConcept6Card = (cardId: string) => {
+    if (!onChangeConcept6CardIds) return;
+    if (effectiveConcept6Ids.includes(cardId)) {
+      onChangeConcept6CardIds(effectiveConcept6Ids.filter((id) => id !== cardId));
+    } else if (effectiveConcept6Ids.length < 6) {
+      onChangeConcept6CardIds([...effectiveConcept6Ids, cardId]);
+    } else {
+      onChangeConcept6CardIds([...effectiveConcept6Ids.slice(1), cardId]);
+    }
+  };
   const visiblePrintUnits =
     accessMode === 'public' && lockedUnitIds
       ? PRINT_UNIT_OPTIONS.filter((opt) => !lockedUnitIds.has(opt.id))
@@ -566,8 +623,8 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   const safePageIdx = Math.min(currentPageIdx, Math.max(0, totalPreviewPages - 1));
 
   const mmToPx = 3.7795275591;
-  const basePreviewWidthPx = (isWorksheetMode || isConcept6Up ? 297 : 210) * mmToPx;
-  const basePreviewHeightPx = (isWorksheetMode || isConcept6Up ? 210 : 297) * mmToPx;
+  const basePreviewWidthPx = (isWorksheetMode ? 297 : 210) * mmToPx;
+  const basePreviewHeightPx = (isWorksheetMode ? 210 : 297) * mmToPx;
   const previewScale = Math.min(0.68, Math.max(0.25, (previewWidth - 4) / basePreviewWidthPx));
 
   useEffect(() => {
@@ -624,7 +681,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     setExportState({ busy: true, label: 'PDF 저장 중...' });
     try {
       const targetEl = previewTargetRef.current;
-      const orientation = isWorksheetMode || isConcept6Up ? 'landscape' : 'portrait';
+      const orientation = isWorksheetMode ? 'landscape' : 'portrait';
       const card = originalCards[safePageIdx];
       const name = isSingleOriginal
         ? `${card.cardCode}_${card.badgeLabel}_${inkSuffix}.pdf`
@@ -646,7 +703,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     if (exportState.busy) return;
     setExportState({ busy: true, label: `전체 PDF 생성 중 (0/${totalPreviewPages})` });
     try {
-      const orientation = isWorksheetMode || isConcept6Up ? 'landscape' : 'portrait';
+      const orientation = isWorksheetMode ? 'landscape' : 'portrait';
       await exportPagesAsPdf(
         (idx) => renderStagingPage('a4', idx),
         totalPreviewPages,
@@ -718,7 +775,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
       return (
         <A4Concept6SheetCanvas
           cards={cards}
-          activeUnit={activeUnit}
+          selectedCardIds={effectiveConcept6Ids}
           inkMode={inkMode}
         />
       );
@@ -839,7 +896,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                         ? '포카 3×3'
                         : opt.id === 'worksheet_2up'
                         ? '1/2 학습지'
-                        : '개념 1장 (포카 6장 요약)'
+                        : '개념 1장 (A4 세로 2행 3열 · 여백 없음 · 카드 선택)'
                     }
                     onClick={() => {
                       const nextMode = opt.id as PrintLayoutMode;
@@ -1160,6 +1217,72 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             </button>
           </div>
         </div>
+
+        {isConcept6Up && (
+          <div className="pt-1.5 border-t border-slate-200/80 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-slate-900">
+                  개념1장 카드 선택 ({effectiveConcept6Ids.length}/6)
+                </span>
+                <span className="text-slate-500">
+                  A4 세로 2행 3열 · 카드끼리 여백 없음 · 위아래 글씨 없음 · 최대 6장 선택
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeConcept6CardIds?.(selectConcept6Cards(cards).map((c) => c.id))
+                  }
+                  className="h-6 px-2 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-800 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>자동 6장</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeConcept6CardIds?.([])}
+                  className="h-6 px-2 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer"
+                >
+                  전체 해제
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-[120px] overflow-y-auto border border-slate-300 bg-white p-1.5 flex flex-wrap gap-1">
+              {cards.map((c) => {
+                const orderIdx = effectiveConcept6Ids.indexOf(c.id);
+                const selected = orderIdx >= 0;
+                const cleanTitle = c.title.replace(
+                  /\[\[(\d+)\/(\d+)\]\]/g,
+                  '$2분의 $1'
+                );
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => toggleConcept6Card(c.id)}
+                    className={`px-2 py-0.5 text-[11px] font-bold border inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                      selected
+                        ? 'bg-violet-600 text-white border-slate-900'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-slate-900'
+                    }`}
+                  >
+                    {selected && (
+                      <span className="px-1 bg-slate-900 text-white text-[10px] leading-tight">
+                        {orderIdx + 1}
+                      </span>
+                    )}
+                    <span>
+                      {c.cardCode.slice(-2)}·{c.badgeLabel} {cleanTitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Open Responsive A4 Preview (No heavy black cage, full viewport fit on mobile & PC) */}
@@ -1181,7 +1304,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
               {isConcept6Up ? (
                 <A4Concept6SheetCanvas
                   cards={cards}
-                  activeUnit={activeUnit}
+                  selectedCardIds={effectiveConcept6Ids}
                   inkMode={inkMode}
                 />
               ) : isWorksheetMode ? (
@@ -1218,6 +1341,22 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Blog Compilation & Lesson Guide Link Strip (Print Screen) */}
+      <div className="no-print border border-slate-300 bg-slate-50 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p className="text-xs text-slate-600 font-body">
+          수학개념카드 합본과 수업 활용 방안은 블로그에서 확인하세요.
+        </p>
+        <a
+          href="https://blog.naver.com/do_mandu/224487919199"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+        >
+          <span>개념카드 합본 (블로그)</span>
+          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+        </a>
       </div>
 
       {/* Off-screen PNG capture source for borderless Original Card PNG export */}

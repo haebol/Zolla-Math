@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Lock,
   Search,
+  SlidersHorizontal,
   Unlock,
   X,
 } from 'lucide-react';
@@ -72,6 +74,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       : { w: window.innerWidth, h: window.innerHeight }
   );
   const [zoomedItem, setZoomedItem] = useState<StageCardItem | null>(null);
+  const [showFilters, setShowFilters] = useState<boolean>(false);
 
   useEffect(() => {
     const onResize = () => {
@@ -223,18 +226,22 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
   const isActivePublic = publicUnitSet.has(activeUnit);
   const activeDomain = unitDomainMap[activeUnit] ?? 'other';
 
-  const hasActiveFilter =
-    publicFilter !== 'ALL' ||
-    gradeFilter !== 'ALL' ||
-    domainFilter !== 'ALL' ||
-    badgeFilter !== 'ALL' ||
-    prereqOnly ||
-    cardSearch.trim().length > 0;
+  const activeFilterCount =
+    (publicFilter !== 'ALL' ? 1 : 0) +
+    (gradeFilter !== 'ALL' ? 1 : 0) +
+    (domainFilter !== 'ALL' ? 1 : 0) +
+    (scopeMode !== 'unit' ? 1 : 0) +
+    (badgeFilter !== 'ALL' ? 1 : 0) +
+    (prereqOnly ? 1 : 0) +
+    (cardSearch.trim().length > 0 ? 1 : 0);
+
+  const hasActiveFilter = activeFilterCount > 0;
 
   const resetFilters = () => {
     setPublicFilter('ALL');
     setGradeFilter('ALL');
     setDomainFilter('ALL');
+    setScopeMode('unit');
     setBadgeFilter('ALL');
     setPrereqOnly(false);
     setCardSearch('');
@@ -242,70 +249,13 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
 
   return (
     <div className="w-full min-h-[calc(100vh-52px)] bg-white">
-      {/* Compact Top Control Bar */}
+      {/* Compact Top Control Bar (1 primary row + collapsible filter drawer) */}
       <div className="bg-slate-50 border-b border-slate-200">
-        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 py-2.5 space-y-2">
-          {/* Row 1: Unit practical filters + Unit selector + Grid Columns */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Public Status Filter */}
-            <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold shrink-0">
-              {(
-                [
-                  { id: 'ALL', label: `전체 ${unitOrder.length}` },
-                  { id: 'PUBLIC', label: `공개 ${publicCount}` },
-                  { id: 'PRIVATE', label: `비공개 ${privateCount}` },
-                ] as { id: PublicFilter; label: string }[]
-              ).map((opt, idx) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setPublicFilter(opt.id)}
-                  className={`px-2 py-1 cursor-pointer whitespace-nowrap transition-colors ${
-                    idx > 0 ? 'border-l border-slate-300' : ''
-                  } ${
-                    publicFilter === opt.id
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Grade Selector */}
-            <select
-              aria-label="학년 필터"
-              value={gradeFilter}
-              onChange={(e) => setGradeFilter(e.target.value as GradeSearchFilter)}
-              className="h-7 px-2 border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
-            >
-              <option value="ALL">전체 학년</option>
-              <option value="1">1학년</option>
-              <option value="2">2학년</option>
-              <option value="3">3학년</option>
-              <option value="4">4학년</option>
-              <option value="5">5학년</option>
-              <option value="6">6학년</option>
-            </select>
-
-            {/* Domain Selector */}
-            <select
-              aria-label="계통 필터"
-              value={domainFilter}
-              onChange={(e) => setDomainFilter(e.target.value as DomainSearchFilter)}
-              className="h-7 px-2 border border-slate-300 bg-white text-xs font-bold text-slate-800 cursor-pointer"
-            >
-              <option value="ALL">전체 계통</option>
-              <option value="calc">연산</option>
-              <option value="measure">측정</option>
-              <option value="shape">도형</option>
-              <option value="other">기타</option>
-            </select>
-
-            {/* Unit Dropdown + Prev/Next */}
-            {scopeMode === 'unit' && (
-              <div className="inline-flex items-center gap-1 min-w-0 flex-1 sm:flex-initial">
+        <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 py-2 space-y-2">
+          {/* Primary Single Row: Unit Selector + Search (PC) + Filter Toggle + Column Mode */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            {scopeMode === 'unit' ? (
+              <div className="flex items-center gap-1 flex-1 min-w-0 md:max-w-[320px]">
                 <button
                   type="button"
                   disabled={!prevUnit}
@@ -320,7 +270,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                   aria-label="단원 선택"
                   value={filteredUnits.includes(activeUnit) ? activeUnit : filteredUnits[0] ?? activeUnit}
                   onChange={(e) => onSelectUnit(e.target.value as UnitId)}
-                  className="h-7 px-2 border border-slate-900 bg-white text-xs font-bold text-slate-900 min-w-[180px] max-w-full cursor-pointer"
+                  className="h-7 flex-1 min-w-0 w-full px-1.5 sm:px-2 border border-slate-900 bg-white text-xs font-bold text-slate-900 cursor-pointer truncate"
                 >
                   {filteredUnits.length === 0 ? (
                     <option value={activeUnit}>일치하는 단원 없음</option>
@@ -347,97 +297,24 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-            )}
-
-            {/* Column Mode Toggle (mirrors student view) */}
-            <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold ml-auto shrink-0">
-              {([2, 3, 4] as ColMode[]).map((mode, idx) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setColMode(mode)}
-                  className={`px-2 py-1 cursor-pointer transition-colors ${
-                    idx > 0 ? 'border-l border-slate-300' : ''
-                  } ${
-                    colMode === mode
-                      ? 'bg-violet-600 text-white'
-                      : 'text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  {mode}열
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Row 2: Scope toggle + Practical badge filters + Prereq toggle + Search */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Scope Toggle: Single Unit vs Cross-Unit */}
-            <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold shrink-0">
+            ) : (
               <button
                 type="button"
                 onClick={() => setScopeMode('unit')}
-                className={`px-2 py-1 cursor-pointer whitespace-nowrap transition-colors ${
-                  scopeMode === 'unit'
-                    ? 'bg-violet-700 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
+                className="h-7 px-2 border border-violet-400 bg-violet-50 text-violet-800 text-xs font-bold inline-flex items-center gap-1 flex-1 min-w-0 md:flex-initial truncate cursor-pointer"
               >
-                선택 단원
+                <span className="truncate">횡단 검수 중 ({filteredUnits.length}단원) · 단원모드 복귀</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setScopeMode('cross')}
-                className={`px-2 py-1 border-l border-slate-300 cursor-pointer whitespace-nowrap transition-colors ${
-                  scopeMode === 'cross'
-                    ? 'bg-violet-700 text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                조건 단원 횡단 ({filteredUnits.length})
-              </button>
-            </div>
+            )}
 
-            {/* Badge Filters */}
-            <div className="flex items-center gap-1 flex-wrap">
-              {(
-                ['ALL', '도감', '기본', '필살', '핵심', '함정', '보스·칭찬'] as CardBadgeFilter[]
-              ).map((badge) => (
-                <button
-                  key={badge}
-                  type="button"
-                  onClick={() => setBadgeFilter(badge)}
-                  className={`px-2 py-0.5 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                    badgeFilter === badge
-                      ? 'bg-violet-100 text-violet-800 border-violet-400'
-                      : 'bg-white text-slate-600 border-slate-300 hover:text-slate-900'
-                  }`}
-                >
-                  {badge === 'ALL' ? '전체 배지' : badge}
-                </button>
-              ))}
-
-              <button
-                type="button"
-                onClick={() => setPrereqOnly((v) => !v)}
-                className={`px-2 py-0.5 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                  prereqOnly
-                    ? 'bg-amber-100 text-amber-800 border-amber-400'
-                    : 'bg-white text-slate-600 border-slate-300 hover:text-slate-900'
-                }`}
-              >
-                선수학습만
-              </button>
-            </div>
-
-            {/* Keyword Search */}
-            <div className="relative flex-1 min-w-[160px] max-w-[260px] ml-auto">
+            {/* Quick Search Input on Tablet/PC */}
+            <div className="hidden md:block relative w-44 lg:w-56 ml-auto">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={cardSearch}
                 onChange={(e) => setCardSearch(e.target.value)}
-                placeholder="코드·제목·키워드 검색..."
+                placeholder="코드·제목·키워드..."
                 className="w-full h-7 pl-7 pr-6 border border-slate-300 bg-white text-[11.5px] text-slate-900 focus:outline-none focus:border-violet-600"
               />
               {cardSearch && (
@@ -452,27 +329,282 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
               )}
             </div>
 
-            {hasActiveFilter && (
+            {/* Collapsible Filter Drawer Toggle */}
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((v) => !v)}
+              className={`h-7 px-2 border text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                showFilters || hasActiveFilter
+                  ? 'border-violet-500 bg-violet-50 text-violet-800'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+              <span>필터</span>
+              {activeFilterCount > 0 && (
+                <span className="px-1 bg-violet-600 text-white text-[10px] leading-4 font-mono-num">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`w-3 h-3 transition-transform ${showFilters ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {/* Column Mode Toggle */}
+            <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold shrink-0">
+              {([2, 3, 4] as ColMode[]).map((mode, idx) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setColMode(mode)}
+                  className={`${mode === 4 ? 'hidden md:inline-block ' : ''}px-1.5 sm:px-2 py-1 cursor-pointer transition-colors ${
+                    idx > 0 ? 'border-l border-slate-300' : ''
+                  } ${
+                    colMode === mode
+                      ? 'bg-violet-600 text-white'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {mode}열
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active filter reminder chip bar when drawer is collapsed */}
+          {!showFilters && hasActiveFilter && (
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-600 pt-1 border-t border-slate-200/70">
+              <div className="flex flex-wrap items-center gap-1 min-w-0">
+                <span className="font-bold text-violet-700">적용됨:</span>
+                {publicFilter !== 'ALL' && (
+                  <span className="px-1.5 py-0.5 bg-white border border-slate-300">
+                    {publicFilter === 'PUBLIC' ? '공개' : '비공개'}
+                  </span>
+                )}
+                {gradeFilter !== 'ALL' && (
+                  <span className="px-1.5 py-0.5 bg-white border border-slate-300">
+                    {gradeFilter}학년
+                  </span>
+                )}
+                {domainFilter !== 'ALL' && (
+                  <span className="px-1.5 py-0.5 bg-white border border-slate-300">
+                    {DOMAIN_LABEL[domainFilter]}
+                  </span>
+                )}
+                {scopeMode === 'cross' && (
+                  <span className="px-1.5 py-0.5 bg-violet-100 border border-violet-300 text-violet-800 font-bold">
+                    횡단
+                  </span>
+                )}
+                {badgeFilter !== 'ALL' && (
+                  <span className="px-1.5 py-0.5 bg-white border border-slate-300">
+                    {badgeFilter}
+                  </span>
+                )}
+                {prereqOnly && (
+                  <span className="px-1.5 py-0.5 bg-amber-50 border border-amber-300 text-amber-800">
+                    선수학습
+                  </span>
+                )}
+                {cardSearch.trim() && (
+                  <span className="px-1.5 py-0.5 bg-white border border-slate-300 truncate max-w-[120px]">
+                    &ldquo;{cardSearch.trim()}&rdquo;
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="h-7 px-2 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer whitespace-nowrap"
+                className="px-2 py-0.5 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer shrink-0"
               >
                 초기화
               </button>
-            )}
-          </div>
+            </div>
+          )}
+
+          {/* Collapsible Filter Drawer */}
+          {showFilters && (
+            <div className="pt-2 border-t border-slate-200 space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {/* Public Status Filter */}
+                <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold shrink-0">
+                  {(
+                    [
+                      { id: 'ALL', label: `전체 ${unitOrder.length}` },
+                      { id: 'PUBLIC', label: `공개 ${publicCount}` },
+                      { id: 'PRIVATE', label: `비공개 ${privateCount}` },
+                    ] as { id: PublicFilter; label: string }[]
+                  ).map((opt, idx) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPublicFilter(opt.id)}
+                      className={`px-2 py-1 cursor-pointer whitespace-nowrap transition-colors ${
+                        idx > 0 ? 'border-l border-slate-300' : ''
+                      } ${
+                        publicFilter === opt.id
+                          ? 'bg-slate-900 text-white'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Grade Selector */}
+                <select
+                  aria-label="학년 필터"
+                  value={gradeFilter}
+                  onChange={(e) => setGradeFilter(e.target.value as GradeSearchFilter)}
+                  className="h-7 px-1.5 border border-slate-300 bg-white text-[11.5px] font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="ALL">전체 학년</option>
+                  <option value="1">1학년</option>
+                  <option value="2">2학년</option>
+                  <option value="3">3학년</option>
+                  <option value="4">4학년</option>
+                  <option value="5">5학년</option>
+                  <option value="6">6학년</option>
+                </select>
+
+                {/* Domain Selector */}
+                <select
+                  aria-label="계통 필터"
+                  value={domainFilter}
+                  onChange={(e) => setDomainFilter(e.target.value as DomainSearchFilter)}
+                  className="h-7 px-1.5 border border-slate-300 bg-white text-[11.5px] font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="ALL">전체 계통</option>
+                  <option value="calc">연산</option>
+                  <option value="measure">측정</option>
+                  <option value="shape">도형</option>
+                  <option value="other">기타</option>
+                </select>
+
+                {/* Scope Toggle */}
+                <div className="inline-flex border border-slate-300 bg-white text-[11px] font-bold shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setScopeMode('unit')}
+                    className={`px-2 py-1 cursor-pointer whitespace-nowrap transition-colors ${
+                      scopeMode === 'unit'
+                        ? 'bg-violet-700 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    선택 단원
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setScopeMode('cross')}
+                    className={`px-2 py-1 border-l border-slate-300 cursor-pointer whitespace-nowrap transition-colors ${
+                      scopeMode === 'cross'
+                        ? 'bg-violet-700 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    횡단 ({filteredUnits.length})
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {/* Mobile Badge Select */}
+                <select
+                  aria-label="배지 필터"
+                  value={badgeFilter}
+                  onChange={(e) => setBadgeFilter(e.target.value as CardBadgeFilter)}
+                  className="sm:hidden h-7 px-1.5 border border-slate-300 bg-white text-[11.5px] font-bold text-slate-800 cursor-pointer"
+                >
+                  <option value="ALL">전체 배지</option>
+                  <option value="도감">도감</option>
+                  <option value="기본">기본</option>
+                  <option value="필살">필살</option>
+                  <option value="핵심">핵심</option>
+                  <option value="함정">함정</option>
+                  <option value="보스·칭찬">보스·칭찬</option>
+                </select>
+
+                {/* Desktop Badge Pills */}
+                <div className="hidden sm:flex items-center gap-1 flex-wrap">
+                  {(
+                    ['ALL', '도감', '기본', '필살', '핵심', '함정', '보스·칭찬'] as CardBadgeFilter[]
+                  ).map((badge) => (
+                    <button
+                      key={badge}
+                      type="button"
+                      onClick={() => setBadgeFilter(badge)}
+                      className={`px-2 py-0.5 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                        badgeFilter === badge
+                          ? 'bg-violet-100 text-violet-800 border-violet-400'
+                          : 'bg-white text-slate-600 border-slate-300 hover:text-slate-900'
+                      }`}
+                    >
+                      {badge === 'ALL' ? '전체 배지' : badge}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPrereqOnly((v) => !v)}
+                  className={`h-7 sm:h-auto px-2 py-0.5 text-[11px] font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                    prereqOnly
+                      ? 'bg-amber-100 text-amber-800 border-amber-400'
+                      : 'bg-white text-slate-600 border-slate-300 hover:text-slate-900'
+                  }`}
+                >
+                  선수학습만
+                </button>
+
+                {/* Mobile Keyword Search */}
+                <div className="md:hidden relative flex-1 min-w-[130px]">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={cardSearch}
+                    onChange={(e) => setCardSearch(e.target.value)}
+                    placeholder="코드·제목 검색..."
+                    className="w-full h-7 pl-7 pr-6 border border-slate-300 bg-white text-[11.5px] text-slate-900 focus:outline-none focus:border-violet-600"
+                  />
+                  {cardSearch && (
+                    <button
+                      type="button"
+                      aria-label="검색어 지우기"
+                      onClick={() => setCardSearch('')}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="h-7 px-2 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-600 cursor-pointer whitespace-nowrap ml-auto"
+                  >
+                    초기화
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Full-Width Student Stage Preview (max-w-[1200px] 1:1 with student gallery) */}
-      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 pt-4 pb-10">
-        {/* Stage Status Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+      <div className="max-w-[1200px] mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-3 pb-10">
+        {/* Slim 1-Line Stage Status Header */}
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
           {scopeMode === 'unit' ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold border ${
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-[10.5px] sm:text-[11px] font-bold border shrink-0 ${
                   isActivePublic
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                     : 'bg-slate-100 text-slate-700 border-slate-300'
@@ -490,30 +622,32 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                   </>
                 )}
               </span>
-              <h2 className="font-game text-base sm:text-xl text-slate-900">
+              <h2 className="font-game text-sm sm:text-lg text-slate-900 truncate">
                 {activeMeta.fullLabel}
               </h2>
-              <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-bold">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
                 {DOMAIN_LABEL[activeDomain]}
-              </span>
-              <span className="text-xs font-mono-num text-slate-500">
-                표시 {stageItems.length}장 / 전체 {(decks[activeUnit] ?? []).length}장
               </span>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 bg-violet-100 text-violet-800 border border-violet-300 text-[11px] font-bold">
-                횡단 검수 모드
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="px-1.5 py-0.5 bg-violet-100 text-violet-800 border border-violet-300 text-[11px] font-bold shrink-0">
+                횡단 검수
               </span>
-              <span className="text-sm font-bold text-slate-900">
-                대상 단원 {filteredUnits.length}개 · 일치 카드 {stageItems.length}장
+              <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                {filteredUnits.length}단원 · {stageItems.length}장
               </span>
             </div>
           )}
 
-          <span className="text-[11px] text-slate-500">
-            카드를 클릭하면 학생 화면과 동일한 1:1 확대 모달로 검수합니다
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] sm:text-xs font-mono-num text-slate-500">
+              {stageItems.length}/{(decks[activeUnit] ?? []).length}장
+            </span>
+            <span className="hidden lg:inline text-[11px] text-slate-400">
+              카드 클릭 시 1:1 확대 검수
+            </span>
+          </div>
         </div>
 
         {/* 1:1 Student Photocard Grid */}

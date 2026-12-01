@@ -22,6 +22,29 @@ import { Time3ComicScene } from './Time3ComicScene';
 import { Length3ComicScene } from './Length3ComicScene';
 import { Area5ComicScene } from './Area5ComicScene';
 import { FracDec3ComicScene } from './FracDec3ComicScene';
+import { SummaryComicScene } from './SummaryComicScene';
+import { Angle4ComicScene } from './Angle4ComicScene';
+import { DivMul5ComicScene } from './DivMul5ComicScene';
+import { RedFrac5ComicScene } from './RedFrac5ComicScene';
+import { RatioRate6ComicScene } from './RatioRate6ComicScene';
+import { BigNum4ComicScene } from './BigNum4ComicScene';
+import { CircleArea6ComicScene } from './CircleArea6ComicScene';
+import { FracAdd5ComicScene } from './FracAdd5ComicScene';
+import { MulDiv4ComicScene } from './MulDiv4ComicScene';
+import { Quad4ComicScene } from './Quad4ComicScene';
+import { Mixed5ComicScene } from './Mixed5ComicScene';
+import { DecDiv6_1ComicScene } from './DecDiv6_1ComicScene';
+import { Tri4ComicScene } from './Tri4ComicScene';
+import { Solid6ComicScene } from './Solid6ComicScene';
+import { Mul3_1ComicScene } from './Mul3_1ComicScene';
+import { Div3_1ComicScene } from './Div3_1ComicScene';
+import { Sym5ComicScene } from './Sym5ComicScene';
+import { Prism6ComicScene } from './Prism6ComicScene';
+import { Avg5ComicScene } from './Avg5ComicScene';
+import { FracDiv6_1ComicScene } from './FracDiv6_1ComicScene';
+import { Cuboid5ComicScene } from './Cuboid5ComicScene';
+import { Vol6ComicScene } from './Vol6ComicScene';
+import { Space6ComicScene } from './Space6ComicScene';
 
 interface JollamanComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -341,6 +364,75 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('fracdec3_')) {
     return <FracDec3ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('summary_')) {
+    return <SummaryComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('angle4_')) {
+    return <Angle4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('divmul5_')) {
+    return <DivMul5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('redfrac5_')) {
+    return <RedFrac5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('ratiorate6_')) {
+    return <RatioRate6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('bignum4_')) {
+    return <BigNum4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('circlearea6_')) {
+    return <CircleArea6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('fracadd5_')) {
+    return <FracAdd5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('muldiv4_')) {
+    return <MulDiv4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('quad4_')) {
+    return <Quad4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('mixed5_')) {
+    return <Mixed5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('decdiv6_1_')) {
+    return <DecDiv6_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('tri4_')) {
+    return <Tri4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('solid6_')) {
+    return <Solid6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('mul3_1_')) {
+    return <Mul3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('div3_1_')) {
+    return <Div3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('sym5_')) {
+    return <Sym5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('prism6_')) {
+    return <Prism6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('avg5_')) {
+    return <Avg5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('fracdiv6_1_')) {
+    return <FracDiv6_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('cuboid5_')) {
+    return <Cuboid5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vol6_')) {
+    return <Vol6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('space6_')) {
+    return <Space6ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
 
   switch (sceneType) {

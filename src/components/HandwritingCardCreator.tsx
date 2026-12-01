@@ -27,22 +27,57 @@ interface HandwritingCardCreatorProps {
   customCardsByUnit: Record<UnitId, ConceptCard[]>;
   onAddCustomCard: (unitId: UnitId, card: ConceptCard) => boolean;
   onDeleteCustomCard: (unitId: UnitId, cardId: string) => void;
+  onSelectUnit?: (unitId: UnitId) => void;
   onOpenGalleryForUnit: (unitId: UnitId) => void;
   onOpenPrintForUnit: (unitId: UnitId) => void;
 }
 
 const UNIT_ORDER: UnitId[] = [
+  '1-2-3',
+  '1-2-4',
   '1-2-6',
+  '2-2-1',
   '2-2-2',
+  '2-2-4',
+  '3-1-3',
+  '3-1-4',
+  '3-1-5L',
+  '3-1-5',
   '3-1-6',
+  '3-2-1',
   '3-2-2',
   '3-2-3',
   '3-2-4',
   '3-2-5',
+  '4-1-1',
+  '4-1-2',
+  '4-1-3',
   '4-2-1',
+  '4-2-2',
+  '4-2-3',
+  '4-2-4',
+  '5-1-1',
+  '5-1-2',
+  '5-1-4',
+  '5-1-5',
+  '5-1-6',
+  '5-2-1',
   '5-2-2',
+  '5-2-3',
+  '5-2-4',
+  '5-2-5',
+  '5-2-6',
+  '6-1-1',
+  '6-1-2',
+  '6-1-3',
+  '6-1-4',
+  '6-1-6',
   '6-2-1',
+  '6-2-2',
+  '6-2-3',
   '6-2-4',
+  '6-2-5',
+  '6-2-6',
 ];
 
 const THEME_COLOR_OPTIONS: { id: CardThemeColor; label: string; dotClass: string }[] = [
@@ -63,6 +98,7 @@ export const HandwritingCardCreator: React.FC<HandwritingCardCreatorProps> = ({
   customCardsByUnit,
   onAddCustomCard,
   onDeleteCustomCard,
+  onSelectUnit,
   onOpenGalleryForUnit,
   onOpenPrintForUnit,
 }) => {
@@ -531,7 +567,11 @@ export const HandwritingCardCreator: React.FC<HandwritingCardCreatorProps> = ({
                   </label>
                   <select
                     value={targetUnit}
-                    onChange={(e) => setTargetUnit(e.target.value as UnitId)}
+                    onChange={(e) => {
+                      const nextUnit = e.target.value as UnitId;
+                      setTargetUnit(nextUnit);
+                      onSelectUnit?.(nextUnit);
+                    }}
                     className="w-full h-9 px-2.5 border border-slate-900 bg-white text-xs font-bold text-slate-900 cursor-pointer"
                   >
                     {UNIT_ORDER.map((uid) => (

@@ -54,6 +54,28 @@ export const HAEBOL_FAMILY_SITES: readonly HaebolFamilySite[] = [
   },
 ];
 
+export interface HaebolOfficialChannel {
+  id: 'youtube' | 'blog';
+  name: string;
+  href: string;
+  subLabel: string;
+}
+
+export const HAEBOL_OFFICIAL_CHANNELS: readonly HaebolOfficialChannel[] = [
+  {
+    id: 'youtube',
+    name: '해볼클래스 (유튜브)',
+    href: 'https://www.youtube.com/@haebolclass',
+    subLabel: '영상으로 배우기',
+  },
+  {
+    id: 'blog',
+    name: '해볼의 기록생활 (블로그)',
+    href: 'https://blog.naver.com/do_mandu',
+    subLabel: '합본 PDF · 자료',
+  },
+];
+
 interface HaebolFamilyMenuProps {
   currentSiteId: HaebolSiteId;
   lang: string;
@@ -139,7 +161,7 @@ export const HaebolFamilyMenu: React.FC<HaebolFamilyMenuProps> = ({
         <div
           role="menu"
           aria-label={menuLabel}
-          className="absolute left-0 top-full mt-2 z-50 min-w-[196px] sm:min-w-[216px] bg-white border border-slate-300 shadow-lg p-1.5 flex flex-col gap-0.5"
+          className="absolute left-0 top-full mt-2 z-50 min-w-[248px] sm:min-w-[272px] bg-white border border-slate-300 shadow-lg p-1.5 flex flex-col gap-0.5"
         >
           {homeSite && homeSite.id !== currentSiteId && (
             <>
@@ -181,6 +203,31 @@ export const HaebolFamilyMenu: React.FC<HaebolFamilyMenuProps> = ({
               </span>
               <span className="text-[10px] font-medium text-slate-400">
                 {site.href.replace('https://', '')}
+              </span>
+            </a>
+          ))}
+
+          <div className="my-1 border-t border-slate-200" aria-hidden="true" />
+
+          {HAEBOL_OFFICIAL_CHANNELS.map((ch) => (
+            <a
+              key={ch.id}
+              role="menuitem"
+              href={ch.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onItemClick?.()}
+              className="w-full px-2.5 py-1.5 text-[11.5px] font-medium flex items-center justify-between gap-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            >
+              <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                <span
+                  className="w-2 h-2 rounded-full bg-slate-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{ch.name}</span>
+              </span>
+              <span className="text-[10px] font-normal text-slate-400 whitespace-nowrap">
+                {ch.subLabel}
               </span>
             </a>
           ))}

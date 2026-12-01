@@ -19,6 +19,10 @@ import {
 } from '../data/blogTemplates';
 import { ConceptPhotocard } from './ConceptPhotocard';
 import { exportElementAsPng } from '../utils/exportStudio';
+import {
+  copyFormattedBlogToClipboard,
+  parseBlogBlocks,
+} from '../utils/blogFormatter';
 
 interface HeroCustomConfig {
   badge: string;
@@ -68,30 +72,29 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
   );
   const titleSizeClass =
     maxTitleLineLen >= 19
-      ? 'text-[31px]'
+      ? 'text-[32px]'
       : maxTitleLineLen >= 17
-      ? 'text-[34px]'
-      : 'text-[37px]';
+      ? 'text-[35px]'
+      : 'text-[38px]';
 
   return (
     <div
       style={{
         width: 640,
         height: 640,
-        backgroundColor: '#F7F4EC',
+        backgroundColor: '#FFFFFF',
         backgroundImage: [
-          'radial-gradient(circle at 50% 42%, rgba(255, 254, 250, 0.65) 0%, rgba(235, 227, 209, 0.42) 100%)',
-          'linear-gradient(to right, rgba(120, 113, 108, 0.085) 1px, transparent 1px)',
-          'linear-gradient(to bottom, rgba(120, 113, 108, 0.085) 1px, transparent 1px)',
+          'linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px)',
+          'linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px)',
         ].join(', '),
-        backgroundSize: '100% 100%, 24px 24px, 24px 24px',
+        backgroundSize: '24px 24px, 24px 24px',
       }}
-      className="relative overflow-hidden px-7 py-6 flex flex-col justify-between box-border select-none"
+      className="relative overflow-hidden px-8 py-7 flex flex-col justify-between box-border select-none border-4 border-slate-900"
     >
-      {/* Top Brand Header Bar (Trademark Violet Square Badge + Violet Divider Line) */}
-      <div className="relative z-10 pb-3 border-b-[3px] border-violet-600 flex items-center justify-between gap-3 shrink-0">
+      {/* Top Brand Header Bar (Trademark Violet Square Badge + Slate Divider Line) */}
+      <div className="relative z-10 pb-3.5 border-b-[3px] border-slate-900 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
-          <span className="font-game text-[28px] tracking-tight text-slate-900 leading-none">
+          <span className="font-game text-[30px] tracking-tight text-slate-900 leading-none">
             J-man수학
           </span>
           <img
@@ -101,26 +104,28 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
           />
         </div>
 
-        <span className="px-3 py-1 bg-violet-600 text-white text-[13px] font-bold border-2 border-slate-900 whitespace-nowrap leading-tight">
+        <span className="px-3.5 py-1.5 bg-violet-600 text-white text-[14px] font-bold border-2 border-slate-900 whitespace-nowrap leading-tight shadow-[2px_2px_0px_#0F172A]">
           {config.badge || 'J-man수학 개념포카'}
         </span>
       </div>
 
-      {/* High-Readability Headline & Subtitle (Preserving Jua & Gowun Dodum) */}
-      <div className="relative z-10 pt-3.5 pb-1 space-y-1.5 shrink-0">
+      {/* High-Readability Headline & Subtitle */}
+      <div className="relative z-10 pt-2 pb-1 space-y-1.5 text-center shrink-0">
         <h2
           style={{ textWrap: 'balance' }}
           className={`font-game ${titleSizeClass} leading-[1.18] text-slate-900 tracking-tight whitespace-pre-line break-keep`}
         >
           {config.title}
         </h2>
-        <p className="font-body text-[17px] font-bold text-slate-700 leading-snug break-keep">
-          {config.subtitle}
-        </p>
+        {config.subtitle && (
+          <p className="font-body text-[17px] font-bold text-slate-700 leading-snug break-keep">
+            {config.subtitle}
+          </p>
+        )}
       </div>
 
-      {/* Open Center Card Showcase directly over warm graph paper (Larger Photocards) */}
-      <div className="relative z-10 flex-1 my-1 flex items-center justify-center overflow-visible">
+      {/* Open Center Card Showcase with crisp shadows & borders */}
+      <div className="relative z-10 flex-1 my-2 flex items-center justify-center overflow-visible">
         {cardCount === 0 && (
           <span className="font-body text-sm font-bold text-slate-400">
             오른쪽에서 대표이미지에 넣을 카드를 선택하세요
@@ -131,40 +136,43 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
           <div
             style={{
               boxShadow:
-                '0 16px 32px -8px rgba(15, 23, 42, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.12)',
+                '0 18px 36px -8px rgba(15, 23, 42, 0.28), 0 4px 12px -2px rgba(15, 23, 42, 0.12)',
             }}
+            className="border-2 border-slate-900"
           >
             <ConceptPhotocard
               card={featuredCards[0]}
-              widthPx={206}
+              widthPx={212}
             />
           </div>
         )}
 
         {cardCount === 2 && (
-          <div className="flex items-center justify-center gap-7">
+          <div className="flex items-center justify-center gap-8">
             <div
               style={{
-                transform: 'rotate(-4deg)',
+                transform: 'rotate(-5deg)',
                 boxShadow:
-                  '0 14px 28px -8px rgba(15, 23, 42, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
               }}
+              className="border-2 border-slate-900"
             >
               <ConceptPhotocard
                 card={featuredCards[0]}
-                widthPx={182}
+                widthPx={186}
               />
             </div>
             <div
               style={{
-                transform: 'rotate(4deg)',
+                transform: 'rotate(5deg)',
                 boxShadow:
-                  '0 14px 28px -8px rgba(15, 23, 42, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
               }}
+              className="border-2 border-slate-900"
             >
               <ConceptPhotocard
                 card={featuredCards[1]}
-                widthPx={182}
+                widthPx={186}
               />
             </div>
           </div>
@@ -174,59 +182,59 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
           <div className="relative w-full h-full flex items-center justify-center">
             <div
               style={{
-                transform: 'rotate(-6deg) translate(-162px, 10px)',
+                transform: 'rotate(-7deg) translate(-168px, 12px)',
                 boxShadow:
-                  '0 14px 26px -8px rgba(15, 23, 42, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
               }}
-              className="absolute"
+              className="absolute border-2 border-slate-900 z-0"
             >
               <ConceptPhotocard
                 card={featuredCards[0]}
-                widthPx={166}
+                widthPx={170}
               />
             </div>
             <div
               style={{
-                transform: 'rotate(6deg) translate(162px, 10px)',
+                transform: 'rotate(7deg) translate(168px, 12px)',
                 boxShadow:
-                  '0 14px 26px -8px rgba(15, 23, 42, 0.22), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
               }}
-              className="absolute"
+              className="absolute border-2 border-slate-900 z-0"
             >
               <ConceptPhotocard
                 card={featuredCards[2]}
-                widthPx={166}
+                widthPx={170}
               />
             </div>
             <div
               style={{
                 transform: 'translate(0px, -4px)',
                 boxShadow:
-                  '0 18px 34px -8px rgba(15, 23, 42, 0.28), 0 6px 14px -3px rgba(15, 23, 42, 0.14)',
+                  '0 20px 38px -8px rgba(15, 23, 42, 0.32), 0 6px 14px -3px rgba(15, 23, 42, 0.14)',
               }}
-              className="relative z-10"
+              className="relative border-2 border-slate-900 z-10"
             >
               <ConceptPhotocard
                 card={featuredCards[1]}
-                widthPx={180}
+                widthPx={184}
               />
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom 2-Badge Strip (해볼쌤 omitted) */}
+      {/* Bottom Footer Bar */}
       <div className="relative z-10 pt-2 flex items-center justify-center gap-3 shrink-0">
         <span
-          style={{ boxShadow: '0 3px 0 rgba(15, 23, 42, 0.2)' }}
-          className="px-4 py-1.5 bg-slate-900 text-white text-[13.5px] font-bold rounded-lg whitespace-nowrap"
+          style={{ boxShadow: '2px 3px 0 #0F172A' }}
+          className="px-5 py-2 bg-slate-900 text-white text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
         >
-          무료 PDF 학습지 공유
+          개념카드 · 무료 PDF 공유
         </span>
         <div className="relative inline-flex items-center">
           <span
             style={{ boxShadow: '2px 3px 0 #0F172A' }}
-            className="px-4 py-1.5 bg-[#FFE67C] text-slate-900 text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
+            className="px-5 py-2 bg-[#FFE67C] text-slate-900 text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
           >
             잉크절약 미니북
           </span>
@@ -336,12 +344,14 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
 interface BlogStudioViewProps {
   decks: Record<UnitId, ConceptCard[]>;
   activeUnit: UnitId;
+  onSelectUnit?: (unit: UnitId) => void;
   onOpenFullPrint: (unit: UnitId) => void;
 }
 
 export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   decks,
   activeUnit,
+  onSelectUnit,
   onOpenFullPrint,
 }) => {
   const [postKind, setPostKind] = useState<BlogPostKind>(() => {
@@ -635,6 +645,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     }
   }, [cardCaptureJob]);
 
+  const previewBlocks = useMemo(() => parseBlogBlocks(blogBody), [blogBody]);
+
   const copyText = async (key: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -647,6 +659,19 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
+    }
+    setCopiedTarget(key);
+    setTimeout(() => {
+      setCopiedTarget((prev) => (prev === key ? '' : prev));
+    }, 1800);
+  };
+
+  const copyFormattedBlog = async (key: string, rawText: string) => {
+    try {
+      await copyFormattedBlogToClipboard(rawText);
+    } catch {
+      await copyText(key, rawText);
+      return;
     }
     setCopiedTarget(key);
     setTimeout(() => {
@@ -804,51 +829,76 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const targetUnitForPrint: UnitId =
     postKind === 'intro' ? activeUnit : (postKind as UnitId);
 
+  const postTabOptions: { id: BlogPostKind; label: string }[] = [
+    { id: 'intro', label: '소개글 (대표 1장)' },
+    { id: '2-2-2', label: '2-2 곱셈구구 (4챕터)' },
+    { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
+    { id: '3-2-3', label: '3-2 원 (4챕터)' },
+    { id: '3-2-4', label: '3-2 분수 (6챕터)' },
+    { id: '3-2-5', label: '3-2 들이·무게 (4챕터)' },
+    { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Top Post Selector + Status */}
-      <div className="bg-white border-2 border-slate-900 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-game text-xl text-slate-900 tracking-tight">
+    <div className="space-y-3 sm:space-y-5">
+      {/* Compact Top Post Selector + Status */}
+      <div className="bg-white border-2 border-slate-900 p-2.5 sm:p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-game text-base sm:text-xl text-slate-900 tracking-tight truncate">
               네이버 블로그 홍보 스튜디오
             </h2>
-            <p className="text-xs font-body text-slate-600 mt-0.5">
+            <p className="hidden sm:block text-xs font-body text-slate-600 mt-0.5">
               1:1 대표이미지(흰색·검정·보라 강조)와 챕터별 글 · 카드 미리보기
               PNG를 커스텀해 바로 저장·복사하세요.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {busyLabel && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700 px-2.5 py-1 bg-violet-50 border border-violet-300">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                {busyLabel}
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 px-2 py-1 bg-violet-50 border border-violet-300">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span className="hidden sm:inline">{busyLabel}</span>
               </span>
             )}
             <button
               type="button"
               onClick={() => onOpenFullPrint(targetUnitForPrint)}
-              className="px-3.5 py-2 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileDown className="w-3.5 h-3.5" />
-              <span>무료 PDF 받기 (인쇄·학습지 이동)</span>
+              <FileDown className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">PDF·인쇄</span>
+              <span className="hidden sm:inline">무료 PDF 받기 (인쇄·학습지 이동)</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 border-2 border-slate-900 bg-white">
-          {(
-            [
-              { id: 'intro', label: '소개글 (대표 1장)' },
-              { id: '2-2-2', label: '2-2 곱셈구구 (4챕터)' },
-              { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
-              { id: '3-2-3', label: '3-2 원 (4챕터)' },
-              { id: '3-2-4', label: '3-2 분수 (6챕터)' },
-              { id: '3-2-5', label: '3-2 들이·무게 (4챕터)' },
-              { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
-            ] as { id: BlogPostKind; label: string }[]
-          ).map((tab, idx) => {
+        {/* Mobile: Single Compact Dropdown (36px) */}
+        <div className="sm:hidden">
+          <select
+            aria-label="블로그 글 단원 선택"
+            value={postKind}
+            onChange={(e) => {
+              const nextKind = e.target.value as BlogPostKind;
+              setPostKind(nextKind);
+              setSelectedHeroIdx(0);
+              if (nextKind !== 'intro') {
+                onSelectUnit?.(nextKind);
+              }
+            }}
+            className="w-full h-9 px-2.5 border-2 border-slate-900 bg-slate-900 text-white text-xs font-bold cursor-pointer"
+          >
+            {postTabOptions.map((tab) => (
+              <option key={tab.id} value={tab.id} className="bg-white text-slate-900">
+                {tab.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Tablet/PC: Compact Horizontal Grid */}
+        <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-7 border-2 border-slate-900 bg-white">
+          {postTabOptions.map((tab, idx) => {
             const active = postKind === tab.id;
             return (
               <button
@@ -857,12 +907,15 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 onClick={() => {
                   setPostKind(tab.id);
                   setSelectedHeroIdx(0);
+                  if (tab.id !== 'intro') {
+                    onSelectUnit?.(tab.id);
+                  }
                 }}
-                className={`px-2 py-2.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border-slate-900 ${
-                  idx > 0 ? 'border-t' : ''
-                } ${idx < 2 ? 'sm:border-t-0' : 'sm:border-t'} ${
-                  idx % 2 === 1 ? 'sm:border-l' : 'sm:border-l-0'
-                } ${idx > 0 ? 'lg:border-t-0 lg:border-l' : 'lg:border-l-0'} ${
+                className={`px-2 py-2 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border-slate-900 ${
+                  idx >= 4 ? 'sm:border-t lg:border-t-0' : ''
+                } ${idx % 4 !== 0 ? 'sm:border-l' : 'sm:border-l-0'} ${
+                  idx > 0 ? 'lg:border-l' : 'lg:border-l-0'
+                } ${
                   active
                     ? 'bg-slate-900 text-white'
                     : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -876,30 +929,30 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       </div>
 
       {/* 1. 1:1 Naver Blog Representative Image Studio (White/Black/Violet + 4 Chapters + Customizer) */}
-      <section className="bg-white border-2 border-slate-900 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border-2 border-slate-900 p-3 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-game text-lg text-slate-900">
-              1. 네이버 블로그 1:1 대표이미지 ({postKind === 'intro' ? '1장' : `챕터별 ${bundle.chapters.length}장`})
+            <h3 className="font-game text-base sm:text-lg text-slate-900">
+              1. 1:1 대표이미지 ({postKind === 'intro' ? '1장' : `${bundle.chapters.length}장`})
             </h3>
-            <p className="text-xs font-body text-slate-600">
+            <p className="hidden sm:block text-xs font-body text-slate-600">
               따뜻한 모눈종이 감성(미색·검정·보라 강조)의 1920×1920 정사각형 PNG!
               문구와 노출 카드를 자유롭게 바꿀 수 있습니다.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={Boolean(busyLabel)}
               onClick={handleDownloadActiveHeroPng}
-              className="px-3.5 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
               <ImageIcon className="w-3.5 h-3.5" />
               <span>
                 {postKind === 'intro'
-                  ? '대표이미지 1:1 PNG 저장'
-                  : `${activeHeroIdx + 1}편 대표이미지 PNG 저장`}
+                  ? '1:1 PNG 저장'
+                  : `${activeHeroIdx + 1}편 PNG 저장`}
               </span>
             </button>
 
@@ -908,10 +961,10 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 type="button"
                 disabled={Boolean(busyLabel)}
                 onClick={handleDownloadAll4HeroesPng}
-                className="px-3.5 py-2 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>{bundle.chapters.length}장 모두 PNG 저장</span>
+                <span>{bundle.chapters.length}장 모두 PNG</span>
               </button>
             )}
           </div>
@@ -934,16 +987,16 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                   key={ch.chapterNumber}
                   type="button"
                   onClick={() => setSelectedHeroIdx(idx)}
-                  className={`p-2.5 text-left transition-colors cursor-pointer ${
+                  className={`p-1.5 sm:p-2 text-left transition-colors cursor-pointer ${
                     active
                       ? 'bg-violet-600 text-white'
                       : 'bg-white text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <div className="text-[11px] font-bold opacity-90 whitespace-nowrap">
-                    {idx + 1}편 대표이미지 (CH {ch.chapterNumber})
+                  <div className="text-[10.5px] sm:text-[11px] font-bold opacity-90 whitespace-nowrap">
+                    {idx + 1}편 (CH {ch.chapterNumber})
                   </div>
-                  <div className="text-xs font-bold truncate mt-0.5">
+                  <div className="text-[11px] sm:text-xs font-bold truncate mt-0.5">
                     {cfg.title.replace(/\n/g, ' ')}
                   </div>
                 </button>
@@ -1161,19 +1214,19 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           />
         </div>
 
-        {/* Full Body Textarea */}
+        {/* Full Body Textarea + Formatted Naver Blog Live Preview */}
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="blog-body-textarea"
               className="text-xs font-bold text-slate-700"
             >
-              블로그 본문 (챕터별 구성 + 어려움 + 지도팁 + 무료 PDF 공유 안내)
+              블로그 본문 (소제목 19px·굵게 / 본문 16px / 문단 2줄 간격 · ###, ** 자동 서식 변환)
             </label>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => copyText('body', blogBody)}
+                onClick={() => copyFormattedBlog('body', blogBody)}
                 className="px-3 py-1 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-900 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
               >
                 {copiedTarget === 'body' ? (
@@ -1184,14 +1237,16 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>본문 전체 복사</span>
+                    <span>본문복사</span>
                   </>
                 )}
               </button>
 
               <button
                 type="button"
-                onClick={() => copyText('all', `${blogTitle}\n\n${blogBody}`)}
+                onClick={() =>
+                  copyFormattedBlog('all', `### ${blogTitle.trim()}\n\n${blogBody}`)
+                }
                 className="px-3 py-1 border border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
               >
                 {copiedTarget === 'all' ? (
@@ -1209,13 +1264,90 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             </div>
           </div>
 
-          <textarea
-            id="blog-body-textarea"
-            rows={14}
-            value={blogBody}
-            onChange={(e) => handleBlogBodyChange(e.target.value)}
-            className="w-full p-3.5 border-2 border-slate-900 bg-white text-xs sm:text-sm font-body leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600"
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-bold text-slate-500">
+                원고 편집 (### 소제목, **강조** 입력 가능)
+              </span>
+              <textarea
+                id="blog-body-textarea"
+                rows={16}
+                value={blogBody}
+                onChange={(e) => handleBlogBodyChange(e.target.value)}
+                className="w-full h-[420px] p-3.5 border-2 border-slate-900 bg-white text-xs sm:text-sm font-body leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600 resize-y"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-bold text-violet-700">
+                네이버 블로그 붙여넣기 미리보기 (19px 소제목 · 16px 본문 · 1줄/2줄 간격)
+              </span>
+              <div
+                aria-label="블로그 본문 미리보기"
+                className="w-full h-[420px] p-4 border-2 border-slate-900 bg-white text-slate-900 overflow-y-auto font-body"
+              >
+                {previewBlocks.map((block, bIdx) => {
+                  const isLast = bIdx === previewBlocks.length - 1;
+                  if (block.kind === 'subheading') {
+                    return (
+                      <React.Fragment key={`sub-${bIdx}`}>
+                        <p
+                          style={{
+                            fontSize: '19px',
+                            fontWeight: 700,
+                            lineHeight: '26px',
+                            margin: 0,
+                          }}
+                        >
+                          <b>
+                            {block.lines.map((line, lIdx) => (
+                              <React.Fragment key={lIdx}>
+                                {lIdx > 0 && <br />}
+                                {line.map((seg) => seg.text).join('')}
+                              </React.Fragment>
+                            ))}
+                          </b>
+                        </p>
+                        {!isLast && (
+                          <div style={{ height: '26px' }} aria-hidden="true" />
+                        )}
+                      </React.Fragment>
+                    );
+                  }
+
+                  return (
+                    <React.Fragment key={`body-${bIdx}`}>
+                      <p
+                        style={{
+                          fontSize: '16px',
+                          lineHeight: '26px',
+                          margin: 0,
+                        }}
+                      >
+                        {block.lines.map((line, lIdx) => (
+                          <React.Fragment key={lIdx}>
+                            {lIdx > 0 && <br />}
+                            {line.map((seg, sIdx) =>
+                              seg.bold ? (
+                                <b key={sIdx}>{seg.text}</b>
+                              ) : (
+                                <React.Fragment key={sIdx}>
+                                  {seg.text}
+                                </React.Fragment>
+                              )
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </p>
+                      {!isLast && (
+                        <div style={{ height: '52px' }} aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1294,7 +1426,9 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => copyText(copyKey, formatChapterClipboard(ch))}
+                      onClick={() =>
+                        copyFormattedBlog(copyKey, formatChapterClipboard(ch))
+                      }
                       className="px-3 py-1.5 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-900 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
                     >
                       {copiedTarget === copyKey ? (

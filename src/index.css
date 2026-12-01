@@ -21,8 +21,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A4 Print Rules for Photocard Portrait & Worksheet Landscape */
+/* A4 Print Rules for Photocard Portrait, Worksheet Landscape & Color Worksheet */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+
   html,
   body,
   #root,
@@ -35,6 +40,25 @@
     background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .worksheet-page {
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 268mm !important;
+    break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .worksheet-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 
   .no-print {

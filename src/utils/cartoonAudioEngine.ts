@@ -266,6 +266,21 @@ class CartoonAudioEngine {
       // Ignore browser speech synthesis restrictions
     }
   }
+
+  public speakKorean(text: string) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.92;
+      utter.pitch = 1.05;
+      utter.volume = 0.95;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore browser speech synthesis restrictions
+    }
+  }
 }
 
 export const cartoonAudio = new CartoonAudioEngine();

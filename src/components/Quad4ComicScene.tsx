@@ -1,0 +1,1043 @@
+import React from 'react';
+import { EpisodeSceneType, PrintInkMode } from '../types/card';
+
+interface Quad4ComicSceneProps {
+  sceneType: EpisodeSceneType;
+  inkMode?: PrintInkMode;
+}
+
+const INK = '#141B29';
+
+const LoopHair: React.FC<{ x?: number; y?: number; color?: string }> = ({
+  x = 0,
+  y = -13,
+  color = INK,
+}) => (
+  <path
+    d={`M ${x} ${y} C ${x - 2} ${y - 8}, ${x + 7} ${y - 8}, ${x + 4.5} ${y}`}
+    fill="none"
+    stroke={color}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+  />
+);
+
+type StickPose =
+  | 'sunglasses'
+  | 'happy'
+  | 'headband'
+  | 'hero'
+  | 'panic'
+  | 'crying';
+
+const Stickman: React.FC<{
+  x: number;
+  y: number;
+  scale?: number;
+  pose?: StickPose;
+  armL?: [number, number];
+  armR?: [number, number];
+}> = ({
+  x,
+  y,
+  scale = 1,
+  pose = 'sunglasses',
+  armL = [-14, 24],
+  armR = [14, 10],
+}) => {
+  const headR = 13.5;
+  const isHero = pose === 'hero';
+  const hasHeadband = pose === 'headband' || isHero;
+  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
+
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      {isHero && (
+        <polygon
+          points="-2,16 -22,34 -13,44 -1,31"
+          fill="#EF4444"
+          stroke={INK}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      )}
+      {hasHeadband && (
+        <path
+          d={`M ${-headR + 1} -6 L ${-headR - 8} -9 Q ${-headR - 11} -6 ${-headR - 9} -2`}
+          fill="none"
+          stroke="#EF4444"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      )}
+      <circle cx="0" cy="0" r={headR} fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+      <LoopHair x={0} y={-headR} />
+      {hasHeadband && (
+        <path
+          d={`M ${-headR + 0.5} -5.5 Q 0 -3.5 ${headR - 0.5} -5.5`}
+          fill="none"
+          stroke="#EF4444"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+        />
+      )}
+      {pose === 'sunglasses' && (
+        <g>
+          <rect x="-10" y="-4" width="9" height="6" rx="1" fill={INK} />
+          <rect x="1" y="-4" width="9" height="6" rx="1" fill={INK} />
+          <line x1="-1" y1="-1" x2="1" y2="-1" stroke={INK} strokeWidth="2" />
+          <path d="M -5 6 Q 0 10 6 5" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+      {pose === 'happy' && (
+        <g>
+          <path d="M -7 -3 Q -4.5 -6 -2 -3" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M 2 -3 Q 4.5 -6 7 -3" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M -5 3 Q 0 10 5 3 Z" fill="#FCA5A5" stroke={INK} strokeWidth="1.6" />
+        </g>
+      )}
+      {(pose === 'headband' || pose === 'hero') && (
+        <g>
+          <line x1="-8" y1="-3" x2="-2" y2="-1" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="8" y1="-3" x2="2" y2="-1" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="-5" cy="1" r="1.6" fill={INK} />
+          <circle cx="5" cy="1" r="1.6" fill={INK} />
+          <path d="M -4 6 L 4 6" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+      {pose === 'panic' && (
+        <g>
+          <circle cx="-5" cy="-2" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
+          <circle cx="5" cy="-2" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
+          <circle cx="-5" cy="-2" r="1" fill={INK} />
+          <circle cx="5" cy="-2" r="1" fill={INK} />
+          <ellipse cx="0" cy="6" rx="3.5" ry="4" fill="#FCA5A5" stroke={INK} strokeWidth="1.6" />
+        </g>
+      )}
+      {pose === 'crying' && (
+        <g>
+          <path d="M -7 -2 L -3 0 L -7 2" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 7 -2 L 3 0 L 7 2" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M -5 3 L -6 11" stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M 5 3 L 6 11" stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M -4 7 Q 0 4 4 7" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      )}
+      <line x1="0" y1={headR} x2="0" y2="33" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <line x1="0" y1="19" x2={armL[0]} y2={armL[1]} stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+      <line x1="0" y1="19" x2={armR[0]} y2={armR[1]} stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx={armL[0]} cy={armL[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
+      <circle cx={armR[0]} cy={armR[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
+      <line x1="0" y1="33" x2="-8" y2="51" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <line x1="0" y1="33" x2="8" y2="51" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="-10" cy="52" rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
+      <ellipse cx="10" cy="52" rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
+    </g>
+  );
+};
+
+export const Quad4ComicScene: React.FC<Quad4ComicSceneProps> = ({
+  sceneType,
+  inkMode = 'full',
+}) => {
+  const isInkSaving = inkMode !== 'full';
+  const softBg = (fullColor: string) => (isInkSaving ? '#FFFFFF' : fullColor);
+
+  switch (sceneType) {
+    /* 00: 도감 설명서 */
+    case 'quad4_guide': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="30" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="30" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="28" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
+            4-2 사각형 도감 · 18장!!
+          </text>
+
+          {/* Quad icons */}
+          <polygon points="22,82 34,54 70,54 82,82" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2.2" />
+          <text x="52" y="96" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
+            사다리꼴
+          </text>
+
+          <polygon points="94,82 106,54 148,54 136,82" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2.2" />
+          <text x="121" y="96" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
+            평행사변형
+          </text>
+
+          <polygon points="188,50 214,68 188,86 162,68" fill={softBg('#FEF3C7')} stroke="#D97706" strokeWidth="2.2" />
+          <text x="188" y="98" textAnchor="middle" className="font-game" fontSize="9.5" fill="#B45309">
+            마름모
+          </text>
+
+          <Stickman x={50} y={142} scale={0.92} pose="hero" armL={[-16, 12]} armR={[16, 8]} />
+          <rect x="88" y="118" width="140" height="66" rx="2" fill={INK} />
+          <rect x="85" y="115" width="140" height="66" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="155" y="135" textAnchor="middle" className="font-game" fontSize="11.5" fill="#4338CA">
+            수직·평행 → 족보 → 대각선!
+          </text>
+          <text x="155" y="153" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
+            ① 평행 몇 쌍인가?
+          </text>
+          <text x="155" y="170" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
+            ② 변·각·대각선 90° 체크!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
+            사각형 가족 족보와 OX 함정까지 완전 정복!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 01: 선수학습 직각 & 직·정사각형 */
+    case 'quad4_prereq_right_angle': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
+            직각(90°)이 모든 사각형의 열쇠!
+          </text>
+
+          {/* Rect */}
+          <rect x="18" y="48" width="96" height="60" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2.4" />
+          <polyline points="18,60 30,60 30,48" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <polyline points="102,48 102,60 114,60" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <text x="66" y="82" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            직사각형
+          </text>
+          <text x="66" y="126" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
+            네 각 모두 90°!
+          </text>
+
+          {/* Square */}
+          <rect x="144" y="46" width="66" height="66" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2.4" />
+          <polyline points="144,58 156,58 156,46" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <text x="177" y="84" textAnchor="middle" className="font-game" fontSize="12.5" fill="#047857">
+            정사각형
+          </text>
+          <text x="177" y="128" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
+            네 각 90° + 네 변 같음!
+          </text>
+
+          <Stickman x={52} y={145} scale={0.88} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="90" y="142" width="138" height="42" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="159" y="160" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            ㄱ 표시 = 직각(90°)!
+          </text>
+          <text x="159" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
+            4학년에선 대각선·평행까지 배워!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
+            3학년 직각 기억이 4학년 사각형으로 이어진다!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 02: 수직과 수선 */
+    case 'quad4_perp_meaning': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            수직 &amp; 수선 — 90°로 딱 만날 때!
+          </text>
+
+          <rect x="16" y="44" width="208" height="94" rx="2" fill={INK} />
+          <rect x="13" y="41" width="208" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          <line x1="35" y1="98" x2="205" y2="98" stroke="#1D4ED8" strokeWidth="3.2" />
+          <line x1="115" y1="50" x2="115" y2="128" stroke="#EA580C" strokeWidth="3.2" />
+          <polyline points="115,83 130,83 130,98" fill="none" stroke="#DC2626" strokeWidth="2.4" />
+          <text x="145" y="79" className="font-game" fontSize="12" fill="#DC2626">
+            90°!
+          </text>
+          <text x="48" y="90" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            직선 가
+          </text>
+          <text x="132" y="62" className="font-game" fontSize="11.5" fill="#EA580C">
+            직선 나 (수선!)
+          </text>
+
+          <Stickman x={50} y={145} scale={0.86} pose="happy" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="88" y="144" width="140" height="40" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
+          <text x="158" y="161" textAnchor="middle" className="font-game" fontSize="11" fill="#B45309">
+            둘이 만나 이루는 각 = 90°!
+          </text>
+          <text x="158" y="177" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
+            가와 나는 서로 ‘수직’!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
+            90°만 되면 삐뚤게 돌아가 있어도 서로 수직이야!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 03: 삼각자로 수선 긋기 */
+    case 'quad4_draw_perp_point': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
+            점 ㄱ 지나는 수선 긋기 2스텝!
+          </text>
+
+          <rect x="15" y="45" width="210" height="94" rx="2" fill={INK} />
+          <rect x="12" y="42" width="210" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          {/* Base line */}
+          <line x1="25" y1="118" x2="205" y2="118" stroke={INK} strokeWidth="2.8" />
+          {/* Set square */}
+          <polygon points="118,118 118,56 178,118" fill={softBg('#FEF3C7')} stroke="#D97706" strokeWidth="2.2" opacity="0.9" />
+          <polyline points="118,106 130,106 130,118" fill="none" stroke="#DC2626" strokeWidth="2" />
+          {/* Drawn perpendicular */}
+          <line x1="118" y1="48" x2="118" y2="132" stroke="#1D4ED8" strokeWidth="2.6" strokeDasharray="4 2" />
+          <circle cx="118" cy="70" r="3.8" fill="#DC2626" />
+          <text x="103" y="73" className="font-game" fontSize="11.5" fill="#DC2626">
+            점 ㄱ
+          </text>
+          <text x="58" y="86" className="font-game" fontSize="10.5" fill="#047857">
+            ① 밑변 딱!
+          </text>
+          <text x="180" y="86" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            ② 점까지 밀어!
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="hero" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="86" y="146" width="142" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="162" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+            직각 변 하나를 선에 붙이고
+          </text>
+          <text x="157" y="177" textAnchor="middle" className="font-game" fontSize="10.8" fill="#1D4ED8">
+            점 ㄱ에 맞춰 쭉 그으면 끝!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
+            점이 선 위에 있든 밖에 있든 방법은 똑같아!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 04: 평행과 평행선 */
+    case 'quad4_parallel_meaning': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
+            한 직선에 수직인 두 직선 = 평행선!
+          </text>
+
+          <rect x="16" y="45" width="208" height="90" rx="2" fill={INK} />
+          <rect x="13" y="42" width="208" height="90" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          {/* Transversal vertical */}
+          <line x1="56" y1="48" x2="56" y2="126" stroke="#64748B" strokeWidth="2.4" />
+          {/* Two parallel horizontal lines */}
+          <line x1="25" y1="68" x2="205" y2="68" stroke="#1D4ED8" strokeWidth="3.2" />
+          <line x1="25" y1="108" x2="205" y2="108" stroke="#1D4ED8" strokeWidth="3.2" />
+          <polyline points="56,57 67,57 67,68" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <polyline points="56,97 67,97 67,108" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <text x="145" y="62" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            서로 평행! (영원히 안 만남)
+          </text>
+          <text x="145" y="92" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
+            🚂 기찻길처럼 나란히~
+          </text>
+
+          <Stickman x={50} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="88" y="143" width="140" height="40" rx="2" fill={softBg('#ECFDF5')} stroke="#059669" strokeWidth="2" />
+          <text x="158" y="160" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            같은 기준선에 둘 다 90°면
+          </text>
+          <text x="158" y="176" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
+            둘은 무조건 평행선!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
+            끝까지 늘려도 절대 만나지 않는 두 직선이 평행선!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 05: 평행선 사이의 거리 */
+    case 'quad4_parallel_distance': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
+            평행선 사이의 거리 = 어디서 재도 같다!
+          </text>
+
+          <rect x="16" y="44" width="208" height="90" rx="2" fill={INK} />
+          <rect x="13" y="41" width="208" height="90" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          <line x1="26" y1="62" x2="208" y2="62" stroke="#1D4ED8" strokeWidth="3" />
+          <line x1="26" y1="112" x2="208" y2="112" stroke="#1D4ED8" strokeWidth="3" />
+
+          {/* 3 perpendicular segments */}
+          {[58, 118, 178].map((px) => (
+            <g key={px}>
+              <line x1={px} y1="62" x2={px} y2="112" stroke="#DC2626" strokeWidth="2.6" />
+              <polyline points={`${px},102 ${px + 9},102 ${px + 9},112`} fill="none" stroke="#DC2626" strokeWidth="1.8" />
+              <text x={px + 18} y="91" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+                5cm
+              </text>
+            </g>
+          ))}
+
+          <Stickman x={50} y={145} scale={0.86} pose="happy" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="88" y="143" width="140" height="40" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="158" y="160" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            수선의 길이를 재면
+          </text>
+          <text x="158" y="176" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            왼쪽도 5cm! 오른쪽도 5cm!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+            직각(90°)으로 똑바로 내린 수선만 거리로 인정!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 06: 빗금 거리 함정 */
+    case 'quad4_parallel_slant_trap': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#DC2626">
+            [함정] 빗금 4cm 재면 대참사!!
+          </text>
+
+          <rect x="16" y="44" width="208" height="92" rx="2" fill={INK} />
+          <rect x="13" y="41" width="208" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          <line x1="25" y1="62" x2="208" y2="62" stroke={INK} strokeWidth="2.8" />
+          <line x1="25" y1="112" x2="208" y2="112" stroke={INK} strokeWidth="2.8" />
+
+          {/* Slanted wrong line */}
+          <line x1="50" y1="62" x2="96" y2="112" stroke="#EF4444" strokeWidth="2.8" />
+          <text x="58" y="96" textAnchor="middle" className="font-game" fontSize="12" fill="#DC2626">
+            4cm ❌
+          </text>
+
+          {/* True perpendicular line */}
+          <line x1="154" y1="62" x2="154" y2="112" stroke="#047857" strokeWidth="3" />
+          <polyline points="154,100 166,100 166,112" fill="none" stroke="#047857" strokeWidth="2.2" />
+          <text x="182" y="92" textAnchor="middle" className="font-game" fontSize="13" fill="#047857">
+            3cm ⭕
+          </text>
+
+          <Stickman x={50} y={145} scale={0.86} pose="crying" armL={[-13, 18]} armR={[14, 14]} />
+          <rect x="88" y="143" width="140" height="40" rx="2" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2" />
+          <text x="158" y="160" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            비스듬히 가면 더 길어져!
+          </text>
+          <text x="158" y="176" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            제일 짧은 90° 수선만 정답!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
+            90° 직각 표시 없는 선분은 절대 거리로 고르지 마!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 07: 사다리꼴 */
+    case 'quad4_trapezoid': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
+            사다리꼴 — 평행한 변이 1쌍이라도 ⭕!
+          </text>
+
+          {/* Left: classic trapezoid */}
+          <rect x="13" y="44" width="102" height="88" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <polygon points="38,60 88,60 104,106 24,106" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2" />
+          <line x1="38" y1="60" x2="88" y2="60" stroke="#DC2626" strokeWidth="3.2" />
+          <line x1="24" y1="106" x2="104" y2="106" stroke="#DC2626" strokeWidth="3.2" />
+          <text x="64" y="124" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            위아래 1쌍 평행 ⭕
+          </text>
+
+          {/* Right: tilted trapezoid */}
+          <rect x="125" y="44" width="102" height="88" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <polygon points="145,56 145,112 204,96 190,62" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
+          <line x1="145" y1="56" x2="145" y2="112" stroke="#1D4ED8" strokeWidth="3.2" />
+          <text x="176" y="124" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            세워져도 평행 ⭕!
+          </text>
+
+          <Stickman x={50} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="88" y="143" width="140" height="40" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
+          <text x="158" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
+            2쌍 평행한 평행사변형도
+          </text>
+          <text x="158" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+            ‘1쌍 이상’ 조건 통과 → 사다리꼴!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
+            모양이 삐뚤어져도 평행 1쌍만 찾으면 사다리꼴!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 08: 평행사변형 */
+    case 'quad4_parallelogram': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
+            평행사변형 — 2쌍 평행 + 대변·대각!
+          </text>
+
+          <rect x="16" y="44" width="208" height="92" rx="2" fill={INK} />
+          <rect x="13" y="41" width="208" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          <polygon points="74,56 178,56 154,112 50,112" fill={softBg('#ECFDF5')} stroke={INK} strokeWidth="2.2" />
+          <line x1="74" y1="56" x2="178" y2="56" stroke="#1D4ED8" strokeWidth="3" />
+          <line x1="50" y1="112" x2="154" y2="112" stroke="#1D4ED8" strokeWidth="3" />
+          <line x1="74" y1="56" x2="50" y2="112" stroke="#EA580C" strokeWidth="3" />
+          <line x1="178" y1="56" x2="154" y2="112" stroke="#EA580C" strokeWidth="3" />
+          <text x="126" y="52" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            6cm
+          </text>
+          <text x="102" y="126" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            6cm
+          </text>
+          <text x="77" y="92" className="font-game" fontSize="10.5" fill="#DC2626">
+            70°
+          </text>
+          <text x="148" y="74" className="font-game" fontSize="10.5" fill="#DC2626">
+            70°
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="happy" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="86" y="143" width="142" height="40" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            ① 대변 같음 ② 대각 같음
+          </text>
+          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
+            ③ 이웃한 두 각 합 = 180°!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+            70° 옆 각은 180°-70° = 110°! 바로 구해진다!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 09: 마름모 */
+    case 'quad4_rhombus': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
+            마름모 — 네 변 길이 같고 대각선 90°!
+          </text>
+
+          <rect x="16" y="44" width="208" height="94" rx="2" fill={INK} />
+          <rect x="13" y="41" width="208" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          {/* Rhombus with perpendicular diagonals */}
+          <polygon points="117,48 182,88 117,128 52,88" fill={softBg('#FEF3C7')} stroke={INK} strokeWidth="2.4" />
+          <line x1="117" y1="48" x2="117" y2="128" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+          <line x1="52" y1="88" x2="182" y2="88" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+          <polyline points="117,78 127,78 127,88" fill="none" stroke="#DC2626" strokeWidth="2" />
+          <text x="72" y="64" className="font-game" fontSize="10.5" fill="#047857">
+            5cm
+          </text>
+          <text x="150" y="64" className="font-game" fontSize="10.5" fill="#047857">
+            5cm
+          </text>
+          <text x="148" y="118" className="font-game" fontSize="10.5" fill="#047857">
+            5cm
+          </text>
+          <text x="72" y="118" className="font-game" fontSize="10.5" fill="#047857">
+            5cm
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="hero" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="86" y="145" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="161" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
+            네 변 길이 모두 같음!
+          </text>
+          <text x="157" y="177" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
+            대각선이 서로 수직(90°) 이등분!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+            한 변만 알면 네 변의 길이가 전부 똑같다!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 10: 직사각형 vs 정사각형 */
+    case 'quad4_rect_square_revisit': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
+            직사각형 + 마름모 합체 = 정사각형!
+          </text>
+
+          <rect x="12" y="45" width="98" height="84" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
+          <rect x="24" y="54" width="74" height="44" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2" />
+          <line x1="24" y1="54" x2="98" y2="98" stroke="#EA580C" strokeWidth="1.6" />
+          <line x1="98" y1="54" x2="24" y2="98" stroke="#EA580C" strokeWidth="1.6" />
+          <text x="61" y="118" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            직사: 대각선 길이 =!
+          </text>
+
+          <rect x="130" y="45" width="98" height="84" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <rect x="157" y="52" width="44" height="44" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2.2" />
+          <line x1="157" y1="52" x2="201" y2="96" stroke="#DC2626" strokeWidth="1.8" />
+          <line x1="201" y1="52" x2="157" y2="96" stroke="#DC2626" strokeWidth="1.8" />
+          <text x="179" y="118" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            정사: 길이= &amp; 수직 90°!
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="86" y="142" width="142" height="40" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
+          <text x="157" y="159" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
+            정사각형은 5대 사각형 성질을
+          </text>
+          <text x="157" y="175" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+            모두 다 가진 완벽 끝판왕!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
+            네 각 90°(직사) + 네 변 같음(마름모) = 정사각형!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 11: 마름모 vs 정사각형 회전 낚시 */
+    case 'quad4_rhombus_vs_square_trap': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
+            [함정] 뾰족 마름모 ≠ 45° 돌린 정사각형!
+          </text>
+
+          {/* Left: sharp rhombus */}
+          <rect x="12" y="45" width="102" height="90" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
+          <polygon points="63,53 88,83 63,113 38,83" fill={softBg('#FEE2E2')} stroke={INK} strokeWidth="2" />
+          <text x="63" y="87" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
+            60°·120°
+          </text>
+          <text x="63" y="128" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
+            정사각형 ❌ 마름모 ⭕
+          </text>
+
+          {/* Right: rotated square */}
+          <rect x="128" y="45" width="102" height="90" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <polygon points="179,53 207,81 179,109 151,81" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
+          <polyline points="173,59 179,65 185,59" fill="none" stroke="#047857" strokeWidth="1.8" />
+          <text x="179" y="86" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
+            네 각 90°!
+          </text>
+          <text x="179" y="128" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            돌려도 정사각형 ⭕!
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="panic" armL={[-13, 18]} armR={[14, 14]} />
+          <rect x="86" y="143" width="142" height="40" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
+            생김새(모양)로 찍지 마!
+          </text>
+          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+            무조건 각 90° 표시부터 확인!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
+            네 변 같아도 직각 90° 없으면 정사각형 탈락!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 12: 사각형 족보 포함관계 */
+    case 'quad4_hierarchy_tree': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
+            사각형 가족 족보 한눈에 보기!
+          </text>
+
+          {/* Hierarchy boxes */}
+          <rect x="74" y="42" width="92" height="24" rx="2" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2" />
+          <text x="120" y="58" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            사다리꼴 (1쌍 평행)
+          </text>
+          <line x1="120" y1="66" x2="120" y2="76" stroke={INK} strokeWidth="2" />
+
+          <rect x="64" y="76" width="112" height="24" rx="2" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2" />
+          <text x="120" y="92" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            평행사변형 (2쌍 평행)
+          </text>
+          <line x1="90" y1="100" x2="65" y2="112" stroke={INK} strokeWidth="2" />
+          <line x1="150" y1="100" x2="175" y2="112" stroke={INK} strokeWidth="2" />
+
+          <rect x="22" y="112" width="84" height="24" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2" />
+          <text x="64" y="128" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
+            직사각형(90°)
+          </text>
+          <rect x="134" y="112" width="84" height="24" rx="2" fill="#FFFFFF" stroke="#D97706" strokeWidth="2" />
+          <text x="176" y="128" textAnchor="middle" className="font-game" fontSize="11" fill="#B45309">
+            마름모(변=)
+          </text>
+
+          <line x1="65" y1="136" x2="105" y2="152" stroke={INK} strokeWidth="2" />
+          <line x1="175" y1="136" x2="135" y2="152" stroke={INK} strokeWidth="2" />
+
+          <rect x="74" y="152" width="92" height="26" rx="2" fill={softBg('#FEF3C7')} stroke="#DC2626" strokeWidth="2.4" />
+          <text x="120" y="170" textAnchor="middle" className="font-game" fontSize="12" fill="#DC2626">
+            정사각형 (합체!)
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+            아래로 내려갈수록 조건 추가! 위로 가면 다 포함 ⭕!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 13: 포함 관계 OX 함정 */
+    case 'quad4_hierarchy_ox_trap': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.8" fill="#DC2626">
+            [OX 함정] 큰 집 → 작은 집 말하면 땡!!
+          </text>
+
+          {/* O examples */}
+          <rect x="14" y="44" width="212" height="44" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <text x="120" y="62" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            ⭕ 정사각형은 마름모·직사각형·평사다!
+          </text>
+          <text x="120" y="79" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
+            (작은 집이 큰 집에 쏙 들어가므로 항상 ⭕!)
+          </text>
+
+          {/* X examples */}
+          <rect x="14" y="95" width="212" height="44" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
+          <text x="120" y="113" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
+            ❌ 평행사변형은 직사각형이다 (땡!)
+          </text>
+          <text x="120" y="130" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
+            (각 90° 아닌 삐뚤 평행사변형 때문에 ❌!)
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="crying" armL={[-13, 18]} armR={[14, 14]} />
+          <rect x="86" y="146" width="142" height="36" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
+          <text x="157" y="162" textAnchor="middle" className="font-game" fontSize="10.5" fill="#B45309">
+            ‘서울 사람은 한국인이다 ⭕’
+          </text>
+          <text x="157" y="177" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
+            ‘한국인은 서울 사람이다 ❌’!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
+            작은 범위 → 큰 범위 방향만 무조건 참(⭕)!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 14: 대각선 성질 비교표 */
+    case 'quad4_diagonals_compare': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#EDE9FE')} stroke="#7C3AED" strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
+            사각형 4대장 대각선 성질 비교표!
+          </text>
+
+          {/* Table */}
+          <rect x="12" y="44" width="216" height="106" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <line x1="12" y1="68" x2="228" y2="68" stroke={INK} strokeWidth="1.8" />
+          <line x1="12" y1="95" x2="228" y2="95" stroke={INK} strokeWidth="1.2" />
+          <line x1="12" y1="122" x2="228" y2="122" stroke={INK} strokeWidth="1.2" />
+          <line x1="88" y1="44" x2="88" y2="150" stroke={INK} strokeWidth="1.6" />
+          <line x1="123" y1="44" x2="123" y2="150" stroke={INK} strokeWidth="1.2" />
+          <line x1="158" y1="44" x2="158" y2="150" stroke={INK} strokeWidth="1.2" />
+          <line x1="193" y1="44" x2="193" y2="150" stroke={INK} strokeWidth="1.2" />
+
+          <text x="50" y="60" textAnchor="middle" className="font-game" fontSize="10" fill={INK}>
+            대각선 성질
+          </text>
+          <text x="105" y="60" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
+            평사
+          </text>
+          <text x="140" y="60" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
+            직사
+          </text>
+          <text x="175" y="60" textAnchor="middle" className="font-game" fontSize="9.5" fill="#D97706">
+            마름
+          </text>
+          <text x="210" y="60" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+            정사
+          </text>
+
+          <text x="50" y="85" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            서로 이등분
+          </text>
+          {[105, 140, 175, 210].map((cx) => (
+            <text key={cx} x={cx} y="86" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+              ⭕
+            </text>
+          ))}
+
+          <text x="50" y="112" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            길이가 같음
+          </text>
+          <text x="105" y="113" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            ❌
+          </text>
+          <text x="140" y="113" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            ⭕
+          </text>
+          <text x="175" y="113" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            ❌
+          </text>
+          <text x="210" y="113" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            ⭕
+          </text>
+
+          <text x="50" y="139" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            수직(90°)
+          </text>
+          <text x="105" y="140" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            ❌
+          </text>
+          <text x="140" y="140" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            ❌
+          </text>
+          <text x="175" y="140" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            ⭕
+          </text>
+          <text x="210" y="140" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
+            ⭕
+          </text>
+
+          <Stickman x={48} y={148} scale={0.82} pose="sunglasses" armL={[-12, 16]} armR={[14, 10]} />
+          <rect x="86" y="156" width="142" height="28" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="174" textAnchor="middle" className="font-game" fontSize="10.8" fill="#5B21B6">
+            정사각형은 3줄 전부 올⭕!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
+            대각선 힌트 2개만 알면 어떤 사각형인지 바로!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 15: 숨은 각도 & 둘레 도전 */
+    case 'quad4_angle_perimeter_puzzle': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#EDE9FE')} stroke="#7C3AED" strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
+            [도전] 숨은 각도 &amp; 마름모 한 변 찾기!
+          </text>
+
+          {/* Left: parallelogram angles */}
+          <rect x="12" y="45" width="104" height="92" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
+          <polygon points="36,64 102,64 88,104 22,104" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2" />
+          <text x="41" y="96" className="font-game" fontSize="10.5" fill="#DC2626">
+            65°
+          </text>
+          <text x="80" y="96" className="font-game" fontSize="11" fill="#1D4ED8">
+            □°
+          </text>
+          <text x="64" y="125" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
+            180°-65° = 115°!
+          </text>
+
+          {/* Right: rhombus perimeter */}
+          <rect x="126" y="45" width="104" height="92" rx="2" fill="#FFFFFF" stroke="#D97706" strokeWidth="2.2" />
+          <polygon points="178,54 206,80 178,106 150,80" fill={softBg('#FEF3C7')} stroke={INK} strokeWidth="2" />
+          <text x="178" y="84" textAnchor="middle" className="font-game" fontSize="10" fill="#B45309">
+            둘레36cm
+          </text>
+          <text x="178" y="125" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            한 변: 36÷4 = 9cm!
+          </text>
+
+          <Stickman x={48} y={145} scale={0.86} pose="hero" armL={[-13, 18]} armR={[16, 10]} />
+          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#5B21B6">
+            평사 이웃각 합은 180°!
+          </text>
+          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+            마름모는 네 변 같으니 ÷4!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
+            성질을 식에 바로 대입하면 어떤 빈칸도 1초 컷!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 16: 최종 보스 */
+    case 'quad4_boss': {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={isInkSaving ? '#FFFFFF' : '#1E1B4B'} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={isInkSaving ? INK : '#A78BFA'} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="26" rx="2" fill={isInkSaving ? '#E2E8F0' : '#FACC15'} />
+          <rect x="10" y="8" width="218" height="26" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B91C1C">
+            [최종 보스] 단서로 범인 검거 + 각도!
+          </text>
+
+          <rect x="14" y="44" width="138" height="136" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="83" y="61" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            수직 대각선 + 길이 다름!
+          </text>
+          <polygon points="83,70 132,102 83,134 34,102" fill={softBg('#FEF3C7')} stroke={INK} strokeWidth="2" />
+          <line x1="83" y1="70" x2="83" y2="134" stroke="#1D4ED8" strokeWidth="1.8" />
+          <line x1="34" y1="102" x2="132" y2="102" stroke="#1D4ED8" strokeWidth="1.8" />
+          <polyline points="83,93 92,93 92,102" fill="none" stroke="#DC2626" strokeWidth="1.8" />
+          <text x="58" y="99" className="font-game" fontSize="9.5" fill="#DC2626">
+            35°
+          </text>
+          <text x="83" y="152" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
+            정체: 마름모! 🏆
+          </text>
+          <text x="83" y="170" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            나머지 각 = 90°-35° = 55°
+          </text>
+
+          <Stickman x={192} y={138} scale={0.92} pose="hero" armL={[-16, 12]} armR={[15, 16]} />
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill={isInkSaving ? INK : '#FDE047'}>
+            성질 단서 + 대각선 90° 직각삼각형 콜라보!!
+          </text>
+        </svg>
+      );
+    }
+
+    /* 17: 칭찬 */
+    case 'quad4_praise':
+    default: {
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+
+          <rect x="13" y="11" width="218" height="28" rx="2" fill={INK} />
+          <rect x="10" y="8" width="218" height="28" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="27" textAnchor="middle" className="font-game" fontSize="13.5" fill="#5B21B6">
+            4-2 사각형 18장 완주 인증!!
+          </text>
+
+          <g transform="translate(120, 92)">
+            <rect x="-46" y="-38" width="92" height="58" rx="3" fill={INK} />
+            <rect x="-49" y="-41" width="92" height="58" rx="3" fill={softBg('#FACC15')} stroke={INK} strokeWidth="2.4" />
+            <text x="-3" y="-13" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              18 / 18
+            </text>
+            <text x="-3" y="7" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
+              사각형 족보 마스터!
+            </text>
+          </g>
+
+          <Stickman x={54} y={143} scale={0.92} pose="happy" armL={[-16, 10]} armR={[16, 6]} />
+          <Stickman x={186} y={143} scale={0.92} pose="sunglasses" armL={[-16, 6]} armR={[16, 10]} />
+
+          <text x="120" y="176" textAnchor="middle" className="font-game" fontSize="13" fill="#047857">
+            수직·평행·족보·대각선 완승!
+          </text>
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
+            짝짝짝! 사각형 5대장과 대각선까지 완전 정복!
+          </text>
+        </svg>
+      );
+    }
+  }
+};
