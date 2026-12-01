@@ -8,7 +8,6 @@ import {
   BookOpen,
   Youtube,
   X,
-  KeyRound,
   ChevronLeft,
   ChevronRight,
   ArrowLeft,
@@ -251,11 +250,8 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
 
 const CUSTOM_CARDS_STORAGE_KEY = 'jollaman-custom-handwriting-cards-v1';
 const TEACHER_SESSION_KEY = 'haebol-teacher-unlocked';
-const TEACHER_UNLOCKED_STORAGE_KEY = 'haebol-teacher-unlocked-v1';
-const TEACHER_PASSWORD_STORAGE_KEY = 'haebol-teacher-password';
 const ADMIN_LAST_UNIT_STORAGE_KEY = 'haebol-admin-last-unit-v1';
 const ADMIN_LAST_SUBTAB_STORAGE_KEY = 'haebol-admin-last-subtab-v1';
-const DEFAULT_TEACHER_PASSWORD = '1234';
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
 const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4'];
@@ -463,14 +459,6 @@ export default function App() {
       return false;
     }
   });
-  const [teacherPassword, setTeacherPassword] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem(TEACHER_PASSWORD_STORAGE_KEY);
-      return saved && saved.length > 0 ? saved : DEFAULT_TEACHER_PASSWORD;
-    } catch {
-      return DEFAULT_TEACHER_PASSWORD;
-    }
-  });
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>(() => {
     try {
       const saved = sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY);
@@ -493,12 +481,7 @@ export default function App() {
   const [showPasswordModal, setShowPasswordModal] = useState<boolean>(false);
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [passwordError, setPasswordError] = useState<string>('');
-  const [showChangePwModal, setShowChangePwModal] = useState<boolean>(false);
-  const [curPwInput, setCurPwInput] = useState<string>('');
-  const [newPwInput, setNewPwInput] = useState<string>('');
-  const [confirmPwInput, setConfirmPwInput] = useState<string>('');
-  const [changePwError, setChangePwError] = useState<string>('');
-  const [changePwToast, setChangePwToast] = useState<string>('');
+  const [isVerifyingPassword, setIsVerifyingPassword] = useState<boolean>(false);
   const lastTitleTapRef = useRef<number>(0);
   const titleClickTimerRef = useRef<number | null>(null);
   const lastBrandTapRef = useRef<number>(0);
@@ -678,57 +661,54 @@ export default function App() {
     });
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim() === teacherPassword) {
-      setIsTeacherUnlocked(true);
-      try {
-        sessionStorage.setItem(TEACHER_SESSION_KEY, '1');
-      } catch {
-        // Ignore storage error
-      }
-      setShowPasswordModal(false);
-      setPasswordInput('');
-      setPasswordError('');
-      setActiveView('haebol');
-    } else {
+    if (isVerifyingPassword) return;
+    const passcode = passwordInput.trim();
+    if (!passcode) {
       setPasswordError(t.pwError);
-      passwordInputRef.current?.select();
+      passwordInputRef.current?.focus();
+      return;
     }
-  };
 
-  const handleOpenChangePwModal = () => {
-    setCurPwInput('');
-    setNewPwInput('');
-    setConfirmPwInput('');
-    setChangePwError('');
-    setShowChangePwModal(true);
-  };
-
-  const handleChangePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (curPwInput.trim() !== teacherPassword) {
-      setChangePwError('현재 비밀번호가 일치하지 않습니다.');
-      return;
-    }
-    const next = newPwInput.trim();
-    if (next.length < 1) {
-      setChangePwError('새 비밀번호를 입력해 주세요.');
-      return;
-    }
-    if (next !== confirmPwInput.trim()) {
-      setChangePwError('새 비밀번호 확인이 일치하지 않습니다.');
-      return;
-    }
-    setTeacherPassword(next);
+    setIsVerifyingPassword(true);
+    setPasswordError('');
     try {
-      localStorage.setItem(TEACHER_PASSWORD_STORAGE_KEY, next);
+      const res = await fetch('/api/verify-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (res.ok && data.ok) {
+        setIsTeacherUnlocked(true);
+        try {
+          sessionStorage.setItem(TEACHER_SESSION_KEY, '1');
+        } catch {
+          // Ignore storage error
+        }
+        setShowPasswordModal(false);
+        setPasswordInput('');
+        setPasswordError('');
+        setActiveView('haebol');
+        return;
+      }
+
+      if (res.status === 503 || data.error === 'ADMIN_PASSCODE_NOT_CONFIGURED') {
+        setPasswordError('서버 환경 변수(ADMIN_PASSCODE)가 설정되지 않았습니다.');
+      } else {
+        setPasswordError(t.pwError);
+      }
+      passwordInputRef.current?.select();
     } catch {
-      // Ignore storage failure
+      setPasswordError('관리자 인증 서버에 연결할 수 없습니다.');
+    } finally {
+      setIsVerifyingPassword(false);
     }
-    setShowChangePwModal(false);
-    setChangePwToast('비밀번호가 변경되었습니다.');
-    setTimeout(() => setChangePwToast(''), 2500);
   };
 
   const handleLockTeacherMode = () => {
@@ -980,7 +960,6 @@ export default function App() {
         }
       }
     }
-    setShowChangePwModal(false);
     setActiveView('gallery');
   };
 
@@ -1785,11 +1764,6 @@ export default function App() {
 
                     {/* Mobile/Tablet Utility Icons right on Row 1 */}
                     <div className="flex lg:hidden items-center gap-0.5 shrink-0">
-                      {changePwToast && (
-                        <span className="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 whitespace-nowrap">
-                          {changePwToast}
-                        </span>
-                      )}
                       <a
                         href="https://ais-pre-7wcsulllmgtfhtrjdjdatx-1007155345996.asia-east1.run.app"
                         target="_blank"
@@ -1800,25 +1774,6 @@ export default function App() {
                       >
                         <span aria-hidden="true">🌐</span>
                       </a>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (showChangePwModal) {
-                            setShowChangePwModal(false);
-                          } else {
-                            handleOpenChangePwModal();
-                          }
-                        }}
-                        title="비밀번호 변경"
-                        aria-label="비밀번호 변경"
-                        className={`w-7 h-7 inline-flex items-center justify-center transition-colors cursor-pointer ${
-                          showChangePwModal
-                            ? 'bg-violet-100 text-violet-700'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                        }`}
-                      >
-                        <KeyRound className="w-3.5 h-3.5" />
-                      </button>
                       <button
                         type="button"
                         onClick={handleLockTeacherMode}
@@ -1869,11 +1824,6 @@ export default function App() {
 
                   {/* PC Utility Icons */}
                   <div className="hidden lg:flex items-center gap-1 shrink-0 pl-2 border-l border-slate-200">
-                    {changePwToast && (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 whitespace-nowrap">
-                        {changePwToast}
-                      </span>
-                    )}
                     <a
                       href="https://ais-pre-7wcsulllmgtfhtrjdjdatx-1007155345996.asia-east1.run.app"
                       target="_blank"
@@ -1884,25 +1834,6 @@ export default function App() {
                     >
                       <span aria-hidden="true">🌐</span>
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (showChangePwModal) {
-                          setShowChangePwModal(false);
-                        } else {
-                          handleOpenChangePwModal();
-                        }
-                      }}
-                      title="비밀번호 변경"
-                      aria-label="비밀번호 변경"
-                      className={`w-7 h-7 inline-flex items-center justify-center transition-colors cursor-pointer ${
-                        showChangePwModal
-                          ? 'bg-violet-100 text-violet-700'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                      }`}
-                    >
-                      <KeyRound className="w-3.5 h-3.5" />
-                    </button>
                     <button
                       type="button"
                       onClick={handleLockTeacherMode}
@@ -1916,65 +1847,6 @@ export default function App() {
                 </div>
               </div>
             </header>
-            )}
-
-            {/* Inline Password Change Strip (No Modal Popup) */}
-            {!isFullScreenWorksheet && showChangePwModal && (
-              <form
-                onSubmit={handleChangePasswordSubmit}
-                className="bg-violet-50/60 border-b border-violet-200 px-3 sm:px-5 py-2 flex flex-wrap items-center gap-2 text-xs"
-              >
-                <span className="font-bold text-violet-900">비밀번호 변경:</span>
-                <input
-                  type="password"
-                  autoComplete="off"
-                  value={curPwInput}
-                  onChange={(e) => {
-                    setCurPwInput(e.target.value);
-                    if (changePwError) setChangePwError('');
-                  }}
-                  placeholder="현재 비밀번호"
-                  className="h-7 px-2 border border-slate-300 bg-white text-xs w-28 sm:w-32"
-                />
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={newPwInput}
-                  onChange={(e) => {
-                    setNewPwInput(e.target.value);
-                    if (changePwError) setChangePwError('');
-                  }}
-                  placeholder="새 비밀번호"
-                  className="h-7 px-2 border border-slate-300 bg-white text-xs w-28 sm:w-32"
-                />
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmPwInput}
-                  onChange={(e) => {
-                    setConfirmPwInput(e.target.value);
-                    if (changePwError) setChangePwError('');
-                  }}
-                  placeholder="새 비밀번호 확인"
-                  className="h-7 px-2 border border-slate-300 bg-white text-xs w-28 sm:w-32"
-                />
-                <button
-                  type="submit"
-                  className="h-7 px-2.5 bg-slate-900 text-white font-bold cursor-pointer"
-                >
-                  저장
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowChangePwModal(false)}
-                  className="h-7 px-2 border border-slate-300 bg-white text-slate-700 font-bold cursor-pointer"
-                >
-                  닫기
-                </button>
-                {changePwError && (
-                  <span className="text-rose-600 font-bold">{changePwError}</span>
-                )}
-              </form>
             )}
 
             {teacherSubTab === 'admin_manager' && (
@@ -2560,13 +2432,14 @@ export default function App() {
                   ref={passwordInputRef}
                   type="password"
                   autoComplete="off"
+                  disabled={isVerifyingPassword}
                   value={passwordInput}
                   onChange={(e) => {
                     setPasswordInput(e.target.value);
                     if (passwordError) setPasswordError('');
                   }}
                   placeholder={t.pwPlaceholder}
-                  className="w-full px-3 py-2 border-2 border-slate-900 bg-white text-sm font-mono-num focus:outline-none focus:border-violet-600"
+                  className="w-full px-3 py-2 border-2 border-slate-900 bg-white text-sm font-mono-num focus:outline-none focus:border-violet-600 disabled:bg-slate-100"
                 />
                 {passwordError && (
                   <p className="text-xs font-bold text-rose-600">{passwordError}</p>
@@ -2576,16 +2449,18 @@ export default function App() {
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
+                  disabled={isVerifyingPassword}
                   onClick={() => setShowPasswordModal(false)}
-                  className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer"
+                  className="px-3.5 py-2 border border-slate-900 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer disabled:opacity-50"
                 >
                   {t.pwCancel}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                  disabled={isVerifyingPassword}
+                  className="px-4 py-2 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
-                  {t.pwConfirm}
+                  {isVerifyingPassword ? '확인 중...' : t.pwConfirm}
                 </button>
               </div>
             </form>
