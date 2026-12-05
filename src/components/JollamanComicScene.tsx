@@ -45,6 +45,10 @@ import { FracDiv6_1ComicScene } from './FracDiv6_1ComicScene';
 import { Cuboid5ComicScene } from './Cuboid5ComicScene';
 import { Vol6ComicScene } from './Vol6ComicScene';
 import { Space6ComicScene } from './Space6ComicScene';
+import { Graph6ComicScene } from './Graph6ComicScene';
+import { Rule5ComicScene } from './Rule5ComicScene';
+import { Graph3ComicScene } from './Graph3ComicScene';
+import { Move4ComicScene } from './Move4ComicScene';
 
 interface JollamanComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -433,6 +437,18 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('space6_')) {
     return <Space6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('graph6_')) {
+    return <Graph6ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('rule5_')) {
+    return <Rule5ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('graph3_')) {
+    return <Graph3ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('move4_')) {
+    return <Move4ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
 
   switch (sceneType) {

@@ -27,6 +27,13 @@ class CartoonAudioEngine {
     return this.ctx;
   }
 
+  public unlock() {
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+  }
+
   public getRecordingAudioTrack(): MediaStreamTrack | null {
     const ctx = this.ensureContext();
     if (!ctx || !this.streamDest) return null;
@@ -247,6 +254,149 @@ class CartoonAudioEngine {
           osc.start(t);
           osc.stop(t + 0.48);
         });
+        break;
+      }
+
+      case 'jump': {
+        // Super Mario style bouncy upward sweep
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.18);
+        break;
+      }
+
+      case 'thud': {
+        // Heavy brick/number floor drop "쿵!!"
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+        g.gain.setValueAtTime(0.45, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+
+        const bufLen = Math.floor(ctx.sampleRate * 0.12);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.28, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        noise.connect(filter);
+        filter.connect(ng);
+        ng.connect(this.masterGain);
+        noise.start(now);
+        break;
+      }
+
+      case 'siren': {
+        // Flashing red siren "삐용~ 삐용~"
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.linearRampToValueAtTime(940, now + 0.16);
+        osc.frequency.linearRampToValueAtTime(580, now + 0.34);
+        osc.frequency.linearRampToValueAtTime(940, now + 0.5);
+        osc.frequency.linearRampToValueAtTime(560, now + 0.66);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.setValueAtTime(0.22, now + 0.55);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.72);
+        break;
+      }
+
+      case 'shatter': {
+        // Brick smash shattering crunch "와장창!"
+        const bufLen = Math.floor(ctx.sampleRate * 0.28);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.4);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1100, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.28, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(hp);
+        hp.connect(ng);
+        ng.connect(this.masterGain);
+        noise.start(now);
+
+        [1480, 1120, 860].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          const t = now + idx * 0.045;
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.09);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(g);
+          g.connect(this.masterGain!);
+          osc.start(t);
+          osc.stop(t + 0.11);
+        });
+        break;
+      }
+
+      case 'coin': {
+        // Crisp 2-note coin chime for gold digits
+        [987.77, 1318.51].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          const t = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.2, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g);
+          g.connect(this.masterGain!);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+        break;
+      }
+
+      case 'step': {
+        // Quick playful footstep tick
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.05);
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.07);
         break;
       }
     }

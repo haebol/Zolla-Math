@@ -198,87 +198,101 @@ export const RedFrac5ComicScene: React.FC<RedFrac5ComicSceneProps> = ({
   switch (sceneType) {
     /* 00: 5-1 약분과 통분 도감 설명서 */
     case 'redfrac5_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
+      const legend = [
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "같은분수·기초 (3장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "약분·통분비법 (4장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "기약분수·크기 (3장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정·도전",
+          rank: "★★★ SR",
+          desc: "0금지·분수소수 (5장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
+      ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
 
-          <rect x="15" y="11" width="214" height="32" rx="2" fill={INK} />
-          <rect x="12" y="8" width="214" height="32" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
-          <text x="119" y="29" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            5-1 약분과 통분 도감 · 18장 로드맵!
-          </text>
-
-          {/* 3 mini cards preview */}
-          <g transform="translate(14, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#FEF3C7')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#B45309">
-              크기 같음
-            </text>
-            <Frac x={17} y={44} num={1} den={2} scale={0.78} />
-            <text x="32" y="48" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>
-              =
-            </text>
-            <Frac x={47} y={44} num={2} den={4} scale={0.78} />
-            <text x="32" y="72" textAnchor="middle" className="font-game" fontSize="9" fill="#475569">
-              같은 수 ×·÷
-            </text>
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
-          <g transform="translate(88, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
-              약분·기약
-            </text>
-            <Frac x={17} y={44} num={6} den={8} scale={0.75} />
-            <path d="M 27 44 L 36 44" stroke="#059669" strokeWidth="2" />
-            <Frac x={48} y={44} num={3} den={4} scale={0.75} />
-            <text x="32" y="72" textAnchor="middle" className="font-game" fontSize="9" fill="#047857">
-              GCD로 1초!
-            </text>
-          </g>
-
-          <g transform="translate(162, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#EDE9FE')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#6D28D9">
-              통분·비교
-            </text>
-            <Frac x={16} y={44} num={3} den={12} scale={0.72} />
-            <text x="32" y="48" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
-              &lt;
-            </text>
-            <Frac x={48} y={44} num={4} den={12} scale={0.72} />
-            <text x="32" y="72" textAnchor="middle" className="font-game" fontSize="9" fill="#6D28D9">
-              LCM 분모통일!
-            </text>
-          </g>
-
-          <Stickman x={38} y={142} scale={0.95} pose="hero" armL={[-13, 18]} armR={[16, 4]} />
-
-          <rect x="75" y="143" width="154" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <polygon points="75,160 64,165 75,170" fill="#FFFFFF" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          <line x1="75" y1="161" x2="75" y2="169" stroke="#FFFFFF" strokeWidth="3" />
-          <text x="152" y="162" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            “약분은 최대공약수! 통분은 최소공배수!”
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+            J-man 포카 도감!
           </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            함정 3종 + 보스까지 다 모아 보자!
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            5-1 분수 덧·뺄셈 전에 꼭 마스터할 18장!
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 크기같은분수 → 약분 → 통분·비교
           </text>
+
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+          </text>
+          {legend.map((row, idx) => {
+            const ry = 127 + idx * 20;
+            return (
+              <g key={row.tag}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                  {row.tag}
+                </text>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                  {row.rank}
+                </text>
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                  {row.desc}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    /* 01: [선수학습] 최대공약수 & 최소공배수 1초 복습 */
     case 'redfrac5_prereq_divmul': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1173,104 +1187,194 @@ export const RedFrac5ComicScene: React.FC<RedFrac5ComicSceneProps> = ({
 
     /* 16: [최종 보스] 조건에 맞는 크기가 같은 분수·기약분수 추리 */
     case 'redfrac5_boss': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isInkSaving ? '#FFFFFF' : '#1E1B4B'} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={isInkSaving ? INK : '#818CF8'} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12" fill={isInkSaving ? '#DC2626' : '#FDE047'}>
-            [보스] 3/5과 같고 분자+분모=32인 분수는?!
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="12.2" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 약분과 통분 3관문
           </text>
 
-          <rect x="14" y="32" width="212" height="102" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="120" y="50" textAnchor="middle" className="font-game" fontSize="11" fill="#4338CA">
-            기약분수 3/5을 1배, 2배, 3배, 4배…!
-          </text>
-
-          <g transform="translate(24, 60)" className="font-game" fontSize="10.5">
-            <rect x="0" y="0" width="42" height="62" rx="2" fill={softBg('#F1F5F9')} stroke={INK} strokeWidth="1.5" />
-            <Frac x={21} y={24} num={3} den={5} scale={0.78} />
-            <text x="21" y="54" textAnchor="middle" fill="#64748B">
-              합=8
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
+            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              1관문
             </text>
-
-            <rect x="48" y="0" width="42" height="62" rx="2" fill={softBg('#F1F5F9')} stroke={INK} strokeWidth="1.5" />
-            <Frac x={69} y={24} num={6} den={10} scale={0.78} />
-            <text x="69" y="54" textAnchor="middle" fill="#64748B">
-              합=16
+            <Frac x={-15} y={9} num={3} den={5} scale={0.72} barWidth={15} />
+            <text x="11" y="13" textAnchor="middle" className="font-game" fontSize="9.5" fill={INK}>
+              합 32?
             </text>
-
-            <rect x="96" y="0" width="42" height="62" rx="2" fill={softBg('#F1F5F9')} stroke={INK} strokeWidth="1.5" />
-            <Frac x={117} y={24} num={9} den={15} scale={0.78} />
-            <text x="117" y="54" textAnchor="middle" fill="#64748B">
-              합=24
+          </g>
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              2관문
             </text>
-
-            <rect x="144" y="0" width="46" height="62" rx="2" fill={softBg('#FEF08A')} stroke="#DC2626" strokeWidth="2.2" />
-            <Frac x={167} y={24} num={12} den={20} scale={0.82} />
-            <text x="167" y="54" textAnchor="middle" fill="#DC2626">
-              합=32!
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+              합이 32면
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              몇 배 확대?
+            </text>
+          </g>
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              3관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
+              3/5에 ×4
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              정답 분수?
             </text>
           </g>
 
-          <Stickman x={44} y={145} scale={0.85} pose="hero" armL={[-13, 18]} armR={[15, 4]} />
-          <rect x="78" y="148" width="148" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="152" y="164" textAnchor="middle" className="font-game" fontSize="11" fill="#4338CA">
-            “32 ÷ (3+5) = 4배!”
-          </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            3/5에 ×4 하면 정답 12/20 격파!
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
+
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
+            “기약분수 합(8)으로 몇 배 찾기!”
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill={isInkSaving ? INK : '#E0E7FF'}>
-            기약분수의 합(8)으로 목표 합(32)을 나누면 배수(4) 완성!
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159) scale(0.88)">
+            <rect x="-10" y="-22" width="20" height="18" rx="1.5" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <line x1="-13" y1="0" x2="13" y2="0" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+            <rect x="-10" y="4" width="20" height="18" rx="1.5" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+          </g>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
+            빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 17: 칭찬 카드 */
     case 'redfrac5_praise':
     default: {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
 
-          {/* Trophy & Sparkles */}
-          <path d="M 32 42 L 35 48 L 41 50 L 35 52 L 32 58 L 29 52 L 23 50 L 29 48 Z" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-          <path d="M 208 42 L 211 48 L 217 50 L 211 52 L 208 58 L 205 52 L 199 50 L 205 48 Z" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-
-          <rect x="26" y="14" width="188" height="34" rx="2" fill={INK} />
-          <rect x="23" y="11" width="188" height="34" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
-          <text x="117" y="33" textAnchor="middle" className="font-game" fontSize="14" fill="#6D28D9">
-            5-1 약분과 통분 18장 완주!!
-          </text>
-
-          {/* Trophy */}
-          <g transform="translate(174, 92)">
-            <path d="M -22 -24 L 22 -24 L 16 8 Q 0 20 -16 8 Z" fill="#FACC15" stroke={INK} strokeWidth="2.4" />
-            <path d="M -21 -18 Q -34 -16 -30 -4 Q -26 6 -16 3" fill="none" stroke={INK} strokeWidth="2.4" />
-            <path d="M 21 -18 Q 34 -16 30 -4 Q 26 6 16 3" fill="none" stroke={INK} strokeWidth="2.4" />
-            <rect x="-5" y="14" width="10" height="16" fill="#F59E0B" stroke={INK} strokeWidth="2" />
-            <rect x="-18" y="30" width="36" height="10" rx="1.5" fill="#7C3AED" stroke={INK} strokeWidth="2" />
-            <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-              기약·통분
-            </text>
+          <g opacity={lightMode ? '0.6' : '0.45'}>
+            <polygon points="120,96 0,0 38,0" fill={rayFill} />
+            <polygon points="120,96 76,0 112,0" fill={rayFill} />
+            <polygon points="120,96 142,0 176,0" fill={rayFill} />
+            <polygon points="120,96 208,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,96 240,70 240,115" fill={rayFill} />
+            <polygon points="120,96 0,68 0,112" fill={rayFill} />
           </g>
 
-          <Stickman x={64} y={136} scale={1.08} pose="hero" armL={[-16, 12]} armR={[18, -2]} />
+          <path d="M 8 20 L 8 8 L 20 8" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 8 L 232 8 L 232 20" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 8 210 L 8 222 L 20 222" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 222 L 232 222 L 232 210" fill="none" stroke={goldAccent} strokeWidth="2.4" />
 
-          <rect x="18" y="62" width="114" height="46" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="75" y="81" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
-            “약분 1초! 통분 1초!”
-          </text>
-          <text x="75" y="98" textAnchor="middle" className="font-game" fontSize="10.5" fill="#6D28D9">
-            분수 덧·뺄셈 준비 끝!
+          <polygon
+            points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
+            fill={goldAccent}
+            stroke={lightMode ? INK : '#FACC15'}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
+            5학년 1학기 4단원 완주!!
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
-            최대공약수 약분 &amp; 최소공배수 통분 마스터 인정!
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
+          <g transform="translate(64, 90)">
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
+            <path d="M -5 6 Q 0 11 5 6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 14 21 L 26 8" stroke={goldAccent} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
+          </g>
+
+          {/* Exact Bible Golden SSR Champion Trophy */}
+          <g transform="translate(174, 88)">
+            <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
+              stroke={INK}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+              SSR!
+            </text>
+            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+          </g>
+
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
+          <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            멋진 도전자, 약분과 통분 올 클리어!
+          </text>
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            5-1 약분과 통분 개념 완전 정복!
+          </text>
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            ★ J-man수학 공식 마스터 인증 ★
+          </text>
+
+          <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
+            전설의 약분·통분 챔피언 등극!!
           </text>
         </svg>
       );

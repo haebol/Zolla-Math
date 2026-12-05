@@ -39,12 +39,14 @@ interface A4Concept6SheetCanvasProps {
   cards: ConceptCard[];
   selectedCardIds?: string[];
   inkMode: PrintInkMode;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 export const A4Concept6SheetCanvas: React.FC<A4Concept6SheetCanvasProps> = ({
   cards,
   selectedCardIds,
   inkMode,
+  onVideoQrClick,
 }) => {
   const cardsToRender = useMemo(() => {
     if (selectedCardIds !== undefined) {
@@ -83,6 +85,8 @@ export const A4Concept6SheetCanvas: React.FC<A4Concept6SheetCanvasProps> = ({
             widthMm={66}
             heightMm={102}
             inkMode={inkMode}
+            showVideoQr
+            onVideoQrClick={onVideoQrClick}
           />
         ))}
       </div>

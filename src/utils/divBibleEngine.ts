@@ -1,0 +1,403 @@
+export interface DivBibleTierPreset {
+  id: string;
+  label: string;
+  dividend: number;
+  divisor: number;
+  tierTag: string;
+}
+
+export const DIV_BIBLE_PRESETS: readonly DivBibleTierPreset[] = [
+  { id: 'bible_857_3', label: '857 ÷ 3', dividend: 857, divisor: 3, tierTag: '바이블(전 내림·함정)' },
+  { id: 'mid0_619_3', label: '619 ÷ 3', dividend: 619, divisor: 3, tierTag: '중간 0 함정' },
+  { id: 'skip_247_3', label: '247 ÷ 3', dividend: 247, divisor: 3, tierTag: '앞자리 못나눔' },
+  { id: 'end0_60_3', label: '60 ÷ 3', dividend: 60, divisor: 3, tierTag: '끝 0 함정' },
+  { id: 'regroup_52_2', label: '52 ÷ 2', dividend: 52, divisor: 2, tierTag: '2자리 내림' },
+  { id: 'clean_486_2', label: '486 ÷ 2', dividend: 486, divisor: 2, tierTag: '내림 없음' },
+] as const;
+
+export type DivRoundTone = 'blue' | 'emerald' | 'red';
+
+export interface DivRound {
+  roundIdx: number;
+  colIdx: 0 | 1 | 2;
+  tone: DivRoundTone;
+  topDigit: number;
+  prevRemainder: number;
+  workingNumber: number;
+  includesSkippedLeading: boolean;
+  skippedLeadingDigit: number | null;
+  quotientDigit: number;
+  product: number;
+  remainderAfter: number;
+  isMiddleZero: boolean;
+  isEndingZero: boolean;
+}
+
+export type DivStepKind =
+  | 'idle'
+  | 'round_first'
+  | 'round_next'
+  | 'bring_wait'
+  | 'middle_zero_trap'
+  | 'middle_zero_siren'
+  | 'ending_zero_trap'
+  | 'ending_zero_siren'
+  | 'under_q_trap'
+  | 'under_q_siren'
+  | 'true_last_solve'
+  | 'verify_gold';
+
+export interface DivBibleStep {
+  step: number;
+  kind: DivStepKind;
+  shortTitle: string;
+  tipBar: string;
+  roundIdx: number;
+  completedRounds: number;
+  wrongQuotient?: number;
+  wrongProduct?: number;
+  wrongRemainder?: number;
+}
+
+export interface DivBibleAnalysis {
+  dividend: number;
+  divisor: number;
+  quotient: number;
+  remainder: number;
+  digitsDividend: (number | null)[];
+  digitsQuotient: (number | null)[];
+  isThreeDigit: boolean;
+  leadingSkipped: boolean;
+  rounds: DivRound[];
+  steps: DivBibleStep[];
+  trapType: 'middle_zero' | 'ending_zero' | 'under_quotient' | 'none';
+  mechanics: {
+    hasRegroup: boolean;
+    hasMiddleZero: boolean;
+    hasEndingZero: boolean;
+    hasRemainder: boolean;
+    hasLeadingSkip: boolean;
+  };
+}
+
+export function clampDivOperands(
+  rawDividend: number,
+  rawDivisor: number
+): { dividend: number; divisor: number } {
+  const dividend = Math.max(10, Math.min(999, Math.round(rawDividend)));
+  const divisor = Math.max(2, Math.min(9, Math.round(rawDivisor)));
+  return { dividend, divisor };
+}
+
+export function splitDivDigitsRightAligned(value: number): (number | null)[] {
+  const str = String(Math.max(0, Math.floor(value)));
+  const out: (number | null)[] = [null, null, null];
+  for (let i = 0; i < str.length && i < 3; i++) {
+    out[2 - i] = Number(str[str.length - 1 - i]);
+  }
+  return out;
+}
+
+const colTone = (colIdx: 0 | 1 | 2): DivRoundTone =>
+  colIdx === 0 ? 'blue' : colIdx === 1 ? 'red' : 'emerald';
+
+export interface AnalyzeDivBibleOptions {
+  suppressUnderQTrap?: boolean;
+}
+
+export function analyzeDivBible(
+  rawDividend: number,
+  rawDivisor: number,
+  options?: AnalyzeDivBibleOptions
+): DivBibleAnalysis {
+  const { dividend, divisor } = clampDivOperands(rawDividend, rawDivisor);
+  const quotient = Math.floor(dividend / divisor);
+  const remainder = dividend % divisor;
+
+  const digitsDividend = splitDivDigitsRightAligned(dividend);
+  const digitsQuotient = splitDivDigitsRightAligned(quotient);
+  const isThreeDigit = dividend >= 100;
+  const startCol: 0 | 1 = isThreeDigit ? 0 : 1;
+
+  const rounds: DivRound[] = [];
+  const firstDigit = digitsDividend[startCol] ?? 0;
+  const leadingSkipped = firstDigit < divisor;
+
+  let cursorCol: number = startCol;
+  let roundIdx = 0;
+
+  // Round 0
+  if (leadingSkipped) {
+    const secondCol = (startCol + 1) as 0 | 1 | 2;
+    const secondDigit = digitsDividend[secondCol] ?? 0;
+    const workingNumber = firstDigit * 10 + secondDigit;
+    const q = Math.floor(workingNumber / divisor);
+    const prod = q * divisor;
+    const rem = workingNumber - prod;
+    rounds.push({
+      roundIdx,
+      colIdx: secondCol,
+      tone: colTone(secondCol),
+      topDigit: secondDigit,
+      prevRemainder: firstDigit,
+      workingNumber,
+      includesSkippedLeading: true,
+      skippedLeadingDigit: firstDigit,
+      quotientDigit: q,
+      product: prod,
+      remainderAfter: rem,
+      isMiddleZero: false,
+      isEndingZero: secondCol === 2 && q === 0,
+    });
+    cursorCol = secondCol + 1;
+    roundIdx += 1;
+  } else {
+    const q = Math.floor(firstDigit / divisor);
+    const prod = q * divisor;
+    const rem = firstDigit - prod;
+    rounds.push({
+      roundIdx,
+      colIdx: startCol,
+      tone: colTone(startCol),
+      topDigit: firstDigit,
+      prevRemainder: 0,
+      workingNumber: firstDigit,
+      includesSkippedLeading: false,
+      skippedLeadingDigit: null,
+      quotientDigit: q,
+      product: prod,
+      remainderAfter: rem,
+      isMiddleZero: false,
+      isEndingZero: false,
+    });
+    cursorCol = startCol + 1;
+    roundIdx += 1;
+  }
+
+  // Remaining columns
+  while (cursorCol <= 2) {
+    const prevRem = rounds[rounds.length - 1].remainderAfter;
+    const topDigit = digitsDividend[cursorCol] ?? 0;
+    const workingNumber = prevRem * 10 + topDigit;
+    const q = Math.floor(workingNumber / divisor);
+    const prod = q * divisor;
+    const rem = workingNumber - prod;
+    const isLastCol = cursorCol === 2;
+
+    const colIdxTyped = cursorCol as 0 | 1 | 2;
+    rounds.push({
+      roundIdx,
+      colIdx: colIdxTyped,
+      tone: colTone(colIdxTyped),
+      topDigit,
+      prevRemainder: prevRem,
+      workingNumber,
+      includesSkippedLeading: false,
+      skippedLeadingDigit: null,
+      quotientDigit: q,
+      product: prod,
+      remainderAfter: rem,
+      isMiddleZero: !isLastCol && q === 0,
+      isEndingZero: isLastCol && q === 0,
+    });
+
+    cursorCol += 1;
+    roundIdx += 1;
+  }
+
+  const hasMiddleZero = rounds.some((r) => r.isMiddleZero);
+  const hasEndingZero = rounds.some((r) => r.isEndingZero);
+  const hasRegroup = rounds.some((r, idx) => idx < rounds.length - 1 && r.remainderAfter > 0);
+  const hasRemainder = remainder > 0;
+  const lastRound = rounds[rounds.length - 1];
+
+  // Pick pedagogical trap (prioritize 0-omission traps, then remainder >= divisor under-quotient trap)
+  let trapType: DivBibleAnalysis['trapType'] = 'none';
+  if (hasMiddleZero) {
+    trapType = 'middle_zero';
+  } else if (hasEndingZero) {
+    trapType = 'ending_zero';
+  } else if (
+    !options?.suppressUnderQTrap &&
+    lastRound.quotientDigit >= 2 &&
+    (hasRemainder || hasRegroup || leadingSkipped)
+  ) {
+    trapType = 'under_quotient';
+  }
+
+  // Build progressive storyboard steps
+  const steps: DivBibleStep[] = [];
+  let stepCounter = 0;
+
+  const colName = (c: number) => (c === 0 ? '백' : c === 1 ? '십' : '일');
+
+  // Step 0: Idle
+  steps.push({
+    step: stepCounter++,
+    kind: 'idle',
+    shortTitle: '문제 대기',
+    tipBar: `0단계 · ${dividend} ÷ ${divisor} 시작! 나눗셈은 왼쪽 큰 자리부터!`,
+    roundIdx: 0,
+    completedRounds: 0,
+  });
+
+  for (let i = 0; i < rounds.length; i++) {
+    const r = rounds[i];
+    const isLast = i === rounds.length - 1;
+
+    if (i === 0) {
+      steps.push({
+        step: stepCounter++,
+        kind: 'round_first',
+        shortTitle: `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
+        tipBar: r.includesSkippedLeading
+          ? `1단계 · ${r.skippedLeadingDigit}<${divisor} 못 나눠! ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 ${r.remainderAfter} 남음!`
+          : `1단계 · ${colName(r.colIdx)} ${r.workingNumber}÷${divisor}=${r.quotientDigit}! ${divisor}×${r.quotientDigit}=${r.product} 빼고 ${r.remainderAfter} 남음!`,
+        roundIdx: i,
+        completedRounds: 1,
+      });
+      continue;
+    }
+
+    // Middle zero handling (e.g. 619 ÷ 3 -> tens digit 1 < 3)
+    if (r.isMiddleZero && trapType === 'middle_zero') {
+      steps.push({
+        step: stepCounter++,
+        kind: 'middle_zero_trap',
+        shortTitle: '중간0 실수!',
+        tipBar: `${stepCounter - 1}단계 · ${r.workingNumber}<${divisor} 못 나누네? 0 안 적고 건너뛸래!`,
+        roundIdx: i,
+        completedRounds: i,
+      });
+      steps.push({
+        step: stepCounter++,
+        kind: 'middle_zero_siren',
+        shortTitle: '경보·0쿵!',
+        tipBar: `${stepCounter - 1}단계 · 중간 0 빠짐 경보!! 십의 자리에 0 벽돌 쿵!!`,
+        roundIdx: i,
+        completedRounds: i + 1,
+      });
+      continue;
+    }
+
+    // Ending zero handling (e.g. 60 ÷ 3 -> ones digit 0)
+    if (r.isEndingZero && trapType === 'ending_zero') {
+      steps.push({
+        step: stepCounter++,
+        kind: 'ending_zero_trap',
+        shortTitle: '끝0 실수!',
+        tipBar: `${stepCounter - 1}단계 · 끝이 0이네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`,
+        roundIdx: i,
+        completedRounds: i,
+      });
+      steps.push({
+        step: stepCounter++,
+        kind: 'ending_zero_siren',
+        shortTitle: '경보·0쿵!',
+        tipBar: `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!!`,
+        roundIdx: i,
+        completedRounds: i + 1,
+      });
+      continue;
+    }
+
+    // Under-quotient trap on final round (e.g. 857 ÷ 3 -> 17 ÷ 3 tries 4 leaving 5 >= 3!)
+    if (isLast && trapType === 'under_quotient') {
+      const wrongQ = r.quotientDigit - 1;
+      const wrongProd = wrongQ * divisor;
+      const wrongRem = r.workingNumber - wrongProd;
+
+      steps.push({
+        step: stepCounter++,
+        kind: 'bring_wait',
+        shortTitle: `${colName(r.colIdx)} 내림 ${r.workingNumber}`,
+        tipBar: `${stepCounter - 1}단계 · ${colName(r.colIdx)}의 ${r.topDigit}이 내려와 ${r.workingNumber}로 합체!`,
+        roundIdx: i,
+        completedRounds: i,
+      });
+      steps.push({
+        step: stepCounter++,
+        kind: 'under_q_trap',
+        shortTitle: `실수 몫${wrongQ}?`,
+        tipBar: `${stepCounter - 1}단계 · 나머지 ${wrongRem}이 나누는 수 ${divisor}보다 크면 안 돼!`,
+        roundIdx: i,
+        completedRounds: i,
+        wrongQuotient: wrongQ,
+        wrongProduct: wrongProd,
+        wrongRemainder: wrongRem,
+      });
+      steps.push({
+        step: stepCounter++,
+        kind: 'under_q_siren',
+        shortTitle: `경보 ${wrongRem}≥${divisor}!`,
+        tipBar: `${stepCounter - 1}단계 · ${divisor}이 ${wrongRem}·${wrongProd}을 날리고 졸라맨이 ${wrongQ} 위에 ${r.quotientDigit} 카드 덮기!`,
+        roundIdx: i,
+        completedRounds: i,
+        wrongQuotient: wrongQ,
+        wrongProduct: wrongProd,
+        wrongRemainder: wrongRem,
+      });
+      steps.push({
+        step: stepCounter++,
+        kind: 'true_last_solve',
+        shortTitle: `바른 ${r.workingNumber}÷${divisor}`,
+        tipBar:
+          r.remainderAfter > 0
+            ? `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 빼고 나머지 ${r.remainderAfter} (< ${divisor}) 완성!`
+            : `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 나머지 0으로 나누어떨어짐!`,
+        roundIdx: i,
+        completedRounds: i + 1,
+      });
+      continue;
+    }
+
+    // Normal middle or clean round
+    steps.push({
+      step: stepCounter++,
+      kind: 'round_next',
+      shortTitle: `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
+      tipBar:
+        r.prevRemainder > 0
+          ? `${stepCounter - 1}단계 · ${r.topDigit} 내림→${r.workingNumber}! ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 ${r.remainderAfter}!`
+          : r.remainderAfter > 0
+          ? `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 나머지 ${r.remainderAfter}!`
+          : `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}! (${divisor}×${r.quotientDigit}=${r.product})`,
+      roundIdx: i,
+      completedRounds: i + 1,
+    });
+  }
+
+  // Final Gold Verification Step
+  steps.push({
+    step: stepCounter++,
+    kind: 'verify_gold',
+    shortTitle: '금빛 검산!',
+    tipBar:
+      remainder > 0
+        ? `최종 · 몫 ${quotient} … ${remainder}! 검산 ${divisor}×${quotient}+${remainder}=${dividend} ✓`
+        : `최종 · 몫 ${quotient} (딱 떨어짐)! 검산 ${divisor}×${quotient}=${dividend} ✓`,
+    roundIdx: rounds.length - 1,
+    completedRounds: rounds.length,
+  });
+
+  return {
+    dividend,
+    divisor,
+    quotient,
+    remainder,
+    digitsDividend,
+    digitsQuotient,
+    isThreeDigit,
+    leadingSkipped,
+    rounds,
+    steps,
+    trapType,
+    mechanics: {
+      hasRegroup,
+      hasMiddleZero,
+      hasEndingZero,
+      hasRemainder,
+      hasLeadingSkip: leadingSkipped,
+    },
+  };
+}

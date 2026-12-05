@@ -261,7 +261,7 @@ export const INITIAL_RATIO_CARDS: ConceptCard[] = [
     cardCode: '6-2-4-15',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
-    memeStat: '비례식 마스터',
+    memeStat: '히든 완주보상',
     title: '6-2 비례식·비례배분 완주!',
     themeColor: 'boss',
     sceneType: 'ratio_praise',

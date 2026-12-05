@@ -184,80 +184,101 @@ export const RatioRate6ComicScene: React.FC<RatioRate6ComicSceneProps> = ({
   switch (sceneType) {
     /* 00: 6-1 비와 비율 도감 설명서 */
     case 'ratiorate6_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
+      const legend = [
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "비기초·4가지읽 (2장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "비율·소수분수% (3장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "비교÷기준·%핵심 (4장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정·도전",
+          rank: "★★★ SR",
+          desc: "순서·소금물할인 (6장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
+      ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
 
-          <rect x="15" y="11" width="214" height="32" rx="2" fill={INK} />
-          <rect x="12" y="8" width="214" height="32" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
-          <text x="119" y="29" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            6-1 비와 비율 도감 · 18장 완전 정복!
-          </text>
-
-          <g transform="translate(14, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#FEF3C7')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#B45309">
-              비 · 4읽기
-            </text>
-            <text x="32" y="48" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>
-              3 : 5
-            </text>
-            <text x="32" y="71" textAnchor="middle" className="font-game" fontSize="9" fill="#475569">
-              ~에 대한=뒤!
-            </text>
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
-          <g transform="translate(88, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
-              비율(÷)
-            </text>
-            <Frac x={21} y={44} num={3} den={5} scale={0.78} />
-            <text x="45" y="48" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-              =0.6
-            </text>
-            <text x="32" y="71" textAnchor="middle" className="font-game" fontSize="9" fill="#047857">
-              비교÷기준
-            </text>
-          </g>
-
-          <g transform="translate(162, 52)">
-            <rect x="2" y="2" width="64" height="80" rx="2" fill={INK} />
-            <rect x="0" y="0" width="64" height="80" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="64" height="17" fill={softBg('#EDE9FE')} stroke={INK} strokeWidth="2" />
-            <text x="32" y="12.5" textAnchor="middle" className="font-game" fontSize="9.5" fill="#6D28D9">
-              백분율(%)
-            </text>
-            <text x="32" y="48" textAnchor="middle" className="font-game" fontSize="19" fill="#7C3AED">
-              60%
-            </text>
-            <text x="32" y="71" textAnchor="middle" className="font-game" fontSize="9" fill="#6D28D9">
-              세일·소금물
-            </text>
-          </g>
-
-          <Stickman x={38} y={142} scale={0.95} pose="hero" armL={[-13, 18]} armR={[16, 4]} />
-          <rect x="75" y="143" width="154" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="152" y="162" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            “비(3:5) → 비율(0.6) → 백분율(60%)!”
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+            J-man 포카 도감!
           </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            할인율·소금물 진하기 보스까지 정복!
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            6-2 비례식과 비례배분의 뿌리가 되는 핵심 18장!
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 두수비교비 → 비율(÷) → 백분율(%)
           </text>
+
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+          </text>
+          {legend.map((row, idx) => {
+            const ry = 127 + idx * 20;
+            return (
+              <g key={row.tag}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                  {row.tag}
+                </text>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                  {row.rank}
+                </text>
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                  {row.desc}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    /* 01: [선수학습] 나눗셈 → 분수·소수 */
     case 'ratiorate6_prereq_div_frac': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1028,105 +1049,197 @@ export const RatioRate6ComicScene: React.FC<RatioRate6ComicSceneProps> = ({
 
     /* 16: [최종 보스] 가게 할인율 비교 */
     case 'ratiorate6_boss': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isInkSaving ? '#FFFFFF' : '#1E1B4B'} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={isInkSaving ? INK : '#818CF8'} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12" fill={isInkSaving ? '#DC2626' : '#FDE047'}>
-            [보스] 어느 가게 할인율이 더 클까?!
-          </text>
-
-          <rect x="12" y="34" width="104" height="100" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="64" y="51" textAnchor="middle" className="font-game" fontSize="11" fill="#475569">
-            A 가게
-          </text>
-          <text x="64" y="69" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            4000 → 3000원
-          </text>
-          <text x="64" y="88" textAnchor="middle" className="font-game" fontSize="10.5" fill="#2563EB">
-            할인액 1000원
-          </text>
-          <text x="64" y="109" textAnchor="middle" className="font-game" fontSize="11.5" fill="#64748B">
-            1000/4000
-          </text>
-          <text x="64" y="126" textAnchor="middle" className="font-game" fontSize="13.5" fill="#475569">
-            = 25%
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 비와 비율 3관문
           </text>
 
-          <rect x="124" y="34" width="104" height="100" rx="2" fill={softBg('#FEF9C3')} stroke="#DC2626" strokeWidth="2.4" />
-          <text x="176" y="51" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            B 가게 ★승리!
-          </text>
-          <text x="176" y="69" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            5000 → 3500원
-          </text>
-          <text x="176" y="88" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            할인액 1500원
-          </text>
-          <text x="176" y="109" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
-            1500/5000
-          </text>
-          <text x="176" y="126" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
-            = 30%!
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
+            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              1관문
+            </text>
+            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              4000→3000
+            </text>
+            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="8.6" fill="#2563EB">
+              A 할인율(%)?
+            </text>
+          </g>
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              2관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              5000→3500
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="8.6" fill="#2563EB">
+              B 할인율(%)?
+            </text>
+          </g>
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              3관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+              더 유리한
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              가게는 어디?
+            </text>
+          </g>
+
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
+
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
+            “할인액 ÷ 원래 정가 × 100!”
           </text>
 
-          <Stickman x={44} y={145} scale={0.85} pose="hero" armL={[-13, 18]} armR={[15, 4]} />
-          <rect x="78" y="148" width="148" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="152" y="164" textAnchor="middle" className="font-game" fontSize="11" fill="#4338CA">
-            “원래 정가(기준량)로 꼭 나누기!”
-          </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            25% vs 30% → B가게가 더 큰 할인!
-          </text>
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill={isInkSaving ? INK : '#E0E7FF'}>
-            기준량이 다를 땐 반드시 백분율(%)로 맞춰 비교!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
+            빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 17: 칭찬 카드 */
     case 'ratiorate6_praise':
     default: {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
 
-          <path d="M 32 42 L 35 48 L 41 50 L 35 52 L 32 58 L 29 52 L 23 50 L 29 48 Z" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-          <path d="M 208 42 L 211 48 L 217 50 L 211 52 L 208 58 L 205 52 L 199 50 L 205 48 Z" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-
-          <rect x="26" y="14" width="188" height="34" rx="2" fill={INK} />
-          <rect x="23" y="11" width="188" height="34" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
-          <text x="117" y="33" textAnchor="middle" className="font-game" fontSize="14" fill="#6D28D9">
-            6-1 비와 비율 18장 완주!!
-          </text>
-
-          <g transform="translate(174, 92)">
-            <path d="M -22 -24 L 22 -24 L 16 8 Q 0 20 -16 8 Z" fill="#FACC15" stroke={INK} strokeWidth="2.4" />
-            <path d="M -21 -18 Q -34 -16 -30 -4 Q -26 6 -16 3" fill="none" stroke={INK} strokeWidth="2.4" />
-            <path d="M 21 -18 Q 34 -16 30 -4 Q 26 6 16 3" fill="none" stroke={INK} strokeWidth="2.4" />
-            <rect x="-5" y="14" width="10" height="16" fill="#F59E0B" stroke={INK} strokeWidth="2" />
-            <rect x="-18" y="30" width="36" height="10" rx="1.5" fill="#7C3AED" stroke={INK} strokeWidth="2" />
-            <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-              비율 100%
-            </text>
+          <g opacity={lightMode ? '0.6' : '0.45'}>
+            <polygon points="120,96 0,0 38,0" fill={rayFill} />
+            <polygon points="120,96 76,0 112,0" fill={rayFill} />
+            <polygon points="120,96 142,0 176,0" fill={rayFill} />
+            <polygon points="120,96 208,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,96 240,70 240,115" fill={rayFill} />
+            <polygon points="120,96 0,68 0,112" fill={rayFill} />
           </g>
 
-          <Stickman x={64} y={136} scale={1.08} pose="hero" armL={[-16, 12]} armR={[18, -2]} />
+          <path d="M 8 20 L 8 8 L 20 8" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 8 L 232 8 L 232 20" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 8 210 L 8 222 L 20 222" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 222 L 232 222 L 232 210" fill="none" stroke={goldAccent} strokeWidth="2.4" />
 
-          <rect x="18" y="62" width="114" height="46" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="75" y="81" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
-            “비 · 비율 · % 마스터!”
-          </text>
-          <text x="75" y="98" textAnchor="middle" className="font-game" fontSize="10.5" fill="#6D28D9">
-            6-2 비례식도 식은 죽 먹기!
+          <polygon
+            points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
+            fill={goldAccent}
+            stroke={lightMode ? INK : '#FACC15'}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
+            6학년 1학기 4단원 완주!!
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
-            6학년 비와 비율 &amp; 백분율(%) 마스터 인증!
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
+          <g transform="translate(64, 90)">
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
+            <path d="M -5 6 Q 0 11 5 6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 14 21 L 26 8" stroke={goldAccent} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
+          </g>
+
+          {/* Exact Bible Golden SSR Champion Trophy */}
+          <g transform="translate(174, 88)">
+            <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
+              stroke={INK}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+              SSR!
+            </text>
+            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+          </g>
+
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
+          <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            멋진 도전자, 비와 비율 올 클리어!
+          </text>
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            6-1 비와 비율 개념 포카 완전 정복!
+          </text>
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            ★ J-man수학 공식 마스터 인증 ★
+          </text>
+
+          <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
+            전설의 백분율(%) 왕 챔피언 등극!!
           </text>
         </svg>
       );

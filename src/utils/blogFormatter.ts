@@ -9,7 +9,7 @@ export interface BlogFormattedBlock {
 }
 
 const SUBHEADING_HASH_RE = /^\s*#{1,6}\s+(.+?)\s*$/;
-const SUBHEADING_EMOJI_RE = /^\s*(?:🌙|📌|😓|💡|🎁)\s+.+$/;
+const SUBHEADING_EMOJI_RE = /^\s*(?:🌙|📌|😓|💡)\s+.+$/;
 
 function stripLeftoverMarkdown(text: string): string {
   return text.replace(/#{2,6}\s?/g, '').replace(/\*\*/g, '');

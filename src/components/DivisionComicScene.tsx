@@ -1,5 +1,6 @@
 import React from 'react';
 import { EpisodeSceneType, PrintInkMode } from '../types/card';
+import { HeroJMan } from './HeroJManVariants';
 
 interface DivisionComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -68,6 +69,19 @@ const Stickman: React.FC<{
   const resolvedLegR: [number, number] = legR ?? [9, 50];
   const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
+  // Route raised arms outward from the shoulder before going up so they never overlap the face circle or outline
+  const resolveArmShape = (pt: [number, number], defaultSign: -1 | 1) => {
+    const [rawX, ay] = pt;
+    const sign = rawX === 0 ? defaultSign : rawX > 0 ? 1 : -1;
+    const isRaised = ay < 16;
+    const ax = ay < 14 ? sign * Math.max(Math.abs(rawX), 17.5) : rawX;
+    const d = isRaised ? `M 0 20 Q ${sign * 17} 17 ${ax} ${ay}` : `M 0 20 L ${ax} ${ay}`;
+    return { ax, ay, d };
+  };
+
+  const leftArm = resolveArmShape(resolvedArmL, -1);
+  const rightArm = resolveArmShape(resolvedArmR, 1);
+
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
       {isHero && (
@@ -79,6 +93,18 @@ const Stickman: React.FC<{
           strokeLinejoin="round"
         />
       )}
+
+      {/* Draw torso, arms, hands, legs & shoes BEFORE the head circle so limbs never cut over the face outline */}
+      <line x1="0" y1={headR} x2="0" y2="34" stroke={strokeColor} strokeWidth="3.6" strokeLinecap="round" />
+      <path d={leftArm.d} fill="none" stroke={strokeColor} strokeWidth="2.8" strokeLinecap="round" />
+      <path d={rightArm.d} fill="none" stroke={strokeColor} strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx={leftArm.ax} cy={leftArm.ay} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
+      <circle cx={rightArm.ax} cy={rightArm.ay} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
+
+      <line x1="0" y1="34" x2={resolvedLegL[0]} y2={resolvedLegL[1]} stroke={strokeColor} strokeWidth="3" strokeLinecap="round" />
+      <line x1="0" y1="34" x2={resolvedLegR[0]} y2={resolvedLegR[1]} stroke={strokeColor} strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx={resolvedLegL[0] - 2} cy={resolvedLegL[1] + 1.5} rx="4.8" ry="2.6" fill={shoeColor} stroke={INK} strokeWidth="1.3" />
+      <ellipse cx={resolvedLegR[0] + 2} cy={resolvedLegR[1] + 1.5} rx="4.8" ry="2.6" fill={shoeColor} stroke={INK} strokeWidth="1.3" />
 
       {hasHeadband && (
         <path
@@ -187,17 +213,6 @@ const Stickman: React.FC<{
           <path d="M -3.5 7 Q 0 4.5 3.5 7" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
         </g>
       )}
-
-      <line x1="0" y1={headR} x2="0" y2="34" stroke={strokeColor} strokeWidth="3.6" strokeLinecap="round" />
-      <line x1="0" y1="20" x2={resolvedArmL[0]} y2={resolvedArmL[1]} stroke={strokeColor} strokeWidth="2.8" strokeLinecap="round" />
-      <line x1="0" y1="20" x2={resolvedArmR[0]} y2={resolvedArmR[1]} stroke={strokeColor} strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx={resolvedArmL[0]} cy={resolvedArmL[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
-      <circle cx={resolvedArmR[0]} cy={resolvedArmR[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
-
-      <line x1="0" y1="34" x2={resolvedLegL[0]} y2={resolvedLegL[1]} stroke={strokeColor} strokeWidth="3" strokeLinecap="round" />
-      <line x1="0" y1="34" x2={resolvedLegR[0]} y2={resolvedLegR[1]} stroke={strokeColor} strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx={resolvedLegL[0] - 2} cy={resolvedLegL[1] + 1.5} rx="4.8" ry="2.6" fill={shoeColor} stroke={INK} strokeWidth="1.3" />
-      <ellipse cx={resolvedLegR[0] + 2} cy={resolvedLegR[1] + 1.5} rx="4.8" ry="2.6" fill={shoeColor} stroke={INK} strokeWidth="1.3" />
     </g>
   );
 };
@@ -269,58 +284,92 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
   switch (sceneType) {
     /* 00. 나눗셈 도감 설명서 */
     case 'division_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
       const legend = [
-        { color: '#2563EB', tag: '기본', rank: '★ N', desc: '몇십÷몇 · 내림없는 세로셈 (3장)' },
-        { color: '#059669', tag: '필살', rank: '★★ R', desc: '10원 쪼개기 · 내림 합체 · 검산 (3장)' },
-        { color: '#D97706', tag: '핵심', rank: '★★★ SR', desc: '나머지 뜻 · 나누어떨어진다 (2장)' },
-        { color: '#EA580C', tag: '함정', rank: '★★★ SR', desc: '0함정 · 나머지<수 · 중간 0 (3장)' },
-        { color: '#0F172A', tag: '보스·칭찬', rank: '★★★★ SSR', desc: '최종보스 3관문 · 완주 포카 (2장)' },
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "몇십÷·세로셈 (3장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "10원쪼개기·검산 (3장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "나머지·딱떨어짐 (2장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정",
+          rank: "★★★ SR",
+          desc: "0함정·나머지<수 (3장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
       ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F8FAFC')} />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
 
-          <Stickman
-            x={30}
-            y={28}
-            scale={0.7}
-            pose="headband"
-            armL={[-14, 14]}
-            armR={[16, 8]}
-            legL={[-8, 42]}
-            legR={[8, 42]}
-          />
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+          </g>
 
-          <text x="136" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
             J-man 포카 도감!
           </text>
-          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.6" fill="#2563EB">
-            오늘도 동전 쪼개며 구르는 J-man!
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <rect x="12" y="54" width="218" height="29" rx="2" fill={shadowInk} />
-          <rect x="10" y="52" width="218" height="29" rx="2" fill={isLightPrint ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="70.5" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-            순서: 몇십÷몇 → 세로셈·합체 → 나머지·검산
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 몇십÷몇 → 내림합체 → 검산·완주
           </text>
 
-          <rect x="12" y="93" width="218" height="128" rx="2" fill={shadowInk} />
-          <rect x="10" y="91" width="218" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="20" y="109" className="font-game" fontSize="10.2" fill={INK}>
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
             역할 &amp; 희귀도 피라미드 (표지 1 + 13장)
           </text>
           {legend.map((row, idx) => {
-            const ry = 128 + idx * 19.5;
+            const ry = 127 + idx * 20;
             return (
               <g key={row.tag}>
-                <rect x="16" y={ry - 7.5} width="8.5" height="8.5" rx="1" fill={row.color} stroke={INK} strokeWidth="1.2" />
-                <text x="28" y={ry} className="font-game" fontSize="8.2" fill={row.color}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
                   {row.tag}
                 </text>
-                <text x="77" y={ry} className="font-mono-num font-bold" fontSize="7" fill={INK}>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
                   {row.rank}
                 </text>
-                <text x="121" y={ry} className="font-body font-bold" fontSize="7.4" fill="#475569">
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
                   {row.desc}
                 </text>
               </g>
@@ -330,7 +379,6 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
       );
     }
 
-    /* 01. (몇십)÷(몇) 딱 떨어져! 60 ÷ 3 = 20 */
     case 'division_tens_exact': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -361,23 +409,29 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             0 하나 떼고 다시 쏙!
           </text>
 
-          {/* 3 Stickmen catching 2x 10-won coins each in the air (no boxes!) */}
+          {/* Mix of Super, Classic & Iron J-man catching 2x 10-won coins each */}
           {[0, 1, 2].map((i) => {
             const sx = 46 + i * 74;
             return (
               <g key={i}>
                 <Coin10 x={sx - 11} y={102} r={9.5} fill={isLightPrint ? '#FFFFFF' : '#FDE047'} />
                 <Coin10 x={sx + 11} y={102} r={9.5} fill={isLightPrint ? '#FFFFFF' : '#FDE047'} />
-                <Stickman
-                  x={sx}
-                  y={142}
-                  scale={0.76}
-                  pose={i === 1 ? 'sunglasses' : 'happy'}
-                  armL={[-13, 1]}
-                  armR={[13, 1]}
-                  legL={[-8, 46]}
-                  legR={[8, 46]}
-                />
+                {i === 0 ? (
+                  <HeroJMan variant="super_stand" x={sx} y={142} scale={0.72} bwMode={isBw} />
+                ) : i === 2 ? (
+                  <HeroJMan variant="iron_fly" x={sx} y={141} scale={0.68} bwMode={isBw} />
+                ) : (
+                  <Stickman
+                    x={sx}
+                    y={142}
+                    scale={0.76}
+                    pose="sunglasses"
+                    armL={[-13, 1]}
+                    armR={[13, 1]}
+                    legL={[-8, 46]}
+                    legR={[8, 46]}
+                  />
+                )}
                 <text x={sx} y={127} textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
                   20원!
                 </text>
@@ -412,17 +466,8 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             20원씩!
           </text>
 
-          {/* Hero Jollaman karate-chopping the leftover 10-won coin */}
-          <Stickman
-            x={38}
-            y={132}
-            scale={0.78}
-            pose="hero"
-            armL={[-14, 14]}
-            armR={[24, 6]}
-            legL={[-10, 44]}
-            legR={[10, 44]}
-          />
+          {/* Karate Kick J-man kicking the leftover 10-won coin */}
+          <HeroJMan variant="karate_kick" x={36} y={134} scale={0.76} bwMode={isBw} />
           <text x="72" y="114" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
             이얍!!
           </text>
@@ -536,17 +581,8 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             ② 일: 8 내려 ÷ 2 = 4
           </text>
 
-          {/* Sunglasses Jollaman pointing to answer */}
-          <Stickman
-            x={152}
-            y={142}
-            scale={0.72}
-            pose="sunglasses"
-            armL={[-15, 10]}
-            armR={[18, 2]}
-            legL={[-8, 42]}
-            legR={[8, 42]}
-          />
+          {/* Super J-man pointing to answer */}
+          <HeroJMan variant="super_stand" x={150} y={142} scale={0.72} bwMode={isBw} />
           <text x="200" y="152" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
             몫 = 24!
           </text>
@@ -634,7 +670,7 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             12 ÷ 2 = <tspan fill="#EA580C">6!</tspan>
           </text>
 
-          <HeroSparkAndStickman x={156} y={145} />
+          <HeroJMan variant="strange_shield" x={150} y={145} scale={0.68} bwMode={isBw} />
           <text x="202" y="160" textAnchor="middle" className="font-game" fontSize="17" fill="#059669">
             26!
           </text>
@@ -926,17 +962,8 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             </g>
           ))}
 
-          {/* Happy Jollaman holding sparkling clean empty plate showing 0! */}
-          <Stickman
-            x={64}
-            y={132}
-            scale={0.84}
-            pose="happy"
-            armL={[-16, 4]}
-            armR={[22, 6]}
-            legL={[-9, 44]}
-            legR={[9, 44]}
-          />
+          {/* Flying Super J-man presenting sparkling clean empty plate showing 0! */}
+          <HeroJMan variant="super_fly" x={58} y={136} scale={0.76} flip bwMode={isBw} />
 
           {/* Sparkling clean empty plate */}
           <ellipse cx="146" cy="134" rx="44" ry="18" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
@@ -1035,17 +1062,8 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             6÷2=3
           </text>
 
-          {/* Hopping Jollaman on staircase */}
-          <Stickman
-            x={196}
-            y={74}
-            scale={0.62}
-            pose="sunglasses"
-            armL={[-16, 4]}
-            armR={[16, 4]}
-            legL={[-10, 42]}
-            legR={[10, 42]}
-          />
+          {/* Spider J-man swinging down the staircase */}
+          <HeroJMan variant="spider_hang" x={196} y={76} scale={0.62} bwMode={isBw} />
           <path d="M 150 48 Q 168 35 184 54" fill="none" stroke="#059669" strokeWidth="2.2" strokeDasharray="3 2" />
           <path d="M 186 100 Q 208 90 218 134" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeDasharray="3 2" />
 
@@ -1223,16 +1241,7 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             ③ 4 × 4 + 3 = 19 딱 맞아!!
           </text>
 
-          <Stickman
-            x={36}
-            y={146}
-            scale={0.68}
-            pose="hero"
-            armL={[-14, 12]}
-            armR={[18, 2]}
-            legL={[-8, 42]}
-            legR={[8, 42]}
-          />
+          <HeroJMan variant="strange_dual" x={31} y={150} scale={0.62} bwMode={isBw} />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill="#065F46">
             (나누는 수 × 몫) + 나머지 = 처음 수면 100점!
@@ -1243,101 +1252,127 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
 
     /* 12. 최종 보스! 나눗셈 3관문 (다크&골드 보스 스테이지!) */
     case 'division_boss': {
-      const bossStroke = isLightPrint ? INK : '#FFFFFF';
-      const bossTextColor = isBw ? INK : isLightPrint ? '#B45309' : '#FDE047';
-      const bossShadow = isLightPrint ? '#CBD5E1' : '#FACC15';
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isLightPrint ? '#FFFFFF' : '#0F172A'} />
-          <polygon points="0,0 50,0 120,120 0,90" fill={isLightPrint ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
-          <polygon points="240,0 190,0 120,120 240,90" fill={isLightPrint ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
-          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={isBw ? INK : isLightPrint ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={isBw ? INK : isLightPrint ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bossTextColor}>
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
             최종 보스! 나눗셈 3관문
           </text>
 
-          {/* 3 Gold-shadowed Boss Challenge Podiums (answers stay in easyTipText!) */}
-          <g transform="translate(46, 68)">
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
             <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
             <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-8" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
               1관문
             </text>
-            <text x="-1" y="12" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
               612 ÷ 3
             </text>
+            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              중간 0!
+            </text>
           </g>
-
-          <g transform="translate(120, 68)">
-            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-8" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
               2관문
             </text>
-            <text x="-1" y="11" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
               □÷5=14…3
             </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              검산 □=?
+            </text>
           </g>
-
-          <g transform="translate(194, 68)">
-            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-8" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
               3관문
             </text>
-            <text x="-1" y="11" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
-              나머지5 최소△
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+              나머지 5
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              최소 나눈수?
             </text>
           </g>
 
-          <Stickman
-            x={38}
-            y={132}
-            scale={0.78}
-            pose="hero"
-            strokeColor={bossStroke}
-            armL={[-15, 16]}
-            armR={[20, 6]}
-            legL={[-9, 44]}
-            legR={[9, 44]}
-          />
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
 
-          <text x="148" y="122" textAnchor="middle" className="font-game" fontSize="11.2" fill={bossTextColor}>
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
             “중간 0 · 검산 · 나머지&lt;수!”
           </text>
 
-          {/* 3 Blank answer boxes */}
-          <rect x="69" y="135" width="160" height="52" rx="2" fill={bossShadow} />
-          <rect x="66" y="132" width="160" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          {[0, 1, 2].map((idx) => (
-            <g key={idx} transform={`translate(${94 + idx * 52}, 158)`}>
-              <rect x="-18" y="-12" width="36" height="24" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-              <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
-                ?
-              </text>
-            </g>
-          ))}
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.8" fill={bossTextColor}>
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
             빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 14. 나눗셈 완주 칭찬 포카 */
     case 'division_praise':
     default: {
-      const goldAccent = isBw ? INK : isLightPrint ? '#B45309' : '#FACC15';
-      const goldText = isBw ? INK : isLightPrint ? '#B45309' : '#FDE047';
-      const rayFill = isLightPrint ? '#F8FAFC' : '#332C14';
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isLightPrint ? '#FFFFFF' : '#0F172A'} />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
 
-          <g opacity={isLightPrint ? '0.6' : '0.45'}>
+          <g opacity={lightMode ? '0.6' : '0.45'}>
             <polygon points="120,96 0,0 38,0" fill={rayFill} />
             <polygon points="120,96 76,0 112,0" fill={rayFill} />
             <polygon points="120,96 142,0 176,0" fill={rayFill} />
@@ -1354,7 +1389,7 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
           <polygon
             points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
             fill={goldAccent}
-            stroke={isLightPrint ? INK : '#FACC15'}
+            stroke={lightMode ? INK : '#FACC15'}
             strokeWidth="1.2"
             strokeLinejoin="round"
           />
@@ -1362,11 +1397,11 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             3학년 2학기 2단원 완주!!
           </text>
 
-          {/* Left: Champion Hero Jollaman */}
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
           <g transform="translate(64, 90)">
             <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
             <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
-            <LoopHair x={0} y={-17} color={goldAccent} />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
             <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
             <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
             <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
@@ -1375,13 +1410,13 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
           </g>
 
-          {/* Right: Golden SSR Trophy */}
+          {/* Exact Bible Golden SSR Champion Trophy */}
           <g transform="translate(174, 88)">
             <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
             <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
             <path
               d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
-              fill={isLightPrint ? '#FEF08A' : '#FACC15'}
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
               stroke={INK}
               strokeWidth="2.2"
               strokeLinejoin="round"
@@ -1393,13 +1428,14 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
           </g>
 
-          <rect x="23" y="121" width="198" height="68" rx="4" fill={isLightPrint ? '#CBD5E1' : '#000000'} />
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
           <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
             멋진 도전자, 나눗셈 올 클리어!
           </text>
-          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10" fill="#334155">
-            내림 세로셈 · 나머지 · 중간 0 · 검산 정복!
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            3-2 나눗셈 개념 포카 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★
@@ -1413,22 +1449,3 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
     }
   }
 };
-
-const HeroSparkAndStickman: React.FC<{ x: number; y: number }> = ({ x, y }) => (
-  <g>
-    <path
-      d={`M ${x - 20} ${y - 16} L ${x - 18} ${y - 11} L ${x - 13} ${y - 9} L ${x - 18} ${y - 7} L ${x - 20} ${y - 2} L ${x - 22} ${y - 7} L ${x - 27} ${y - 9} L ${x - 22} ${y - 11} Z`}
-      fill="#FACC15"
-    />
-    <Stickman
-      x={x}
-      y={y}
-      scale={0.72}
-      pose="hero"
-      armL={[-15, 10]}
-      armR={[18, 2]}
-      legL={[-8, 42]}
-      legR={[8, 42]}
-    />
-  </g>
-);

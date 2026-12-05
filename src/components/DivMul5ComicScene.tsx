@@ -155,52 +155,101 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
   switch (sceneType) {
     /* 0. 도감 설명서 */
     case 'divmul5_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
+      const legend = [
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "약수·배수기초 (2장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "나눗셈·거꾸로법 (3장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "공약수·최소공배 (4장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정·도전",
+          rank: "★★★ SR",
+          desc: "1함정·공약공배 (6장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
+      ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F8FAFC')} />
-          <rect x="10" y="10" width="222" height="36" rx="2" fill={shadowInk} />
-          <rect x="8" y="8" width="222" height="36" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="2" />
-          <text x="119" y="25" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            5-1 약수와 배수 · 18장 정복!
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
+
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+          </g>
+
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+            J-man 포카 도감!
           </text>
-          <text x="119" y="38" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colViolet}>
-            약수·배수 뜻 → 공약수·공배수 → ㄴ자 1초 컷!
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <Stickman x={44} y={96} scale={0.9} pose="hero" armR={[20, -4]} />
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 약수·배수 → 공약수·배수 → 완주
+          </text>
 
-          <rect x="88" y="56" width="142" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="159" y="74" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            거꾸로 ㄴ자 사다리 마법!
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
           </text>
-          <text x="112" y="96" className="font-mono-num font-bold" fontSize="12" fill={colRed}>2</text>
-          <line x1="124" y1="84" x2="124" y2="104" stroke={INK} strokeWidth="2" />
-          <line x1="124" y1="104" x2="210" y2="104" stroke={INK} strokeWidth="2" />
-          <text x="167" y="99" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill={INK}>12   18</text>
-          <text x="112" y="120" className="font-mono-num font-bold" fontSize="12" fill={colRed}>3</text>
-          <line x1="124" y1="108" x2="124" y2="126" stroke={INK} strokeWidth="2" />
-          <line x1="124" y1="126" x2="210" y2="126" stroke={INK} strokeWidth="2" />
-          <text x="167" y="121" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill={INK}> 6    9</text>
-          <text x="167" y="140" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill={colGreen}> 2    3</text>
-
-          <rect x="8" y="160" width="224" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="177" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
-            수집 로드맵 (약분·통분의 필수 열쇠!)
-          </text>
-          <text x="18" y="194" className="font-body font-bold" fontSize="8.5" fill={colBlue}>
-            • 기본·핵심: 약수 짝꿍 · 배수 · 관계 (01~07, 10)
-          </text>
-          <text x="18" y="207" className="font-body font-bold" fontSize="8.5" fill={colGreen}>
-            • 필살·도전: ㄴ자 GCD/LCM · 세 수 규칙 (08~12, 15)
-          </text>
-          <text x="18" y="217" className="font-body font-bold" fontSize="8.5" fill={colRed}>
-            • 함정·보스: 1과 자기자신 · 타일 자르기/붙이기
-          </text>
+          {legend.map((row, idx) => {
+            const ry = 127 + idx * 20;
+            return (
+              <g key={row.tag}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                  {row.tag}
+                </text>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                  {row.rank}
+                </text>
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                  {row.desc}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    /* 1. [선수학습] 딱 나누어떨어지는 수 */
     case 'divmul5_prereq_mul_div': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -925,85 +974,200 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
 
     /* 16. [최종 보스] 직사각형 자르기 vs 붙이기 */
     case 'divmul5_boss': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isLight ? '#FFFFFF' : '#0F172A'} />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <rect x="8" y="8" width="224" height="24" rx="2" fill={isLight ? '#FFFFFF' : '#EF4444'} stroke={isLight ? INK : '#FACC15'} strokeWidth="1.8" />
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="10.8" fill={isLight ? colRed : '#FFFFFF'}>
-            BOSS! 가로 24 cm · 세로 16 cm 도형 승부!
-          </text>
-
-          <rect x="8" y="38" width="110" height="118" rx="2" fill="#FFFFFF" stroke={isLight ? INK : '#FACC15'} strokeWidth="1.8" />
-          <text x="63" y="54" textAnchor="middle" className="font-game" fontSize="9.8" fill={colGreen}>
-            ① 잘라서 정사각형!
-          </text>
-          <rect x="26" y="64" width="74" height="50" fill={hlBg('#DCFCE7')} stroke={INK} strokeWidth="1.8" />
-          <line x1="50.6" y1="64" x2="50.6" y2="114" stroke={colGreen} strokeWidth="1.4" strokeDasharray="3 2" />
-          <line x1="75.3" y1="64" x2="75.3" y2="114" stroke={colGreen} strokeWidth="1.4" strokeDasharray="3 2" />
-          <line x1="26" y1="89" x2="100" y2="89" stroke={colGreen} strokeWidth="1.4" strokeDasharray="3 2" />
-          <text x="63" y="131" textAnchor="middle" className="font-game" fontSize="9.5" fill={colGreen}>
-            한 변 = GCD = 8 cm
-          </text>
-          <text x="63" y="147" textAnchor="middle" className="font-mono-num font-bold" fontSize="8.8" fill={INK}>
-            (3×2 = 총 6조각!)
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 약수·배수 3관문
           </text>
 
-          <rect x="122" y="38" width="110" height="118" rx="2" fill="#FFFFFF" stroke={isLight ? INK : '#FACC15'} strokeWidth="1.8" />
-          <text x="177" y="54" textAnchor="middle" className="font-game" fontSize="9.8" fill={colBlue}>
-            ② 붙여서 정사각형!
-          </text>
-          <rect x="148" y="62" width="58" height="58" fill={hlBg('#DBEAFE')} stroke={INK} strokeWidth="1.8" />
-          <line x1="177" y1="62" x2="177" y2="120" stroke={colBlue} strokeWidth="1.3" />
-          <line x1="148" y1="81" x2="206" y2="81" stroke={colBlue} strokeWidth="1.3" />
-          <line x1="148" y1="100" x2="206" y2="100" stroke={colBlue} strokeWidth="1.3" />
-          <text x="177" y="133" textAnchor="middle" className="font-game" fontSize="9.5" fill={colBlue}>
-            한 변 = LCM = 48 cm
-          </text>
-          <text x="177" y="147" textAnchor="middle" className="font-mono-num font-bold" fontSize="8.8" fill={INK}>
-            (2×3 = 총 6장 필요!)
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
+            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              1관문
+            </text>
+            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
+              24×16 자름
+            </text>
+            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              최대 한 변?
+            </text>
+          </g>
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              2관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
+              24×16 붙임
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              최소 한 변?
+            </text>
+          </g>
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              3관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
+              24와 16의
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="8.6" fill="#2563EB">
+              GCD×LCM=?
+            </text>
+          </g>
+
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
+
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
+            “잘라내면 GCD · 붙이면 LCM!”
           </text>
 
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={isLight ? '#FFFFFF' : '#1E293B'} stroke={isLight ? INK : '#FACC15'} strokeWidth="1.8" />
-          <text x="120" y="182" textAnchor="middle" className="font-game" fontSize="10.2" fill={isLight ? INK : '#FACC15'}>
-            자르기 = 작아지니 최대공약수!
-          </text>
-          <text x="120" y="204" textAnchor="middle" className="font-game" fontSize="10.2" fill={isLight ? colBlue : '#FFFFFF'}>
-            이어 붙이기 = 커지니 최소공배수!
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
+            빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 17. 칭찬 카드 */
     case 'divmul5_praise': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
-          {!isLight && (
-            <g>
-              <polygon points="34,30 37,37 45,38 39,43 40,51 34,47 28,51 29,43 23,38 31,37" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-              <polygon points="206,30 209,37 217,38 211,43 212,51 206,47 200,51 201,43 195,38 203,37" fill="#FACC15" stroke={INK} strokeWidth="1.2" />
-            </g>
-          )}
-          <rect x="52" y="24" width="136" height="36" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="47" textAnchor="middle" className="font-game" fontSize="13.5" fill={colRed}>
-            GCD · LCM CLEAR!
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+
+          <g opacity={lightMode ? '0.6' : '0.45'}>
+            <polygon points="120,96 0,0 38,0" fill={rayFill} />
+            <polygon points="120,96 76,0 112,0" fill={rayFill} />
+            <polygon points="120,96 142,0 176,0" fill={rayFill} />
+            <polygon points="120,96 208,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,96 240,70 240,115" fill={rayFill} />
+            <polygon points="120,96 0,68 0,112" fill={rayFill} />
+          </g>
+
+          <path d="M 8 20 L 8 8 L 20 8" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 8 L 232 8 L 232 20" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 8 210 L 8 222 L 20 222" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 222 L 232 222 L 232 210" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+
+          <polygon
+            points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
+            fill={goldAccent}
+            stroke={lightMode ? INK : '#FACC15'}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
+            5학년 1학기 2단원 완주!!
           </text>
 
-          <Stickman x={120} y={102} scale={0.95} pose="hero" armL={[-20, 6]} armR={[20, 6]} />
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
+          <g transform="translate(64, 90)">
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
+            <path d="M -5 6 Q 0 11 5 6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 14 21 L 26 8" stroke={goldAccent} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
+          </g>
 
-          <rect x="10" y="172" width="220" height="48" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="193" textAnchor="middle" className="font-game" fontSize="11.5" fill={colViolet}>
-            5-1 약수와 배수 18장 올 클리어!
+          {/* Exact Bible Golden SSR Champion Trophy */}
+          <g transform="translate(174, 88)">
+            <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
+              stroke={INK}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+              SSR!
+            </text>
+            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+          </g>
+
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
+          <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            멋진 도전자, 약수와 배수 올 클리어!
           </text>
-          <text x="120" y="210" textAnchor="middle" className="font-body font-bold" fontSize="9" fill={INK}>
-            이제 약분·통분까지 완벽하게 이어가자!
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            5-1 약수와 배수 개념 완전 정복!
+          </text>
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            ★ J-man수학 공식 마스터 인증 ★
+          </text>
+
+          <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
+            전설의 약수·배수 챔피언 등극!!
           </text>
         </svg>
       );
     }
-
     default:
       return null;
   }

@@ -1,0 +1,1869 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  Gauge,
+  Play,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { cartoonAudio } from '../utils/cartoonAudioEngine';
+import {
+  analyzeDivBible,
+  clampDivOperands,
+  DIV_BIBLE_PRESETS,
+  DivBibleStep,
+  DivRoundTone,
+} from '../utils/divBibleEngine';
+import { ShortsCompactControlBar } from './ShortsCompactControlBar';
+
+interface DivBibleJollamanStudioProps {
+  initialDividend?: number;
+  initialDivisor?: number;
+  lockedLessonTitle?: string;
+  lessonBadge?: string;
+  suppressUnderQTrap?: boolean;
+  onClose: () => void;
+  closeLabel?: string;
+  isModal?: boolean;
+}
+
+const INK = '#141B29';
+const GOLD_SUM = '#FACC15';
+const RED_WARN = '#DC2626';
+
+const TONE_COLOR: Record<DivRoundTone, string> = {
+  blue: '#2563EB',
+  emerald: '#059669',
+  red: '#DC2626',
+};
+
+// Grid columns: divisor at x=74, bracket curve at x=108, [백, 십, 일] at [152, 212, 272]
+const DIVISOR_X = 74;
+const COL_X = [152, 212, 272] as const;
+const COL_STEP = 60;
+
+// Visual vertical slots (product Y, subtraction line Y, next working/remainder Y)
+const SLOT_Y = [
+  { prodY: 172, lineY: 182, remY: 218 },
+  { prodY: 258, lineY: 268, remY: 304 },
+  { prodY: 344, lineY: 354, remY: 390 },
+] as const;
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
+const easeInOutCubic = (t: number) => {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+
+interface RoundLayout {
+  roundIdx: number;
+  subSlot: number;
+  isSkipSub: boolean;
+  prodY: number;
+  lineY: number;
+  remY: number;
+  incomingRemY: number;
+}
+
+export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
+  initialDividend = 857,
+  initialDivisor = 3,
+  lockedLessonTitle,
+  lessonBadge,
+  suppressUnderQTrap = false,
+  onClose,
+  closeLabel = '목록',
+  isModal = false,
+}) => {
+  const [dividend, setDividend] = useState<number>(
+    () => clampDivOperands(initialDividend, initialDivisor).dividend
+  );
+  const [divisor, setDivisor] = useState<number>(
+    () => clampDivOperands(initialDividend, initialDivisor).divisor
+  );
+  const [stepIdx, setStepIdx] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [slowMode, setSlowMode] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [blinkOn, setBlinkOn] = useState<boolean>(true);
+  const [animProgress, setAnimProgress] = useState<number>(0);
+
+  const animAudioCueRef = useRef<Set<string>>(new Set());
+  const animProgressRef = useRef<number>(0);
+  const pendingSeekProgressRef = useRef<number | null>(null);
+  const lastAnimStepKeyRef = useRef<string>('');
+
+  useEffect(() => {
+    const clamped = clampDivOperands(initialDividend, initialDivisor);
+    setDividend(clamped.dividend);
+    setDivisor(clamped.divisor);
+    pendingSeekProgressRef.current = 0;
+    animProgressRef.current = 0;
+    lastAnimStepKeyRef.current = '';
+    setStepIdx(0);
+    setAnimProgress(0);
+    setIsPlaying(true);
+  }, [initialDividend, initialDivisor]);
+
+  const math = useMemo(
+    () => analyzeDivBible(dividend, divisor, { suppressUnderQTrap }),
+    [dividend, divisor, suppressUnderQTrap]
+  );
+
+  // Compute compact visual slots (middle-zero rounds skip '- 0' row so next digit joins on same remY!)
+  const { roundLayouts, maxSubSlot } = useMemo(() => {
+    const layouts: RoundLayout[] = [];
+    let nextSlot = 0;
+    let lastRemY = 132;
+    let highestSlotUsed = 0;
+
+    for (let i = 0; i < math.rounds.length; i++) {
+      const r = math.rounds[i];
+      if (r.isMiddleZero || r.isEndingZero) {
+        layouts.push({
+          roundIdx: i,
+          subSlot: Math.max(0, nextSlot - 1),
+          isSkipSub: true,
+          prodY: SLOT_Y[Math.max(0, nextSlot - 1)].prodY,
+          lineY: SLOT_Y[Math.max(0, nextSlot - 1)].lineY,
+          remY: lastRemY,
+          incomingRemY: lastRemY,
+        });
+      } else {
+        const slotIdx = Math.min(2, nextSlot);
+        highestSlotUsed = Math.max(highestSlotUsed, slotIdx);
+        const slot = SLOT_Y[slotIdx];
+        layouts.push({
+          roundIdx: i,
+          subSlot: slotIdx,
+          isSkipSub: false,
+          prodY: slot.prodY,
+          lineY: slot.lineY,
+          remY: slot.remY,
+          incomingRemY: i === 0 ? 132 : lastRemY,
+        });
+        lastRemY = slot.remY;
+        nextSlot += 1;
+      }
+    }
+    return { roundLayouts: layouts, maxSubSlot: highestSlotUsed };
+  }, [math.rounds]);
+
+  // Keep stepIdx valid if preset switches to fewer steps
+  useEffect(() => {
+    if (stepIdx >= math.steps.length) {
+      setStepIdx(0);
+    }
+  }, [math.steps.length, stepIdx]);
+
+  const currentStep: DivBibleStep = math.steps[stepIdx] ?? math.steps[0];
+  const isSirenStep =
+    currentStep.kind === 'middle_zero_siren' ||
+    currentStep.kind === 'ending_zero_siren' ||
+    currentStep.kind === 'under_q_siren';
+  const isChampion = currentStep.kind === 'verify_gold';
+
+  // Unlock Web Audio on interaction
+  useEffect(() => {
+    if (!soundEnabled) return;
+    const unlockHandler = () => cartoonAudio.unlock();
+    window.addEventListener('pointerdown', unlockHandler, { once: true, passive: true });
+    window.addEventListener('keydown', unlockHandler, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockHandler);
+      window.removeEventListener('keydown', unlockHandler);
+    };
+  }, [soundEnabled]);
+
+  // Blink clock for siren & gold verification highlights
+  useEffect(() => {
+    if (!(isSirenStep || currentStep.kind === 'under_q_trap' || isChampion)) return;
+    const id = window.setInterval(() => setBlinkOn((prev) => !prev), 230);
+    return () => window.clearInterval(id);
+  }, [isSirenStep, currentStep.kind, isChampion]);
+
+  // Unified continuous rAF + auto-advance loop supporting true pause/resume & full-timeline scrubbing
+  useEffect(() => {
+    const animKey = `${dividend}:${divisor}:${suppressUnderQTrap ? 1 : 0}:${stepIdx}`;
+    const stepChanged = lastAnimStepKeyRef.current !== animKey;
+    if (stepChanged) {
+      lastAnimStepKeyRef.current = animKey;
+      animAudioCueRef.current.clear();
+    }
+
+    let startProg = 0;
+    if (pendingSeekProgressRef.current !== null) {
+      startProg = clamp01(pendingSeekProgressRef.current);
+      pendingSeekProgressRef.current = null;
+    } else if (!stepChanged) {
+      startProg = clamp01(animProgressRef.current);
+    }
+
+    animProgressRef.current = startProg;
+    setAnimProgress(startProg);
+
+    if (!isPlaying) return;
+
+    const k = currentStep.kind;
+    const baseMs =
+      k === 'idle'
+        ? 1400
+        : k === 'verify_gold'
+        ? 4400
+        : k === 'under_q_siren'
+        ? 4600
+        : k.endsWith('_siren')
+        ? 3600
+        : k === 'under_q_trap'
+        ? 4200
+        : k.endsWith('_trap')
+        ? 3100
+        : k === 'bring_wait'
+        ? 2800
+        : k === 'round_next'
+        ? 3800
+        : 3400;
+    const durationMs = slowMode ? baseMs * 1.8 : baseMs;
+    const holdMs =
+      k === 'idle'
+        ? 200
+        : k === 'verify_gold'
+        ? slowMode
+          ? 1800
+          : 1000
+        : slowMode
+        ? 900
+        : 450;
+
+    let rafId = 0;
+    let holdTimer: number | null = null;
+    let startTime: number | null = null;
+    const startOffsetMs = startProg * durationMs;
+
+    const fireOnce = (key: string, cue: Parameters<typeof cartoonAudio.playSfx>[0], minProg = 0) => {
+      if (startProg > minProg + 0.04) {
+        animAudioCueRef.current.add(key);
+        return;
+      }
+      if (!animAudioCueRef.current.has(key)) {
+        animAudioCueRef.current.add(key);
+        cartoonAudio.playSfx(cue);
+      }
+    };
+
+    const scheduleAdvance = () => {
+      holdTimer = window.setTimeout(() => {
+        pendingSeekProgressRef.current = 0;
+        animProgressRef.current = 0;
+        setAnimProgress(0);
+        setStepIdx((prev) => (prev + 1 < math.steps.length ? prev + 1 : 0));
+      }, holdMs);
+    };
+
+    if (startProg >= 1) {
+      scheduleAdvance();
+      return () => {
+        if (holdTimer !== null) window.clearTimeout(holdTimer);
+      };
+    }
+
+    const tick = (now: number) => {
+      if (startTime === null) startTime = now;
+      const elapsed = startOffsetMs + (now - startTime);
+      const prog = clamp01(elapsed / durationMs);
+      animProgressRef.current = prog;
+      setAnimProgress(prog);
+
+      if (soundEnabled) {
+        if (k === 'idle') {
+          if (prog >= 0.02) fireOnce(`d_idle_${stepIdx}`, 'boing', 0.02);
+        } else if (k === 'round_first') {
+          if (prog >= 0.03) fireOnce(`d_jump_${stepIdx}`, 'jump', 0.03);
+          if (prog >= 0.2) fireOnce(`d_bonk_${stepIdx}`, 'bonk', 0.2);
+          if (prog >= 0.36) fireOnce(`d_qpop_${stepIdx}`, 'pop', 0.36);
+          if (prog >= 0.56) {
+            fireOnce(`d_drop_${stepIdx}`, 'whoosh', 0.56);
+            fireOnce(`d_subgold_${stepIdx}`, 'coin', 0.56);
+          }
+          if (prog >= 0.8) fireOnce(`d_sub_${stepIdx}`, 'ding', 0.8);
+        } else if (k === 'true_last_solve') {
+          if (prog >= 0.12) fireOnce(`d_tpop_${stepIdx}`, 'pop', 0.12);
+          if (prog >= 0.42) {
+            fireOnce(`d_tdrop_${stepIdx}`, 'whoosh', 0.42);
+            fireOnce(`d_tsubgold_${stepIdx}`, 'coin', 0.42);
+          }
+          if (prog >= 0.72) fireOnce(`d_tsub_${stepIdx}`, 'ding', 0.72);
+        } else if (k === 'round_next') {
+          if (prog >= 0.03) fireOnce(`d_climb_${stepIdx}`, 'jump', 0.03);
+          if (prog >= 0.14) fireOnce(`d_grab_${stepIdx}`, 'pop', 0.14);
+          if (prog >= 0.18) fireOnce(`d_elev_${stepIdx}`, 'whoosh', 0.18);
+          if (prog >= 0.44) fireOnce(`d_merge_${stepIdx}`, 'thud', 0.44);
+          if (prog >= 0.58) fireOnce(`d_qpop2_${stepIdx}`, 'pop', 0.58);
+          if (prog >= 0.72) fireOnce(`d_subgold2_${stepIdx}`, 'coin', 0.72);
+          if (prog >= 0.86) fireOnce(`d_sub2_${stepIdx}`, 'ding', 0.86);
+        } else if (k === 'bring_wait') {
+          if (prog >= 0.03) fireOnce(`d_bw_climb_${stepIdx}`, 'jump', 0.03);
+          if (prog >= 0.22) fireOnce(`d_bw_grab_${stepIdx}`, 'pop', 0.22);
+          if (prog >= 0.26) fireOnce(`d_bw_fly_${stepIdx}`, 'whoosh', 0.26);
+          if (prog >= 0.68) fireOnce(`d_bw_land_${stepIdx}`, 'thud', 0.68);
+        } else if (k === 'under_q_trap') {
+          if (prog >= 0.16) fireOnce(`d_uqt_q_${stepIdx}`, 'pop', 0.16);
+          if (prog >= 0.3) fireOnce(`d_uqt_sub_${stepIdx}`, 'coin', 0.3);
+          if (prog >= 0.48) fireOnce(`d_uqt_rem_${stepIdx}`, 'boing', 0.48);
+          if (prog >= 0.55) fireOnce(`d_uqt_sir_${stepIdx}`, 'siren', 0.55);
+        } else if (k === 'middle_zero_trap' || k === 'ending_zero_trap') {
+          if (prog >= 0.04) fireOnce(`d_tr_jump_${stepIdx}`, 'jump', 0.04);
+          if (prog >= 0.35) fireOnce(`d_tr_pop_${stepIdx}`, 'pop', 0.35);
+          if (prog >= 0.78) fireOnce(`d_tr_boing_${stepIdx}`, 'boing', 0.78);
+        } else if (k === 'under_q_siren') {
+          if (prog >= 0.16) fireOnce(`d_blast5_${stepIdx}`, 'shatter', 0.16);
+          if (prog >= 0.35) fireOnce(`d_blast12_${stepIdx}`, 'shatter', 0.35);
+          if (prog >= 0.52) fireOnce(`d_cardjump_${stepIdx}`, 'jump', 0.52);
+          if (prog >= 0.78) {
+            fireOnce(`d_cardslap_${stepIdx}`, 'thud', 0.78);
+            fireOnce(`d_carddone_${stepIdx}`, 'ding', 0.78);
+          }
+        } else if (k === 'middle_zero_siren' || k === 'ending_zero_siren') {
+          if (prog >= 0.02) fireOnce(`d_sir_${stepIdx}`, 'siren', 0.02);
+          if (prog >= 0.4) fireOnce(`d_shat_${stepIdx}`, 'thud', 0.4);
+          if (prog >= 0.72) fireOnce(`d_zbrick_${stepIdx}`, 'ding', 0.72);
+        } else if (k === 'verify_gold') {
+          if (prog >= 0.05) fireOnce('d_gold_coin', 'coin', 0.05);
+          if (prog >= 0.42) fireOnce('d_gold_whoosh', 'whoosh', 0.42);
+          if (prog >= 0.76) fireOnce('d_gold_fanfare', 'fanfare', 0.76);
+        }
+      }
+
+      if (prog < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        scheduleAdvance();
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (holdTimer !== null) window.clearTimeout(holdTimer);
+    };
+  }, [
+    dividend,
+    divisor,
+    suppressUnderQTrap,
+    stepIdx,
+    currentStep.kind,
+    math.steps.length,
+    isPlaying,
+    slowMode,
+    soundEnabled,
+  ]);
+
+  const totalStepsCount = Math.max(1, math.steps.length);
+  const globalProgress01 = clamp01((stepIdx + animProgress) / totalStepsCount);
+
+  const handleToggleStagePlay = () => {
+    if (soundEnabled) cartoonAudio.unlock();
+    setIsPlaying((prev) => !prev);
+  };
+
+  const handleSeekGlobal01 = (val01: number) => {
+    if (soundEnabled) cartoonAudio.unlock();
+    setIsPlaying(false);
+    const clamped = clamp01(val01);
+    const scaled = clamped * totalStepsCount;
+    const targetIdx = Math.min(totalStepsCount - 1, Math.floor(scaled));
+    const targetProg = clamped >= 0.999 ? 1 : clamp01(scaled - targetIdx);
+    animProgressRef.current = targetProg;
+    if (targetIdx !== stepIdx) {
+      pendingSeekProgressRef.current = targetProg;
+      setAnimProgress(targetProg);
+      setStepIdx(targetIdx);
+    } else {
+      setAnimProgress(targetProg);
+    }
+  };
+
+  const selectPreset = (divd: number, divr: number) => {
+    cartoonAudio.unlock();
+    pendingSeekProgressRef.current = 0;
+    animProgressRef.current = 0;
+    setDividend(divd);
+    setDivisor(divr);
+    setStepIdx(0);
+    setAnimProgress(0);
+    setIsPlaying(true);
+  };
+
+  const p = currentStep.kind === 'idle' ? 0 : animProgress;
+  const activeRound = math.rounds[currentStep.roundIdx] ?? math.rounds[0];
+  const activeLayout = roundLayouts[currentStep.roundIdx] ?? roundLayouts[0];
+
+  const isPullingDigitNow =
+    !isChampion &&
+    ((currentStep.kind === 'round_next' && p < 0.44) ||
+      (currentStep.kind === 'bring_wait' && p < 0.68) ||
+      (currentStep.kind === 'middle_zero_trap' && p < 0.42));
+
+  const isTrapAlertOn =
+    (currentStep.kind === 'under_q_trap' && p >= 0.54) ||
+    (currentStep.kind === 'under_q_siren' && p < 0.48);
+
+  const showSirenVisual =
+    currentStep.kind === 'middle_zero_siren' ||
+    currentStep.kind === 'ending_zero_siren' ||
+    isTrapAlertOn;
+
+  const trapAlertScale = useMemo(() => {
+    if (currentStep.kind === 'under_q_trap' && p >= 0.54) {
+      const growT = easeOutCubic((p - 0.54) / 0.16);
+      const pulse = p >= 0.7 ? Math.sin(((p - 0.7) / 0.3) * Math.PI * 3) * 0.06 : 0;
+      return lerp(1, 1.4, growT) + pulse;
+    }
+    if (currentStep.kind === 'under_q_siren' && p < 0.48) {
+      return 1.38;
+    }
+    return 1;
+  }, [currentStep.kind, p]);
+
+  const activeWorkFlash = useMemo(() => {
+    if (currentStep.kind === 'round_next' && p >= 0.44 && p < 0.58) {
+      const ft = (p - 0.44) / 0.14;
+      return { active: true, scale: 1 + Math.abs(Math.sin(ft * Math.PI * 2)) * 0.22 };
+    }
+    if (currentStep.kind === 'bring_wait' && p >= 0.68) {
+      const ft = (p - 0.68) / 0.32;
+      return { active: true, scale: 1 + Math.abs(Math.sin(ft * Math.PI * 2)) * 0.22 };
+    }
+    return { active: false, scale: 1 };
+  }, [currentStep.kind, p]);
+
+  // Determine Jollaman position, pose & custom arm pointing dynamically from current step
+  const jollaState = useMemo(() => {
+    let x = COL_X[activeRound.colIdx] + 24;
+    let y = 394;
+    let rotate = 0;
+    let scaleX = 0.72;
+    let scaleY = 0.72;
+    let armLeftX: number | undefined;
+    let armLeftY: number | undefined;
+    let armRightX: number | undefined;
+    let armRightY: number | undefined;
+
+    const k = currentStep.kind;
+    const targetColX = COL_X[activeRound.colIdx];
+
+    if (k === 'idle') {
+      const startColX = math.isThreeDigit ? COL_X[0] : COL_X[1];
+      x = startColX;
+      y = 396;
+      scaleX = 0.8;
+      scaleY = 0.62;
+    } else if (k === 'round_first') {
+      if (activeRound.includesSkippedLeading) {
+        const skipColX = math.isThreeDigit ? COL_X[0] : COL_X[1];
+        if (p < 0.2) {
+          const t = p / 0.2;
+          x = skipColX;
+          y = 394 - Math.sin(t * Math.PI) * 140;
+          rotate = -14 * Math.sin(t * Math.PI);
+        } else if (p < 0.42) {
+          const t = easeInOutCubic((p - 0.2) / 0.22);
+          x = lerp(skipColX, targetColX, t);
+          y = 394 - Math.sin(t * Math.PI) * 55;
+        } else {
+          x = targetColX;
+          y = p < 0.65 ? 394 - Math.sin(((p - 0.42) / 0.23) * Math.PI) * 180 : 394;
+        }
+      } else {
+        x = lerp(targetColX - 24, targetColX, Math.min(1, p / 0.16));
+        if (p < 0.18) {
+          y = lerp(394, 174, easeOutCubic(p / 0.18));
+          rotate = -12;
+        } else if (p < 0.36) {
+          y = lerp(174, 394, easeInOutCubic((p - 0.18) / 0.18));
+          rotate = 0;
+        } else {
+          y = 394;
+        }
+      }
+    } else if (k === 'round_next') {
+      if (p < 0.14) {
+        // Climb up straight to top digit to grab it
+        const t = easeOutCubic(p / 0.14);
+        x = lerp(targetColX + 18, targetColX + 16, t);
+        y = lerp(394, 126, t);
+        rotate = -8;
+        armLeftX = -20;
+        armLeftY = 4;
+      } else if (p < 0.44) {
+        // Ride & pull digit smoothly down to incomingRemY
+        const pullT = easeInOutCubic((p - 0.14) / 0.3);
+        const digitY = lerp(132, activeLayout.incomingRemY, pullT);
+        x = targetColX + 16;
+        y = digitY - 8;
+        rotate = 6;
+        armLeftX = -22;
+        armLeftY = 12;
+      } else if (p < 0.54) {
+        // Hop onto grass and stay still (no second jump toward 25!)
+        const t = easeInOutCubic((p - 0.44) / 0.1);
+        x = lerp(targetColX + 16, targetColX + 24, t);
+        y = lerp(activeLayout.incomingRemY - 8, 394, t);
+      } else {
+        x = targetColX + 24;
+        y = 394;
+      }
+    } else if (k === 'bring_wait') {
+      if (p < 0.22) {
+        // Climb up to grab top ones digit (e.g. '7')
+        const t = easeOutCubic(p / 0.22);
+        x = lerp(targetColX + 18, targetColX + 16, t);
+        y = lerp(394, 126, t);
+        rotate = -8;
+        armLeftX = -20;
+        armLeftY = 4;
+      } else if (p < 0.68) {
+        // Pull top digit all the way down to incomingRemY
+        const pullT = easeInOutCubic((p - 0.22) / 0.46);
+        const digitY = lerp(132, activeLayout.incomingRemY, pullT);
+        x = targetColX + 16;
+        y = digitY - 8;
+        rotate = 6;
+        armLeftX = -22;
+        armLeftY = 12;
+      } else if (p < 0.84) {
+        const t = easeInOutCubic((p - 0.68) / 0.16);
+        x = lerp(targetColX + 16, targetColX + 24, t);
+        y = lerp(activeLayout.incomingRemY - 8, 394, t);
+      } else {
+        x = targetColX + 24;
+        y = 394;
+      }
+    } else if (k === 'middle_zero_trap' || k === 'ending_zero_trap') {
+      x = targetColX + (p < 0.6 ? lerp(-24, 36, p / 0.6) : 36);
+      y = 394 - Math.sin(clamp01(p / 0.6) * Math.PI) * 34;
+      rotate = p >= 0.6 ? 18 : 0;
+    } else if (k === 'middle_zero_siren' || k === 'ending_zero_siren') {
+      x = 304;
+      y = p < 0.45 ? 394 - Math.sin((p / 0.45) * Math.PI * 3) * 14 : 394;
+      rotate = p < 0.45 ? Math.sin(p * 40) * 12 : 0;
+    } else if (k === 'under_q_trap') {
+      // Jollaman stays still on the grass while siren turns on & 3 and 5 enlarge in red
+      x = targetColX + 24;
+      y = 394;
+    } else if (k === 'under_q_siren') {
+      if (p < 0.5) {
+        // Stay still on grass while divisor '3' knocks out 5 first, then 12!
+        x = targetColX + 24;
+        y = 394;
+      } else if (p < 0.64) {
+        // Leap up to upper-right diagonal above quotient '4' holding the '5' paper card
+        const t = easeOutCubic((p - 0.5) / 0.14);
+        x = lerp(targetColX + 24, targetColX + 54, t);
+        y = lerp(394, 42, t);
+        rotate = -10 * t;
+        armLeftX = -24;
+        armLeftY = 2;
+      } else if (p < 0.8) {
+        // Swoop diagonally downward-left to slap the '5' card onto '4'
+        const t = easeInOutCubic((p - 0.64) / 0.16);
+        x = lerp(targetColX + 54, targetColX + 30, t);
+        y = lerp(42, 68, t);
+        rotate = lerp(-12, 0, t);
+        armLeftX = -28;
+        armLeftY = 6;
+      } else {
+        // Hop smoothly back onto the grass
+        const t = easeInOutCubic((p - 0.8) / 0.2);
+        x = lerp(targetColX + 30, targetColX + 24, t);
+        y = lerp(68, 394, t);
+      }
+    } else if (k === 'true_last_solve') {
+      x = targetColX + 24;
+      y = 394;
+      if (p >= 0.72) {
+        armRightX = 18;
+        armRightY = 2;
+      }
+    } else if (k === 'verify_gold') {
+      x = 310;
+      y = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+      scaleX = 0.78;
+      scaleY = 0.78;
+    }
+
+    return {
+      x,
+      y,
+      rotate,
+      scaleX,
+      scaleY,
+      armLeftX,
+      armLeftY,
+      armRightX,
+      armRightY,
+    };
+  }, [activeRound, activeLayout.incomingRemY, currentStep.kind, math.isThreeDigit, p]);
+
+  // Bracket geometry: spans active digits cleanly
+  const bracketLeftX = math.isThreeDigit ? 112 : 172;
+  const bracketRightX = 304;
+
+  // Verify card Y placement cleanly tucked below final remainder line (avoid overlapping bottom TIP bar at y=438)
+  const goldCardY = maxSubSlot >= 2 ? 404 : maxSubSlot === 1 ? 338 : 264;
+  const cameraPanY =
+    currentStep.kind === 'verify_gold' && maxSubSlot >= 2
+      ? lerp(0, -22, easeOutCubic(Math.min(1, p / 0.25)))
+      : 0;
+
+  // Divisor lunge offset: strikes wrong remainder '5' FIRST (p=0.16), then wrong product '12' (p=0.35)!
+  const divisorBlastTransform = useMemo(() => {
+    if (currentStep.kind !== 'under_q_siren') return { dx: 0, dy: 0, scale: 1 };
+    const divX = math.isThreeDigit ? DIVISOR_X : DIVISOR_X + 60;
+    const hit1Dx = COL_X[activeRound.colIdx] - 28 - divX;
+    const hit1Dy = activeLayout.remY - 14 - 122;
+    const hit2Dx = COL_X[activeRound.colIdx] - 42 - divX;
+    const hit2Dy = activeLayout.prodY - 14 - 122;
+
+    if (p < 0.06) {
+      const t = easeOutCubic(p / 0.06);
+      return { dx: lerp(0, -12, t), dy: 0, scale: 1.38 };
+    }
+    if (p < 0.16) {
+      // Strike #1: smash wrong remainder ('5')
+      const t = easeOutCubic((p - 0.06) / 0.1);
+      return { dx: lerp(-12, hit1Dx, t), dy: lerp(0, hit1Dy, t), scale: 1.38 };
+    }
+    if (p < 0.25) {
+      // Windup slightly between 5 and 12
+      const t = easeInOutCubic((p - 0.16) / 0.09);
+      return { dx: lerp(hit1Dx, hit2Dx - 32, t), dy: lerp(hit1Dy, hit2Dy - 8, t), scale: 1.32 };
+    }
+    if (p < 0.35) {
+      // Strike #2: smash wrong product ('12')
+      const t = easeOutCubic((p - 0.25) / 0.1);
+      return { dx: lerp(hit2Dx - 32, hit2Dx, t), dy: lerp(hit2Dy - 8, hit2Dy, t), scale: 1.32 };
+    }
+    if (p < 0.5) {
+      // Return home cleanly
+      const t = easeInOutCubic((p - 0.35) / 0.15);
+      return { dx: lerp(hit2Dx, 0, t), dy: lerp(hit2Dy, 0, t), scale: lerp(1.32, 1, t) };
+    }
+    return { dx: 0, dy: 0, scale: 1 };
+  }, [currentStep.kind, p, math.isThreeDigit, activeRound.colIdx, activeLayout.remY, activeLayout.prodY]);
+
+  // Shatter shards for Siren steps (two bursts in under_q_siren: 5 at p=0.16, 12 at p=0.35)
+  const sirenShards = useMemo(() => {
+    if (!isSirenStep) return [];
+    const dirs = [
+      { vx: 58, vy: -44, rot: 160 },
+      { vx: 92, vy: -28, rot: 210 },
+      { vx: 44, vy: 28, rot: 140 },
+      { vx: 78, vy: 18, rot: 240 },
+      { vx: 18, vy: -58, rot: 120 },
+      { vx: 32, vy: 42, rot: -110 },
+    ];
+    const originX = COL_X[activeRound.colIdx];
+
+    if (currentStep.kind === 'under_q_siren') {
+      const shards: { id: string; x: number; y: number; rot: number; opacity: number }[] = [];
+      if (p >= 0.16 && p < 0.5) {
+        const t = clamp01((p - 0.16) / 0.32);
+        dirs.forEach((d, idx) =>
+          shards.push({
+            id: `s5-${idx}`,
+            x: originX + d.vx * t,
+            y: activeLayout.remY - 12 + d.vy * t + 36 * t * t,
+            rot: d.rot * t,
+            opacity: 1 - t,
+          })
+        );
+      }
+      if (p >= 0.35 && p < 0.68) {
+        const t = clamp01((p - 0.35) / 0.32);
+        dirs.forEach((d, idx) =>
+          shards.push({
+            id: `s12-${idx}`,
+            x: originX - 18 + d.vx * t,
+            y: activeLayout.prodY - 12 + d.vy * t + 36 * t * t,
+            rot: d.rot * t,
+            opacity: 1 - t,
+          })
+        );
+      }
+      return shards;
+    }
+
+    if (p < 0.4) return [];
+    const t = clamp01((p - 0.4) / 0.45);
+    return dirs.map((d, idx) => ({
+      id: `sz-${idx}`,
+      x: originX + d.vx * t,
+      y: 76 + d.vy * t + 38 * t * t,
+      rot: d.rot * t,
+      opacity: 1 - t,
+    }));
+  }, [isSirenStep, p, activeRound.colIdx, currentStep.kind, activeLayout.remY, activeLayout.prodY]);
+
+  // Helper to render quotient digits up to completedRounds
+  const visibleQuotientRounds = useMemo(() => {
+    const out: {
+      colIdx: 0 | 1 | 2;
+      digit: number;
+      tone: DivRoundTone;
+      isBrickZero: boolean;
+      popScale: number;
+      isPast: boolean;
+    }[] = [];
+    for (let i = 0; i < math.rounds.length; i++) {
+      const r = math.rounds[i];
+      const rLayout = roundLayouts[i];
+      const isBeforeCurrent = i < currentStep.roundIdx;
+      const isCurrentSolved =
+        (currentStep.kind === 'round_first' && i === 0 && p >= 0.36) ||
+        (currentStep.kind === 'round_next' && i === currentStep.roundIdx && p >= 0.58) ||
+        (currentStep.kind === 'under_q_siren' && i === currentStep.roundIdx && p >= 0.78) ||
+        (currentStep.kind === 'true_last_solve' && i === currentStep.roundIdx) ||
+        ((currentStep.kind === 'middle_zero_siren' || currentStep.kind === 'ending_zero_siren') &&
+          i === currentStep.roundIdx &&
+          p >= 0.72) ||
+        currentStep.kind === 'verify_gold';
+
+      if (isBeforeCurrent || isCurrentSolved) {
+        const animNow =
+          (currentStep.kind === 'round_first' && i === 0 && p >= 0.36 && p < 0.6) ||
+          (currentStep.kind === 'round_next' && i === currentStep.roundIdx && p >= 0.58 && p < 0.82) ||
+          (currentStep.kind === 'under_q_siren' && i === currentStep.roundIdx && p >= 0.78 && p < 0.94);
+        const startAt =
+          currentStep.kind === 'round_next'
+            ? 0.58
+            : currentStep.kind === 'under_q_siren'
+            ? 0.78
+            : 0.36;
+        const popT = animNow ? clamp01((p - startAt) / 0.18) : 1;
+        out.push({
+          colIdx: r.colIdx,
+          digit: r.quotientDigit,
+          tone: r.tone,
+          isBrickZero: Boolean(rLayout && (r.isMiddleZero || r.isEndingZero)),
+          popScale: animNow ? 1 + Math.sin(popT * Math.PI) * 0.28 : 1,
+          isPast: isBeforeCurrent,
+        });
+      }
+    }
+    return out;
+  }, [math.rounds, roundLayouts, currentStep.roundIdx, currentStep.kind, p]);
+
+  return (
+    <div
+      className={
+        isModal
+          ? 'w-full flex flex-col items-center'
+          : 'min-h-screen bg-slate-100 text-slate-900 pb-6'
+      }
+    >
+      {/* Top Studio Header (non-modal standalone editor only) */}
+      {!isModal && (
+        <div className="bg-white border-b-2 border-slate-900 sticky top-0 z-20">
+          <div className="max-w-xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                cartoonAudio.unlock();
+                onClose();
+              }}
+              className="h-8 px-2.5 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{closeLabel}</span>
+            </button>
+
+            <div className="text-center min-w-0">
+              <h2 className="font-game text-sm sm:text-base text-slate-900 truncate">
+                {lockedLessonTitle
+                  ? lockedLessonTitle
+                  : `나눗셈 바이블 극장 · ${math.dividend}÷${math.divisor}`}
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) {
+                    cartoonAudio.unlock();
+                    cartoonAudio.playSfx('pop');
+                  }
+                }}
+                aria-label={soundEnabled ? '효과음 끄기' : '효과음 켜기'}
+                className={`h-8 px-2 border-2 border-slate-900 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                  soundEnabled ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-500'
+                }`}
+              >
+                {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{soundEnabled ? '소리' : '음소거'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSlowMode((prev) => !prev)}
+                aria-label="배속 전환"
+                className={`h-8 px-2 border-2 border-slate-900 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                  slowMode ? 'bg-blue-600 text-white' : 'bg-white text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Gauge className="w-3.5 h-3.5" />
+                <span>{slowMode ? '느림' : '보통'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div
+        className={
+          isModal
+            ? 'w-full flex flex-col items-center gap-1.5'
+            : 'max-w-xl mx-auto px-3 pt-2.5 pb-3 flex flex-col items-center gap-2.5'
+        }
+        style={
+          isModal
+            ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
+            : undefined
+        }
+      >
+        {!isModal && lockedLessonTitle && lessonBadge && (
+          <div className="w-full max-w-[390px] text-center text-[11.5px] font-bold text-emerald-800 tracking-tight">
+            {lessonBadge}
+          </div>
+        )}
+        {!isModal && !lockedLessonTitle && (
+          <div className="w-full max-w-[390px] border-2 border-slate-900 bg-white p-2 space-y-1.5">
+            <div className="grid grid-cols-3 gap-1">
+              {DIV_BIBLE_PRESETS.map((preset) => {
+                const active = dividend === preset.dividend && divisor === preset.divisor;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => selectPreset(preset.dividend, preset.divisor)}
+                    className={`py-1 px-1.5 border-2 text-center cursor-pointer transition-colors ${
+                      active
+                        ? 'border-slate-900 bg-emerald-300 text-slate-900'
+                        : 'border-slate-300 bg-slate-50 hover:border-slate-900 text-slate-800'
+                    }`}
+                  >
+                    <div className="font-mono-num text-[11px] font-bold">{preset.label}</div>
+                    <div className="text-[9px] text-slate-700 truncate">{preset.tierTag}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-slate-200">
+              <span className="text-[11px] font-bold text-slate-600">직접 입력:</span>
+              <input
+                type="number"
+                min={10}
+                max={999}
+                aria-label="나누어지는 수 (10~999)"
+                value={dividend}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val)) {
+                    pendingSeekProgressRef.current = 0;
+                    animProgressRef.current = 0;
+                    setDividend(Math.max(10, Math.min(999, Math.floor(val))));
+                    setStepIdx(0);
+                  }
+                }}
+                className="w-14 h-7 px-1 text-center border-2 border-slate-900 font-mono-num font-bold text-xs bg-white"
+              />
+              <span className="font-bold text-sm text-slate-900">÷</span>
+              <input
+                type="number"
+                min={2}
+                max={9}
+                aria-label="나누는 수 (2~9)"
+                value={divisor}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val)) {
+                    pendingSeekProgressRef.current = 0;
+                    animProgressRef.current = 0;
+                    setDivisor(Math.max(2, Math.min(9, Math.floor(val))));
+                    setStepIdx(0);
+                  }
+                }}
+                className="w-11 h-7 px-1 text-center border-2 border-slate-900 font-mono-num font-bold text-xs bg-white"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 3:4 Portrait Division Bible Canvas — Tap anywhere to toggle Play/Pause */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={isPlaying ? '화면 눌러 일시정지' : '화면 눌러 재생'}
+          onClick={handleToggleStagePlay}
+          onKeyDown={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              handleToggleStagePlay();
+            }
+          }}
+          className="relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none"
+        >
+          {!isPlaying && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
+              <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
+                <Play className="w-6 h-6 fill-current ml-0.5" />
+              </div>
+            </div>
+          )}
+          <svg
+            viewBox="0 0 360 480"
+            className="w-full h-full block select-none"
+            role="img"
+            aria-label={`${math.dividend} 나누기 ${math.divisor} 나눗셈 바이블 애니메이션`}
+          >
+            <defs>
+              <linearGradient id="divbible-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#38BDF8" />
+                <stop offset="72%" stopColor="#BAE6FD" />
+                <stop offset="100%" stopColor="#E0F2FE" />
+              </linearGradient>
+              <linearGradient id="divbible-night" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0F172A" />
+                <stop offset="100%" stopColor="#1E293B" />
+              </linearGradient>
+            </defs>
+
+            <rect
+              x="0"
+              y="0"
+              width="360"
+              height="480"
+              fill={isChampion ? 'url(#divbible-night)' : 'url(#divbible-sky)'}
+            />
+
+            {isChampion && (
+              <g opacity="0.35">
+                <polygon points="180,220 0,0 70,0" fill="#332C14" />
+                <polygon points="180,220 135,0 225,0" fill="#332C14" />
+                <polygon points="180,220 290,0 360,0" fill="#332C14" />
+                <polygon points="180,220 360,110 360,210" fill="#332C14" />
+                <polygon points="180,220 0,110 0,210" fill="#332C14" />
+              </g>
+            )}
+
+            {!isChampion && (
+              <g fill="#FFFFFF" opacity="0.72">
+                <ellipse cx="64" cy="64" rx="30" ry="13" />
+                <ellipse cx="86" cy="58" rx="20" ry="11" />
+                <ellipse cx="294" cy="60" rx="32" ry="14" />
+                <ellipse cx="316" cy="66" rx="20" ry="10" />
+              </g>
+            )}
+
+            <text
+              x="332"
+              y="24"
+              textAnchor="end"
+              className="font-mono-num font-bold"
+              fontSize="10.5"
+              fill={isChampion ? '#94A3B8' : '#0369A1'}
+            >
+              haebolclass
+            </text>
+            <g transform="translate(343, 19) scale(0.3)">
+              <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+              <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+              <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+            </g>
+
+            {/* Green Grass Hill */}
+            <path
+              d="M 0 398 Q 100 384 200 395 T 360 388 L 360 480 L 0 480 Z"
+              fill={isChampion ? '#1E293B' : '#4ADE80'}
+            />
+            <path
+              d="M 0 412 Q 150 402 360 410 L 360 480 L 0 480 Z"
+              fill={isChampion ? '#0F172A' : '#22C55E'}
+            />
+
+            {/* Main Vertical Division Stage (pan slightly upward during Gold Finale on 3-row problems) */}
+            <g transform={`translate(0, ${cameraPanY})`}>
+              {/* Place-Value Rails & Headers (백, 십, 일) */}
+              {(['백', '십', '일'] as const).map((label, idx) => {
+                if (idx === 0 && !math.isThreeDigit) return null;
+                const isActiveCol =
+                  currentStep.kind !== 'idle' &&
+                  !isPullingDigitNow &&
+                  activeRound.colIdx === idx &&
+                  !isChampion;
+                return (
+                  <g key={label}>
+                    <line
+                      x1={COL_X[idx]}
+                      y1="46"
+                      x2={COL_X[idx]}
+                      y2="412"
+                      stroke={isChampion ? 'rgba(250,204,21,0.16)' : 'rgba(255,255,255,0.52)'}
+                      strokeWidth="1.4"
+                      strokeDasharray="4 4"
+                    />
+                    <text
+                      x={COL_X[idx]}
+                      y="38"
+                      textAnchor="middle"
+                      className="font-game"
+                      fontSize="11"
+                      fill={
+                        isChampion
+                          ? '#FDE047'
+                          : isActiveCol
+                          ? TONE_COLOR[activeRound.tone]
+                          : '#334155'
+                      }
+                    >
+                      {label}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Division Bracket ')' & Roof Bar */}
+              <path
+                d={`M ${bracketLeftX - 8} 142 Q ${bracketLeftX + 12} 118 ${bracketLeftX + 2} 95 L ${bracketRightX} 95`}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="7"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${bracketLeftX - 8} 142 Q ${bracketLeftX + 12} 118 ${bracketLeftX + 2} 95 L ${bracketRightX} 95`}
+                fill="none"
+                stroke={isChampion ? GOLD_SUM : INK}
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+
+              {/* Divisor + tiny '단' label (scales & turns red in trap siren, blasts 5 then 12 in under_q_siren!) */}
+              {(() => {
+                const divX = math.isThreeDigit ? DIVISOR_X : DIVISOR_X + 60;
+                const effectiveScale =
+                  currentStep.kind === 'under_q_siren'
+                    ? divisorBlastTransform.scale
+                    : isTrapAlertOn
+                    ? trapAlertScale
+                    : activeWorkFlash.active
+                    ? activeWorkFlash.scale
+                    : 1;
+                const divColor = isChampion
+                  ? GOLD_SUM
+                  : isPullingDigitNow || currentStep.kind === 'idle'
+                  ? INK
+                  : isTrapAlertOn
+                  ? RED_WARN
+                  : TONE_COLOR[activeRound.tone];
+                return (
+                  <g
+                    transform={`translate(${divisorBlastTransform.dx}, ${divisorBlastTransform.dy}) scale(${effectiveScale})`}
+                    style={{ transformOrigin: `${divX}px 122px` }}
+                  >
+                    <text
+                      x={divX}
+                      y="132"
+                      textAnchor="middle"
+                      className="font-mono-num font-bold"
+                      fontSize="38"
+                      fill={divColor}
+                      stroke={isChampion ? INK : '#FFFFFF'}
+                      strokeWidth="5.5"
+                      paintOrder="stroke"
+                    >
+                      {math.divisor}
+                    </text>
+                    <text
+                      x={divX + 15}
+                      y="132"
+                      textAnchor="start"
+                      className="font-game"
+                      fontSize="9"
+                      fill={isChampion ? '#FDE047' : isTrapAlertOn ? RED_WARN : '#334155'}
+                      stroke={isChampion ? INK : '#FFFFFF'}
+                      strokeWidth="2.4"
+                      paintOrder="stroke"
+                    >
+                      단
+                    </text>
+                  </g>
+                );
+              })()}
+
+              {/* Top Dividend Digits */}
+              {math.digitsDividend.map((d, idx) => {
+                if (d === null) return null;
+                const isLeadBounce =
+                  currentStep.kind === 'round_first' &&
+                  activeRound.includesSkippedLeading &&
+                  idx === (math.isThreeDigit ? 0 : 1) &&
+                  p < 0.25;
+                const yOff = isLeadBounce ? -Math.sin((p / 0.25) * Math.PI) * 10 : 0;
+                return (
+                  <text
+                    key={`dd-${idx}`}
+                    x={COL_X[idx]}
+                    y={132 + yOff}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="38"
+                    fill={isChampion ? '#F8FAFC' : INK}
+                    stroke={isChampion ? INK : '#FFFFFF'}
+                    strokeWidth="5.5"
+                    paintOrder="stroke"
+                  >
+                    {d}
+                  </text>
+                );
+              })}
+
+              {/* ROTATING RED SIREN (when middle-0, ending-0, or under-quotient trap fires!) */}
+              {showSirenVisual && (() => {
+                const spinRad = p * Math.PI * 10;
+                const sweepX = Math.sin(spinRad) * 26;
+                const sweepUp = -16 - Math.abs(Math.cos(spinRad)) * 18;
+                return (
+                  <g transform="translate(52, 84)">
+                    <g opacity={blinkOn ? 0.92 : 0.45}>
+                      <polygon points={`0,-6 ${sweepX - 10},${sweepUp} ${sweepX + 10},${sweepUp}`} fill="#EF4444" opacity="0.48" />
+                      <polygon points={`0,-6 ${-sweepX - 8},${sweepUp + 4} ${-sweepX + 8},${sweepUp + 4}`} fill="#FCA5A5" opacity="0.35" />
+                      <line x1={sweepX * 0.7} y1="-15" x2={sweepX * 1.15} y2={sweepUp - 4} stroke="#EF4444" strokeWidth="2.6" strokeLinecap="round" />
+                      <line x1="0" y1="-24" x2="0" y2="-35" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
+                    </g>
+                    <path
+                      d="M -13 6 L -11 -12 A 11 11 0 0 1 11 -12 L 13 6 Z"
+                      fill={blinkOn ? '#EF4444' : '#B91C1C'}
+                      stroke={INK}
+                      strokeWidth="2.4"
+                    />
+                    <ellipse
+                      cx={Math.sin(spinRad) * 5}
+                      cy="-10"
+                      rx="3.2"
+                      ry="5.2"
+                      fill="#FEF08A"
+                      opacity={0.9}
+                    />
+                    <rect x="-17" y="5" width="34" height="8" rx="2.5" fill="#1E293B" stroke={INK} strokeWidth="2" />
+                  </g>
+                );
+              })()}
+
+              {/* Completed Quotient Digits on Roof (y=84) */}
+              {visibleQuotientRounds.map((qItem) => {
+                if (qItem.isBrickZero) {
+                  const animDrop =
+                    (currentStep.kind === 'middle_zero_siren' ||
+                      currentStep.kind === 'ending_zero_siren') &&
+                    qItem.colIdx === activeRound.colIdx &&
+                    p >= 0.72 &&
+                    p < 0.96;
+                  const dropY = animDrop ? lerp(28, 72, easeOutCubic((p - 0.72) / 0.24)) : 72;
+                  return (
+                    <g
+                      key={`qbrick-${qItem.colIdx}`}
+                      transform={`translate(${COL_X[qItem.colIdx]}, ${dropY}) scale(${qItem.popScale})`}
+                    >
+                      <rect
+                        x="-17"
+                        y="-15"
+                        width="34"
+                        height="30"
+                        rx="5"
+                        fill={isChampion ? '#FEF08A' : isPullingDigitNow ? '#E2E8F0' : '#FEE2E2'}
+                        stroke={isChampion ? '#CA8A04' : isPullingDigitNow ? INK : RED_WARN}
+                        strokeWidth="2.6"
+                      />
+                      <text
+                        x="0"
+                        y="10"
+                        textAnchor="middle"
+                        className="font-mono-num font-bold"
+                        fontSize="26"
+                        fill={isChampion ? '#92400E' : isPullingDigitNow ? INK : RED_WARN}
+                      >
+                        0
+                      </text>
+                    </g>
+                  );
+                }
+
+                const qFill = isChampion
+                  ? GOLD_SUM
+                  : isPullingDigitNow || qItem.isPast
+                  ? INK
+                  : TONE_COLOR[qItem.tone];
+
+                return (
+                  <text
+                    key={`q-${qItem.colIdx}`}
+                    x={COL_X[qItem.colIdx]}
+                    y="84"
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="36"
+                    fill={qFill}
+                    stroke={isChampion ? INK : '#FFFFFF'}
+                    strokeWidth="5"
+                    paintOrder="stroke"
+                    style={{
+                      transform: `scale(${qItem.popScale})`,
+                      transformOrigin: `${COL_X[qItem.colIdx]}px 72px`,
+                    }}
+                  >
+                    {qItem.digit}
+                  </text>
+                );
+              })}
+
+              {/* Gold Champion Remainder Badge beside quotient ('… r') */}
+              {isChampion && math.remainder > 0 && p >= 0.2 && (
+                <g transform={`translate(${COL_X[2] + 34}, 74)`} opacity={clamp01((p - 0.2) / 0.25)}>
+                  <rect x="-24" y="-13" width="48" height="26" rx="6" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.2" />
+                  <text x="0" y="5.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#92400E">
+                    … {math.remainder}
+                  </text>
+                </g>
+              )}
+
+              {/* COMPLETED & ACTIVE ROUNDS (products, subtraction lines, bring-down elevators, remainders) */}
+              {math.rounds.map((r, i) => {
+                const layout = roundLayouts[i];
+                const isLastRound = i === math.rounds.length - 1;
+                const isCurrentRound = i === currentStep.roundIdx;
+                const isPastRound = i < currentStep.roundIdx;
+
+                // Has this round's topDigit started pulling down?
+                const showBroughtDigit =
+                  i > 0 &&
+                  (isPastRound ||
+                    (isCurrentRound &&
+                      ((currentStep.kind === 'round_next' && p >= 0.14) ||
+                        (currentStep.kind === 'bring_wait' && p >= 0.22) ||
+                        currentStep.kind === 'middle_zero_trap' ||
+                        currentStep.kind === 'middle_zero_siren' ||
+                        currentStep.kind === 'under_q_trap' ||
+                        currentStep.kind === 'under_q_siren' ||
+                        currentStep.kind === 'true_last_solve' ||
+                        currentStep.kind === 'verify_gold')));
+
+                // Animate elevator pull-down with Jollaman
+                const isDroppingNow =
+                  isCurrentRound &&
+                  i > 0 &&
+                  ((currentStep.kind === 'round_next' && p < 0.44) ||
+                    (currentStep.kind === 'bring_wait' && p < 0.68) ||
+                    (currentStep.kind === 'middle_zero_trap' && p < 0.42));
+
+                const dropT =
+                  currentStep.kind === 'bring_wait'
+                    ? clamp01((p - 0.22) / 0.46)
+                    : currentStep.kind === 'round_next'
+                    ? clamp01((p - 0.14) / 0.3)
+                    : clamp01(p / 0.42);
+                const dropY = isDroppingNow
+                  ? lerp(132, layout.incomingRemY, easeInOutCubic(dropT))
+                  : layout.incomingRemY;
+
+                // Show subtraction product & bar
+                const showSubMath =
+                  !layout.isSkipSub &&
+                  (isPastRound ||
+                    (isCurrentRound &&
+                      ((currentStep.kind === 'round_first' && p >= 0.56) ||
+                        (currentStep.kind === 'round_next' && p >= 0.72) ||
+                        (currentStep.kind === 'true_last_solve' && p >= 0.52) ||
+                        currentStep.kind === 'verify_gold')));
+
+                // Show remainder below bar
+                const showRemAfter =
+                  !layout.isSkipSub &&
+                  (isPastRound ||
+                    (isCurrentRound &&
+                      ((currentStep.kind === 'round_first' && p >= 0.78) ||
+                        (currentStep.kind === 'round_next' && p >= 0.86) ||
+                        (currentStep.kind === 'true_last_solve' && p >= 0.76) ||
+                        currentStep.kind === 'verify_gold')));
+
+                const prodStr = String(r.product);
+                const prodDigits = prodStr.split('');
+                const effectiveLeftCol =
+                  prodDigits.length > 1 || r.prevRemainder > 0 || r.includesSkippedLeading
+                    ? Math.max(0, r.colIdx - 1)
+                    : r.colIdx;
+                const minusX = COL_X[effectiveLeftCol] - 36;
+                const barLeft = minusX - 18;
+                const barRight = bracketRightX;
+                const subStartP =
+                  currentStep.kind === 'round_next'
+                    ? 0.72
+                    : currentStep.kind === 'true_last_solve'
+                    ? 0.52
+                    : 0.56;
+                const isSubFlash =
+                  (isCurrentRound &&
+                    (currentStep.kind === 'round_first' ||
+                      currentStep.kind === 'round_next' ||
+                      currentStep.kind === 'true_last_solve') &&
+                    p >= subStartP) ||
+                  isChampion;
+                const subFlashPulse = isCurrentRound
+                  ? clamp01((p - subStartP) / 0.24)
+                  : 1;
+                const animatedBarRight =
+                  isCurrentRound && currentStep.kind !== 'verify_gold'
+                    ? lerp(barLeft + 28, barRight, easeOutCubic(clamp01((p - subStartP) / 0.16)))
+                    : barRight;
+                const toneCol = isChampion
+                  ? '#E2E8F0'
+                  : isPullingDigitNow || isPastRound
+                  ? INK
+                  : TONE_COLOR[r.tone];
+
+                const isWorkingTensRemainder =
+                  i === currentStep.roundIdx - 1 &&
+                  r.remainderAfter > 0 &&
+                  !isChampion &&
+                  currentStep.kind !== 'idle';
+
+                const broughtDigitFill = isChampion
+                  ? '#F8FAFC'
+                  : isPullingDigitNow || isPastRound
+                  ? INK
+                  : TONE_COLOR[r.tone];
+
+                const broughtScale =
+                  isCurrentRound && activeWorkFlash.active ? activeWorkFlash.scale : 1;
+
+                return (
+                  <g key={`round-${i}`}>
+                    {/* Dropped digit */}
+                    {showBroughtDigit && !(r.isEndingZero && currentStep.kind === 'ending_zero_trap') && (
+                      <text
+                        x={COL_X[r.colIdx]}
+                        y={dropY}
+                        textAnchor="middle"
+                        className="font-mono-num font-bold"
+                        fontSize="32"
+                        fill={broughtDigitFill}
+                        stroke={isChampion ? INK : '#FFFFFF'}
+                        strokeWidth="4.5"
+                        paintOrder="stroke"
+                        style={
+                          broughtScale !== 1
+                            ? {
+                                transform: `scale(${broughtScale})`,
+                                transformOrigin: `${COL_X[r.colIdx]}px ${dropY - 11}px`,
+                              }
+                            : undefined
+                        }
+                      >
+                        {r.topDigit}
+                      </text>
+                    )}
+
+                    {/* Subtraction Product + Yellow Glowing Minus Sign + Full Horizontal Bar */}
+                    {showSubMath && (
+                      <g>
+                        <circle
+                          cx={minusX - 5}
+                          cy={layout.prodY - 8}
+                          r={
+                            isSubFlash
+                              ? 15 + Math.sin(subFlashPulse * Math.PI) * 5
+                              : 12.5
+                          }
+                          fill={
+                            isSubFlash
+                              ? 'rgba(250, 204, 21, 0.42)'
+                              : 'rgba(250, 204, 21, 0.2)'
+                          }
+                          stroke={GOLD_SUM}
+                          strokeWidth={isSubFlash ? 2.4 : 1.5}
+                        />
+                        <text
+                          x={minusX}
+                          y={layout.prodY}
+                          textAnchor="end"
+                          className="font-mono-num font-bold"
+                          fontSize="26"
+                          fill={isSubFlash ? GOLD_SUM : '#FDE047'}
+                          stroke={INK}
+                          strokeWidth="3.6"
+                          paintOrder="stroke"
+                          style={
+                            isSubFlash
+                              ? {
+                                  transform: `scale(${1.06 + Math.sin(subFlashPulse * Math.PI) * 0.24})`,
+                                  transformOrigin: `${minusX - 6}px ${layout.prodY - 8}px`,
+                                }
+                              : undefined
+                          }
+                        >
+                          −
+                        </text>
+                        {prodDigits.map((ch, pIdx) => {
+                          const offsetCols = prodDigits.length - 1 - pIdx;
+                          return (
+                            <text
+                              key={`prod-${i}-${pIdx}`}
+                              x={COL_X[r.colIdx] - offsetCols * COL_STEP}
+                              y={layout.prodY}
+                              textAnchor="middle"
+                              className="font-mono-num font-bold"
+                              fontSize="32"
+                              fill={toneCol}
+                              stroke={isChampion ? INK : '#FFFFFF'}
+                              strokeWidth="4.5"
+                              paintOrder="stroke"
+                            >
+                              {ch}
+                            </text>
+                          );
+                        })}
+                        <line
+                          x1={barLeft}
+                          y1={layout.lineY}
+                          x2={animatedBarRight}
+                          y2={layout.lineY}
+                          stroke={isChampion ? INK : '#FFFFFF'}
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                        />
+                        <line
+                          x1={barLeft}
+                          y1={layout.lineY}
+                          x2={animatedBarRight}
+                          y2={layout.lineY}
+                          stroke={isChampion ? GOLD_SUM : INK}
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      </g>
+                    )}
+
+                    {/* Remainder After Subtraction */}
+                    {showRemAfter &&
+                      (r.remainderAfter > 0 ||
+                        isLastRound ||
+                        (i === math.rounds.length - 2 && math.rounds[math.rounds.length - 1]?.isEndingZero)) && (() => {
+                        const isEndingZeroTerminal =
+                          i === math.rounds.length - 2 &&
+                          Boolean(math.rounds[math.rounds.length - 1]?.isEndingZero);
+                        const isTerminalRem = isLastRound || isEndingZeroTerminal;
+
+                        const remFill =
+                          isTerminalRem && isChampion
+                            ? GOLD_SUM
+                            : isChampion
+                            ? '#F8FAFC'
+                            : isPullingDigitNow
+                            ? INK
+                            : isWorkingTensRemainder
+                            ? TONE_COLOR[activeRound.tone]
+                            : isPastRound
+                            ? INK
+                            : TONE_COLOR[r.tone];
+
+                        const remScale =
+                          isWorkingTensRemainder && activeWorkFlash.active
+                            ? activeWorkFlash.scale
+                            : 1;
+
+                        return (
+                          <g>
+                            {isTerminalRem && isChampion && (
+                              <circle
+                                cx={COL_X[r.colIdx]}
+                                cy={layout.remY - 11}
+                                r={blinkOn ? 21 : 18}
+                                fill="rgba(250, 204, 21, 0.25)"
+                                stroke={GOLD_SUM}
+                                strokeWidth="2.4"
+                              />
+                            )}
+                            <text
+                              x={COL_X[r.colIdx]}
+                              y={layout.remY}
+                              textAnchor="middle"
+                              className="font-mono-num font-bold"
+                              fontSize="32"
+                              fill={remFill}
+                              stroke={isChampion ? INK : '#FFFFFF'}
+                              strokeWidth="4.5"
+                              paintOrder="stroke"
+                              style={
+                                remScale !== 1
+                                  ? {
+                                      transform: `scale(${remScale})`,
+                                      transformOrigin: `${COL_X[r.colIdx]}px ${layout.remY - 11}px`,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {r.remainderAfter}
+                            </text>
+                          </g>
+                        );
+                      })()}
+
+                    {/* TRAP: Wrong Under-Quotient Overlay (under_q_trap + under_q_siren sequential blasts + paper card 5 over 4!) */}
+                    {isCurrentRound &&
+                      (currentStep.kind === 'under_q_trap' || currentStep.kind === 'under_q_siren') &&
+                      currentStep.wrongQuotient !== undefined && (() => {
+                        const isSiren = currentStep.kind === 'under_q_siren';
+                        const wrongQVisible = isSiren ? p < 0.78 : p >= 0.16;
+
+                        const showWrongSub = isSiren ? p < 0.57 : p >= 0.3;
+                        const showWrongRem = isSiren ? p < 0.38 : p >= 0.48;
+
+                        // Strike #1 blasts wrong remainder '5' at p=0.16
+                        const shake5X = isSiren && p >= 0.12 && p < 0.16 ? Math.sin(p * 120) * 3 : 0;
+                        const fly5T = isSiren && p >= 0.16 ? clamp01((p - 0.16) / 0.22) : 0;
+                        const fly5Dx = shake5X + fly5T * 185;
+                        const fly5Dy = -fly5T * 52 + fly5T * fly5T * 28;
+                        const fly5Rot = fly5T * 62;
+                        const fly5Opacity = isSiren ? clamp01(1 - fly5T * 1.15) : 1;
+
+                        // Strike #2 blasts wrong product '12' + minus + bar at p=0.35
+                        const shake12X = isSiren && p >= 0.31 && p < 0.35 ? Math.sin(p * 120) * 3 : 0;
+                        const fly12T = isSiren && p >= 0.35 ? clamp01((p - 0.35) / 0.22) : 0;
+                        const fly12Dx = shake12X + fly12T * 190;
+                        const fly12Dy = -fly12T * 78;
+                        const fly12Rot = fly12T * 46;
+                        const fly12Opacity = isSiren ? clamp01(1 - fly12T * 1.15) : 1;
+
+                        // Paper card '5' carried diagonally down-left onto '4' (0.50..0.95)
+                        const showPaperCard = isSiren && p >= 0.5 && p < 0.95;
+                        const cardCarryT = easeOutCubic(clamp01((p - 0.5) / 0.14));
+                        const cardSlapT = easeInOutCubic(clamp01((p - 0.64) / 0.16));
+                        const cardX =
+                          p < 0.64
+                            ? lerp(COL_X[r.colIdx] + 8, COL_X[r.colIdx] + 34, cardCarryT)
+                            : lerp(COL_X[r.colIdx] + 34, COL_X[r.colIdx], cardSlapT);
+                        const cardY =
+                          p < 0.64
+                            ? lerp(390, 44, cardCarryT)
+                            : lerp(44, 72, cardSlapT);
+                        const cardRot =
+                          p < 0.64 ? lerp(10, -16, cardCarryT) : lerp(-16, 0, cardSlapT);
+                        const cardPop =
+                          p >= 0.78 && p < 0.86
+                            ? 1 + Math.sin(((p - 0.78) / 0.08) * Math.PI) * 0.18
+                            : 1;
+                        const cardBgOpacity =
+                          p >= 0.8 ? 1 - clamp01((p - 0.8) / 0.14) : 1;
+
+                        const wrongSubColor = isSiren ? RED_WARN : TONE_COLOR[r.tone];
+                        const wrongRemColor = isTrapAlertOn ? RED_WARN : TONE_COLOR[r.tone];
+                        const wrongRemScale = isTrapAlertOn ? trapAlertScale : 1;
+
+                        return (
+                          <g>
+                            {/* Wrong Quotient '4' on roof (stays until '5' paper card slaps onto it!) */}
+                            {wrongQVisible && (
+                              <text
+                                x={COL_X[r.colIdx]}
+                                y="84"
+                                textAnchor="middle"
+                                className="font-mono-num font-bold"
+                                fontSize="36"
+                                fill={isTrapAlertOn ? RED_WARN : TONE_COLOR[r.tone]}
+                                stroke="#FFFFFF"
+                                strokeWidth="5"
+                                paintOrder="stroke"
+                              >
+                                {currentStep.wrongQuotient}
+                              </text>
+                            )}
+
+                            {/* Wrong Product '12' + Minus + Bar (blasted 2nd at p=0.35) */}
+                            {showWrongSub &&
+                              currentStep.wrongProduct !== undefined && (
+                                <g
+                                  opacity={fly12Opacity}
+                                  transform={`translate(${fly12Dx}, ${fly12Dy}) rotate(${fly12Rot})`}
+                                  style={{ transformOrigin: `${COL_X[r.colIdx]}px ${layout.prodY - 10}px` }}
+                                >
+                                  <circle
+                                    cx={minusX - 5}
+                                    cy={layout.prodY - 8}
+                                    r="14"
+                                    fill="rgba(250, 204, 21, 0.36)"
+                                    stroke={GOLD_SUM}
+                                    strokeWidth="2"
+                                  />
+                                  <text
+                                    x={minusX}
+                                    y={layout.prodY}
+                                    textAnchor="end"
+                                    className="font-mono-num font-bold"
+                                    fontSize="26"
+                                    fill={GOLD_SUM}
+                                    stroke={INK}
+                                    strokeWidth="3.4"
+                                    paintOrder="stroke"
+                                  >
+                                    −
+                                  </text>
+                                  {String(currentStep.wrongProduct)
+                                    .split('')
+                                    .map((ch, wpIdx, arr) => (
+                                      <text
+                                        key={`wp-${wpIdx}`}
+                                        x={COL_X[r.colIdx] - (arr.length - 1 - wpIdx) * COL_STEP}
+                                        y={layout.prodY}
+                                        textAnchor="middle"
+                                        className="font-mono-num font-bold"
+                                        fontSize="32"
+                                        fill={wrongSubColor}
+                                        stroke="#FFFFFF"
+                                        strokeWidth="4.5"
+                                        paintOrder="stroke"
+                                      >
+                                        {ch}
+                                      </text>
+                                    ))}
+                                  <line
+                                    x1={barLeft}
+                                    y1={layout.lineY}
+                                    x2={barRight}
+                                    y2={layout.lineY}
+                                    stroke="#FFFFFF"
+                                    strokeWidth="6.5"
+                                    strokeLinecap="round"
+                                  />
+                                  <line
+                                    x1={barLeft}
+                                    y1={layout.lineY}
+                                    x2={barRight}
+                                    y2={layout.lineY}
+                                    stroke={isSiren ? RED_WARN : INK}
+                                    strokeWidth="3"
+                                    strokeLinecap="round"
+                                  />
+                                </g>
+                              )}
+
+                            {/* Wrong Remainder '5' (grows big & red during siren, blasted 1st at p=0.16!) */}
+                            {showWrongRem &&
+                              currentStep.wrongRemainder !== undefined && (
+                                <g
+                                  opacity={fly5Opacity}
+                                  transform={`translate(${fly5Dx}, ${fly5Dy}) rotate(${fly5Rot})`}
+                                  style={{ transformOrigin: `${COL_X[r.colIdx]}px ${layout.remY - 12}px` }}
+                                >
+                                  <text
+                                    x={COL_X[r.colIdx]}
+                                    y={layout.remY}
+                                    textAnchor="middle"
+                                    className="font-mono-num font-bold"
+                                    fontSize="32"
+                                    fill={wrongRemColor}
+                                    stroke="#FFFFFF"
+                                    strokeWidth="4.5"
+                                    paintOrder="stroke"
+                                    style={{
+                                      transform: `scale(${wrongRemScale})`,
+                                      transformOrigin: `${COL_X[r.colIdx]}px ${layout.remY - 11}px`,
+                                    }}
+                                  >
+                                    {currentStep.wrongRemainder}
+                                  </text>
+                                </g>
+                              )}
+
+                            {/* Diagonal Paper Card '5' carried by Jollaman and slapped onto '4'! */}
+                            {showPaperCard && (
+                              <g
+                                transform={`translate(${cardX}, ${cardY}) rotate(${cardRot}) scale(${cardPop})`}
+                              >
+                                <g opacity={cardBgOpacity}>
+                                  <rect
+                                    x="-17"
+                                    y="-21"
+                                    width="38"
+                                    height="42"
+                                    rx="4"
+                                    fill="rgba(20, 27, 41, 0.22)"
+                                  />
+                                  <rect
+                                    x="-19"
+                                    y="-23"
+                                    width="38"
+                                    height="42"
+                                    rx="4"
+                                    fill="#FFFFFF"
+                                    stroke={INK}
+                                    strokeWidth="2.4"
+                                  />
+                                  <polygon points="11,-23 19,-15 11,-15" fill="#E2E8F0" stroke={INK} strokeWidth="1.2" />
+                                </g>
+                                <text
+                                  x="0"
+                                  y="12"
+                                  textAnchor="middle"
+                                  className="font-mono-num font-bold"
+                                  fontSize="34"
+                                  fill={TONE_COLOR[r.tone]}
+                                  opacity={cardBgOpacity}
+                                >
+                                  {r.quotientDigit}
+                                </text>
+                              </g>
+                            )}
+                          </g>
+                        );
+                      })()}
+                  </g>
+                );
+              })}
+
+              {/* Flying Shatter Shards during Siren */}
+              {sirenShards.map((shard) => (
+                <polygon
+                  key={`sh-${shard.id}`}
+                  points="-6,-4 5,-6 7,4 -4,6"
+                  fill={RED_WARN}
+                  stroke="#FFFFFF"
+                  strokeWidth="1.2"
+                  opacity={shard.opacity}
+                  transform={`translate(${shard.x}, ${shard.y}) rotate(${shard.rot})`}
+                />
+              ))}
+            </g>
+
+            {/* GOLD VERIFICATION EQUATION CARD (verify_gold finale) */}
+            {isChampion && (
+              <g
+                transform={`translate(18, ${goldCardY > 360 ? 380 : goldCardY})`}
+                opacity={clamp01(p / 0.25)}
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width="254"
+                  height="46"
+                  rx="8"
+                  fill="#0F172A"
+                  stroke={blinkOn ? GOLD_SUM : '#FDE047'}
+                  strokeWidth="2.6"
+                />
+                <text x="12" y="17" className="font-game" fontSize="10" fill="#FDE047">
+                  검산 공식: (나누는 수 × 몫) {math.remainder > 0 ? '+ 나머지 ' : ''}= 처음 수!
+                </text>
+                <text x="12" y="37" className="font-mono-num font-bold" fontSize="16" fill="#FFFFFF">
+                  {math.remainder > 0
+                    ? `${math.divisor} × ${math.quotient} + ${math.remainder} = ${math.dividend} ✓`
+                    : `${math.divisor} × ${math.quotient} = ${math.dividend} ✓`}
+                </text>
+              </g>
+            )}
+
+            {/* JOLLAMAN */}
+            <g
+              transform={`translate(${jollaState.x}, ${jollaState.y}) rotate(${jollaState.rotate}) scale(${jollaState.scaleX}, ${jollaState.scaleY})`}
+            >
+              {isChampion && (
+                <path d="M -14 22 Q 0 13 14 22 L 20 38 L -20 38 Z" fill="#EF4444" stroke={INK} strokeWidth="2" />
+              )}
+              {!isChampion && (
+                <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -1" stroke="#7C3AED" strokeWidth="2.8" strokeLinecap="round" />
+              )}
+              <circle
+                cx="0"
+                cy="0"
+                r="14"
+                fill="#FFFFFF"
+                stroke={isChampion ? GOLD_SUM : INK}
+                strokeWidth="2.8"
+              />
+              <path
+                d="M 0 -14 C -2 -23, 8 -23, 5 -14"
+                fill="none"
+                stroke={isChampion ? GOLD_SUM : INK}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              {!isChampion && <rect x="-13" y="-6.5" width="26" height="4.2" rx="1" fill="#7C3AED" />}
+              {isChampion ? (
+                <>
+                  <rect x="-10" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
+                  <rect x="1.5" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
+                  <line x1="-1.5" y1="-1.5" x2="1.5" y2="-1.5" stroke={INK} strokeWidth="1.6" />
+                  <path d="M -5 5 Q 0 10 5 5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+                </>
+              ) : (
+                <>
+                  <circle cx="-4.5" cy="0" r="1.9" fill={INK} />
+                  <circle cx="4.5" cy="0" r="1.9" fill={INK} />
+                  <path d="M -4 5.5 Q 0 9 4 5.5" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+                </>
+              )}
+              <line x1="0" y1="14" x2="0" y2="38" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="4" strokeLinecap="round" />
+              <line
+                x1="0"
+                y1="21"
+                x2={jollaState.armLeftX ?? (isChampion ? -16 : -14)}
+                y2={jollaState.armLeftY ?? (isChampion ? 10 : 28)}
+                stroke={isChampion ? GOLD_SUM : INK}
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <line
+                x1="0"
+                y1="21"
+                x2={jollaState.armRightX ?? (isChampion ? 18 : 15)}
+                y2={jollaState.armRightY ?? (isChampion ? 4 : 15)}
+                stroke={isChampion ? GOLD_SUM : INK}
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <line x1="0" y1="38" x2="-9" y2="54" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3.2" strokeLinecap="round" />
+              <line x1="0" y1="38" x2="9" y2="54" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3.2" strokeLinecap="round" />
+              <ellipse cx="-10" cy="56" rx="5.5" ry="3" fill={isChampion ? GOLD_SUM : '#7C3AED'} stroke={isChampion ? '#FFFFFF' : INK} strokeWidth="1.2" />
+              <ellipse cx="10" cy="56" rx="5.5" ry="3" fill={isChampion ? GOLD_SUM : '#7C3AED'} stroke={isChampion ? '#FFFFFF' : INK} strokeWidth="1.2" />
+            </g>
+
+            {/* Bottom TIP Bar */}
+            <g transform="translate(12, 438)">
+              <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
+              <text x="168" y="20" textAnchor="middle" className="font-game" fontSize="10.2" fill={GOLD_SUM}>
+                {currentStep.tipBar}
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        {/* Single-row Compact Control Bar only (no step tiles below) */}
+        <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
+          <ShortsCompactControlBar
+            progress01={globalProgress01}
+            onSeek01={handleSeekGlobal01}
+            isPlaying={isPlaying}
+            onTogglePlay={handleToggleStagePlay}
+            onBack={onClose}
+            accentColor="emerald"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

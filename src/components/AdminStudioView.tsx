@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Lock,
+  Play,
   Search,
   SlidersHorizontal,
   Unlock,
@@ -12,6 +13,8 @@ import {
 import { ConceptCard, UnitId } from '../types/card';
 import { UNIT_METADATA } from '../data/gugudanCards';
 import { ConceptPhotocard } from './ConceptPhotocard';
+import { ActiveCardVideoModal, CardVideoShortsModal } from './CardVideoShortsModal';
+import { getVideoLinkForCard } from '../data/videoCardLinks';
 
 export type AdminUnitDomain = 'calc' | 'measure' | 'shape' | 'other';
 
@@ -74,6 +77,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       : { w: window.innerWidth, h: window.innerHeight }
   );
   const [zoomedItem, setZoomedItem] = useState<StageCardItem | null>(null);
+  const [activeVideoModal, setActiveVideoModal] = useState<ActiveCardVideoModal | null>(null);
   const [showFilters, setShowFilters] = useState<boolean>(false);
 
   useEffect(() => {
@@ -208,7 +212,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
       : null;
 
   useEffect(() => {
-    if (!zoomedItem) return;
+    if (!zoomedItem || activeVideoModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setZoomedItem(null);
@@ -220,7 +224,9 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedItem, prevZoomItem, nextZoomItem]);
+  }, [zoomedItem, activeVideoModal, prevZoomItem, nextZoomItem]);
+
+  const zoomedVideoLink = zoomedItem ? getVideoLinkForCard(zoomedItem.card.id) : null;
 
   const activeMeta = UNIT_METADATA[activeUnit];
   const isActivePublic = publicUnitSet.has(activeUnit);
@@ -645,7 +651,7 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
               {stageItems.length}/{(decks[activeUnit] ?? []).length}장
             </span>
             <span className="hidden lg:inline text-[11px] text-slate-400">
-              카드 클릭 시 1:1 확대 검수
+              영상 카드 클릭 시 바로 재생 · 일반 카드 클릭 시 1:1 확대
             </span>
           </div>
         </div>
@@ -674,29 +680,55 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                 : 'grid-cols-3 gap-1.5 sm:gap-5'
             }`}
           >
-            {stageItems.map((item) => (
-              <div
-                key={`${item.unitId}-${item.card.id}`}
-                onClick={() => setZoomedItem(item)}
-                className="relative group cursor-pointer"
-              >
-                <ConceptPhotocard card={item.card} widthPx={cardWidth} />
-                {scopeMode === 'cross' && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectUnit(item.unitId);
-                      setScopeMode('unit');
-                    }}
-                    title="이 단원 무대로 이동"
-                    className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-slate-900/85 hover:bg-violet-700 text-white text-[10px] font-bold border border-white/60 shadow-sm z-10 cursor-pointer"
-                  >
-                    {UNIT_METADATA[item.unitId].shortLabel}
-                  </button>
-                )}
-              </div>
-            ))}
+            {stageItems.map((item) => {
+              const videoLink = getVideoLinkForCard(item.card.id);
+              return (
+                <div
+                  key={`${item.unitId}-${item.card.id}`}
+                  onClick={() => {
+                    if (videoLink) {
+                      setActiveVideoModal({
+                        target: videoLink.target,
+                        title: videoLink.title,
+                        bridgeNote: videoLink.bridgeNote,
+                      });
+                    } else {
+                      setZoomedItem(item);
+                    }
+                  }}
+                  className="relative group cursor-pointer"
+                >
+                  <ConceptPhotocard
+                    card={item.card}
+                    widthPx={cardWidth}
+                    onVideoButtonClick={
+                      videoLink
+                        ? () =>
+                            setActiveVideoModal({
+                              target: videoLink.target,
+                              title: videoLink.title,
+                              bridgeNote: videoLink.bridgeNote,
+                            })
+                        : undefined
+                    }
+                  />
+                  {scopeMode === 'cross' && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectUnit(item.unitId);
+                        setScopeMode('unit');
+                      }}
+                      title="이 단원 무대로 이동"
+                      className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-slate-900/85 hover:bg-violet-700 text-white text-[10px] font-bold border border-white/60 shadow-sm z-10 cursor-pointer"
+                    >
+                      {UNIT_METADATA[item.unitId].shortLabel}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
@@ -724,14 +756,37 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
                 </span>
               </div>
 
-              <button
-                type="button"
-                aria-label="확대 닫기"
-                onClick={() => setZoomedItem(null)}
-                className="w-8 h-8 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {zoomedVideoLink && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveVideoModal({
+                        target: zoomedVideoLink.target,
+                        title: zoomedVideoLink.title,
+                        bridgeNote: zoomedVideoLink.bridgeNote,
+                      })
+                    }
+                    className={`h-8 px-2.5 border-2 border-slate-900 text-slate-900 text-xs font-bold inline-flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap ${
+                      zoomedVideoLink.target.kind === 'div_lesson' ||
+                      zoomedVideoLink.target.kind === 'div_bible'
+                        ? 'bg-emerald-300 hover:bg-emerald-400'
+                        : 'bg-amber-300 hover:bg-amber-400'
+                    }`}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>{zoomedVideoLink.badgeText}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="확대 닫기"
+                  onClick={() => setZoomedItem(null)}
+                  className="w-8 h-8 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center gap-3">
@@ -787,6 +842,12 @@ export const AdminStudioView: React.FC<AdminStudioViewProps> = ({
           </div>
         </div>
       )}
+
+      <CardVideoShortsModal
+        activeVideo={activeVideoModal}
+        closeLabel="카드로"
+        onClose={() => setActiveVideoModal(null)}
+      />
     </div>
   );
 };

@@ -275,7 +275,7 @@ const BookletHalfSlot: React.FC<BookletHalfSlotProps> = ({
         </div>
 
         <div className="flex items-center justify-between text-[8px] text-slate-500 font-body shrink-0">
-          <span>J-man수학 | jm.haebol.com</span>
+          <span>J-man수학 | haebol.com</span>
           <span>유튜브 해볼클래스 · haebol.com</span>
         </div>
       </div>
@@ -630,7 +630,7 @@ export const VacationPacket32View: React.FC<VacationPacket32ViewProps> = ({
   const [inkMode, setInkMode] = useState<PrintInkMode>('ink_saver');
   const [coverPlacement, setCoverPlacement] =
     useState<CoverPlacementMode>('first_slot');
-  const [binderSize, setBinderSize] = useState<BinderSizeId>('daiso_55x85');
+  const [binderSize, setBinderSize] = useState<BinderSizeId>('daiso_58x88');
   const [tightCut, setTightCut] = useState<boolean>(false);
   const [showCropMarks, setShowCropMarks] = useState<boolean>(true);
   const [showCornerGuide, setShowCornerGuide] = useState<boolean>(false);
@@ -1086,8 +1086,7 @@ export const VacationPacket32View: React.FC<VacationPacket32ViewProps> = ({
     widthMm: number,
     heightMm: number
   ) => {
-    if (id === 'daiso_55x85') return `다이소 ${widthMm}×${heightMm}`;
-    if (id === 'sleeve_58x88') return `슬리브 ${widthMm}×${heightMm}`;
+    if (id === 'daiso_58x88') return `다이소 ${widthMm}×${heightMm}`;
     return `보드 ${widthMm}×${heightMm}`;
   };
 

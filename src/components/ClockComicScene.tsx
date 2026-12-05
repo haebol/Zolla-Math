@@ -327,54 +327,101 @@ export const ClockComicScene: React.FC<ClockComicSceneProps> = ({
   switch (sceneType) {
     /* 00: 시각과 시간 도감 설명서 */
     case 'clock_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
+      const legend = [
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "몇시몇분·달력 (5장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "5분점프·60분변환 (4장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "시각vs시간원리 (2장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정·도전",
+          rank: "★★★ SR",
+          desc: "100분착각·달력 (4장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
+      ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F0F9FF')} />
-          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
 
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.5" fill="#0369A1">
-            2-2 시각과 시간 18장 도감!
-          </text>
-
-          <AnalogClock x={78} y={95} r={46} hour={3} min={0} show60Ticks highlightNums={[12, 3]} />
-
-          {/* Mini Calendar */}
-          <g transform="translate(154, 48)">
-            <rect x="0" y="0" width="58" height="48" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-            <rect x="0" y="0" width="58" height="14" rx="2" fill="#EF4444" stroke={INK} strokeWidth="2.2" />
-            <text x="29" y="10.5" textAnchor="middle" className="font-game" fontSize="8.5" fill="#FFFFFF">
-              1년=12월
-            </text>
-            <text x="29" y="34" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-              31일
-            </text>
-            <text x="29" y="44" textAnchor="middle" className="font-body font-bold" fontSize="7.5" fill="#059669">
-              1주=7일
-            </text>
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
-          <Stickman
-            x={178}
-            y={132}
-            scale={0.9}
-            pose="hero"
-            armL={[-20, 6]}
-            armR={[18, 2]}
-          />
-
-          <rect x="16" y="156" width="122" height="28" rx="3" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2" />
-          <text x="77" y="174" textAnchor="middle" className="font-game" fontSize="10.5" fill="#0369A1">
-            시계 + 60분 + 달력 코스!
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+            J-man 포카 도감!
+          </text>
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#0F172A">
-            선수학습 3장부터 보스까지 완주하자!
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 시계읽기 → 1시간60분 → 달력
           </text>
+
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+          </text>
+          {legend.map((row, idx) => {
+            const ry = 127 + idx * 20;
+            return (
+              <g key={row.tag}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                  {row.tag}
+                </text>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                  {row.rank}
+                </text>
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                  {row.desc}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    /* 01: [선수학습] 시침 vs 분침 딱 구별! */
     case 'clock_hands_intro': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1236,148 +1283,192 @@ export const ClockComicScene: React.FC<ClockComicSceneProps> = ({
 
     /* 16: 최종 보스! 시각과 시간 3관문 */
     case 'clock_boss': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isLightPrint ? '#FFFFFF' : '#0F172A'} />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text
-            x="120"
-            y="22"
-            textAnchor="middle"
-            className="font-game"
-            fontSize="13.5"
-            fill={isBw ? INK : isLightPrint ? '#B45309' : '#FACC15'}
-          >
-            시각과 시간 최종 보스 3관문!
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="12.2" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 시각과 시간 3관문
           </text>
 
-          {/* Gate 1: Analog clock 6:45 */}
-          <rect x="14" y="34" width="212" height="48" rx="4" fill="#FFFFFF" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="2" />
-          <text x="26" y="62" className="font-game" fontSize="11" fill="#2563EB">
-            1관문
-          </text>
-          <AnalogClock x={96} y={58} r={20} hour={6} min={45} numSize={5.5} />
-          <text x="146" y="62" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-            몇 시 몇 분?
-          </text>
-          <rect x="184" y="45" width="34" height="26" rx="3" fill="#FEF9C3" stroke="#D97706" strokeWidth="1.8" strokeDasharray="3 2" />
-          <text x="201" y="63" textAnchor="middle" className="font-game" fontSize="13" fill="#D97706">
-            ?
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
+            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-13" textAnchor="middle" className="font-game" fontSize="8.8" fill="#DC2626">
+              1관문
+            </text>
+            <AnalogClock x={-1} y={10} r={13} hour={6} min={45} numSize={3.6} />
+          </g>
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              2관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+              1시간40분
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              = ? 분
+            </text>
+          </g>
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              3관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              9:50~10:25
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              몇 분?
+            </text>
+          </g>
+
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
+
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="11.2" fill={bossTextColor}>
+            “1시간=60분 &amp; 5분 점프!”
           </text>
 
-          {/* Gate 2: 1시간 40분 = ?분 */}
-          <rect x="14" y="88" width="212" height="42" rx="4" fill="#FFFFFF" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="2" />
-          <text x="26" y="113" className="font-game" fontSize="11" fill="#059669">
-            2관문
-          </text>
-          <text x="112" y="114" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            1시간 40분 =
-          </text>
-          <rect x="166" y="96" width="46" height="26" rx="3" fill="#FEF9C3" stroke="#D97706" strokeWidth="1.8" strokeDasharray="3 2" />
-          <text x="189" y="114" textAnchor="middle" className="font-game" fontSize="12" fill="#D97706">
-            ? 분
-          </text>
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
 
-          {/* Gate 3: 9시 50분 ~ 10시 25분 */}
-          <rect x="14" y="136" width="212" height="42" rx="4" fill="#FFFFFF" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="2" />
-          <text x="26" y="161" className="font-game" fontSize="11" fill="#DC2626">
-            3관문
-          </text>
-          <text x="116" y="162" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            9시50분 ~ 10시25분
-          </text>
-          <rect x="174" y="144" width="42" height="26" rx="3" fill="#FEF9C3" stroke="#D97706" strokeWidth="1.8" strokeDasharray="3 2" />
-          <text x="195" y="162" textAnchor="middle" className="font-game" fontSize="12" fill="#D97706">
-            ? 분
-          </text>
-
-          <Stickman
-            x={42}
-            y={192}
-            scale={0.6}
-            pose="hero"
-            armL={[-12, 16]}
-            armR={[14, 4]}
-            strokeColor={isLightPrint ? INK : '#FFFFFF'}
-          />
-          <text
-            x="140"
-            y="211"
-            textAnchor="middle"
-            className="font-game"
-            fontSize="11"
-            fill={isBw ? INK : isLightPrint ? '#B45309' : '#FEF08A'}
-          >
-            정답은 아래 팁 창에서 확인!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
+            빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 17: 2-2 시각과 시간 완주 축하 포카! */
     case 'clock_praise':
     default: {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isLightPrint ? '#FFFFFF' : '#0F172A'} />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
 
-          <polygon points="34,36 37,43 44,44 38,49 40,56 34,52 28,56 30,49 24,44 31,43" fill="#FACC15" />
-          <polygon points="206,36 209,43 216,44 210,49 212,56 206,52 200,56 202,49 196,44 203,43" fill="#FACC15" />
-          <circle cx="66" cy="24" r="3" fill="#38BDF8" />
-          <circle cx="176" cy="24" r="3" fill="#4ADE80" />
-
-          <text
-            x="120"
-            y="30"
-            textAnchor="middle"
-            className="font-game"
-            fontSize="14.5"
-            fill={isBw ? INK : isLightPrint ? '#B45309' : '#FACC15'}
-          >
-            2-2 시각과 시간 마스터!!
-          </text>
-
-          {/* Grand Crown & Hero Stickman */}
-          <polygon
-            points="100,66 106,48 114,58 120,44 126,58 134,48 140,66"
-            fill="#FACC15"
-            stroke={INK}
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <Stickman
-            x={120}
-            y={86}
-            scale={1.08}
-            pose="hero"
-            armL={[-20, 4]}
-            armR={[20, 4]}
-            strokeColor={isLightPrint ? INK : '#FFFFFF'}
-          />
-
-          <AnalogClock x={44} y={108} r={22} hour={10} min={10} numSize={5.5} />
-          <g transform="translate(178, 86)">
-            <rect x="0" y="0" width="38" height="36" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-            <rect x="0" y="0" width="38" height="11" rx="2" fill="#EF4444" stroke={INK} strokeWidth="2" />
-            <text x="19" y="28" textAnchor="middle" className="font-game" fontSize="11" fill="#059669">
-              24h
-            </text>
+          <g opacity={lightMode ? '0.6' : '0.45'}>
+            <polygon points="120,96 0,0 38,0" fill={rayFill} />
+            <polygon points="120,96 76,0 112,0" fill={rayFill} />
+            <polygon points="120,96 142,0 176,0" fill={rayFill} />
+            <polygon points="120,96 208,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,96 240,70 240,115" fill={rayFill} />
+            <polygon points="120,96 0,68 0,112" fill={rayFill} />
           </g>
 
-          <rect x="16" y="156" width="208" height="32" rx="4" fill="#FFFFFF" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="2.2" />
-          <text x="120" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            시침·분침 → ~분 전 → 60분 → 달력 완전 정복!
+          <path d="M 8 20 L 8 8 L 20 8" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 8 L 232 8 L 232 20" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 8 210 L 8 222 L 20 222" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 222 L 232 222 L 232 210" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+
+          <polygon
+            points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
+            fill={goldAccent}
+            stroke={lightMode ? INK : '#FACC15'}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
+            2학년 2학기 4단원 완주!!
           </text>
 
-          <text
-            x="120"
-            y="214"
-            textAnchor="middle"
-            className="font-game"
-            fontSize="12"
-            fill={isBw ? INK : isLightPrint ? '#4338CA' : '#A7F3D0'}
-          >
-            축하해! 넌 공식 시계·시간 챔피언!
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
+          <g transform="translate(64, 90)">
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
+            <path d="M -5 6 Q 0 11 5 6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 14 21 L 26 8" stroke={goldAccent} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
+          </g>
+
+          {/* Exact Bible Golden SSR Champion Trophy */}
+          <g transform="translate(174, 88)">
+            <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
+              stroke={INK}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+              SSR!
+            </text>
+            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+          </g>
+
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
+          <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            멋진 도전자, 시각과 시간 올 클리어!
+          </text>
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            2-2 시각과 시간 개념 포카 완전 정복!
+          </text>
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            ★ J-man수학 공식 마스터 인증 ★
+          </text>
+
+          <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
+            전설의 시계·달력 챔피언 등극!!
           </text>
         </svg>
       );

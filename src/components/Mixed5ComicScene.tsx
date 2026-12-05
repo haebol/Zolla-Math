@@ -146,75 +146,101 @@ export const Mixed5ComicScene: React.FC<Mixed5ComicSceneProps> = ({
   switch (sceneType) {
     /* 00: 도감 설명서 */
     case 'mixed5_guide': {
+      const lightMode = inkMode !== 'full';
+      const guideShadow = lightMode ? '#CBD5E1' : INK;
+      const legend = [
+        {
+          color: "#2563EB",
+          tag: "기본",
+          rank: "★ N",
+          desc: "+− · ×÷ 순서 (3장)"
+        },
+        {
+          color: "#059669",
+          tag: "필살",
+          rank: "★★ R",
+          desc: "섞인식·문장식 (4장)"
+        },
+        {
+          color: "#D97706",
+          tag: "핵심",
+          rank: "★★★ SR",
+          desc: "괄호()최우선 (3장)"
+        },
+        {
+          color: "#EA580C",
+          tag: "함정·도전",
+          rank: "★★★ SR",
+          desc: "순서·괄호함정 (5장)"
+        },
+        {
+          color: "#0F172A",
+          tag: "보스·칭찬",
+          rank: "★★★★ SSR",
+          desc: "최종보스·완주보상 (2장)"
+        }
+      ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#F8FAFC'} />
 
-          <rect x="13" y="11" width="218" height="30" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="30" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
-          <text x="119" y="28" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            5-1 자연수의 혼합 계산 · 18장!!
-          </text>
+          {/* Header with Exact Bible Mini Mascot Jollaman */}
+          <g transform="translate(28, 28) scale(0.7)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={INK} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-10" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <rect x="1" y="-4" width="9" height="5" rx="1.2" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="2" />
+            <line x1="0" y1="14" x2="0" y2="36" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+            <path d="M 0 20 L 16 10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+          </g>
 
-          {/* 3-tier crown priority */}
-          <rect x="15" y="48" width="66" height="58" rx="2" fill={INK} />
-          <rect x="12" y="45" width="66" height="58" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
-          <text x="45" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            👑 1등
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+            J-man 포카 도감!
           </text>
-          <text x="45" y="84" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            ( ) · {`{ }`}
-          </text>
-          <text x="45" y="98" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
-            괄호 안!
-          </text>
-
-          <rect x="89" y="48" width="66" height="58" rx="2" fill={INK} />
-          <rect x="86" y="45" width="66" height="58" rx="2" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="119" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
-            🥈 2등
-          </text>
-          <text x="119" y="84" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            ×  ÷
-          </text>
-          <text x="119" y="98" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
-            앞부터!
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+            오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
-          <rect x="163" y="48" width="66" height="58" rx="2" fill={INK} />
-          <rect x="160" y="45" width="66" height="58" rx="2" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2.2" />
-          <text x="193" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-            🥉 3등
-          </text>
-          <text x="193" y="84" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            +  −
-          </text>
-          <text x="193" y="98" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
-            앞부터!
+          {/* 1. Order bar */}
+          <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
+            순서: 앞부터계산 → 괄호·×÷먼저 → 완주
           </text>
 
-          <Stickman x={48} y={142} scale={0.92} pose="hero" armL={[-15, 12]} armR={[16, 8]} />
-          <rect x="86" y="120" width="142" height="62" rx="2" fill={INK} />
-          <rect x="83" y="117" width="142" height="62" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="154" y="137" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
-            계산 순서 3계명만 지키면 끝!
+          {/* 2. Role & Rarity Table */}
+          <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
+          <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
           </text>
-          <text x="154" y="155" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            ① ( ) → ② ×,÷ → ③ +,−
-          </text>
-          <text x="154" y="171" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            같은 등급끼린 무조건 왼쪽부터!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
-            사칙연산 순서부터 괄호 함정·보스까지 18장 완주!
-          </text>
+          {legend.map((row, idx) => {
+            const ry = 127 + idx * 20;
+            return (
+              <g key={row.tag}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                  {row.tag}
+                </text>
+                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                  {row.rank}
+                </text>
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                  {row.desc}
+                </text>
+              </g>
+            );
+          })}
         </svg>
       );
     }
 
-    /* 01: 선수학습 */
     case 'mixed5_prereq_ops': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -920,76 +946,197 @@ export const Mixed5ComicScene: React.FC<Mixed5ComicSceneProps> = ({
 
     /* 16: 최종 보스 역산 */
     case 'mixed5_boss': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const bossStroke = lightMode ? INK : '#FFFFFF';
+      const bossTextColor = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const bossShadow = lightMode ? '#CBD5E1' : '#FACC15';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={isInkSaving ? '#FFFFFF' : '#1E1B4B'} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={isInkSaving ? INK : '#A78BFA'} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
+          <polygon points="0,0 50,0 120,120 0,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <polygon points="240,0 190,0 120,120 240,90" fill={lightMode ? '#F8FAFC' : '#1E293B'} opacity="0.65" />
+          <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={isInkSaving ? '#E2E8F0' : '#FACC15'} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B91C1C">
-            [최종 보스] 30 − □ × 4 = 10 역산!!
-          </text>
-
-          <rect x="14" y="46" width="138" height="134" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="83" y="68" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
-            30 − <tspan fill="#DC2626">[□ × 4]</tspan> = 10
-          </text>
-          <text x="83" y="92" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
-            ① 먼저 곱하는 덩어리!
-          </text>
-          <text x="83" y="114" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626">
-            [□ × 4] = 30 − 10 = 20
-          </text>
-          <text x="83" y="142" textAnchor="middle" className="font-game" fontSize="12" fill="#475569">
-            ② 이제 ÷4 거꾸로!
-          </text>
-          <text x="83" y="166" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            □ = 20 ÷ 4 = 5 🏆
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 혼합 계산 3관문
           </text>
 
-          <Stickman x={192} y={138} scale={0.92} pose="hero" armL={[-16, 12]} armR={[15, 16]} />
+          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          <g transform="translate(46, 66)">
+            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              1관문
+            </text>
+            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              30−□×4=10
+            </text>
+            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              먼저 할 식?
+            </text>
+          </g>
+          <g transform="translate(120, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              2관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              30−덩어리=10
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              덩어리 값?
+            </text>
+          </g>
+          <g transform="translate(194, 66)">
+            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
+            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+              3관문
+            </text>
+            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="8.6" fill={INK}>
+              □ × 4 = 20
+            </text>
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
+              □는 얼마?
+            </text>
+          </g>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill={isInkSaving ? INK : '#FDE047'}>
-            먼저 계산할 덩어리를 크게 묶으면 역산도 1초 컷!
+          {/* Exact Bible Hero Jollaman with yellow face outline & red headband */}
+          <g transform="translate(36, 134) scale(0.76)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={lightMode ? INK : '#FACC15'} strokeWidth="3" />
+            <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={lightMode ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="-4" cy="0" r="1.8" fill={INK} />
+            <circle cx="4" cy="0" r="1.8" fill={INK} />
+            <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
+            <line x1="0" y1="14" x2="0" y2="38" stroke={bossStroke} strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M 0 21 L 24 16" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
+          </g>
+
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
+            “먼저 곱할 덩어리 ( ) 묶기!”
+          </text>
+
+          {/* Crisp white podium for blank boxes */}
+          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <g transform="translate(91, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(143, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+          <g transform="translate(195, 159)">
+            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+              ?
+            </text>
+          </g>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
+            빈칸 3개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
     }
 
-    /* 17: 칭찬 */
     case 'mixed5_praise':
     default: {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const goldAccent = bwMode ? INK : lightMode ? '#B45309' : '#FACC15';
+      const goldText = bwMode ? INK : lightMode ? '#B45309' : '#FDE047';
+      const rayFill = lightMode ? '#F8FAFC' : '#332C14';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
+          <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : '#0F172A'} />
 
-          <rect x="13" y="11" width="218" height="28" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="28" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="27" textAnchor="middle" className="font-game" fontSize="13" fill="#5B21B6">
-            5-1 자연수의 혼합 계산 완주!!
-          </text>
-
-          <g transform="translate(120, 92)">
-            <rect x="-46" y="-38" width="92" height="58" rx="3" fill={INK} />
-            <rect x="-49" y="-41" width="92" height="58" rx="3" fill={softBg('#FACC15')} stroke={INK} strokeWidth="2.4" />
-            <text x="-3" y="-13" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-              18 / 18
-            </text>
-            <text x="-3" y="7" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
-              계산 순서 마스터!
-            </text>
+          <g opacity={lightMode ? '0.6' : '0.45'}>
+            <polygon points="120,96 0,0 38,0" fill={rayFill} />
+            <polygon points="120,96 76,0 112,0" fill={rayFill} />
+            <polygon points="120,96 142,0 176,0" fill={rayFill} />
+            <polygon points="120,96 208,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,96 240,70 240,115" fill={rayFill} />
+            <polygon points="120,96 0,68 0,112" fill={rayFill} />
           </g>
 
-          <Stickman x={54} y={143} scale={0.92} pose="happy" armL={[-16, 10]} armR={[16, 6]} />
-          <Stickman x={186} y={143} scale={0.92} pose="sunglasses" armL={[-16, 6]} armR={[16, 10]} />
+          <path d="M 8 20 L 8 8 L 20 8" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 8 L 232 8 L 232 20" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 8 210 L 8 222 L 20 222" fill="none" stroke={goldAccent} strokeWidth="2.4" />
+          <path d="M 220 222 L 232 222 L 232 210" fill="none" stroke={goldAccent} strokeWidth="2.4" />
 
-          <text x="120" y="176" textAnchor="middle" className="font-game" fontSize="13" fill="#047857">
-            괄호·곱나·덧뺄 순서 완승!
+          <polygon
+            points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
+            fill={goldAccent}
+            stroke={lightMode ? INK : '#FACC15'}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
+            5학년 1학기 1단원 완주!!
           </text>
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
-            짝짝짝! 어떤 혼합 계산 식도 거뜬히 풀자!
+
+          {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
+          <g transform="translate(64, 90)">
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
+            <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
+            <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <rect x="1.5" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
+            <line x1="-1.5" y1="-2.2" x2="1.5" y2="-2.2" stroke={INK} strokeWidth="1.6" />
+            <path d="M -5 6 Q 0 11 5 6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M 14 21 L 26 8" stroke={goldAccent} strokeWidth="3.4" strokeLinecap="round" />
+            <circle cx="27" cy="7" r="3.6" fill="#FFFFFF" stroke={goldAccent} strokeWidth="1.8" />
+          </g>
+
+          {/* Exact Bible Golden SSR Champion Trophy */}
+          <g transform="translate(174, 88)">
+            <path d="M -18 -14 C -30 -14, -30 4, -15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
+              fill={lightMode ? '#FEF08A' : '#FACC15'}
+              stroke={INK}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+              SSR!
+            </text>
+            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+          </g>
+
+          {/* Center-lower Master Certificate Box */}
+          <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
+          <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+            멋진 도전자, 혼합 계산 올 클리어!
+          </text>
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+            5-1 자연수 혼합계산 완전 정복!
+          </text>
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            ★ J-man수학 공식 마스터 인증 ★
+          </text>
+
+          <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
+            전설의 사칙연산 챔피언 등극!!
           </text>
         </svg>
       );

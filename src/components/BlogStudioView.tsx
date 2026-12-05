@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  Camera,
   Check,
   Copy,
   FileDown,
@@ -9,6 +10,7 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import { ConceptCard, PrintInkMode, UnitId } from '../types/card';
 import {
@@ -29,6 +31,7 @@ interface HeroCustomConfig {
   title: string;
   subtitle: string;
   cardIds: string[];
+  photoUrl?: string;
 }
 
 function getDefaultHeroConfig(kind: BlogPostKind, chapterIdx: number): HeroCustomConfig {
@@ -47,17 +50,90 @@ function getDefaultHeroConfig(kind: BlogPostKind, chapterIdx: number): HeroCusto
     title: ch.heroTitle,
     subtitle: ch.heroSubtitle,
     cardIds: [...ch.heroCardIds],
+    photoUrl: ch.heroPhotoUrl,
   };
+}
+
+async function processUploadedHeroPhoto(
+  file: File,
+  enhance: boolean
+): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+    el.src = dataUrl;
+  });
+
+  const maxSide = 1400;
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return dataUrl;
+
+  if (enhance) {
+    ctx.filter = 'brightness(1.07) contrast(1.08) saturate(1.1)';
+  }
+  ctx.drawImage(img, 0, 0, w, h);
+  ctx.filter = 'none';
+
+  // Light pixel-level unsharp sharpen so text on real-life printed cards stays crisp after PNG export
+  if (enhance && w * h <= 2_200_000) {
+    const src = ctx.getImageData(0, 0, w, h);
+    const out = ctx.createImageData(w, h);
+    const s = src.data;
+    const d = out.data;
+    const amount = 0.28;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+          d[idx] = s[idx];
+          d[idx + 1] = s[idx + 1];
+          d[idx + 2] = s[idx + 2];
+          d[idx + 3] = s[idx + 3];
+          continue;
+        }
+        const top = ((y - 1) * w + x) * 4;
+        const bot = ((y + 1) * w + x) * 4;
+        const lft = (y * w + (x - 1)) * 4;
+        const rgt = (y * w + (x + 1)) * 4;
+        for (let c = 0; c < 3; c++) {
+          const avg = (s[top + c] + s[bot + c] + s[lft + c] + s[rgt + c]) * 0.25;
+          const v = s[idx + c] + (s[idx + c] - avg) * amount;
+          d[idx + c] = v < 0 ? 0 : v > 255 ? 255 : v;
+        }
+        d[idx + 3] = s[idx + 3];
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+
+  return canvas.toDataURL('image/jpeg', 0.92);
 }
 
 interface BlogHeroBanner1x1Props {
   config: HeroCustomConfig;
   cards: ConceptCard[];
+  isLessonPinpoint?: boolean;
 }
 
 const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
   config,
   cards,
+  isLessonPinpoint = false,
 }) => {
   const featuredCards = config.cardIds
     .slice(0, 3)
@@ -65,17 +141,59 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
     .filter((c): c is ConceptCard => Boolean(c));
 
   const cardCount = featuredCards.length;
+  const hasPhoto = Boolean(config.photoUrl);
+
+  const titleLines = config.title
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  const longestWeightedLine = Math.max(
+    0,
+    ...titleLines.map((line) =>
+      line
+        .split('')
+        .reduce((acc, ch) => acc + (/[\u3131-\uD79D]/.test(ch) ? 1 : 0.56), 0)
+    )
+  );
+
+  const isEpisode4TransformTitle =
+    config.title.replace(/\s+/g, '') === '대분수와가분수변환하기';
+
+  const pinpointTitleSizeClass = isEpisode4TransformTitle
+    ? 'text-[46px]'
+    : titleLines.length >= 2
+    ? longestWeightedLine >= 17
+      ? 'text-[34px]'
+      : longestWeightedLine >= 14.5
+      ? 'text-[38px]'
+      : longestWeightedLine >= 12.8
+      ? 'text-[41px]'
+      : longestWeightedLine >= 11.5
+      ? 'text-[44px]'
+      : longestWeightedLine >= 9.5
+      ? 'text-[49px]'
+      : 'text-[54px]'
+    : longestWeightedLine >= 13.5
+    ? 'text-[45px]'
+    : longestWeightedLine >= 10.5
+    ? 'text-[50px]'
+    : 'text-[56px]';
 
   const maxTitleLineLen = Math.max(
     0,
     ...config.title.split('\n').map((line) => line.trim().length)
   );
-  const titleSizeClass =
-    maxTitleLineLen >= 19
-      ? 'text-[32px]'
-      : maxTitleLineLen >= 17
-      ? 'text-[35px]'
-      : 'text-[38px]';
+  const titleSizeClass = isLessonPinpoint
+    ? pinpointTitleSizeClass
+    : maxTitleLineLen >= 19
+    ? 'text-[34px]'
+    : maxTitleLineLen >= 17
+    ? 'text-[37px]'
+    : 'text-[40px]';
+
+  const gridLineColor = isLessonPinpoint
+    ? 'rgba(15, 23, 42, 0.13)'
+    : 'rgba(15, 23, 42, 0.05)';
 
   return (
     <div
@@ -84,15 +202,15 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
         height: 640,
         backgroundColor: '#FFFFFF',
         backgroundImage: [
-          'linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px)',
-          'linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px)',
+          `linear-gradient(to right, ${gridLineColor} 1px, transparent 1px)`,
+          `linear-gradient(to bottom, ${gridLineColor} 1px, transparent 1px)`,
         ].join(', '),
         backgroundSize: '24px 24px, 24px 24px',
       }}
-      className="relative overflow-hidden px-8 py-7 flex flex-col justify-between box-border select-none border-4 border-slate-900"
+      className="relative overflow-hidden px-7 py-5 flex flex-col justify-between box-border select-none border-4 border-slate-900"
     >
-      {/* Top Brand Header Bar (Trademark Violet Square Badge + Slate Divider Line) */}
-      <div className="relative z-10 pb-3.5 border-b-[3px] border-slate-900 flex items-center justify-between gap-3 shrink-0">
+      {/* Top Brand Header Bar */}
+      <div className="relative z-10 pb-3 border-b-[3px] border-slate-900 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5">
           <span className="font-game text-[30px] tracking-tight text-slate-900 leading-none">
             J-man수학
@@ -104,157 +222,219 @@ const BlogHeroBanner1x1: React.FC<BlogHeroBanner1x1Props> = ({
           />
         </div>
 
-        <span className="px-3.5 py-1.5 bg-violet-600 text-white text-[14px] font-bold border-2 border-slate-900 whitespace-nowrap leading-tight shadow-[2px_2px_0px_#0F172A]">
-          {config.badge || 'J-man수학 개념포카'}
-        </span>
-      </div>
-
-      {/* High-Readability Headline & Subtitle */}
-      <div className="relative z-10 pt-2 pb-1 space-y-1.5 text-center shrink-0">
-        <h2
-          style={{ textWrap: 'balance' }}
-          className={`font-game ${titleSizeClass} leading-[1.18] text-slate-900 tracking-tight whitespace-pre-line break-keep`}
-        >
-          {config.title}
-        </h2>
-        {config.subtitle && (
-          <p className="font-body text-[17px] font-bold text-slate-700 leading-snug break-keep">
-            {config.subtitle}
-          </p>
-        )}
-      </div>
-
-      {/* Open Center Card Showcase with crisp shadows & borders */}
-      <div className="relative z-10 flex-1 my-2 flex items-center justify-center overflow-visible">
-        {cardCount === 0 && (
-          <span className="font-body text-sm font-bold text-slate-400">
-            오른쪽에서 대표이미지에 넣을 카드를 선택하세요
+        {isLessonPinpoint ? (
+          <span className="px-5 py-2.5 bg-violet-600 text-white text-[22px] font-game tracking-wide border-[2.5px] border-slate-900 whitespace-nowrap leading-none shadow-[3px_3px_0px_#0F172A]">
+            {config.badge || 'J-man수학 개념포카'}
+          </span>
+        ) : (
+          <span className="px-3.5 py-1.5 bg-violet-600 text-white text-[14px] font-bold border-2 border-slate-900 whitespace-nowrap leading-tight shadow-[2px_2px_0px_#0F172A]">
+            {config.badge || 'J-man수학 개념포카'}
           </span>
         )}
+      </div>
 
-        {cardCount === 1 && featuredCards[0] && (
+      {/* High-Readability Headline (1-2 lines bold left-aligned in pinpoint mode; centered otherwise) */}
+      {isLessonPinpoint ? (
+        <div className="relative z-10 pt-2 pb-1 text-left shrink-0">
+          <h2
+            className={`font-game ${titleSizeClass} leading-[1.13] text-slate-900 tracking-tight whitespace-pre-line break-keep`}
+          >
+            {config.title}
+          </h2>
+        </div>
+      ) : (
+        <div className="relative z-10 pt-2 pb-1 space-y-1.5 text-center shrink-0">
+          <h2
+            style={{ textWrap: 'balance' }}
+            className={`font-game ${titleSizeClass} leading-[1.18] text-slate-900 tracking-tight whitespace-pre-line break-keep`}
+          >
+            {config.title}
+          </h2>
+          {config.subtitle && (
+            <p className="font-body text-[17px] font-bold text-slate-700 leading-snug break-keep">
+              {config.subtitle}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Open Center Showcase: Real Photo Frame OR Fanned Photocard Showcase */}
+      <div className="relative z-10 flex-1 min-h-0 my-1 flex items-center justify-center overflow-visible">
+        {hasPhoto ? (
           <div
             style={{
-              boxShadow:
-                '0 18px 36px -8px rgba(15, 23, 42, 0.28), 0 4px 12px -2px rgba(15, 23, 42, 0.12)',
+              boxShadow: '6px 6px 0 #0F172A',
             }}
-            className="border-2 border-slate-900"
+            className={`relative ${
+              isLessonPinpoint ? 'w-[446px] h-[318px]' : 'w-[456px] h-[328px]'
+            } bg-white p-1.5 border-[3.5px] border-slate-900 overflow-hidden shrink-0`}
           >
-            <ConceptPhotocard
-              card={featuredCards[0]}
-              widthPx={212}
+            <img
+              src={config.photoUrl}
+              alt={config.title.replace(/\n/g, ' ')}
+              className="w-full h-full object-cover object-center block"
             />
           </div>
-        )}
+        ) : (
+          <>
+            {cardCount === 0 && (
+              <span className="font-body text-sm font-bold text-slate-400">
+                오른쪽에서 대표이미지에 넣을 카드를 선택하거나 실물 사진을 올리세요
+              </span>
+            )}
 
-        {cardCount === 2 && (
-          <div className="flex items-center justify-center gap-8">
-            <div
-              style={{
-                transform: 'rotate(-5deg)',
-                boxShadow:
-                  '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
-              }}
-              className="border-2 border-slate-900"
-            >
-              <ConceptPhotocard
-                card={featuredCards[0]}
-                widthPx={186}
-              />
-            </div>
-            <div
-              style={{
-                transform: 'rotate(5deg)',
-                boxShadow:
-                  '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
-              }}
-              className="border-2 border-slate-900"
-            >
-              <ConceptPhotocard
-                card={featuredCards[1]}
-                widthPx={186}
-              />
-            </div>
-          </div>
-        )}
+            {cardCount === 1 && featuredCards[0] && (
+              <div
+                style={{
+                  boxShadow:
+                    '0 18px 36px -8px rgba(15, 23, 42, 0.28), 0 4px 12px -2px rgba(15, 23, 42, 0.12)',
+                }}
+                className="border-2 border-slate-900"
+              >
+                <ConceptPhotocard
+                  card={featuredCards[0]}
+                  widthPx={isLessonPinpoint ? 214 : 212}
+                />
+              </div>
+            )}
 
-        {cardCount >= 3 && (
-          <div className="relative w-full h-full flex items-center justify-center">
-            <div
-              style={{
-                transform: 'rotate(-7deg) translate(-168px, 12px)',
-                boxShadow:
-                  '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
-              }}
-              className="absolute border-2 border-slate-900 z-0"
-            >
-              <ConceptPhotocard
-                card={featuredCards[0]}
-                widthPx={170}
-              />
-            </div>
-            <div
-              style={{
-                transform: 'rotate(7deg) translate(168px, 12px)',
-                boxShadow:
-                  '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
-              }}
-              className="absolute border-2 border-slate-900 z-0"
-            >
-              <ConceptPhotocard
-                card={featuredCards[2]}
-                widthPx={170}
-              />
-            </div>
-            <div
-              style={{
-                transform: 'translate(0px, -4px)',
-                boxShadow:
-                  '0 20px 38px -8px rgba(15, 23, 42, 0.32), 0 6px 14px -3px rgba(15, 23, 42, 0.14)',
-              }}
-              className="relative border-2 border-slate-900 z-10"
-            >
-              <ConceptPhotocard
-                card={featuredCards[1]}
-                widthPx={184}
-              />
-            </div>
-          </div>
+            {cardCount === 2 && (
+              <div
+                className={`flex items-center justify-center ${
+                  isLessonPinpoint ? 'gap-5' : 'gap-8'
+                }`}
+              >
+                <div
+                  style={{
+                    transform: 'rotate(-5deg)',
+                    boxShadow:
+                      '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  }}
+                  className="border-2 border-slate-900"
+                >
+                  <ConceptPhotocard
+                    card={featuredCards[0]}
+                    widthPx={isLessonPinpoint ? 196 : 186}
+                  />
+                </div>
+                <div
+                  style={{
+                    transform: 'rotate(5deg)',
+                    boxShadow:
+                      '0 16px 32px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  }}
+                  className="border-2 border-slate-900"
+                >
+                  <ConceptPhotocard
+                    card={featuredCards[1]}
+                    widthPx={isLessonPinpoint ? 196 : 186}
+                  />
+                </div>
+              </div>
+            )}
+
+            {cardCount >= 3 && (
+              <div className="relative w-full h-full flex items-center justify-center">
+                <div
+                  style={{
+                    transform: isLessonPinpoint
+                      ? 'rotate(-6deg) translate(-146px, 8px)'
+                      : 'rotate(-7deg) translate(-168px, 12px)',
+                    boxShadow:
+                      '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  }}
+                  className="absolute border-2 border-slate-900 z-0"
+                >
+                  <ConceptPhotocard
+                    card={featuredCards[0]}
+                    widthPx={isLessonPinpoint ? 196 : 170}
+                  />
+                </div>
+                <div
+                  style={{
+                    transform: isLessonPinpoint
+                      ? 'rotate(6deg) translate(146px, 8px)'
+                      : 'rotate(7deg) translate(168px, 12px)',
+                    boxShadow:
+                      '0 16px 30px -8px rgba(15, 23, 42, 0.25), 0 4px 10px -2px rgba(15, 23, 42, 0.1)',
+                  }}
+                  className="absolute border-2 border-slate-900 z-0"
+                >
+                  <ConceptPhotocard
+                    card={featuredCards[2]}
+                    widthPx={isLessonPinpoint ? 196 : 170}
+                  />
+                </div>
+                <div
+                  style={{
+                    transform: isLessonPinpoint
+                      ? 'translate(0px, -2px)'
+                      : 'translate(0px, -4px)',
+                    boxShadow:
+                      '0 22px 42px -8px rgba(15, 23, 42, 0.34), 0 6px 16px -3px rgba(15, 23, 42, 0.16)',
+                  }}
+                  className="relative border-2 border-slate-900 z-10"
+                >
+                  <ConceptPhotocard
+                    card={featuredCards[1]}
+                    widthPx={isLessonPinpoint ? 212 : 184}
+                  />
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
       {/* Bottom Footer Bar */}
-      <div className="relative z-10 pt-2 flex items-center justify-center gap-3 shrink-0">
-        <span
-          style={{ boxShadow: '2px 3px 0 #0F172A' }}
-          className="px-5 py-2 bg-slate-900 text-white text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
-        >
-          개념카드 · 무료 PDF 공유
-        </span>
-        <div className="relative inline-flex items-center">
+      {isLessonPinpoint ? (
+        <div className="relative z-10 pt-2 flex items-center justify-center gap-9 shrink-0">
+          <span
+            style={{ boxShadow: '4px 4px 0 #0F172A' }}
+            className="px-8 py-3 bg-white text-slate-900 text-[25px] font-game font-bold border-[2.5px] border-slate-900 whitespace-nowrap leading-none tracking-wide"
+          >
+            수학 개념 포카
+          </span>
+          <span
+            style={{ boxShadow: '4px 4px 0 #0F172A' }}
+            className="px-8 py-3 bg-white text-slate-900 text-[25px] font-game font-bold border-[2.5px] border-slate-900 whitespace-nowrap leading-none tracking-wide"
+          >
+            중철 소책자
+          </span>
+        </div>
+      ) : (
+        <div className="relative z-10 pt-2 flex items-center justify-center gap-3 shrink-0">
           <span
             style={{ boxShadow: '2px 3px 0 #0F172A' }}
-            className="px-5 py-2 bg-[#FFE67C] text-slate-900 text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
+            className="px-5 py-2 bg-slate-900 text-white text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
           >
-            잉크절약 미니북
+            개념카드 · 무료 PDF 공유
           </span>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            aria-hidden="true"
-            className="absolute -top-2.5 -right-3 pointer-events-none"
-          >
-            <path
-              d="M3 11L7 4M7.5 13L14.5 9.5M8 15.5L13.5 15"
-              stroke="#EA580C"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
+          <div className="relative inline-flex items-center">
+            <span
+              style={{ boxShadow: '2px 3px 0 #0F172A' }}
+              className="px-5 py-2 bg-[#FFE67C] text-slate-900 text-[14.5px] font-game border-2 border-slate-900 rounded-md whitespace-nowrap leading-none"
+            >
+              잉크절약 미니북
+            </span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              aria-hidden="true"
+              className="absolute -top-2.5 -right-3 pointer-events-none"
+            >
+              <path
+                d="M3 11L7 4M7.5 13L14.5 9.5M8 15.5L13.5 15"
+                stroke="#EA580C"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -288,7 +468,7 @@ const ResponsiveSquarePreview: React.FC<ResponsiveSquarePreviewProps> = ({
     <div ref={containerRef} className="w-full flex justify-center">
       <div
         style={{ width: sizePx, height: sizePx }}
-        className="relative overflow-hidden bg-[#F7F4EC] shadow-md shrink-0"
+        className="relative overflow-hidden bg-white shadow-md shrink-0"
       >
         <div
           style={{
@@ -329,7 +509,6 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
     '3-2-4-2': getDefaultHeroConfig('3-2-4', 2),
     '3-2-4-3': getDefaultHeroConfig('3-2-4', 3),
     '3-2-4-4': getDefaultHeroConfig('3-2-4', 4),
-    '3-2-4-5': getDefaultHeroConfig('3-2-4', 5),
     '3-2-5-0': getDefaultHeroConfig('3-2-5', 0),
     '3-2-5-1': getDefaultHeroConfig('3-2-5', 1),
     '3-2-5-2': getDefaultHeroConfig('3-2-5', 2),
@@ -422,6 +601,9 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   );
 
   const bundle = BLOG_POST_BUNDLES[postKind];
+  const isUnitEpisodeMode = postKind !== 'intro';
+  const isPinpointHeroLayout =
+    postKind.startsWith('2-2-') || postKind.startsWith('3-2-');
 
   // Customizable 1:1 Hero Banner configs per (postKind, chapterIndex) — persisted across tab/view navigation
   const [heroConfigs, setHeroConfigs] = useState<Record<string, HeroCustomConfig>>(
@@ -432,6 +614,11 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         '2-2-2-1': '다 외우지 마!\n×5 기준점과 달력 7단',
         '2-2-2-2': '끝자리 86420 패턴 &\n×0 블랙홀 함정 탈출',
         '2-2-2-3': '6·7=42 마의 구간!\n꿀잼 치트키 & 보스 클리어',
+        '3-2-4-0': '분자·분모 자리부터\n묶음의 분수까지!',
+        '3-2-4-1': '똑같이 나누고\n단위분수로 분수만큼!',
+        '3-2-4-2': '진분수 · 가분수\n1과 같은 분수 · 대분수',
+        '3-2-4-3': '대분수와 가분수 변환하기',
+        '3-2-4-4': '분수 크기 비교 · 수직선에 나타내기',
       };
       try {
         const saved = localStorage.getItem(BLOG_HERO_CONFIGS_STORAGE_KEY);
@@ -452,6 +639,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 cardIds: Array.isArray(val.cardIds)
                   ? val.cardIds.filter((id): id is string => typeof id === 'string')
                   : base?.cardIds ?? [],
+                photoUrl:
+                  typeof val.photoUrl === 'string' ? val.photoUrl : base?.photoUrl,
               };
             }
           }
@@ -462,6 +651,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       return defaults;
     }
   );
+  const [enhanceUploadedPhoto, setEnhanceUploadedPhoto] = useState<boolean>(true);
+  const photoUploadInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -530,9 +721,9 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         bundle,
         allCards,
         true,
-        postKind === '3-2-4' ? activeHeroIdx : 0
+        isUnitEpisodeMode ? activeHeroIdx : 0
       ),
-    [bundle, allCards, postKind, activeHeroIdx]
+    [bundle, allCards, isUnitEpisodeMode, activeHeroIdx]
   );
 
   const [customDrafts, setCustomDrafts] = useState<
@@ -772,7 +963,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       .map((id) => allCards.find((c) => c.id === id))
       .filter((c): c is ConceptCard => Boolean(c));
 
-    if (postKind === '3-2-4') {
+    if (postKind !== 'intro') {
       const perCardBlocks = chCards
         .map((c, idx) => {
           const rec = ch.cardRecords?.[c.id];
@@ -784,7 +975,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             .replace(/\{\{(.*?)\}\}/g, '$1')
             .replace(/\n+/g, ' ');
           return [
-            `[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]`,
+            `**[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]**`,
             `- 개념 설명: ${rec?.concept ?? cleanTip}`,
             `- 학생의 어려움: ${rec?.difficulty ?? ch.difficultyText}`,
             `- 이렇게 물어봤어요: ${rec?.question ?? ch.tipText}`,
@@ -795,7 +986,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       return [
         `🌙 ${ch.lessonSubheadings?.records ?? ch.title}`,
         perCardBlocks,
-      ].join('\n');
+      ].join('\n\n');
     }
 
     const cardLines = chCards
@@ -834,7 +1025,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     { id: '2-2-2', label: '2-2 곱셈구구 (4챕터)' },
     { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
     { id: '3-2-3', label: '3-2 원 (4챕터)' },
-    { id: '3-2-4', label: '3-2 분수 (6챕터)' },
+    { id: '3-2-4', label: '3-2 분수 (5챕터)' },
     { id: '3-2-5', label: '3-2 들이·무게 (4챕터)' },
     { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
   ];
@@ -976,6 +1167,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             className={`grid grid-cols-2 ${
               bundle.chapters.length === 6
                 ? 'sm:grid-cols-3 lg:grid-cols-6'
+                : bundle.chapters.length === 5
+                ? 'sm:grid-cols-3 lg:grid-cols-5'
                 : 'sm:grid-cols-4'
             } border-2 border-slate-900 bg-slate-900 gap-[1px]`}
           >
@@ -1013,6 +1206,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
               <BlogHeroBanner1x1
                 config={activeHeroConfig}
                 cards={allCards}
+                isLessonPinpoint={isPinpointHeroLayout}
               />
             </ResponsiveSquarePreview>
             <span className="text-[11px] font-body text-slate-500">
@@ -1051,30 +1245,98 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-slate-700">
-                  부제목
-                </label>
-                <textarea
-                  rows={2}
-                  value={activeHeroConfig.subtitle}
-                  onChange={(e) =>
-                    updateActiveHeroConfig({ subtitle: e.target.value })
-                  }
-                  className="w-full min-h-[72px] px-3 py-2.5 border border-slate-900 bg-white text-xs sm:text-sm font-body leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600 resize-y"
-                />
-              </div>
+              {!isPinpointHeroLayout && (
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-bold text-slate-700">
+                    부제목
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={activeHeroConfig.subtitle}
+                    onChange={(e) =>
+                      updateActiveHeroConfig({ subtitle: e.target.value })
+                    }
+                    className="w-full min-h-[72px] px-3 py-2.5 border border-slate-900 bg-white text-xs sm:text-sm font-body leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600 resize-y"
+                  />
+                </div>
+              )}
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700">
-                  메인 제목 (엔터로 줄바꿈 가능)
+                  {isPinpointHeroLayout
+                    ? '메인 타이틀 (엔터로 1~2줄 크게 · 왼쪽 정렬)'
+                    : '메인 제목 (엔터로 줄바꿈 가능)'}
                 </label>
                 <textarea
-                  rows={4}
+                  rows={isPinpointHeroLayout ? 2 : 4}
                   value={activeHeroConfig.title}
                   onChange={(e) => updateActiveHeroConfig({ title: e.target.value })}
-                  className="w-full min-h-[116px] px-3 py-2.5 border border-slate-900 bg-white text-sm sm:text-[15px] font-bold leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600 resize-y"
+                  className={`w-full ${
+                    isPinpointHeroLayout ? 'min-h-[68px]' : 'min-h-[116px]'
+                  } px-3 py-2.5 border border-slate-900 bg-white text-sm sm:text-[15px] font-bold leading-relaxed text-slate-900 focus:outline-none focus:border-violet-600 resize-y`}
                 />
+              </div>
+            </div>
+
+            {/* Real Photo Upload / Replacement Box */}
+            <div className="p-2.5 border border-slate-300 bg-white space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-slate-800">
+                  중앙 실물 사진 넣기 (완결·실물 인증용)
+                </span>
+                <label className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={enhanceUploadedPhoto}
+                    onChange={(e) => setEnhanceUploadedPhoto(e.target.checked)}
+                    className="accent-violet-600 w-3.5 h-3.5 cursor-pointer"
+                  />
+                  <span>밝기·선명 자동보정</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={photoUploadInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      const processedUrl = await processUploadedHeroPhoto(
+                        file,
+                        enhanceUploadedPhoto
+                      );
+                      updateActiveHeroConfig({ photoUrl: processedUrl });
+                    } catch {
+                      // Ignore malformed image
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => photoUploadInputRef.current?.click()}
+                  className="px-2.5 py-1.5 border border-slate-900 bg-violet-50 hover:bg-violet-100 text-[11px] font-bold text-violet-800 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>
+                    {activeHeroConfig.photoUrl ? '실물 사진 교체' : '실물 사진 올리기'}
+                  </span>
+                </button>
+
+                {activeHeroConfig.photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateActiveHeroConfig({ photoUrl: undefined })}
+                    className="px-2.5 py-1.5 border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                    <span>사진 빼기 (카드 3장 보기)</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1083,7 +1345,11 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 <span className="font-bold text-slate-700">
                   대표이미지 카드 선택 (1~3장 선택됨: {activeHeroConfig.cardIds.length}/3)
                 </span>
-                <span className="text-slate-500">클릭해서 추가/해제</span>
+                <span className="text-slate-500">
+                  {activeHeroConfig.photoUrl
+                    ? '사진 해제 시 카드 3장이 보입니다'
+                    : '클릭해서 추가/해제'}
+                </span>
               </div>
 
               <div className="max-h-[168px] overflow-y-auto border border-slate-300 bg-white p-2 flex flex-wrap gap-1.5">
@@ -1128,17 +1394,16 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           <div>
             <h3 className="font-game text-lg text-slate-900">
               2. 복사용 블로그 글 (제목 + 본문)
-              {postKind === '3-2-4' ? ` — ${activeHeroIdx + 1}편` : ''}
+              {isUnitEpisodeMode ? ` — ${activeHeroIdx + 1}편` : ''}
             </h3>
             <p className="text-xs font-body text-slate-600">
-              {postKind === '3-2-4'
-                ? `분수 단원은 1편~${bundle.chapters.length}편 개별 수업 기록 포스팅 원고가 준비되어 있습니다. 편을 골라 복사해 사용하세요.`
-                : '전체 원고 또는 아래 챕터별 원고 버튼으로 바로 복사해 네이버 블로그에 붙여넣으세요.'}
+              {isUnitEpisodeMode
+                ? `1편(첫 수업) → 중간편 → ${bundle.chapters.length}편(완결 PDF 합본) 순서로 편별 수업 기록 원고가 자동 구성됩니다.`
+                : '소개글 원고를 바로 복사해 네이버 블로그에 붙여넣으세요.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-
             <button
               type="button"
               onClick={handleResetBlogDraft}
@@ -1150,9 +1415,15 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           </div>
         </div>
 
-        {/* 6-Post Selector Strip for 3-2-4 분수 */}
-        {postKind === '3-2-4' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-2 border-slate-900 bg-slate-900 gap-[1px]">
+        {/* Episode Selector Strip for all curriculum units (adapts to 4, 5, or N chapters) */}
+        {isUnitEpisodeMode && (
+          <div
+            className={`grid grid-cols-2 ${
+              bundle.chapters.length === 5
+                ? 'sm:grid-cols-3 lg:grid-cols-5'
+                : 'sm:grid-cols-2 lg:grid-cols-4'
+            } border-2 border-slate-900 bg-slate-900 gap-[1px]`}
+          >
             {bundle.chapters.map((ch, idx) => {
               const active = activeHeroIdx === idx;
               return (
@@ -1167,10 +1438,11 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                   }`}
                 >
                   <div className="text-[11px] font-bold opacity-85 whitespace-nowrap">
-                    {idx + 1}편 블로그 글 (CH {ch.chapterNumber})
+                    {idx + 1}편 블로그 글
+                    {idx === 0 ? ' (첫 글)' : idx === bundle.chapters.length - 1 ? ' (완결)' : ''}
                   </div>
                   <div className="text-xs font-bold truncate mt-0.5">
-                    {ch.title.replace(/^\d+편\.\s*|^CHAPTER \d+\.\s*/, '')}
+                    {ch.title.replace(/^\d+편(?:\(완결\))?\.\s*|^CHAPTER \d+\.\s*/, '')}
                   </div>
                 </button>
               );
@@ -1221,7 +1493,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
               htmlFor="blog-body-textarea"
               className="text-xs font-bold text-slate-700"
             >
-              블로그 본문 (소제목 19px·굵게 / 본문 16px / 문단 2줄 간격 · ###, ** 자동 서식 변환)
+              블로그 본문 (소제목 19px·굵게 / 소소제목·강조 16px·굵게 / 본문 16px / 문단 2줄 · 소제목 1줄 간격)
             </label>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -1450,7 +1722,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="bg-amber-50/70 border border-slate-900 p-3.5 space-y-1">
                     <div className="text-xs font-bold text-slate-900">
-                      {postKind === '3-2-4' ? `☆ ${ch.difficultyTitle}` : ch.difficultyTitle}
+                      {isUnitEpisodeMode ? `☆ ${ch.difficultyTitle}` : ch.difficultyTitle}
                     </div>
                     <p className="text-xs font-body leading-relaxed text-slate-800">
                       {ch.difficultyText}
@@ -1459,7 +1731,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
 
                   <div className="bg-violet-50/70 border border-slate-900 p-3.5 space-y-1">
                     <div className="text-xs font-bold text-violet-900 flex items-center gap-1.5">
-                      {postKind !== '3-2-4' && <BookOpen className="w-3.5 h-3.5 shrink-0" />}
+                      {!isUnitEpisodeMode && <BookOpen className="w-3.5 h-3.5 shrink-0" />}
                       <span>{ch.tipTitle}</span>
                     </div>
                     <p className="text-xs font-body leading-relaxed text-slate-800">
@@ -1508,6 +1780,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             <BlogHeroBanner1x1
               config={heroCaptureJob}
               cards={allCards}
+              isLessonPinpoint={isPinpointHeroLayout}
             />
           </div>
         </div>

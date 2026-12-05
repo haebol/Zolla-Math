@@ -49,15 +49,18 @@ const UNIT_ORDER: UnitId[] = [
   '3-2-3',
   '3-2-4',
   '3-2-5',
+  '3-2-6',
   '4-1-1',
   '4-1-2',
   '4-1-3',
+  '4-1-4',
   '4-2-1',
   '4-2-2',
   '4-2-3',
   '4-2-4',
   '5-1-1',
   '5-1-2',
+  '5-1-3',
   '5-1-4',
   '5-1-5',
   '5-1-6',
@@ -71,6 +74,7 @@ const UNIT_ORDER: UnitId[] = [
   '6-1-2',
   '6-1-3',
   '6-1-4',
+  '6-1-5',
   '6-1-6',
   '6-2-1',
   '6-2-2',
@@ -290,7 +294,7 @@ export const HandwritingCardCreator: React.FC<HandwritingCardCreatorProps> = ({
             <div className="w-full flex items-center justify-between text-xs font-bold text-slate-700">
               <span>생성될 새 포카 미리보기</span>
               <span className="font-mono-num text-[11px] text-slate-500">
-                55×85mm 규격
+                58×88mm 규격
               </span>
             </div>
 

@@ -2,14 +2,8 @@ import { BinderSizePreset, ConceptCard } from '../types/card';
 
 export const BINDER_PRESETS: BinderSizePreset[] = [
   {
-    id: 'daiso_55x85',
-    label: '다이소 포카 바인더 표준',
-    widthMm: 55,
-    heightMm: 85,
-  },
-  {
-    id: 'sleeve_58x88',
-    label: '다이소 4포켓 여유 슬리브',
+    id: 'daiso_58x88',
+    label: '다이소 포카 케이스·바인더 규격',
     widthMm: 58,
     heightMm: 88,
   },

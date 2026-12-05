@@ -9,7 +9,13 @@ export type CartoonSfxCue =
   | 'pop'
   | 'ufo'
   | 'ding'
-  | 'fanfare';
+  | 'fanfare'
+  | 'jump'
+  | 'thud'
+  | 'siren'
+  | 'shatter'
+  | 'coin'
+  | 'step';
 
 interface FractionVideoBeat {
   id: 'hook' | 'comedy' | 'concept' | 'outro';

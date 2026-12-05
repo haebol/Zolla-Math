@@ -18,6 +18,8 @@ import {
   ExternalLink,
   Gamepad2,
   FileText,
+  ClipboardCheck,
+  Play,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -49,6 +51,7 @@ import { INITIAL_DECADD_CARDS } from './data/decAddCards';
 import { INITIAL_QUAD4_CARDS } from './data/quad4Cards';
 import { INITIAL_MIXED5_CARDS } from './data/mixed5Cards';
 import { INITIAL_DIVMUL5_CARDS } from './data/divMul5Cards';
+import { INITIAL_RULE5_CARDS } from './data/rule5Cards';
 import { INITIAL_REDFRAC5_CARDS } from './data/redFrac5Cards';
 import { INITIAL_FRACADD5_CARDS } from './data/fracAdd5Cards';
 import { INITIAL_AREA5_CARDS } from './data/area5Cards';
@@ -64,6 +67,7 @@ import { INITIAL_FRACDIV_CARDS } from './data/fracDivCards';
 import { INITIAL_DECDIV_CARDS } from './data/decDivCards';
 import { INITIAL_DECDIV6_1_CARDS } from './data/decDiv6_1Cards';
 import { INITIAL_RATIORATE6_CARDS } from './data/ratioRate6Cards';
+import { INITIAL_GRAPH6_CARDS } from './data/graph6Cards';
 import { INITIAL_VOL6_CARDS } from './data/vol6Cards';
 import { INITIAL_SPACE6_CARDS } from './data/space6Cards';
 import { INITIAL_RATIO_CARDS } from './data/ratioCards';
@@ -73,6 +77,8 @@ import { INITIAL_GUGUDAN_CARDS, UNIT_METADATA } from './data/gugudanCards';
 import { INITIAL_FOURDIGIT_CARDS } from './data/fourDigitCards';
 import { INITIAL_CLOCK_CARDS } from './data/clockCards';
 import { INITIAL_FRACDEC3_CARDS } from './data/fracDec3Cards';
+import { INITIAL_GRAPH3_CARDS } from './data/graph3Cards';
+import { INITIAL_MOVE4_CARDS } from './data/move4Cards';
 import { ConceptPhotocard } from './components/ConceptPhotocard';
 import {
   A4Concept6SheetCanvas,
@@ -83,8 +89,22 @@ import { BlogStudioView } from './components/BlogStudioView';
 import { YouTubeStudioView } from './components/YouTubeStudioView';
 import { AdminStudioView } from './components/AdminStudioView';
 import { FractionPlayStudio } from './components/FractionPlayStudio';
+import { MulBibleJollamanStudio } from './components/MulBibleJollamanStudio';
+import { DivBibleJollamanStudio } from './components/DivBibleJollamanStudio';
+import { MulLessonShortsPlayer } from './components/MulLessonShortsPlayer';
+import { DivLessonShortsPlayer } from './components/DivLessonShortsPlayer';
+import { ActiveCardVideoModal, CardVideoShortsModal } from './components/CardVideoShortsModal';
+import { VideoGalleryView } from './components/VideoGalleryView';
+import { MUL_CURRICULUM_LESSONS, MulLessonId } from './data/mulLessonConfigs';
+import { DIV_CURRICULUM_LESSONS, DivLessonId } from './data/divLessonConfigs';
+import {
+  getVideoLinkForCard,
+  getVideoLinkForQueryParam,
+  VIDEO_CATALOG,
+} from './data/videoCardLinks';
 import { VacationPacket32View } from './components/VacationPacket32View';
 import { UnitSummarySheetView } from './components/UnitSummarySheetView';
+import { UnitChecklistView } from './components/UnitChecklistView';
 import { LanguageSelector } from './components/LanguageSelector';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
@@ -116,9 +136,10 @@ import {
   SheetMode,
 } from './components/PrintSheetView';
 
-type ActiveView = 'gallery' | 'print' | 'haebol';
+type ActiveView = 'gallery' | 'videos' | 'print' | 'haebol';
 type TeacherSubTab =
   | 'admin_manager'
+  | 'checklist'
   | 'full_print'
   | 'lab_worksheet'
   | 'blog'
@@ -126,7 +147,12 @@ type TeacherSubTab =
   | 'handwriting';
 type AdminLabTool =
   | 'hub'
+  | 'video_gallery'
   | 'fraction_lab'
+  | 'mul_bible_shorts'
+  | 'div_bible_shorts'
+  | MulLessonId
+  | DivLessonId
   | 'fraction_worksheet'
   | 'gugudan_worksheet'
   | 'division_worksheet'
@@ -157,15 +183,18 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '3-2-3': 'shape',
   '3-2-4': 'calc',
   '3-2-5': 'measure',
+  '3-2-6': 'other',
   '4-1-1': 'calc',
   '4-1-2': 'shape',
   '4-1-3': 'calc',
+  '4-1-4': 'shape',
   '4-2-1': 'calc',
   '4-2-2': 'shape',
   '4-2-3': 'calc',
   '4-2-4': 'shape',
   '5-1-1': 'calc',
   '5-1-2': 'calc',
+  '5-1-3': 'other',
   '5-1-4': 'calc',
   '5-1-5': 'calc',
   '5-1-6': 'measure',
@@ -179,6 +208,7 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '6-1-2': 'shape',
   '6-1-3': 'calc',
   '6-1-4': 'other',
+  '6-1-5': 'other',
   '6-1-6': 'measure',
   '6-2-1': 'calc',
   '6-2-2': 'calc',
@@ -217,15 +247,18 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '3-2-3',
   '3-2-4',
   '3-2-5',
+  '3-2-6',
   '4-1-1',
   '4-1-2',
   '4-1-3',
+  '4-1-4',
   '4-2-1',
   '4-2-2',
   '4-2-3',
   '4-2-4',
   '5-1-1',
   '5-1-2',
+  '5-1-3',
   '5-1-4',
   '5-1-5',
   '5-1-6',
@@ -239,6 +272,7 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '6-1-2',
   '6-1-3',
   '6-1-4',
+  '6-1-5',
   '6-1-6',
   '6-2-1',
   '6-2-2',
@@ -251,11 +285,59 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
 const CUSTOM_CARDS_STORAGE_KEY = 'jollaman-custom-handwriting-cards-v1';
 const ADMIN_LAST_UNIT_STORAGE_KEY = 'haebol-admin-last-unit-v1';
 const ADMIN_LAST_SUBTAB_STORAGE_KEY = 'haebol-admin-last-subtab-v1';
+const ADMIN_AUTH_TOKEN_STORAGE_KEY = 'haebol-admin-auth-token-v1';
+const ADMIN_TAB_VIEW_STORAGE_KEY = 'haebol-admin-tab-view-v1';
+const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 12;
+
+function readStoredAdminToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(ADMIN_AUTH_TOKEN_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { token?: unknown; expiresAt?: unknown };
+    if (
+      typeof parsed.token !== 'string' ||
+      !parsed.token ||
+      typeof parsed.expiresAt !== 'number' ||
+      Date.now() >= parsed.expiresAt
+    ) {
+      localStorage.removeItem(ADMIN_AUTH_TOKEN_STORAGE_KEY);
+      return null;
+    }
+    return parsed.token;
+  } catch {
+    return null;
+  }
+}
+
+function persistStoredAdminToken(token: string): void {
+  try {
+    localStorage.setItem(
+      ADMIN_AUTH_TOKEN_STORAGE_KEY,
+      JSON.stringify({
+        token,
+        expiresAt: Date.now() + ADMIN_SESSION_TTL_MS,
+      })
+    );
+  } catch {
+    // Ignore storage error
+  }
+}
+
+function clearStoredAdminToken(): void {
+  try {
+    localStorage.removeItem(ADMIN_AUTH_TOKEN_STORAGE_KEY);
+    sessionStorage.removeItem(ADMIN_TAB_VIEW_STORAGE_KEY);
+  } catch {
+    // Ignore storage error
+  }
+}
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
-const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4'];
+const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-2-1'];
 const PUBLIC_UNIT_SET = new Set<UnitId>(PUBLIC_UNIT_IDS);
-const PUBLIC_PRINT_ENABLED = false;
+const PUBLIC_PRINT_ENABLED = true;
+const PUBLIC_VIDEOS_ENABLED = false;
 
 const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '1-2-3': INITIAL_ADDSUB1_CARDS,
@@ -274,15 +356,18 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '3-2-3': INITIAL_CIRCLE_CARDS,
   '3-2-4': INITIAL_FRACTION_CARDS,
   '3-2-5': INITIAL_MEASURE_CARDS,
+  '3-2-6': INITIAL_GRAPH3_CARDS,
   '4-1-1': INITIAL_BIGNUM4_CARDS,
   '4-1-2': INITIAL_ANGLE4_CARDS,
   '4-1-3': INITIAL_MULDIV4_CARDS,
+  '4-1-4': INITIAL_MOVE4_CARDS,
   '4-2-1': INITIAL_FRACADD_CARDS,
   '4-2-2': INITIAL_TRI4_CARDS,
   '4-2-3': INITIAL_DECADD_CARDS,
   '4-2-4': INITIAL_QUAD4_CARDS,
   '5-1-1': INITIAL_MIXED5_CARDS,
   '5-1-2': INITIAL_DIVMUL5_CARDS,
+  '5-1-3': INITIAL_RULE5_CARDS,
   '5-1-4': INITIAL_REDFRAC5_CARDS,
   '5-1-5': INITIAL_FRACADD5_CARDS,
   '5-1-6': INITIAL_AREA5_CARDS,
@@ -296,6 +381,7 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '6-1-2': INITIAL_PRISM6_CARDS,
   '6-1-3': INITIAL_DECDIV6_1_CARDS,
   '6-1-4': INITIAL_RATIORATE6_CARDS,
+  '6-1-5': INITIAL_GRAPH6_CARDS,
   '6-1-6': INITIAL_VOL6_CARDS,
   '6-2-1': INITIAL_FRACDIV_CARDS,
   '6-2-2': INITIAL_DECDIV_CARDS,
@@ -371,7 +457,17 @@ export default function App() {
     }
   }, []);
 
-  const [activeView, setActiveView] = useState<ActiveView>('gallery');
+  const [activeView, setActiveView] = useState<ActiveView>(() => {
+    if (typeof window === 'undefined') return 'gallery';
+    if (!readStoredAdminToken()) return 'gallery';
+    try {
+      return sessionStorage.getItem(ADMIN_TAB_VIEW_STORAGE_KEY) === 'haebol'
+        ? 'haebol'
+        : 'gallery';
+    } catch {
+      return 'gallery';
+    }
+  });
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>(
     () => UNIT_METADATA[initialDeepLinkUnit].grade
   );
@@ -396,6 +492,59 @@ export default function App() {
   );
   const hasManualColModeRef = useRef<boolean>(false);
   const [zoomedCard, setZoomedCard] = useState<ConceptCard | null>(null);
+  const [learnerVideoModal, setLearnerVideoModal] = useState<ActiveCardVideoModal | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawV = params.get('v')?.trim();
+      const link = getVideoLinkForQueryParam(rawV ?? null);
+      if (!link) return null;
+      return {
+        target: link.target,
+        title: link.title,
+        bridgeNote: link.bridgeNote,
+        qrLanding: {
+          pathLabel: `/?v=${rawV ?? ''}`,
+          fromAppClick: false,
+        },
+      };
+    } catch {
+      return null;
+    }
+  });
+
+  const handleOpenCardVideoFromQr = (cardId: string, qrUrl: string) => {
+    const link = getVideoLinkForCard(cardId);
+    if (!link) return;
+    let pathLabel = '/?v=m9';
+    if (typeof window !== 'undefined') {
+      try {
+        const parsedQr = new URL(qrUrl);
+        const vCode = parsedQr.searchParams.get('v');
+        if (vCode) {
+          pathLabel = `/?v=${vCode}`;
+          const currentUrl = new URL(window.location.href);
+          currentUrl.searchParams.set('v', vCode);
+          window.history.replaceState(
+            {},
+            '',
+            currentUrl.pathname + currentUrl.search + currentUrl.hash
+          );
+        }
+      } catch {
+        // Ignore URL parsing errors
+      }
+    }
+    setLearnerVideoModal({
+      target: link.target,
+      title: link.title,
+      bridgeNote: link.bridgeNote,
+      qrLanding: {
+        pathLabel,
+        fromAppClick: true,
+      },
+    });
+  };
   const [concept6IdsByUnit, setConcept6IdsByUnit] = useState<
     Partial<Record<UnitId, string[]>>
   >(() => {
@@ -450,14 +599,15 @@ export default function App() {
       : { w: window.innerWidth, h: window.innerHeight }
   );
 
-  // 발급받은 Bearer 토큰은 브라우저 저장소가 아닌 React 메모리(useState)에만 보관
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  // 서버 발급 12시간 Bearer 토큰은 localStorage에 보관 (공용 PC 등에서는 '🔒 관리자 잠금'으로 즉시 해제)
+  const [adminToken, setAdminToken] = useState<string | null>(() => readStoredAdminToken());
   const isTeacherUnlocked = adminToken !== null;
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>(() => {
     try {
       const saved = sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY);
       if (
         saved === 'admin_manager' ||
+        saved === 'checklist' ||
         saved === 'full_print' ||
         saved === 'lab_worksheet' ||
         saved === 'blog' ||
@@ -492,7 +642,7 @@ export default function App() {
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
   // Print configuration
-  const [binderSize, setBinderSize] = useState<BinderSizeId>('daiso_55x85');
+  const [binderSize, setBinderSize] = useState<BinderSizeId>('daiso_58x88');
   const [sheetMode, setSheetMode] = useState<SheetMode>('all_pages');
   const [repeatCardId, setRepeatCardId] = useState<string>(
     INITIAL_FRACTION_CARDS[1]?.id ?? 'frac-01'
@@ -500,11 +650,59 @@ export default function App() {
   const [showCropMarks, setShowCropMarks] = useState<boolean>(true);
   const [showCornerGuide, setShowCornerGuide] = useState<boolean>(false);
   const [inkMode, setInkMode] = useState<PrintInkMode>('full');
-  const [tightCut, setTightCut] = useState<boolean>(false);
+  const [tightCut, setTightCut] = useState<boolean>(true);
   const [printLayoutMode, setPrintLayoutMode] = useState<PrintLayoutMode>('photocard_3x3');
   const [worksheetDuplexMode, setWorksheetDuplexMode] = useState<WorksheetDuplexMode>('single');
   const [currentPageIdx, setCurrentPageIdx] = useState<number>(0);
   const [printPageScope, setPrintPageScope] = useState<PrintPageScope>('current');
+
+  useEffect(() => {
+    try {
+      if (activeView === 'haebol' && adminToken) {
+        sessionStorage.setItem(ADMIN_TAB_VIEW_STORAGE_KEY, 'haebol');
+      } else {
+        sessionStorage.removeItem(ADMIN_TAB_VIEW_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, [activeView, adminToken]);
+
+  useEffect(() => {
+    const initialToken = readStoredAdminToken();
+    if (!initialToken) return;
+    let cancelled = false;
+    fetch('/api/admin/auth/status', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${initialToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { configured?: boolean; authenticated?: boolean } | null) => {
+        if (cancelled || !data) return;
+        if (!data.configured || !data.authenticated) {
+          clearStoredAdminToken();
+          setAdminToken(null);
+          setActiveView((prev) => (prev === 'haebol' ? 'gallery' : prev));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== ADMIN_AUTH_TOKEN_STORAGE_KEY) return;
+      const nextToken = readStoredAdminToken();
+      setAdminToken(nextToken);
+      if (!nextToken) {
+        setActiveView((prev) => (prev === 'haebol' ? 'gallery' : prev));
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     if (showPasswordModal && !adminAuthStatus.loading && adminAuthStatus.configured) {
@@ -670,13 +868,17 @@ export default function App() {
   };
 
   const openTeacherAccess = async () => {
-    if (adminToken) {
-      const status = await fetchAdminAuthStatus(adminToken);
-      if (status.authenticated) {
-        setActiveView('haebol');
+    const validToken = adminToken ?? readStoredAdminToken();
+    if (validToken) {
+      if (!adminToken) setAdminToken(validToken);
+      setActiveView('haebol');
+      const status = await fetchAdminAuthStatus(validToken);
+      if (status.authenticated || (!status.configured && !status.cfManagedNotice)) {
         return;
       }
+      clearStoredAdminToken();
       setAdminToken(null);
+      setActiveView('gallery');
     }
     setPasswordInput('');
     setPasswordError('');
@@ -709,6 +911,7 @@ export default function App() {
       };
 
       if (res.ok && typeof data.token === 'string' && data.token.length > 0) {
+        persistStoredAdminToken(data.token);
         setAdminToken(data.token);
         setShowPasswordModal(false);
         setPasswordInput('');
@@ -734,6 +937,7 @@ export default function App() {
   };
 
   const handleLockTeacherMode = () => {
+    clearStoredAdminToken();
     fetch('/api/admin/auth/logout', { method: 'POST' }).catch(() => undefined);
     setAdminToken(null);
     setActiveView('gallery');
@@ -830,12 +1034,23 @@ export default function App() {
     });
   };
 
-  const activePreset =
-    BINDER_PRESETS.find((p) => p.id === binderSize) ?? BINDER_PRESETS[0];
+  const isPublicPrintView = activeView === 'print';
+  const effectiveBinderSize: BinderSizeId = isPublicPrintView ? 'daiso_58x88' : binderSize;
+  const effectivePrintLayoutMode: PrintLayoutMode =
+    isPublicPrintView &&
+    printLayoutMode !== 'single_original' &&
+    printLayoutMode !== 'photocard_3x3'
+      ? 'photocard_3x3'
+      : printLayoutMode;
+  const effectiveInkMode: PrintInkMode =
+    isPublicPrintView && inkMode === 'full' ? 'ink_saver' : inkMode;
 
-  const isSingleOriginal = printLayoutMode === 'single_original';
-  const isWorksheetMode = printLayoutMode === 'worksheet_2up';
-  const isConcept6Up = printLayoutMode === 'concept_6up';
+  const activePreset =
+    BINDER_PRESETS.find((p) => p.id === effectiveBinderSize) ?? BINDER_PRESETS[0];
+
+  const isSingleOriginal = effectivePrintLayoutMode === 'single_original';
+  const isWorksheetMode = effectivePrintLayoutMode === 'worksheet_2up';
+  const isConcept6Up = effectivePrintLayoutMode === 'concept_6up';
 
   const originalCards = selectCardsForSheetMode(
     effectiveCards,
@@ -907,6 +1122,7 @@ export default function App() {
     zoomedCardIndex >= 0 && zoomedCardIndex < visibleCards.length - 1
       ? visibleCards[zoomedCardIndex + 1]
       : null;
+  const zoomedCardVideoLink = zoomedCard ? getVideoLinkForCard(zoomedCard.id) : null;
 
   const openZoomCard = (card: ConceptCard) => {
     setZoomedCard(card);
@@ -938,7 +1154,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!zoomedCard) return;
+    if (!zoomedCard || learnerVideoModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         closeZoomCard();
@@ -950,7 +1166,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedCard, prevZoomCard, nextZoomCard]);
+  }, [zoomedCard, learnerVideoModal, prevZoomCard, nextZoomCard]);
 
   const publicGrades = useMemo(
     () => new Set(PUBLIC_UNIT_IDS.map((uid) => UNIT_METADATA[uid].grade)),
@@ -984,6 +1200,9 @@ export default function App() {
   useEffect(() => {
     if (activeView === 'haebol') return;
     if (!PUBLIC_PRINT_ENABLED && activeView === 'print') {
+      setActiveView('gallery');
+    }
+    if (!PUBLIC_VIDEOS_ENABLED && activeView === 'videos') {
       setActiveView('gallery');
     }
     if (PUBLIC_UNIT_SET.has(activeUnit)) return;
@@ -1190,6 +1409,31 @@ export default function App() {
                   }`}
                 >
                   {t.navGallery}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!PUBLIC_VIDEOS_ENABLED}
+                  aria-disabled={!PUBLIC_VIDEOS_ENABLED}
+                  title={!PUBLIC_VIDEOS_ENABLED ? `${t.navVideos} (잠금)` : t.navVideos}
+                  onClick={
+                    PUBLIC_VIDEOS_ENABLED
+                      ? () => {
+                          setShowFavoritesOnly(false);
+                          setActiveView('videos');
+                        }
+                      : undefined
+                  }
+                  className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 inline-flex items-center gap-1 ${
+                    !PUBLIC_VIDEOS_ENABLED
+                      ? 'text-slate-300 border-transparent cursor-not-allowed'
+                      : activeView === 'videos'
+                      ? 'text-violet-700 border-violet-600 cursor-pointer'
+                      : 'text-slate-600 border-transparent hover:text-slate-900 cursor-pointer'
+                  }`}
+                >
+                  <span>{t.navVideos}</span>
+                  {!PUBLIC_VIDEOS_ENABLED && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
                 </button>
 
                 <button
@@ -1590,15 +1834,36 @@ export default function App() {
                         galleryColMode === 3 ||
                         galleryColMode === 4;
                       const isFav = favoriteIdSet.has(card.id);
+                      const videoLink = getVideoLinkForCard(card.id);
+                      const handleCardClick = videoLink
+                        ? () =>
+                            setLearnerVideoModal({
+                              target: videoLink.target,
+                              title: videoLink.title,
+                              bridgeNote: videoLink.bridgeNote,
+                            })
+                        : canZoom
+                        ? () => openZoomCard(card)
+                        : undefined;
                       return (
                         <div
                           key={card.id}
-                          onClick={canZoom ? () => openZoomCard(card) : undefined}
-                          className={`relative group ${canZoom ? 'cursor-pointer' : ''}`}
+                          onClick={handleCardClick}
+                          className={`relative group ${handleCardClick ? 'cursor-pointer' : ''}`}
                         >
                           <ConceptPhotocard
                             card={card}
                             widthPx={galleryCardWidth}
+                            onVideoButtonClick={
+                              videoLink
+                                ? () =>
+                                    setLearnerVideoModal({
+                                      target: videoLink.target,
+                                      title: videoLink.title,
+                                      bridgeNote: videoLink.bridgeNote,
+                                    })
+                                : undefined
+                            }
                           />
                           <button
                             type="button"
@@ -1609,7 +1874,9 @@ export default function App() {
                               e.stopPropagation();
                               toggleFavoriteCard(card.id);
                             }}
-                            className={`absolute bottom-1.5 right-1.5 w-6 h-6 sm:w-7 sm:h-7 border border-slate-300 bg-white/60 hover:bg-white/80 items-center justify-center cursor-pointer transition-colors z-10 ${
+                            className={`absolute ${
+                              videoLink ? 'bottom-8 sm:bottom-11 right-2' : 'bottom-1.5 right-1.5'
+                            } w-6 h-6 sm:w-7 sm:h-7 border border-slate-300 bg-white/60 hover:bg-white/80 items-center justify-center cursor-pointer transition-colors z-10 ${
                               galleryColMode === 3 ? 'hidden md:inline-flex' : 'inline-flex'
                             } ${
                               isFav
@@ -1656,7 +1923,7 @@ export default function App() {
                     </div>
                     <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
                       <a
-                        href="https://blog.naver.com/do_mandu/224487919199"
+                        href="https://blog.naver.com/do_mandu/224501769349"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex-1 sm:flex-initial min-w-0 px-2 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-900 text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-colors"
@@ -1681,48 +1948,25 @@ export default function App() {
           </div>
         )}
 
+        {activeView === 'videos' && PUBLIC_VIDEOS_ENABLED && (
+          <VideoGalleryView
+            colMode={galleryColMode}
+            onChangeColMode={(mode) => {
+              hasManualColModeRef.current = true;
+              setGalleryColMode(mode);
+            }}
+            cardWidthPx={galleryCardWidth}
+            onSelectVideo={setLearnerVideoModal}
+          />
+        )}
+
         {activeView === 'print' && PUBLIC_PRINT_ENABLED && (
           <PrintSheetView
             cards={cards}
             activeUnit={activeUnit}
             onChangeActiveUnit={switchUnit}
-            unitCounts={{
-              '1-2-6': decks['1-2-6'].length,
-              '2-2-2': decks['2-2-2'].length,
-              '3-1-3': decks['3-1-3'].length,
-              '3-1-4': decks['3-1-4'].length,
-              '3-1-6': decks['3-1-6'].length,
-              '3-2-2': decks['3-2-2'].length,
-              '3-2-3': decks['3-2-3'].length,
-              '3-2-4': decks['3-2-4'].length,
-              '3-2-5': decks['3-2-5'].length,
-              '4-1-1': decks['4-1-1'].length,
-              '4-1-2': decks['4-1-2'].length,
-              '4-1-3': decks['4-1-3'].length,
-              '4-2-1': decks['4-2-1'].length,
-              '4-2-2': decks['4-2-2'].length,
-              '4-2-4': decks['4-2-4'].length,
-              '5-1-1': decks['5-1-1'].length,
-              '5-1-2': decks['5-1-2'].length,
-              '5-1-4': decks['5-1-4'].length,
-              '5-1-5': decks['5-1-5'].length,
-              '5-1-6': decks['5-1-6'].length,
-              '5-2-2': decks['5-2-2'].length,
-              '5-2-3': decks['5-2-3'].length,
-              '5-2-5': decks['5-2-5'].length,
-              '5-2-6': decks['5-2-6'].length,
-              '6-1-1': decks['6-1-1'].length,
-              '6-1-2': decks['6-1-2'].length,
-              '6-1-3': decks['6-1-3'].length,
-              '6-1-4': decks['6-1-4'].length,
-              '6-1-6': decks['6-1-6'].length,
-              '6-2-1': decks['6-2-1'].length,
-              '6-2-3': decks['6-2-3'].length,
-              '6-2-4': decks['6-2-4'].length,
-              '6-2-5': decks['6-2-5'].length,
-              '6-2-6': decks['6-2-6'].length,
-            }}
-            binderSize={binderSize}
+            unitCounts={buildUnitMap((uid) => decks[uid].length)}
+            binderSize={effectiveBinderSize}
             onChangeBinderSize={setBinderSize}
             sheetMode={sheetMode}
             onChangeSheetMode={setSheetMode}
@@ -1732,23 +1976,26 @@ export default function App() {
             onToggleCropMarks={() => setShowCropMarks((v) => !v)}
             showCornerGuide={showCornerGuide}
             onToggleCornerGuide={() => setShowCornerGuide((v) => !v)}
-            inkMode={inkMode}
+            inkMode={effectiveInkMode}
             onChangeInkMode={setInkMode}
             tightCut={tightCut}
             onToggleTightCut={() => setTightCut((v) => !v)}
-            printLayoutMode={printLayoutMode}
+            printLayoutMode={effectivePrintLayoutMode}
             onChangePrintLayoutMode={setPrintLayoutMode}
             worksheetDuplexMode={worksheetDuplexMode}
             onChangeWorksheetDuplexMode={setWorksheetDuplexMode}
             currentPageIdx={currentPageIdx}
             onChangeCurrentPageIdx={setCurrentPageIdx}
-            onTriggerPrint={handlePrint}
+            onTriggerPrint={(scope) =>
+              handlePrint(scope === 'all' ? 'current' : scope)
+            }
             concept6CardIds={activeConcept6CardIds}
             onChangeConcept6CardIds={handleChangeConcept6CardIds}
             accessMode="public"
             lockedUnitIds={
               new Set(unitOrder.filter((uid) => !PUBLIC_UNIT_SET.has(uid)))
             }
+            onVideoQrClick={handleOpenCardVideoFromQr}
           />
         )}
 
@@ -1795,11 +2042,12 @@ export default function App() {
                       <button
                         type="button"
                         onClick={handleLockTeacherMode}
-                        title="해볼쌤 전용 잠그기"
-                        aria-label="잠그기"
-                        className="w-7 h-7 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        title="공용 PC 등에서 관리자 잠금"
+                        aria-label="관리자 잠금"
+                        className="h-7 px-2 border border-slate-900 bg-white hover:bg-slate-900 hover:text-white text-slate-900 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                       >
-                        <Lock className="w-3.5 h-3.5" />
+                        <span aria-hidden="true">🔒</span>
+                        <span>관리자 잠금</span>
                       </button>
                     </div>
                   </div>
@@ -1808,11 +2056,12 @@ export default function App() {
                   <div className="flex items-center justify-between gap-2 border-t border-slate-100 lg:border-t-0">
                     <nav
                       aria-label="관리자 메뉴"
-                      className="grid grid-cols-3 sm:grid-cols-6 lg:flex lg:items-center lg:gap-1 w-full lg:w-auto"
+                      className="grid grid-cols-4 sm:grid-cols-7 lg:flex lg:items-center lg:gap-1 w-full lg:w-auto"
                     >
                       {(
                         [
                           { id: 'admin_manager', label: '단원 무대', shortLabel: '단원', Icon: LayoutGrid },
+                          { id: 'checklist', label: '체크리스트', shortLabel: '체크', Icon: ClipboardCheck },
                           { id: 'full_print', label: '인쇄·학습지', shortLabel: '인쇄', Icon: Printer },
                           { id: 'lab_worksheet', label: '실험·KSL학습', shortLabel: '실험·KSL', Icon: Gamepad2 },
                           { id: 'blog', label: '블로그', shortLabel: '블로그', Icon: BookOpen },
@@ -1855,11 +2104,12 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleLockTeacherMode}
-                      title="해볼쌤 전용 잠그기"
-                      aria-label="잠그기"
-                      className="w-7 h-7 text-slate-600 hover:text-slate-900 hover:bg-slate-100 inline-flex items-center justify-center transition-colors cursor-pointer"
+                      title="공용 PC 등에서 관리자 잠금"
+                      aria-label="관리자 잠금"
+                      className="h-7 px-2.5 border border-slate-900 bg-white hover:bg-slate-900 hover:text-white text-slate-900 text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
-                      <Lock className="w-3.5 h-3.5" />
+                      <span aria-hidden="true">🔒</span>
+                      <span>관리자 잠금</span>
                     </button>
                   </div>
                 </div>
@@ -1875,6 +2125,18 @@ export default function App() {
                 decks={decks}
                 activeUnit={adminUnit}
                 onSelectUnit={switchAdminUnit}
+              />
+            )}
+
+            {teacherSubTab === 'checklist' && (
+              <UnitChecklistView
+                decks={decks}
+                publicUnitSet={PUBLIC_UNIT_SET}
+                publicPrintEnabled={PUBLIC_PRINT_ENABLED}
+                onJumpToUnitTab={(uid, tab) => {
+                  switchAdminUnit(uid);
+                  selectTeacherSubTab(tab);
+                }}
               />
             )}
 
@@ -1894,161 +2156,233 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      <div className="border-2 border-slate-900 bg-sky-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-sky-800">
-                            3-2 분수 · 인터랙티브 실험실
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            3-2 분수 실험실 (피자·수직선·묶기)
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            피자·레고 블록 만들기, 수직선 점프, 전체의 분수만큼(÷×)을 직접 조작해 보는 교구 실험실입니다.
-                          </p>
-                        </div>
+                    <section className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                      <div className="space-y-1 break-keep">
+                        <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-slate-900">
+                          영상 도감 ({VIDEO_CATALOG.length}편) · 공개 영상 탭 잠금 중 (관리자 전용 열람)
+                        </span>
+                        <h3 className="font-game text-base sm:text-lg text-slate-900">
+                          제이맨 곱셈·나눗셈 세로셈 영상 도감 &amp; 바이블 스튜디오
+                        </h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          학습자 상단 &lsquo;영상&rsquo; 탭은 현재 잠금 처리되어 있으며, 관리자 화면에서는 아래 버튼으로 전체 영상 도감과 바이블 에디터를 바로 열어볼 수 있습니다.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => setAdminLabTool('fraction_lab')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          onClick={() => setAdminLabTool('video_gallery')}
+                          className="h-9 px-3 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Gamepad2 className="w-4 h-4" />
-                          <span>분수 실험실 열기 →</span>
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>영상 도감 열기 →</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('mul_bible_shorts')}
+                          className="h-9 px-3 border-2 border-slate-900 bg-white hover:bg-rose-50 text-slate-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span>98×67 곱셈 바이블</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAdminLabTool('div_bible_shorts')}
+                          className="h-9 px-3 border-2 border-slate-900 bg-white hover:bg-emerald-50 text-slate-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span>857÷3 나눗셈 바이블</span>
                         </button>
                       </div>
+                    </section>
 
-                      <div className="border-2 border-slate-900 bg-violet-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-violet-800">
-                            3-2 분수 · KSL 브릿지 워크북 (7~8쪽)
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            3-2 분수 한국어·수학 학습지
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            분모+분의+분자 역순 규칙, 한자어 숫자표, 18개 개념 만화, 실전 4대 미션, 오려 쓰는 미니 포카 6장 및 지도 가이드 포함.
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('fraction_worksheet')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>3-2 분수 학습지 열기 →</span>
-                        </button>
+                    <section className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b-2 border-slate-900">
+                        <h3 className="font-game text-base sm:text-lg text-slate-900">
+                          교구 실험실 · KSL 학습지 · 총정리 스튜디오
+                        </h3>
                       </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div className="border-2 border-slate-900 bg-sky-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-sky-800">
+                              3-2 분수 · 인터랙티브 실험실
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              3-2 분수 실험실 (피자·수직선·묶기)
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              피자·레고 블록 만들기, 수직선 점프, 전체의 분수만큼(÷×)을 직접 조작해 보는 교구 실험실입니다.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('fraction_lab')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Gamepad2 className="w-4 h-4" />
+                            <span>분수 실험실 열기 →</span>
+                          </button>
+                        </div>
 
-                      <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-amber-900">
-                            2-2 곱셈구구 · KSL 브릿지 워크북 (7~8쪽)
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            2-2 곱셈구구 한국어·수학 학습지
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            한국어 구구단 리듬(은/는 vs 두 자리), 2~9단 전체표, ×5 깃발·치트키 만화, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
-                          </p>
+                        <div className="border-2 border-slate-900 bg-violet-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-violet-800">
+                              3-2 분수 · KSL 브릿지 워크북 (7~8쪽)
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              3-2 분수 한국어·수학 학습지
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              분모+분의+분자 역순 규칙, 한자어 숫자표, 18개 개념 만화, 실전 4대 미션, 오려 쓰는 미니 포카 6장 및 지도 가이드 포함.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('fraction_worksheet')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>3-2 분수 학습지 열기 →</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('gugudan_worksheet')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>2-2 구구단 학습지 열기 →</span>
-                        </button>
-                      </div>
 
-                      <div className="border-2 border-slate-900 bg-emerald-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-emerald-900">
-                            3-2 나눗셈 · KSL 브릿지 워크북 (6~7쪽)
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            3-2 나눗셈 한국어·수학 학습지
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            나누기·몫[목]·나머지·검산 용어, 왼쪽부터 세로셈·0 함정·3대 철칙, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
-                          </p>
+                        <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-amber-900">
+                              2-2 곱셈구구 · KSL 브릿지 워크북 (7~8쪽)
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              2-2 곱셈구구 한국어·수학 학습지
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              한국어 구구단 리듬(은/는 vs 두 자리), 2~9단 전체표, ×5 깃발·치트키 만화, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('gugudan_worksheet')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>2-2 구구단 학습지 열기 →</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('division_worksheet')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>3-2 나눗셈 학습지 열기 →</span>
-                        </button>
-                      </div>
 
-                      <div className="border-2 border-slate-900 bg-indigo-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-indigo-900">
-                            3-2 원 · KSL 브릿지 워크북 (6~7쪽)
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            3-2 원 한국어·수학 학습지
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            원(₩ vs ○) 동음이의어, 중심 ㅇ·반지름·지름 어원 연결, 컴퍼스 3단계·함정, 정사각형 상자 속 원 미션, 미니 포카 6장 포함.
-                          </p>
+                        <div className="border-2 border-slate-900 bg-emerald-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-emerald-900">
+                              3-2 나눗셈 · KSL 브릿지 워크북 (6~7쪽)
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              3-2 나눗셈 한국어·수학 학습지
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              나누기·몫[목]·나머지·검산 용어, 왼쪽부터 세로셈·0 함정·3대 철칙, 실전 4대 미션, 미니 포카 6장 및 지도 가이드 포함.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('division_worksheet')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>3-2 나눗셈 학습지 열기 →</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('circle_worksheet')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>3-2 원 학습지 열기 →</span>
-                        </button>
-                      </div>
 
-                      <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
-                            3학년 2학기 총복습 · 방학용 개념카드 묶음
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            3-2 방학용 개념카드 묶음 (1/2 A4 중철 소책자 · 세로 3×3)
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            도감·도전·퀴즈·보스·완주트로피를 제외한 3-2 핵심 개념카드 64장 기본 구성 + 전 학년 개별 카드 추가·제외 커스텀 및 J-man 도감 스타일 흰색 바탕 표지 수록. 1/2 A4 중철 소책자 및 단원별 세로 A4 3×3 인쇄(잉크절약 기본).
-                          </p>
+                        <div className="border-2 border-slate-900 bg-indigo-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-indigo-900">
+                              3-2 원 · KSL 브릿지 워크북 (6~7쪽)
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              3-2 원 한국어·수학 학습지
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              원(₩ vs ○) 동음이의어, 중심 ㅇ·반지름·지름 어원 연결, 컴퍼스 3단계·함정, 정사각형 상자 속 원 미션, 미니 포카 6장 포함.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('circle_worksheet')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>3-2 원 학습지 열기 →</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('vacation_packet_32')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>3-2 방학용 개념카드 묶음 열기 →</span>
-                        </button>
-                      </div>
 
-                      <div className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5 break-keep">
-                          <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
-                            총정리실 · 개념카드 규격 핵심 총정리 (8장)
-                          </span>
-                          <h3 className="font-game text-lg text-slate-900">
-                            단원별 총정리 포카 (2-2 구구단 · 3-2 전 단원)
-                          </h3>
-                          <p className="text-xs text-slate-700 leading-relaxed">
-                            기존 수학 개념카드 규격·만화 레이아웃 그대로 2-2 곱셈구구(2장)·3-2 곱셈·나눗셈·원·분수(2장)·들이와 무게의 핵심 개념만 눌러 담은 총정리 포카 8장 세트입니다. 3×3 포카·1/2 A4 큰 포카·개별 PNG로 바로 저장·인쇄할 수 있습니다.
-                          </p>
+                        <div className="border-2 border-slate-900 bg-amber-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
+                              3학년 2학기 총복습 · 방학용 개념카드 묶음
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              3-2 방학용 개념카드 묶음 (1/2 A4 중철 소책자 · 세로 3×3)
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              도감·도전·퀴즈·보스·완주트로피를 제외한 3-2 핵심 개념카드 64장 기본 구성 + 전 학년 개별 카드 추가·제외 커스텀 및 J-man 도감 스타일 흰색 바탕 표지 수록. 1/2 A4 중철 소책자 및 단원별 세로 A4 3×3 인쇄(잉크절약 기본).
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('vacation_packet_32')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>3-2 방학용 개념카드 묶음 열기 →</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setAdminLabTool('summary_sheet')}
-                          className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>총정리실 열기 →</span>
-                        </button>
+
+                        <div className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col justify-between gap-3 md:col-span-2">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
+                              총정리실 · 개념카드 규격 핵심 총정리 (8장)
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              단원별 총정리 포카 (2-2 구구단 · 3-2 전 단원)
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              기존 수학 개념카드 규격·만화 레이아웃 그대로 2-2 곱셈구구(2장)·3-2 곱셈·나눗셈·원·분수(2장)·들이와 무게의 핵심 개념만 눌러 담은 총정리 포카 8장 세트입니다. 3×3 포카·1/2 A4 큰 포카·개별 PNG로 바로 저장·인쇄할 수 있습니다.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('summary_sheet')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>총정리실 열기 →</span>
+                          </button>
+                        </div>
                       </div>
+                    </section>
+                  </div>
+                )}
+
+                {adminLabTool === 'video_gallery' && (
+                  <div className="bg-white pb-10">
+                    <div className="max-w-[1200px] mx-auto px-3 sm:px-6 pt-3 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAdminLabTool('hub')}
+                        className="h-8 px-2.5 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>목록으로</span>
+                      </button>
+                      <span className="text-[11px] font-bold text-slate-500">
+                        관리자 검수용 영상 도감 (공개 영상 탭은 잠금 상태)
+                      </span>
                     </div>
+                    <VideoGalleryView
+                      colMode={galleryColMode}
+                      onChangeColMode={(mode) => {
+                        hasManualColModeRef.current = true;
+                        setGalleryColMode(mode);
+                      }}
+                      cardWidthPx={galleryCardWidth}
+                      onSelectVideo={setLearnerVideoModal}
+                    />
                   </div>
                 )}
 
@@ -2058,6 +2392,36 @@ export default function App() {
                     backLabel="목록"
                     onBackToGallery={() => setAdminLabTool('hub')}
                     onOpenWorksheet={() => setAdminLabTool('fraction_worksheet')}
+                  />
+                )}
+
+                {adminLabTool === 'mul_bible_shorts' && (
+                  <MulBibleJollamanStudio
+                    closeLabel="목록"
+                    onClose={() => setAdminLabTool('hub')}
+                  />
+                )}
+
+                {adminLabTool === 'div_bible_shorts' && (
+                  <DivBibleJollamanStudio
+                    closeLabel="목록"
+                    onClose={() => setAdminLabTool('hub')}
+                  />
+                )}
+
+                {MUL_CURRICULUM_LESSONS.some((l) => l.id === adminLabTool) && (
+                  <MulLessonShortsPlayer
+                    lessonId={adminLabTool as MulLessonId}
+                    closeLabel="목록"
+                    onClose={() => setAdminLabTool('hub')}
+                  />
+                )}
+
+                {DIV_CURRICULUM_LESSONS.some((l) => l.id === adminLabTool) && (
+                  <DivLessonShortsPlayer
+                    lessonId={adminLabTool as DivLessonId}
+                    closeLabel="목록"
+                    onClose={() => setAdminLabTool('hub')}
                   />
                 )}
 
@@ -2165,6 +2529,7 @@ export default function App() {
                   concept6CardIds={activeConcept6CardIds}
                   onChangeConcept6CardIds={handleChangeConcept6CardIds}
                   accessMode="teacher"
+                  onVideoQrClick={handleOpenCardVideoFromQr}
                 />
               </div>
             )}
@@ -2252,6 +2617,27 @@ export default function App() {
               </span>
 
               <div className="flex items-center gap-1.5">
+                {zoomedCardVideoLink && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLearnerVideoModal({
+                        target: zoomedCardVideoLink.target,
+                        title: zoomedCardVideoLink.title,
+                        bridgeNote: zoomedCardVideoLink.bridgeNote,
+                      })
+                    }
+                    className={`h-8 px-2.5 border-2 border-slate-900 text-slate-900 text-xs font-bold inline-flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap ${
+                      zoomedCardVideoLink.target.kind === 'div_lesson' ||
+                      zoomedCardVideoLink.target.kind === 'div_bible'
+                        ? 'bg-emerald-300 hover:bg-emerald-400'
+                        : 'bg-amber-300 hover:bg-amber-400'
+                    }`}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>{zoomedCardVideoLink.badgeText}</span>
+                  </button>
+                )}
                 {zoomedCard.easyTipText && zoomedCard.tipText && (
                   <button
                     type="button"
@@ -2404,6 +2790,33 @@ export default function App() {
         </div>
       )}
 
+      <CardVideoShortsModal
+        activeVideo={learnerVideoModal}
+        closeLabel={
+          learnerVideoModal?.qrLanding
+            ? learnerVideoModal.qrLanding.fromAppClick
+              ? '인쇄 화면으로 돌아가기'
+              : '개념포카 보러가기'
+            : activeView === 'videos'
+            ? '영상 도감으로 돌아가기'
+            : '카드로 돌아가기'
+        }
+        onClose={() => {
+          setLearnerVideoModal(null);
+          if (typeof window !== 'undefined') {
+            try {
+              const url = new URL(window.location.href);
+              if (url.searchParams.has('v')) {
+                url.searchParams.delete('v');
+                window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+              }
+            } catch {
+              // Ignore history errors
+            }
+          }
+        }}
+      />
+
       {/* Password Modal for Hidden 해볼쌤전용 Tab */}
       {showPasswordModal && (
         <div
@@ -2519,8 +2932,9 @@ export default function App() {
 
 
 
-      {/* Dynamic @page orientation for Photocard Print View (disabled in Full-screen Color Worksheet so index.css 6mm A4 portrait applies) */}
-      {!isFullScreenWorksheet && (
+      {/* Dynamic @page orientation for Photocard Print View (disabled in Full-screen Color Worksheet or A4 Checklist so each view controls its own @page) */}
+      {!isFullScreenWorksheet &&
+        !(activeView === 'haebol' && isTeacherUnlocked && teacherSubTab === 'checklist') && (
         <>
           <style>{`@media print { @page { size: A4 ${
             isWorksheetMode ? 'landscape' : 'portrait'
@@ -2532,7 +2946,7 @@ export default function App() {
               <A4Concept6SheetCanvas
                 cards={effectiveCards}
                 selectedCardIds={activeConcept6CardIds}
-                inkMode={inkMode}
+                inkMode={effectiveInkMode}
               />
             ) : isSingleOriginal ? (
               originalPrintList.map((card, idx) => (
@@ -2540,7 +2954,7 @@ export default function App() {
                   key={card.id}
                   card={card}
                   activeUnit={effectiveUnit}
-                  inkMode={inkMode}
+                  inkMode={effectiveInkMode}
                   pageLabel={
                     originalPrintList.length > 1
                       ? `${idx + 1}/${originalPrintList.length}`
@@ -2555,7 +2969,7 @@ export default function App() {
                   spread={spread}
                   activeUnit={effectiveUnit}
                   duplexMode={worksheetDuplexMode}
-                  inkMode={inkMode}
+                  inkMode={effectiveInkMode}
                 />
               ))
             ) : (
@@ -2568,7 +2982,7 @@ export default function App() {
                   heightMm={activePreset.heightMm}
                   showCropMarks={showCropMarks}
                   showCornerGuide={showCornerGuide}
-                  inkMode={inkMode}
+                  inkMode={effectiveInkMode}
                   tightCut={tightCut}
                   pageLabel={
                     photocardPrintList.length > 1

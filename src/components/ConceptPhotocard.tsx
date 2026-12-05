@@ -2,6 +2,12 @@ import React from 'react';
 import { CardThemeColor, ConceptCard, PrintInkMode } from '../types/card';
 import { JollamanComicScene } from './JollamanComicScene';
 import { RichFractionText } from './RichFractionText';
+import { getVideoLinkForCard } from '../data/videoCardLinks';
+import {
+  buildCardVideoQrUrl,
+  buildQrVectorData,
+  PILOT_QR_CARD_IDS,
+} from '../utils/videoQr';
 
 interface ThemePalette {
   outerBg: string;
@@ -205,6 +211,9 @@ interface ConceptPhotocardProps {
   showCornerGuide?: boolean;
   inkMode?: PrintInkMode;
   tipMode?: 'easy' | 'detail';
+  showVideoQr?: boolean;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
+  onVideoButtonClick?: () => void;
 }
 
 const VIRTUAL_W = 275;
@@ -219,6 +228,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
   showCornerGuide = false,
   inkMode = 'full',
   tipMode = 'easy',
+  showVideoQr = false,
+  onVideoQrClick,
+  onVideoButtonClick,
 }) => {
   const palette = THEME_PALETTES[card.themeColor] ?? THEME_PALETTES.blue;
   const isBoss = card.themeColor === 'boss';
@@ -265,6 +277,12 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
   const hasCustomHandwriting = Boolean(customHw?.imageDataUrl);
   const showTipBox =
     !hasCustomHandwriting || (!customHw?.hideTipBox && displayTipText.trim().length > 0);
+  const qrLink =
+    showVideoQr && !hasCustomHandwriting && PILOT_QR_CARD_IDS.has(card.id)
+      ? getVideoLinkForCard(card.id)
+      : null;
+  const hasVideoButton = !qrLink && !hasCustomHandwriting && Boolean(onVideoButtonClick);
+  const hasRightActionSlot = Boolean(qrLink || hasVideoButton);
 
   const resolvedOuterBg = isLightPrint ? '#FFFFFF' : palette.outerBg;
   const resolvedOuterPattern = isLightPrint ? 'none' : palette.outerPattern;
@@ -474,9 +492,13 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
             }}
             className={`relative h-[86px] w-full rounded-[2px] ${
               isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[2.5px]'
-            } px-[9px] pt-[5px] pb-[12px] shrink-0 flex items-center overflow-hidden`}
+            } ${
+              hasRightActionSlot
+                ? 'px-[7px] py-[4px] flex items-center justify-between gap-[6px]'
+                : 'px-[9px] pt-[5px] pb-[12px] flex items-center'
+            } shrink-0 overflow-hidden`}
           >
-            <div className="w-full flex items-start gap-[7px]">
+            <div className={`flex-1 min-w-0 flex items-start ${hasRightActionSlot ? 'gap-[5px]' : 'gap-[7px]'}`}>
               <span
                 style={{
                   backgroundColor: resolvedTipTagBg,
@@ -490,7 +512,13 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               <p
                 style={{ color: palette.tipBoxText }}
                 className={`flex-1 min-w-0 font-body font-bold ${
-                  plainTipLen >= 60
+                  hasRightActionSlot
+                    ? plainTipLen >= 52
+                      ? 'text-[8.6px] leading-[1.22]'
+                      : plainTipLen >= 34
+                      ? 'text-[9.3px] leading-[1.26]'
+                      : 'text-[9.8px] leading-[1.3]'
+                    : plainTipLen >= 60
                     ? 'text-[8.9px] leading-[1.24]'
                     : plainTipLen >= 42
                     ? 'text-[9.7px] leading-[1.28]'
@@ -500,12 +528,93 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
                 <RichFractionText text={displayTipText} small />
               </p>
             </div>
+
+            {qrLink ? (
+              (() => {
+                const qrUrl = buildCardVideoQrUrl(card.id);
+                const qrData = buildQrVectorData(qrUrl, 0);
+                const qrContent = (
+                  <>
+                    <svg
+                      width={40}
+                      height={40}
+                      viewBox={`0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}`}
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x={0}
+                        y={0}
+                        width={qrData.viewBoxSize}
+                        height={qrData.viewBoxSize}
+                        fill="#FFFFFF"
+                      />
+                      <path d={qrData.path} fill="#000000" />
+                    </svg>
+                    <span className="font-game text-[6px] leading-none text-[#141B29] pt-[1px] tracking-tight whitespace-nowrap">
+                      ▶ 영상 QR
+                    </span>
+                  </>
+                );
+
+                if (onVideoQrClick) {
+                  return (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onVideoQrClick(card.id, qrUrl);
+                      }}
+                      title="클릭하여 스마트폰 QR 영상 페이지 열기"
+                      aria-label="영상 QR 페이지 열기"
+                      style={{
+                        backgroundColor: '#FFFFFF',
+                        borderColor: '#141B29',
+                      }}
+                      className="self-end shrink-0 border-[1px] rounded-[2px] p-[2px] flex flex-col items-center pointer-events-auto cursor-pointer hover:ring-2 hover:ring-violet-500 transition-shadow"
+                    >
+                      {qrContent}
+                    </button>
+                  );
+                }
+
+                return (
+                  <div
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#141B29',
+                    }}
+                    className="self-end shrink-0 border-[1px] rounded-[2px] p-[2px] flex flex-col items-center pointer-events-none"
+                  >
+                    {qrContent}
+                  </div>
+                );
+              })()
+            ) : hasVideoButton && onVideoButtonClick ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onVideoButtonClick();
+                }}
+                title="개념 영상 보기"
+                aria-label="개념 영상 보기"
+                style={{
+                  boxShadow: '1.5px 1.5px 0px #141B29',
+                }}
+                className="self-end shrink-0 border-[1.5px] border-[#141B29] bg-[#FCD34D] hover:bg-[#FBBF24] text-[#141B29] rounded-[2px] px-[7px] py-[4.5px] inline-flex items-center gap-[3px] font-game text-[10px] leading-none cursor-pointer pointer-events-auto transition-colors whitespace-nowrap"
+              >
+                <span className="text-[8.5px]" aria-hidden="true">▶</span>
+                <span>영상</span>
+              </button>
+            ) : (
               <span
                 style={{ color: '#94A3B8' }}
                 className="absolute bottom-[2.5px] right-[6px] font-mono-num text-[7px] font-normal leading-none tracking-tight pointer-events-none select-none"
               >
                 J-man수학 | haebol.com
               </span>
+            )}
           </div>
         )}
       </div>

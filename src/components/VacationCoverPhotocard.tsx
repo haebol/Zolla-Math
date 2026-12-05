@@ -590,7 +590,7 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
             </span>
             <div className="flex-1 min-w-0 font-body font-bold text-[9.3px] leading-[1.36] text-slate-900 space-y-[1px]">
               <div className="truncate">
-                웹사이트: <span style={{ color: navyAccent }}>jm.haebol.com</span> · haebol.com
+                웹사이트: <span style={{ color: navyAccent }}>haebol.com</span>
               </div>
               <div className="truncate">
                 유튜브: <span style={{ color: violetAccent }}>해볼클래스 (@haebolclass)</span>
@@ -748,7 +748,7 @@ export const VacationBackCoverCard: React.FC<VacationBackCoverCardProps> = ({
       <div className="border-t border-slate-300 pt-[2mm] text-[8px] font-body text-slate-600 space-y-[0.8mm] shrink-0">
         <div className="flex items-center justify-between font-bold text-slate-800">
           <span>HAEBOL 해볼 패밀리 · J-man수학</span>
-          <span>jm.haebol.com</span>
+          <span>haebol.com</span>
         </div>
         <div className="flex items-center justify-between">
           <span>유튜브: 해볼클래스 (@haebolclass)</span>

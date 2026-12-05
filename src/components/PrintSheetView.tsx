@@ -59,6 +59,7 @@ interface A4OriginalCardCanvasProps {
   activeUnit?: UnitId;
   inkMode: PrintInkMode;
   pageLabel?: string;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 export const A4OriginalCardCanvas: React.FC<A4OriginalCardCanvasProps> = ({
@@ -66,6 +67,7 @@ export const A4OriginalCardCanvas: React.FC<A4OriginalCardCanvasProps> = ({
   activeUnit = '3-2-4',
   inkMode,
   pageLabel,
+  onVideoQrClick,
 }) => {
   const unitMeta = UNIT_METADATA[activeUnit];
   return (
@@ -90,6 +92,8 @@ export const A4OriginalCardCanvas: React.FC<A4OriginalCardCanvasProps> = ({
         widthMm={168}
         heightMm={259.6}
         inkMode={inkMode}
+        showVideoQr
+        onVideoQrClick={onVideoQrClick}
       />
 
       <div
@@ -112,6 +116,7 @@ interface A4SheetCanvasProps {
   inkMode?: PrintInkMode;
   tightCut?: boolean;
   pageLabel?: string;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 export const A4SheetCanvas: React.FC<A4SheetCanvasProps> = ({
@@ -124,6 +129,7 @@ export const A4SheetCanvas: React.FC<A4SheetCanvasProps> = ({
   inkMode = 'full',
   tightCut = false,
   pageLabel,
+  onVideoQrClick,
 }) => {
   const unitMeta = UNIT_METADATA[activeUnit];
   const gapMm = tightCut ? 0 : 3;
@@ -205,6 +211,8 @@ export const A4SheetCanvas: React.FC<A4SheetCanvasProps> = ({
                 heightMm={heightMm}
                 showCornerGuide={!tightCut && showCornerGuide}
                 inkMode={inkMode}
+                showVideoQr
+                onVideoQrClick={onVideoQrClick}
               />
             </div>
           ))}
@@ -226,6 +234,7 @@ interface WorksheetHalfSlotProps {
   activeUnit?: UnitId;
   inkMode: PrintInkMode;
   isCoverRight?: boolean;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
@@ -233,6 +242,7 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
   activeUnit = '3-2-4',
   inkMode,
   isCoverRight = false,
+  onVideoQrClick,
 }) => {
   const unitMeta = UNIT_METADATA[activeUnit];
   if (!halfPage) {
@@ -278,6 +288,8 @@ const WorksheetHalfSlot: React.FC<WorksheetHalfSlotProps> = ({
             widthMm={104}
             heightMm={160.7}
             inkMode={inkMode}
+            showVideoQr
+            onVideoQrClick={onVideoQrClick}
           />
         )}
       </div>
@@ -294,6 +306,7 @@ interface A4LandscapeWorksheetCanvasProps {
   activeUnit?: UnitId;
   duplexMode: WorksheetDuplexMode;
   inkMode: PrintInkMode;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 export const A4LandscapeWorksheetCanvas: React.FC<A4LandscapeWorksheetCanvasProps> = ({
@@ -301,6 +314,7 @@ export const A4LandscapeWorksheetCanvas: React.FC<A4LandscapeWorksheetCanvasProp
   activeUnit = '3-2-4',
   duplexMode,
   inkMode,
+  onVideoQrClick,
 }) => {
   return (
     <div
@@ -315,6 +329,7 @@ export const A4LandscapeWorksheetCanvas: React.FC<A4LandscapeWorksheetCanvasProp
           halfPage={spread.left}
           activeUnit={activeUnit}
           inkMode={inkMode}
+          onVideoQrClick={onVideoQrClick}
         />
       </div>
 
@@ -330,6 +345,7 @@ export const A4LandscapeWorksheetCanvas: React.FC<A4LandscapeWorksheetCanvasProp
           activeUnit={activeUnit}
           inkMode={inkMode}
           isCoverRight={spread.right?.pageNumber === 1}
+          onVideoQrClick={onVideoQrClick}
         />
       </div>
     </div>
@@ -456,6 +472,7 @@ interface PrintSheetViewProps {
   onChangeConcept6CardIds?: (ids: string[]) => void;
   accessMode?: 'public' | 'teacher';
   lockedUnitIds?: Set<UnitId>;
+  onVideoQrClick?: (cardId: string, qrUrl: string) => void;
 }
 
 const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
@@ -475,15 +492,18 @@ const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
   { id: '3-2-3', label: '3-2 원' },
   { id: '3-2-4', label: '3-2 분수' },
   { id: '3-2-5', label: '3-2 들이·무게' },
+  { id: '3-2-6', label: '3-2 자료와 그림그래프' },
   { id: '4-1-1', label: '4-1 큰 수' },
   { id: '4-1-2', label: '4-1 각도' },
   { id: '4-1-3', label: '4-1 곱셈과 나눗셈' },
+  { id: '4-1-4', label: '4-1 평면도형의 이동' },
   { id: '4-2-1', label: '4-2 분수 덧·뺄셈' },
   { id: '4-2-2', label: '4-2 삼각형' },
   { id: '4-2-3', label: '4-2 소수 덧·뺄셈' },
   { id: '4-2-4', label: '4-2 사각형' },
   { id: '5-1-1', label: '5-1 혼합 계산' },
   { id: '5-1-2', label: '5-1 약수와 배수' },
+  { id: '5-1-3', label: '5-1 규칙과 대응' },
   { id: '5-1-4', label: '5-1 약분과 통분' },
   { id: '5-1-5', label: '5-1 분수 덧·뺄셈' },
   { id: '5-1-6', label: '5-1 다각형 둘레·넓이' },
@@ -497,6 +517,7 @@ const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
   { id: '6-1-2', label: '6-1 각기둥과 각뿔' },
   { id: '6-1-3', label: '6-1 소수 나눗셈' },
   { id: '6-1-4', label: '6-1 비와 비율' },
+  { id: '6-1-5', label: '6-1 여러 가지 그래프' },
   { id: '6-1-6', label: '6-1 직육면체 부피·겉넓이' },
   { id: '6-2-1', label: '6-2 분수의 나눗셈' },
   { id: '6-2-2', label: '6-2 소수의 나눗셈' },
@@ -536,6 +557,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   onChangeConcept6CardIds,
   accessMode = 'public',
   lockedUnitIds,
+  onVideoQrClick,
 }) => {
   const unitMeta = UNIT_METADATA[activeUnit];
   const effectiveConcept6Ids =
@@ -592,12 +614,23 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  const preset = BINDER_PRESETS.find((p) => p.id === binderSize) ?? BINDER_PRESETS[0];
+  const isPublicMode = accessMode === 'public';
+  const activeBinderSize: BinderSizeId = isPublicMode ? 'daiso_58x88' : binderSize;
+  const activeLayoutMode: PrintLayoutMode =
+    isPublicMode &&
+    printLayoutMode !== 'single_original' &&
+    printLayoutMode !== 'photocard_3x3'
+      ? 'photocard_3x3'
+      : printLayoutMode;
+  const activeInkMode: PrintInkMode =
+    isPublicMode && inkMode === 'full' ? 'ink_saver' : inkMode;
 
-  const isSingleOriginal = printLayoutMode === 'single_original';
-  const isPhotocard3x3 = printLayoutMode === 'photocard_3x3';
-  const isWorksheetMode = printLayoutMode === 'worksheet_2up';
-  const isConcept6Up = printLayoutMode === 'concept_6up';
+  const preset = BINDER_PRESETS.find((p) => p.id === activeBinderSize) ?? BINDER_PRESETS[0];
+
+  const isSingleOriginal = activeLayoutMode === 'single_original';
+  const isPhotocard3x3 = activeLayoutMode === 'photocard_3x3';
+  const isWorksheetMode = activeLayoutMode === 'worksheet_2up';
+  const isConcept6Up = activeLayoutMode === 'concept_6up';
 
   const originalCards = selectCardsForSheetMode(
     cards,
@@ -648,7 +681,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     });
 
   const inkSuffix =
-    inkMode === 'full' ? '풀컬러' : inkMode === 'ink_saver' ? '잉크절약' : '흑백';
+    activeInkMode === 'full' ? '풀컬러' : activeInkMode === 'ink_saver' ? '잉크절약' : '흑백';
   const layoutPrefix = isConcept6Up
     ? '개념1장'
     : isSingleOriginal
@@ -742,8 +775,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   };
 
   const shortBinderLabel = (id: BinderSizeId, widthMm: number, heightMm: number) => {
-    if (id === 'daiso_55x85') return `다이소 ${widthMm}×${heightMm}`;
-    if (id === 'sleeve_58x88') return `슬리브 ${widthMm}×${heightMm}`;
+    if (id === 'daiso_58x88') return `다이소 ${widthMm}×${heightMm}`;
     return `보드 ${widthMm}×${heightMm}`;
   };
 
@@ -767,7 +799,8 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         <ConceptPhotocard
           card={c}
           widthPx={550}
-          inkMode={inkMode}
+          inkMode={activeInkMode}
+          showVideoQr
         />
       );
     }
@@ -776,7 +809,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         <A4Concept6SheetCanvas
           cards={cards}
           selectedCardIds={effectiveConcept6Ids}
-          inkMode={inkMode}
+          inkMode={activeInkMode}
         />
       );
     }
@@ -786,7 +819,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         <A4OriginalCardCanvas
           card={c}
           activeUnit={activeUnit}
-          inkMode={inkMode}
+          inkMode={activeInkMode}
           pageLabel={`${pageIdx + 1}/${originalCards.length}`}
         />
       );
@@ -798,7 +831,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
           spread={sp}
           activeUnit={activeUnit}
           duplexMode={worksheetDuplexMode}
-          inkMode={inkMode}
+          inkMode={activeInkMode}
         />
       );
     }
@@ -811,7 +844,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         heightMm={preset.heightMm}
         showCropMarks={showCropMarks}
         showCornerGuide={showCornerGuide}
-        inkMode={inkMode}
+        inkMode={activeInkMode}
         tightCut={tightCut}
         pageLabel={photocardPages.length > 1 ? `${pageIdx + 1}/${photocardPages.length}페이지` : undefined}
       />
@@ -876,15 +909,21 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
               </select>
             )}
 
-            {/* Layout 4-Segment */}
+            {/* Layout Segment */}
             <div className="inline-flex h-7 border border-slate-300 bg-white shrink-0">
-              {[
-                { id: 'single_original', label: '원본' },
-                { id: 'photocard_3x3', label: '3×3' },
-                { id: 'worksheet_2up', label: '1/2지' },
-                { id: 'concept_6up', label: '개념1장' },
-              ].map((opt, idx) => {
-                const active = printLayoutMode === opt.id;
+              {(isPublicMode
+                ? [
+                    { id: 'single_original', label: '원본' },
+                    { id: 'photocard_3x3', label: '3×3' },
+                  ]
+                : [
+                    { id: 'single_original', label: '원본' },
+                    { id: 'photocard_3x3', label: '3×3' },
+                    { id: 'worksheet_2up', label: '1/2지' },
+                    { id: 'concept_6up', label: '개념1장' },
+                  ]
+              ).map((opt, idx) => {
+                const active = activeLayoutMode === opt.id;
                 return (
                   <button
                     key={opt.id}
@@ -906,7 +945,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                       }
                       onChangeCurrentPageIdx(0);
                     }}
-                    className={`px-2 text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-2 text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap cursor-pointer ${
                       idx > 0 ? 'border-l border-slate-300' : ''
                     } ${
                       active
@@ -914,26 +953,32 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                         : 'bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    {opt.label}
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Ink Mode 3-Segment */}
+            {/* Ink Mode Segment */}
             <div className="inline-flex h-7 border border-slate-300 bg-white shrink-0">
-              {[
-                { id: 'full', label: '컬러' },
-                { id: 'ink_saver', label: '절약' },
-                { id: 'bw_worksheet', label: '흑백' },
-              ].map((opt, idx) => {
-                const active = inkMode === opt.id;
+              {(isPublicMode
+                ? [
+                    { id: 'ink_saver', label: '절약' },
+                    { id: 'bw_worksheet', label: '흑백' },
+                  ]
+                : [
+                    { id: 'full', label: '컬러' },
+                    { id: 'ink_saver', label: '절약' },
+                    { id: 'bw_worksheet', label: '흑백' },
+                  ]
+              ).map((opt, idx) => {
+                const active = activeInkMode === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => onChangeInkMode(opt.id as PrintInkMode)}
-                    className={`px-2 text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-2 text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap cursor-pointer ${
                       idx > 0 ? 'border-l border-slate-300' : ''
                     } ${
                       active
@@ -941,7 +986,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                         : 'bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    {opt.label}
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}
@@ -1061,28 +1106,37 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
 
           {isPhotocard3x3 && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <div className="inline-flex h-7 border border-slate-300 bg-white">
-                {BINDER_PRESETS.map((p, idx) => {
-                  const active = p.id === binderSize;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      title={p.label}
-                      onClick={() => onChangeBinderSize(p.id)}
-                      className={`px-1.5 text-[10.5px] sm:text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
-                        idx > 0 ? 'border-l border-slate-300' : ''
-                      } ${
-                        active
-                          ? 'bg-violet-100 text-violet-700'
-                          : 'bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {shortBinderLabel(p.id, p.widthMm, p.heightMm)}
-                    </button>
-                  );
-                })}
-              </div>
+              {isPublicMode ? (
+                <span
+                  title={preset.label}
+                  className="inline-flex h-7 items-center px-2 border border-slate-300 bg-white text-[11px] font-bold text-slate-700 whitespace-nowrap"
+                >
+                  {shortBinderLabel(preset.id, preset.widthMm, preset.heightMm)}
+                </span>
+              ) : (
+                <div className="inline-flex h-7 border border-slate-300 bg-white">
+                  {BINDER_PRESETS.map((p, idx) => {
+                    const active = p.id === activeBinderSize;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        title={p.label}
+                        onClick={() => onChangeBinderSize(p.id)}
+                        className={`px-1.5 text-[10.5px] sm:text-[11px] font-bold inline-flex items-center transition-colors whitespace-nowrap cursor-pointer ${
+                          idx > 0 ? 'border-l border-slate-300' : ''
+                        } ${
+                          active
+                            ? 'bg-violet-100 text-violet-700'
+                            : 'bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>{shortBinderLabel(p.id, p.widthMm, p.heightMm)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <label className="inline-flex items-center gap-1 cursor-pointer font-bold text-slate-800 whitespace-nowrap">
                 <input
@@ -1285,6 +1339,24 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         )}
       </div>
 
+      {/* Blog Compilation & Lesson Guide Link Strip (Top slim bar in Public Print Screen) */}
+      {isPublicMode && (
+        <div className="no-print border border-slate-300 bg-slate-50 px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <p className="text-[11px] sm:text-xs text-slate-700 font-body truncate">
+            풀컬러 3×3 포카 · 중철 1/2 소책자 · 단원 전체 PDF 합본은 블로그에서 확인하세요.
+          </p>
+          <a
+            href="https://blog.naver.com/do_mandu/224501769349"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-7 px-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>개념카드 합본 (블로그)</span>
+            <ExternalLink className="w-3 h-3 shrink-0" />
+          </a>
+        </div>
+      )}
+
       {/* Open Responsive A4 Preview (No heavy black cage, full viewport fit on mobile & PC) */}
       <div ref={previewAreaRef} className="w-full pt-1 flex justify-center">
         <div
@@ -1305,21 +1377,24 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                 <A4Concept6SheetCanvas
                   cards={cards}
                   selectedCardIds={effectiveConcept6Ids}
-                  inkMode={inkMode}
+                  inkMode={activeInkMode}
+                  onVideoQrClick={onVideoQrClick}
                 />
               ) : isWorksheetMode ? (
                 <A4LandscapeWorksheetCanvas
                   spread={worksheetSpreads[safePageIdx]}
                   activeUnit={activeUnit}
                   duplexMode={worksheetDuplexMode}
-                  inkMode={inkMode}
+                  inkMode={activeInkMode}
+                  onVideoQrClick={onVideoQrClick}
                 />
               ) : isSingleOriginal ? (
                 <A4OriginalCardCanvas
                   card={originalCards[safePageIdx]}
                   activeUnit={activeUnit}
-                  inkMode={inkMode}
+                  inkMode={activeInkMode}
                   pageLabel={`${safePageIdx + 1}/${originalCards.length}`}
+                  onVideoQrClick={onVideoQrClick}
                 />
               ) : (
                 <A4SheetCanvas
@@ -1329,13 +1404,14 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
                   heightMm={preset.heightMm}
                   showCropMarks={showCropMarks}
                   showCornerGuide={showCornerGuide}
-                  inkMode={inkMode}
+                  inkMode={activeInkMode}
                   tightCut={tightCut}
                   pageLabel={
                     photocardPages.length > 1
                       ? `${safePageIdx + 1}/${photocardPages.length}페이지`
                       : undefined
                   }
+                  onVideoQrClick={onVideoQrClick}
                 />
               )}
             </div>
@@ -1343,21 +1419,23 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
         </div>
       </div>
 
-      {/* Blog Compilation & Lesson Guide Link Strip (Print Screen) */}
-      <div className="no-print border border-slate-300 bg-slate-50 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <p className="text-xs text-slate-600 font-body">
-          수학개념카드 합본과 수업 활용 방안은 블로그에서 확인하세요.
-        </p>
-        <a
-          href="https://blog.naver.com/do_mandu/224487919199"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-        >
-          <span>개념카드 합본 (블로그)</span>
-          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-        </a>
-      </div>
+      {/* Blog Compilation & Lesson Guide Link Strip (Teacher Print Screen Bottom) */}
+      {!isPublicMode && (
+        <div className="no-print border border-slate-300 bg-slate-50 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <p className="text-xs text-slate-600 font-body">
+            수학개념카드 합본과 수업 활용 방안은 블로그에서 확인하세요.
+          </p>
+          <a
+            href="https://blog.naver.com/do_mandu/224501769349"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>개념카드 합본 (블로그)</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+          </a>
+        </div>
+      )}
 
       {/* Off-screen PNG capture source for borderless Original Card PNG export */}
       {isSingleOriginal && originalCards[safePageIdx] && (
@@ -1369,7 +1447,8 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             <ConceptPhotocard
               card={originalCards[safePageIdx]}
               widthPx={550}
-              inkMode={inkMode}
+              inkMode={activeInkMode}
+              showVideoQr
             />
           </div>
         </div>
