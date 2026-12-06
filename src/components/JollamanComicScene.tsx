@@ -345,6 +345,9 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   if (sceneType.startsWith('range_')) {
     return <RangeComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
+  if (sceneType.startsWith('mul3_1_')) {
+    return <Mul3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
   if (sceneType.startsWith('mul3_')) {
     return <Mul3ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
@@ -410,9 +413,6 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('solid6_')) {
     return <Solid6ComicScene sceneType={sceneType} inkMode={inkMode} />;
-  }
-  if (sceneType.startsWith('mul3_1_')) {
-    return <Mul3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
   if (sceneType.startsWith('div3_1_')) {
     return <Div3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;

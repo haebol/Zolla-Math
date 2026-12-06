@@ -496,6 +496,8 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
     '2-2-2-1': getDefaultHeroConfig('2-2-2', 1),
     '2-2-2-2': getDefaultHeroConfig('2-2-2', 2),
     '2-2-2-3': getDefaultHeroConfig('2-2-2', 3),
+    '3-1-4-0': getDefaultHeroConfig('3-1-4', 0),
+    '3-1-4-1': getDefaultHeroConfig('3-1-4', 1),
     '3-2-2-0': getDefaultHeroConfig('3-2-2', 0),
     '3-2-2-1': getDefaultHeroConfig('3-2-2', 1),
     '3-2-2-2': getDefaultHeroConfig('3-2-2', 2),
@@ -588,6 +590,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     () => [
       ...decks['1-2-6'],
       ...decks['2-2-2'],
+      ...decks['3-1-4'],
       ...decks['3-2-2'],
       ...decks['3-2-3'],
       ...decks['3-2-4'],
@@ -603,7 +606,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const bundle = BLOG_POST_BUNDLES[postKind];
   const isUnitEpisodeMode = postKind !== 'intro';
   const isPinpointHeroLayout =
-    postKind.startsWith('2-2-') || postKind.startsWith('3-2-');
+    postKind.startsWith('2-2-') || postKind.startsWith('3-1-') || postKind.startsWith('3-2-');
 
   // Customizable 1:1 Hero Banner configs per (postKind, chapterIndex) — persisted across tab/view navigation
   const [heroConfigs, setHeroConfigs] = useState<Record<string, HeroCustomConfig>>(
@@ -879,6 +882,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const getUnitSlugLabel = (kind: BlogPostKind) =>
     kind === '2-2-2'
       ? '2-2곱셈구구'
+      : kind === '3-1-4'
+      ? '3-1곱셈'
       : kind === '3-2-2'
       ? '3-2나눗셈'
       : kind === '3-2-3'
@@ -1023,6 +1028,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const postTabOptions: { id: BlogPostKind; label: string }[] = [
     { id: 'intro', label: '소개글 (대표 1장)' },
     { id: '2-2-2', label: '2-2 곱셈구구 (4챕터)' },
+    { id: '3-1-4', label: '3-1 곱셈 (2챕터)' },
     { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
     { id: '3-2-3', label: '3-2 원 (4챕터)' },
     { id: '3-2-4', label: '3-2 분수 (5챕터)' },
@@ -1088,7 +1094,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         </div>
 
         {/* Tablet/PC: Compact Horizontal Grid */}
-        <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-7 border-2 border-slate-900 bg-white">
+        <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 border-2 border-slate-900 bg-white">
           {postTabOptions.map((tab, idx) => {
             const active = postKind === tab.id;
             return (
@@ -1169,6 +1175,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 ? 'sm:grid-cols-3 lg:grid-cols-6'
                 : bundle.chapters.length === 5
                 ? 'sm:grid-cols-3 lg:grid-cols-5'
+                : bundle.chapters.length === 2
+                ? 'sm:grid-cols-2'
                 : 'sm:grid-cols-4'
             } border-2 border-slate-900 bg-slate-900 gap-[1px]`}
           >
@@ -1421,6 +1429,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             className={`grid grid-cols-2 ${
               bundle.chapters.length === 5
                 ? 'sm:grid-cols-3 lg:grid-cols-5'
+                : bundle.chapters.length === 2
+                ? 'sm:grid-cols-2 lg:grid-cols-2'
                 : 'sm:grid-cols-2 lg:grid-cols-4'
             } border-2 border-slate-900 bg-slate-900 gap-[1px]`}
           >
@@ -1751,6 +1761,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                         card={card}
                         widthPx={195}
                         inkMode={cardInkMode}
+                        showVideoQr
                       />
                       <button
                         type="button"
@@ -1797,6 +1808,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
               card={cardCaptureJob}
               widthPx={440}
               inkMode={cardInkMode}
+              showVideoQr
             />
           </div>
         </div>

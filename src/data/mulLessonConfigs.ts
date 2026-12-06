@@ -6,7 +6,9 @@ export type MulLessonId =
   | 'mul_3by1_carry1'
   | 'mul_3by1_carry2'
   | 'mul_1by2_split'
-  | 'mul_3by1_mid_zero';
+  | 'mul_3by1_mid_zero'
+  | 'mul_2by1_carry_ones'
+  | 'mul_2by1_double_carry';
 
 export interface MulLessonConfig {
   id: MulLessonId;
@@ -111,6 +113,35 @@ export const MUL_CURRICULUM_LESSONS: readonly MulLessonConfig[] = [
   },
 ] as const;
 
+const EXTRA_MUL_LESSONS: readonly MulLessonConfig[] = [
+  {
+    id: 'mul_2by1_carry_ones',
+    badge: '3-1 4차시 · 두×한 (일의 자리 올림)',
+    title: '16 × 3 (올림 1을 위로!)',
+    problemLabel: '16 × 3 = 48',
+    numA: 16,
+    numB: 3,
+    summary: '3×6=18의 1을 아래에 쓰지 않고 제이맨이 직접 십의 자리 위로 올린 뒤 꿀밤으로 합체해요!',
+    cardBgClass: 'bg-emerald-50',
+    btnBgClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+  },
+  {
+    id: 'mul_2by1_double_carry',
+    badge: '3-1 5차시 · 두×한 (올림 여러 번)',
+    title: '58 × 4 (올림 3을 위로!)',
+    problemLabel: '58 × 4 = 232',
+    numA: 58,
+    numB: 4,
+    summary: '4×8=32의 3을 아래에 쓰지 않고 제이맨이 직접 십의 자리 위로 올린 뒤 20+3=23으로 완성해요!',
+    cardBgClass: 'bg-amber-50',
+    btnBgClass: 'bg-amber-500 hover:bg-amber-600 text-slate-900',
+  },
+] as const;
+
 export function getMulLessonConfig(id: MulLessonId): MulLessonConfig {
-  return MUL_CURRICULUM_LESSONS.find((l) => l.id === id) ?? MUL_CURRICULUM_LESSONS[0];
+  return (
+    MUL_CURRICULUM_LESSONS.find((l) => l.id === id) ??
+    EXTRA_MUL_LESSONS.find((l) => l.id === id) ??
+    MUL_CURRICULUM_LESSONS[0]
+  );
 }

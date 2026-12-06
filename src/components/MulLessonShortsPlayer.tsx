@@ -156,6 +156,22 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
           { step: 3, shortTitle: '꿀밤→2 생존', tipBar: '3단계 · 꿀밤! 올림 2를 끌어내려 0+2=2 십의 자리 생존!' },
           { step: 4, shortTitle: '백 3×5!', tipBar: '4단계 · 3×5=15가 천·백 자리에 착지 → 1520 완성!' },
         ];
+      case 'mul_2by1_carry_ones':
+        return [
+          { step: 0, shortTitle: '문제 대기', tipBar: '0단계 · 16 × 3! 3×6=18의 1을 어디에 써야 할까?' },
+          { step: 1, shortTitle: '18 냅다 씀!', tipBar: '1단계 · 앗! 3×6=18에서 1을 십의 자리 아래에 냅다 써버렸다!' },
+          { step: 2, shortTitle: '1 직접 올림!', tipBar: '2단계 · 삐용! 제이맨이 아래의 1을 직접 들고 점프해 십의 자리 위로 올림!' },
+          { step: 3, shortTitle: '십 3×1=3', tipBar: '3단계 · 3×1=3이 십의 자리 아래로 쿵! 이제 위 올림 1과 합체!' },
+          { step: 4, shortTitle: '꿀밤→48', tipBar: '4단계 · 꿀밤! 3+1=4 합체 → 48 완성! (올림 1 사용 ✓)' },
+        ];
+      case 'mul_2by1_double_carry':
+        return [
+          { step: 0, shortTitle: '문제 대기', tipBar: '0단계 · 58 × 4! 4×8=32의 3을 어디에 써야 할까?' },
+          { step: 1, shortTitle: '32 냅다 씀!', tipBar: '1단계 · 앗! 4×8=32에서 3을 십의 자리 아래에 냅다 써버렸다!' },
+          { step: 2, shortTitle: '3 직접 올림!', tipBar: '2단계 · 삐용! 제이맨이 아래의 3을 직접 들고 점프해 십의 자리 위로 올림!' },
+          { step: 3, shortTitle: '십 4×5=20', tipBar: '3단계 · 4×5=20이 백·십 자리 아래로 쿵! 이제 위 올림 3과 합체!' },
+          { step: 4, shortTitle: '꿀밤→232', tipBar: '4단계 · 꿀밤! 20+3=23 합체 → 232 완성! (올림 3 사용 ✓)' },
+        ];
       default:
         return [];
     }
@@ -198,18 +214,23 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
 
     if (!isPlaying) return;
 
+    const is2by1CarryTrap =
+      lessonId === 'mul_2by1_carry_ones' || lessonId === 'mul_2by1_double_carry';
+
     const isCarryMergeStep =
       (lessonId === 'mul_3by1_carry1' && step === 3) ||
       (lessonId === 'mul_3by1_carry2' && (step === 3 || step === 5)) ||
       (lessonId === 'mul_2by2_x_tens' && step === 4) ||
       (lessonId === 'mul_1by2_split' && step === 3) ||
-      (lessonId === 'mul_3by1_mid_zero' && step === 3);
+      (lessonId === 'mul_3by1_mid_zero' && step === 3) ||
+      (is2by1CarryTrap && step === 4);
 
     const isFirstCarryBonkStep =
       (lessonId === 'mul_3by1_carry1' && step === 3) ||
       (lessonId === 'mul_3by1_carry2' && step === 3) ||
       (lessonId === 'mul_1by2_split' && step === 3) ||
-      (lessonId === 'mul_3by1_mid_zero' && step === 3);
+      (lessonId === 'mul_3by1_mid_zero' && step === 3) ||
+      (is2by1CarryTrap && step === 4);
 
     const isFinalStep = step === maxStep;
     const baseMs =
@@ -217,6 +238,8 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         ? 1400
         : lessonId === 'mul_tens_x_tens' && step === 1
         ? 4200
+        : is2by1CarryTrap && step === 2
+        ? 3600
         : isCarryMergeStep
         ? 3300
         : isFinalStep
@@ -335,6 +358,32 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
             if (prog >= 0.48) fireOnce('s12_s3_ding', 'ding', 0.48);
             if (prog >= 0.74) fireOnce('s12_s3_win', 'fanfare', 0.74);
           }
+        } else if (is2by1CarryTrap) {
+          if (step === 1) {
+            if (prog >= 0.03) fireOnce('c21_s1_j', 'jump', 0.03);
+            if (prog >= 0.18) fireOnce('c21_s1_hit', 'bonk', 0.18);
+            if (prog >= 0.33) fireOnce('c21_s1_pop', 'pop', 0.33);
+            if (prog >= 0.56) fireOnce('c21_s1_fly', 'whoosh', 0.56);
+            if (prog >= 0.85) fireOnce('c21_s1_oops', 'boing', 0.85);
+          } else if (step === 2) {
+            if (prog >= 0.03) fireOnce('c21_s2_siren', 'siren', 0.03);
+            if (prog >= 0.1) fireOnce('c21_s2_hop', 'jump', 0.1);
+            if (prog >= 0.24) fireOnce('c21_s2_grab', 'pop', 0.24);
+            if (prog >= 0.36) fireOnce('c21_s2_lift', 'whoosh', 0.36);
+            if (prog >= 0.68) fireOnce('c21_s2_place', 'ding', 0.68);
+          } else if (step === 3) {
+            if (prog >= 0.03) fireOnce('c21_s3_j', 'jump', 0.03);
+            if (prog >= 0.18) fireOnce('c21_s3_hit', 'bonk', 0.18);
+            if (prog >= 0.33) fireOnce('c21_s3_pop', 'pop', 0.33);
+            if (prog >= 0.56) fireOnce('c21_s3_fly', 'whoosh', 0.56);
+            if (prog >= 0.84) fireOnce('c21_s3_thud', 'thud', 0.84);
+          } else if (step === 4) {
+            if (prog >= 0.03) fireOnce('c21_s4_reach', 'whoosh', 0.03);
+            if (prog >= 0.08) fireOnce('c21_s4_bonk', 'bonk', 0.08);
+            if (prog >= 0.22) fireOnce('c21_s4_pull', 'whoosh', 0.22);
+            if (prog >= 0.48) fireOnce('c21_s4_ding', 'ding', 0.48);
+            if (prog >= 0.74) fireOnce('c21_s4_win', 'fanfare', 0.74);
+          }
         } else {
           if (isCarryMergeStep) {
             if (isFirstCarryBonkStep) {
@@ -384,13 +433,17 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     };
   }, [step, isPlaying, slowMode, soundEnabled, lessonId, maxStep]);
 
+  const is2by1CarryTrapLesson =
+    lessonId === 'mul_2by1_carry_ones' || lessonId === 'mul_2by1_double_carry';
+
   const hasSirenOrHaloThisStep =
     ((lessonId === 'mul_3by1_carry1' ||
       lessonId === 'mul_3by1_carry2' ||
       lessonId === 'mul_1by2_split' ||
       lessonId === 'mul_3by1_mid_zero') &&
       step === 3) ||
-    (lessonId === 'mul_2by2_x_tens' && step === 4);
+    (lessonId === 'mul_2by2_x_tens' && step === 4) ||
+    (is2by1CarryTrapLesson && step === 2);
 
   useEffect(() => {
     if (!hasSirenOrHaloThisStep) {
@@ -441,6 +494,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       (lessonId === 'mul_2by2_x_tens' && animProgress >= 0.74) ||
       (lessonId === 'mul_3by1_carry2' && animProgress >= 0.74) ||
       (lessonId === 'mul_1by2_split' && animProgress >= 0.74) ||
+      (is2by1CarryTrapLesson && animProgress >= 0.74) ||
       ((lessonId === 'mul_3by1_no_carry' ||
         lessonId === 'mul_3by1_carry1' ||
         lessonId === 'mul_3by1_mid_zero') &&
@@ -454,7 +508,8 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       lessonId === 'mul_3by1_mid_zero') &&
       step === 3) ||
       (lessonId === 'mul_2by2_x_tens' && step === 4)) &&
-      p < 0.56);
+      p < 0.56) ||
+    (is2by1CarryTrapLesson && step === 2 && p < 0.72);
 
   // =========================================================================
   // RENDER STAGE BY LESSON FAMILY
@@ -471,6 +526,12 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     }
     if (lessonId === 'mul_3by1_mid_zero') {
       return render3by1MidZeroScene(step, p, isChampion);
+    }
+    if (lessonId === 'mul_2by1_carry_ones') {
+      return render2by1CarryTrapScene(16, 3, step, p, isChampion);
+    }
+    if (lessonId === 'mul_2by1_double_carry') {
+      return render2by1CarryTrapScene(58, 4, step, p, isChampion);
     }
     return render3by1Scene(lessonId, step, p, isChampion);
   };
@@ -2604,6 +2665,566 @@ function render3by1MidZeroScene(step: number, p: number, isChampion: boolean) {
         isChampion,
         isChampion,
         isMergeTens && (bonkExt > 0.02 || fetchReach > 0.02)
+      )}
+    </g>
+  );
+}
+
+// ============================================================================
+// SCENE 6: 3-1-4 4차시(16×3) · 5차시(58×4) 두×한 일의 자리 올림 & 제이맨 직접 올림!
+// ============================================================================
+function render2by1CarryTrapScene(
+  numA: number,
+  numB: number,
+  step: number,
+  p: number,
+  isChampion: boolean
+) {
+  const a1 = Math.floor(numA / 10);
+  const a0 = numA % 10;
+  const b0 = numB;
+
+  const onesProd = a0 * b0;
+  const carry = Math.floor(onesProd / 10);
+  const ones = onesProd % 10;
+
+  const rawTens = a1 * b0;
+  const digitsRawTens = String(rawTens).split('');
+
+  const floor1 = numA * b0;
+  const digitsFloor1 = String(floor1).split(''); // e.g. ['4','8'] or ['2','3','2']
+  const settledPrefixDigits = digitsFloor1.slice(0, digitsFloor1.length - 1); // ['4'] or ['2','3']
+
+  const isWrongWriteStep = step === 1;
+  const isCarryUpStep = step === 2;
+  const isHitTensStep = step === 3;
+  const isMergeStep = step === 4;
+
+  // Jollaman transform
+  let jx: number = COL_X[3];
+  let jy = 334;
+  let jrot = 0;
+  let jScaleX = 0.74;
+  let jScaleY = 0.74;
+  let bonkExt = 0;
+  let fetchReach = 0;
+  let fetchPullY = 76;
+  let carryingUpArms = false;
+
+  if (step === 0) {
+    jy = 336;
+    jScaleX = 0.84;
+    jScaleY = 0.64;
+  } else if (isWrongWriteStep) {
+    if (p < 0.17) {
+      jy = lerp(334, 224, easeOutCubic(p / 0.17));
+    } else if (p < 0.34) {
+      jy = lerp(224, 332, easeInOutCubic((p - 0.17) / 0.17));
+    } else if (p >= 0.85) {
+      const oopsT = (p - 0.85) / 0.15;
+      jrot = Math.sin(oopsT * Math.PI * 3) * 8;
+      jy = 332;
+    } else {
+      jy = 332;
+    }
+  } else if (isCarryUpStep) {
+    if (p < 0.18) {
+      const t = easeOutCubic(p / 0.18);
+      jx = lerp(COL_X[3], COL_X[2], t);
+      jy = 332 - Math.sin(t * Math.PI) * 16;
+    } else if (p < 0.3) {
+      const t = (p - 0.18) / 0.12;
+      jx = COL_X[2];
+      jy = 332 + Math.sin(t * Math.PI) * 6;
+      carryingUpArms = true;
+    } else if (p < 0.68) {
+      const t = easeInOutCubic((p - 0.3) / 0.38);
+      jx = COL_X[2];
+      jy = lerp(332, 104, t);
+      carryingUpArms = true;
+    } else if (p < 0.92) {
+      const t = easeInOutCubic((p - 0.68) / 0.24);
+      jx = lerp(COL_X[2], 316, t);
+      jy = lerp(104, 318, t);
+      carryingUpArms = t < 0.4;
+    } else {
+      jx = 316;
+      jy = 318;
+    }
+  } else if (isHitTensStep) {
+    jx = 316;
+    jy = 318;
+    if (p < 0.18) {
+      const t = easeOutCubic(p / 0.18);
+      jx = lerp(316, 286, t);
+      jy = lerp(318, 220, t);
+      jrot = lerp(0, -26, t);
+    } else if (p < 0.4) {
+      const t = easeInOutCubic((p - 0.18) / 0.22);
+      jx = lerp(286, 316, t);
+      jy = lerp(220, 318, t);
+      jrot = lerp(-26, 0, t);
+    }
+  } else if (isMergeStep) {
+    jx = 316;
+    jy = 318;
+    if (p < 0.04) {
+      jx = lerp(316, 320, easeOutCubic(p / 0.04));
+      jrot = lerp(0, 8, easeOutCubic(p / 0.04));
+    } else if (p < 0.14) {
+      const t = (p - 0.04) / 0.1;
+      jx = t < 0.35 ? lerp(320, 312, t / 0.35) : lerp(312, 316, (t - 0.35) / 0.65);
+      jrot = t < 0.35 ? lerp(8, -10, t / 0.35) : lerp(-10, 0, (t - 0.35) / 0.65);
+    } else if (p >= 0.22 && p < 0.44) {
+      const t = (p - 0.22) / 0.22;
+      jx = lerp(316, 321, Math.sin(t * Math.PI));
+      jrot = lerp(0, 11, Math.sin(t * Math.PI));
+    } else if (isChampion) {
+      jy = 318 - Math.sin(clamp01((p - 0.74) / 0.26) * Math.PI) * 10;
+    }
+
+    if (p >= 0.02 && p < 0.08) bonkExt = easeOutCubic((p - 0.02) / 0.06);
+    else if (p >= 0.08 && p < 0.15) bonkExt = 1 - easeInOutCubic((p - 0.08) / 0.07);
+
+    if (p >= 0.16 && p < 0.24) fetchReach = easeOutCubic((p - 0.16) / 0.08);
+    else if (p >= 0.24 && p < 0.44) fetchReach = 1;
+    else if (p >= 0.44 && p < 0.52) fetchReach = 1 - easeInOutCubic((p - 0.44) / 0.08);
+
+    fetchPullY =
+      p < 0.24
+        ? 76
+        : p < 0.44
+        ? lerp(76, 256, easeInOutCubic((p - 0.24) / 0.2))
+        : lerp(256, 276, easeOutCubic((p - 0.44) / 0.06));
+  }
+
+  // Multiplier b0 recoil
+  let b0X: number = COL_X[3];
+  let b0Y = 204;
+  if (isWrongWriteStep && p >= 0.17 && p < 0.43) {
+    b0Y =
+      p < 0.29
+        ? lerp(204, 152, easeOutCubic((p - 0.17) / 0.12))
+        : lerp(152, 204, easeInOutCubic((p - 0.29) / 0.14));
+  } else if (isHitTensStep && p >= 0.18 && p < 0.52) {
+    if (p < 0.33) {
+      const t = easeOutCubic((p - 0.18) / 0.15);
+      b0X = lerp(COL_X[3], COL_X[3] - 48, t);
+      b0Y = lerp(204, 150, t);
+    } else {
+      const t = easeInOutCubic((p - 0.33) / 0.19);
+      b0X = lerp(COL_X[3] - 48, COL_X[3], t);
+      b0Y = lerp(150, 204, t);
+    }
+  }
+
+  // Top digits a1 (COL_X[2]) & a0 (COL_X[3]) recoil
+  let a0Y = 138;
+  let a1X: number = COL_X[2];
+  let a1Y = 138;
+  if (isWrongWriteStep && p >= 0.29 && p < 0.46) {
+    a0Y =
+      p < 0.37
+        ? lerp(138, 124, easeOutCubic((p - 0.29) / 0.08))
+        : lerp(124, 138, easeInOutCubic((p - 0.37) / 0.09));
+  } else if (isHitTensStep && p >= 0.33 && p < 0.52) {
+    if (p < 0.42) {
+      const t = easeOutCubic((p - 0.33) / 0.09);
+      a1X = lerp(COL_X[2], COL_X[2] - 7, t);
+      a1Y = lerp(138, 126, t);
+    } else {
+      const t = easeInOutCubic((p - 0.42) / 0.1);
+      a1X = lerp(COL_X[2] - 7, COL_X[2], t);
+      a1Y = lerp(126, 138, t);
+    }
+  }
+
+  // Step 1: onesProd (e.g. '18' or '32') drops straight below the line into [COL_X[2], COL_X[3]]
+  let wrongPairPos: { x: number; y: number; scale: number } | null = null;
+  if (isWrongWriteStep && p >= 0.34) {
+    if (p < 0.54) {
+      const t = easeOutCubic((p - 0.34) / 0.2);
+      wrongPairPos = {
+        x: lerp(COL_X[3], COL_X[3] - 18, t),
+        y: lerp(126, 88, t),
+        scale: lerp(0.5, 1.15, t),
+      };
+    } else if (p < 0.85) {
+      const t = easeInOutCubic((p - 0.54) / 0.31);
+      wrongPairPos = {
+        x: lerp(COL_X[3] - 18, COL_X[3], t),
+        y: lerp(88, 286, t),
+        scale: lerp(1.15, 1.0, t),
+      };
+    } else {
+      wrongPairPos = { x: COL_X[3], y: 286, scale: 1 };
+    }
+  }
+
+  // Permanent ones digit (at COL_X[3], y=286) from Step 2 onward
+  const showSettledOnes = step >= 2;
+
+  // Step 2: Wrong carry digit at (COL_X[2], 286) lifted directly by Jollaman up to (COL_X[2], 76)
+  let liftedCarryState: {
+    x: number;
+    y: number;
+    scale: number;
+    asOrb: boolean;
+  } | null = null;
+
+  if (isCarryUpStep) {
+    if (p < 0.24) {
+      const wiggle = p >= 0.14 ? Math.sin(((p - 0.14) / 0.1) * Math.PI * 2) * 3 : 0;
+      liftedCarryState = { x: COL_X[2] + wiggle, y: 286, scale: 1, asOrb: false };
+    } else if (p < 0.3) {
+      const t = (p - 0.24) / 0.06;
+      liftedCarryState = { x: COL_X[2], y: lerp(274, 304, t), scale: lerp(1, 1.08, t), asOrb: true };
+    } else if (p < 0.68) {
+      liftedCarryState = { x: COL_X[2], y: jy - 28, scale: 1.08, asOrb: true };
+    } else {
+      const settleT = clamp01((p - 0.68) / 0.16);
+      liftedCarryState = {
+        x: COL_X[2],
+        y: 76,
+        scale: 1 + Math.sin(settleT * Math.PI) * 0.22,
+        asOrb: true,
+      };
+    }
+  }
+
+  // Carry orb at (COL_X[2], 76) for Step 3+ (with '/' slash in Step 4 >= 0.48)
+  const carryOrbSettled = step >= 3;
+  const carryUsed = isMergeStep && p >= 0.48;
+  const carrySlashT = isMergeStep && p >= 0.48 ? clamp01((p - 0.48) / 0.16) : 0;
+
+  // Step 3: rawTens (e.g. '3' or '20') dropping to y=286 (right-aligned to COL_X[2])
+  let rawTensAnim: { x: number; y: number; scaleX: number; scaleY: number } | null = null;
+  if (isHitTensStep && p >= 0.36) {
+    if (p < 0.56) {
+      const t = easeOutCubic((p - 0.36) / 0.2);
+      rawTensAnim = {
+        x: lerp(COL_X[2], COL_X[2] + 18, t),
+        y: lerp(126, 86, t),
+        scaleX: lerp(0.45, 1.15, t),
+        scaleY: lerp(0.45, 1.15, t),
+      };
+    } else if (p < 0.86) {
+      const t = (p - 0.56) / 0.3;
+      rawTensAnim = {
+        x: lerp(COL_X[2] + 18, COL_X[2], easeOutCubic(t)),
+        y: lerp(86, 286, t * t),
+        scaleX: 1,
+        scaleY: 1,
+      };
+    } else {
+      rawTensAnim = { x: COL_X[2], y: 286, scaleX: 1, scaleY: 1 };
+    }
+  } else if (isMergeStep && p < 0.48) {
+    if (p >= 0.06 && p < 0.16) {
+      const bt = (p - 0.06) / 0.1;
+      rawTensAnim = {
+        x: COL_X[2],
+        y: 286,
+        scaleX: bt < 0.35 ? 1.2 : 1,
+        scaleY: bt < 0.35 ? lerp(1, 0.7, bt / 0.35) : lerp(0.7, 1, (bt - 0.35) / 0.65),
+      };
+    } else {
+      rawTensAnim = { x: COL_X[2], y: 286, scaleX: 1, scaleY: 1 };
+    }
+  }
+
+  const showSettledTensPrefix = isMergeStep && p >= 0.48;
+
+  // Stretchy arms in Step 4
+  const sX = jx - 4;
+  const sY = jy + 14;
+  const targetColX = COL_X[2];
+  const bonkCurve = (() => {
+    const t = bonkExt;
+    const cpx = targetColX + 52;
+    const cpy = 204;
+    const q0x = lerp(sX, cpx, t);
+    const q0y = lerp(sY, cpy, t);
+    const q1x = lerp(cpx, targetColX, t);
+    const q1y = lerp(cpy, 248, t);
+    return { p0x: sX, p0y: sY, cpx: q0x, cpy: q0y, endX: lerp(q0x, q1x, t), endY: lerp(q0y, q1y, t) };
+  })();
+  const fetchEndX = lerp(sX, targetColX + 2, fetchReach);
+  const fetchEndY = lerp(sY, p < 0.24 ? 76 : fetchPullY, fetchReach);
+
+  return (
+    <g>
+      {/* Top 2-digit number (a1 at COL_X[2], a0 at COL_X[3]) */}
+      <text
+        x={a1X}
+        y={a1Y}
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="42"
+        fill={INK}
+        stroke="#FFFFFF"
+        strokeWidth="5.5"
+        paintOrder="stroke"
+      >
+        {a1}
+      </text>
+      <text
+        x={COL_X[3]}
+        y={a0Y}
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="42"
+        fill={INK}
+        stroke="#FFFFFF"
+        strokeWidth="5.5"
+        paintOrder="stroke"
+      >
+        {a0}
+      </text>
+
+      {/* × b0 */}
+      <text
+        x="36"
+        y="202"
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="28"
+        fill="#1E293B"
+        stroke="#FFFFFF"
+        strokeWidth="4.5"
+        paintOrder="stroke"
+      >
+        ×
+      </text>
+      <text
+        x={b0X}
+        y={b0Y}
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="42"
+        fill={step >= 1 ? BLUE_1F : INK}
+        stroke="#FFFFFF"
+        strokeWidth="5.5"
+        paintOrder="stroke"
+      >
+        {b0}
+      </text>
+
+      {/* Connectors */}
+      {isWrongWriteStep && (
+        <g>
+          <line x1={COL_X[3]} y1="170" x2={COL_X[3]} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
+          <polygon points={`${COL_X[3] - 6},153 ${COL_X[3]},142 ${COL_X[3] + 6},153`} fill={RED_2F} />
+        </g>
+      )}
+      {isHitTensStep && (
+        <g opacity={p >= 0.16 ? 1 : 0.45}>
+          <line x1={COL_X[3]} y1="170" x2={COL_X[3]} y2="148" stroke={BLUE_1F} strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+          <line x1={COL_X[3]} y1="170" x2={COL_X[2] + 5} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+          <polygon points={`${COL_X[2] + 1},155 ${COL_X[2]},143 ${COL_X[2] + 11},147`} fill={BLUE_1F} />
+        </g>
+      )}
+
+      {/* Dashed lift track guide during Step 2 */}
+      {isCarryUpStep && p >= 0.24 && p < 0.72 && (
+        <g opacity="0.65">
+          <line x1={COL_X[2]} y1="260" x2={COL_X[2]} y2="94" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" />
+          <polygon points={`${COL_X[2] - 6},99 ${COL_X[2]},88 ${COL_X[2] + 6},99`} fill={BLUE_1F} />
+        </g>
+      )}
+
+      {/* Horizontal Bar */}
+      <line x1="22" y1="218" x2="314" y2="218" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
+      <line x1="22" y1="218" x2="314" y2="218" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+
+      {/* Step 1: Wrong full onesProd written directly below */}
+      {wrongPairPos && (
+        <g transform={`translate(${wrongPairPos.x}, ${wrongPairPos.y}) scale(${wrongPairPos.scale})`}>
+          {p >= 0.85 && (
+            <rect
+              x={-62 - 21}
+              y="-34"
+              width="42"
+              height="44"
+              rx="6"
+              fill="rgba(239,68,68,0.14)"
+              stroke="#EF4444"
+              strokeWidth="2.4"
+              strokeDasharray="4 3"
+            />
+          )}
+          <text
+            x={-62}
+            y="0"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="36"
+            fill={p >= 0.85 ? RED_2F : BLUE_1F}
+            stroke="#FFFFFF"
+            strokeWidth="5"
+            paintOrder="stroke"
+          >
+            {carry}
+          </text>
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="36"
+            fill={BLUE_1F}
+            stroke="#FFFFFF"
+            strokeWidth="5"
+            paintOrder="stroke"
+          >
+            {ones}
+          </text>
+        </g>
+      )}
+
+      {/* Settled ones digit at COL_X[3] from Step 2 onward */}
+      {showSettledOnes && (
+        <text
+          x={COL_X[3]}
+          y="286"
+          textAnchor="middle"
+          className="font-mono-num font-bold"
+          fontSize={isChampion ? '40' : '36'}
+          fill={isChampion ? GOLD_SUM : BLUE_1F}
+          stroke={isChampion ? INK : '#FFFFFF'}
+          strokeWidth="5.5"
+          paintOrder="stroke"
+        >
+          {ones}
+        </text>
+      )}
+
+      {/* Step 2: Carry digit before lift OR as orb carried by Jollaman */}
+      {liftedCarryState &&
+        (liftedCarryState.asOrb ? (
+          renderSlashCarry(liftedCarryState.x, liftedCarryState.y, liftedCarryState.scale, carry, false, 0)
+        ) : (
+          <g transform={`translate(${liftedCarryState.x}, ${liftedCarryState.y})`}>
+            <rect
+              x="-21"
+              y="-34"
+              width="42"
+              height="44"
+              rx="6"
+              fill="rgba(239,68,68,0.16)"
+              stroke="#EF4444"
+              strokeWidth="2.4"
+              strokeDasharray="4 3"
+            />
+            <text
+              x="0"
+              y="0"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="36"
+              fill={RED_2F}
+              stroke="#FFFFFF"
+              strokeWidth="5"
+              paintOrder="stroke"
+            >
+              {carry}
+            </text>
+          </g>
+        ))}
+
+      {/* Step 3+: Carry orb settled at (COL_X[2], 76) */}
+      {carryOrbSettled && renderSlashCarry(COL_X[2], 76, 1, carry, carryUsed, carrySlashT)}
+
+      {/* Step 4: Pull down '+carry' badge */}
+      {isMergeStep && p >= 0.24 && p < 0.5 && (
+        <g transform={`translate(${targetColX}, ${fetchPullY})`} opacity={p >= 0.44 ? 1 - clamp01((p - 0.44) / 0.06) : 1}>
+          <circle cx="0" cy="0" r="11.5" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="2.2" />
+          <text x="0" y="4.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="12.5" fill="#FFFFFF">
+            +{carry}
+          </text>
+        </g>
+      )}
+
+      {/* Step 3 & early Step 4: Raw tens product (e.g. '3' or '20') before merging carry */}
+      {rawTensAnim && (
+        <g transform={`translate(${rawTensAnim.x}, ${rawTensAnim.y}) scale(${rawTensAnim.scaleX}, ${rawTensAnim.scaleY})`}>
+          {digitsRawTens.map((digitChar, i) => {
+            const idxFromRight = digitsRawTens.length - 1 - i;
+            return (
+              <text
+                key={`c21raw-${i}`}
+                x={-idxFromRight * 62}
+                y="0"
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize="36"
+                fill={BLUE_1F}
+                stroke="#FFFFFF"
+                strokeWidth="5"
+                paintOrder="stroke"
+              >
+                {digitChar}
+              </text>
+            );
+          })}
+        </g>
+      )}
+
+      {/* Step 4 >= 0.48: Final merged tens (+ hundreds) prefix (e.g. '4' or '2','3') */}
+      {showSettledTensPrefix &&
+        settledPrefixDigits.map((digitChar, i) => {
+          const colIdx = 2 - (settledPrefixDigits.length - 1 - i);
+          return (
+            <text
+              key={`c21fin-${i}`}
+              x={COL_X[colIdx]}
+              y="286"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize={isChampion ? '40' : '36'}
+              fill={isChampion ? GOLD_SUM : BLUE_1F}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="5.5"
+              paintOrder="stroke"
+              style={{
+                transform: `scale(${1 + Math.sin(clamp01((p - 0.48) / 0.16) * Math.PI) * 0.24})`,
+                transformOrigin: `${COL_X[colIdx]}px 274px`,
+              }}
+            >
+              {digitChar}
+            </text>
+          );
+        })}
+
+      {/* Step 4: Stretchy bonk + fetch arms */}
+      {isMergeStep && bonkExt > 0.02 && (
+        <g>
+          <path
+            d={`M ${bonkCurve.p0x} ${bonkCurve.p0y} Q ${bonkCurve.cpx} ${bonkCurve.cpy} ${bonkCurve.endX} ${bonkCurve.endY}`}
+            fill="none"
+            stroke={INK}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <circle cx={bonkCurve.endX} cy={bonkCurve.endY} r="6.5" fill="#FDE047" stroke={INK} strokeWidth="2.2" />
+        </g>
+      )}
+      {isMergeStep && fetchReach > 0.02 && (
+        <g>
+          <line x1={sX} y1={sY} x2={fetchEndX} y2={fetchEndY} stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx={fetchEndX} cy={fetchEndY} r="5.5" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+
+      {renderJollaman(
+        jx,
+        jy,
+        jrot,
+        jScaleX,
+        jScaleY,
+        isChampion,
+        isChampion || carryingUpArms,
+        isMergeStep && (bonkExt > 0.02 || fetchReach > 0.02)
       )}
     </g>
   );

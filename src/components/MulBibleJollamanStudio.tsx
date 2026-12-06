@@ -93,32 +93,45 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   }, [math.activeSteps, step]);
 
   const stepsMeta = useMemo<StepMeta[]>(() => {
+    const isOneFloor = !math.mechanics.hasFloor2;
     const all: StepMeta[] = [
       {
         step: 0,
         shortTitle: '문제 대기',
-        tipBar: `0단계 · ${math.numA} × ${math.numB} 시작 전! 파란 ${math.b0} 아래 제이맨 대기!`,
+        tipBar: isOneFloor
+          ? `0단계 · ${math.numA} × ${math.numB} 시작 전! ${math.b0} 아래 제이맨 대기!`
+          : `0단계 · ${math.numA} × ${math.numB} 시작 전! 파란 ${math.b0} 아래 제이맨 대기!`,
       },
       {
         step: 1,
-        shortTitle: `1층 ${math.a0}×${math.b0}`,
-        tipBar:
-          math.carry1 > 0
-            ? `1단계(파랑) · ${math.a0}×${math.b0}=${math.prod1Ones}! 올림 ${math.carry1} 위로 쏙, ${math.ones1} 아래로 쑥!`
-            : `1단계(파랑) · ${math.a0}×${math.b0}=${math.prod1Ones}! ${math.ones1}이 아래로 쑥!`,
+        shortTitle: isOneFloor ? `일 ${math.a0}×${math.b0}` : `1층 ${math.a0}×${math.b0}`,
+        tipBar: isOneFloor
+          ? math.carry1 > 0
+            ? `1단계 · ${math.a0}×${math.b0}=${math.prod1Ones}! 올림 ${math.carry1} 위로 쏙, ${math.ones1} 아래로 쑥!`
+            : `1단계 · ${math.a0}×${math.b0}=${math.prod1Ones}! ${math.ones1}이 일의 자리 아래로 쑥!`
+          : math.carry1 > 0
+          ? `1단계(파랑) · ${math.a0}×${math.b0}=${math.prod1Ones}! 올림 ${math.carry1} 위로 쏙, ${math.ones1} 아래로 쑥!`
+          : `1단계(파랑) · ${math.a0}×${math.b0}=${math.prod1Ones}! ${math.ones1}이 아래로 쑥!`,
       },
       {
         step: 2,
-        shortTitle: `사선 ${math.b0}×${math.a1}`,
-        tipBar: `2단계(파랑) · ${math.b0}×${math.a1}=${math.rawTensProd}! 두 자리도 자리 맞춰 아래로 쿵!!`,
+        shortTitle: isOneFloor ? `십 ${math.b0}×${math.a1}` : `사선 ${math.b0}×${math.a1}`,
+        tipBar: isOneFloor
+          ? `2단계 · ${math.b0}×${math.a1}=${math.rawTensProd}! ${
+              math.rawTensProd >= 10 ? '백·십 자리 맞춰' : '십의 자리에 맞춰'
+            } 아래로 쿵!!`
+          : `2단계(파랑) · ${math.b0}×${math.a1}=${math.rawTensProd}! 두 자리도 자리 맞춰 아래로 쿵!!`,
       },
       {
         step: 3,
-        shortTitle: math.mechanics.hasFloor2 ? '꿀밤→사용✓' : '완성!',
-        tipBar:
-          math.carry1 > 0
-            ? `3단계(파랑) · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
-            : `3단계(파랑) · 파란 1층 ${math.floor1} 완성!`,
+        shortTitle: isOneFloor ? (math.carry1 > 0 ? '꿀밤→완성!' : '완성!') : '꿀밤→사용✓',
+        tipBar: isOneFloor
+          ? math.carry1 > 0
+            ? `3단계 · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
+            : `3단계 · ${math.numA} × ${math.numB} = ${math.floor1} 세로셈 완성!`
+          : math.carry1 > 0
+          ? `3단계(파랑) · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
+          : `3단계(파랑) · 파란 1층 ${math.floor1} 완성!`,
       },
       {
         step: 4,
@@ -294,6 +307,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         } else if (step === 3) {
           if (math.carry1 > 0) {
             if (prog >= 0.02) fireOnce('b_s3_reach', 'whoosh', 0.02);
+            if (prog >= 0.04) fireOnce('b_s3_siren', 'siren', 0.04);
             if (prog >= 0.07) fireOnce('b_s3_bonk', 'bonk', 0.07);
             if (prog >= 0.22) fireOnce('b_s3_fetch', 'whoosh', 0.22);
             if (prog >= 0.48) fireOnce('b_s3_morph', 'ding', 0.48);
@@ -378,16 +392,16 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     math.activeSteps,
   ]);
 
-  // Blink timer for Step 5 red siren & Steps 8~9 gold '+'
+  // Blink timer for Step 3 carry bonk siren, Step 5 red siren & Steps 8~9 gold '+'
   useEffect(() => {
-    const needsBlink = step === 5 || step === 8 || step === 9;
+    const needsBlink = (step === 3 && math.carry1 > 0) || step === 5 || step === 8 || step === 9;
     if (!needsBlink) {
       setBlinkOn(true);
       return;
     }
     const id = window.setInterval(() => setBlinkOn((v) => !v), 320);
     return () => window.clearInterval(id);
-  }, [step]);
+  }, [step, math.carry1]);
 
   useEffect(() => {
     if (!isModal) return;
@@ -978,7 +992,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     }
   }, [step, isChampion, jollaStep1Y, jollaStep2, jollaStep3, jollaStep46, p5, jollaStep7, jollaStep9, p]);
 
-  const showRedSiren = step === 5;
+  const showRedSiren = step === 5 || (step === 3 && math.carry1 > 0 && p3 < 0.56);
   const showStep3BonkArm = step === 3 && math.carry1 > 0 && jollaStep3.bonkExt > 0.02;
   const showStep3FetchArm = step === 3 && math.carry1 > 0 && jollaStep3.fetchReach > 0.02;
 
@@ -1262,9 +1276,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             ))}
 
-            {/* STEP 5 ROTATING RED SIREN */}
+            {/* STEP 3 BONK & STEP 5 ROTATING RED SIREN */}
             {showRedSiren && (() => {
-              const spinRad = p5 * Math.PI * 10;
+              const spinRad = (step === 3 ? p3 : p5) * Math.PI * 10;
               const sweepX = Math.sin(spinRad) * 26;
               const sweepUp = -16 - Math.abs(Math.cos(spinRad)) * 18;
               return (

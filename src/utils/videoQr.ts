@@ -1,7 +1,9 @@
 import QRCode from 'qrcode';
 
 /**
- * QR enablement for all 3-2-1 곱셈 cards that have linked videos (1~10차시).
+ * QR enablement for all video-linked multiplication cards:
+ * - 3-2-1 곱셈 (1~10차시)
+ * - 3-1-4 곱셈 (1~5차시)
  */
 const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3-03': 'm1',
@@ -14,6 +16,11 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3-12': 'm8',
   'mul3-13': 'm9',
   'mul3-06': 'm10',
+  'mul3_1-02': 'm31_1',
+  'mul3_1-05': 'm31_2',
+  'mul3_1-07': 'm31_3',
+  'mul3_1-08': 'm31_4',
+  'mul3_1-10': 'm31_5',
 };
 
 export const PILOT_QR_CARD_IDS = new Set<string>(Object.keys(CARD_QR_SHORT_CODE_MAP));
