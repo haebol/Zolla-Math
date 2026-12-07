@@ -22,6 +22,8 @@ interface DivBibleJollamanStudioProps {
   lockedLessonTitle?: string;
   lessonBadge?: string;
   suppressUnderQTrap?: boolean;
+  trapMode?: 'auto' | 'none' | 'order_right_first' | 'leading_skip';
+  conceptMode?: 'remainder_intro' | 'mid_zero_trap' | 'end_zero_trap';
   onClose: () => void;
   closeLabel?: string;
   isModal?: boolean;
@@ -73,6 +75,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
   lockedLessonTitle,
   lessonBadge,
   suppressUnderQTrap = false,
+  trapMode = 'auto',
+  conceptMode,
   onClose,
   closeLabel = '목록',
   isModal = false,
@@ -105,11 +109,16 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     setStepIdx(0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [initialDividend, initialDivisor]);
+  }, [initialDividend, initialDivisor, trapMode, conceptMode]);
 
   const math = useMemo(
-    () => analyzeDivBible(dividend, divisor, { suppressUnderQTrap }),
-    [dividend, divisor, suppressUnderQTrap]
+    () =>
+      analyzeDivBible(dividend, divisor, {
+        suppressUnderQTrap,
+        trapMode,
+        includeHorizontalSetup: conceptMode === 'remainder_intro',
+      }),
+    [dividend, divisor, suppressUnderQTrap, trapMode, conceptMode]
   );
 
   // Compute compact visual slots (middle-zero rounds skip '- 0' row so next digit joins on same remY!)
@@ -162,7 +171,9 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
   const isSirenStep =
     currentStep.kind === 'middle_zero_siren' ||
     currentStep.kind === 'ending_zero_siren' ||
-    currentStep.kind === 'under_q_siren';
+    currentStep.kind === 'under_q_siren' ||
+    currentStep.kind === 'order_trap' ||
+    currentStep.kind === 'leading_skip_trap';
   const isChampion = currentStep.kind === 'verify_gold';
 
   // Unlock Web Audio on interaction
@@ -186,7 +197,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
   // Unified continuous rAF + auto-advance loop supporting true pause/resume & full-timeline scrubbing
   useEffect(() => {
-    const animKey = `${dividend}:${divisor}:${suppressUnderQTrap ? 1 : 0}:${stepIdx}`;
+    const animKey = `${dividend}:${divisor}:${suppressUnderQTrap ? 1 : 0}:${trapMode}:${conceptMode ?? ''}:${stepIdx}`;
     const stepChanged = lastAnimStepKeyRef.current !== animKey;
     if (stepChanged) {
       lastAnimStepKeyRef.current = animKey;
@@ -210,10 +221,14 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     const baseMs =
       k === 'idle'
         ? 1400
+        : k === 'setup_from_horizontal'
+        ? 4400
         : k === 'verify_gold'
         ? 4400
         : k === 'under_q_siren'
         ? 4600
+        : k === 'order_trap' || k === 'leading_skip_trap'
+        ? 3800
         : k.endsWith('_siren')
         ? 3600
         : k === 'under_q_trap'
@@ -279,6 +294,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       if (soundEnabled) {
         if (k === 'idle') {
           if (prog >= 0.02) fireOnce(`d_idle_${stepIdx}`, 'boing', 0.02);
+        } else if (k === 'setup_from_horizontal') {
+          if (prog >= 0.04) fireOnce(`d_set_j1_${stepIdx}`, 'jump', 0.04);
+          if (prog >= 0.16) fireOnce(`d_set_p1_${stepIdx}`, 'pop', 0.16);
+          if (prog >= 0.22) fireOnce(`d_set_w1_${stepIdx}`, 'whoosh', 0.22);
+          if (prog >= 0.44) fireOnce(`d_set_t1_${stepIdx}`, 'thud', 0.44);
+          if (prog >= 0.48) fireOnce(`d_set_j2_${stepIdx}`, 'jump', 0.48);
+          if (prog >= 0.56) fireOnce(`d_set_p2_${stepIdx}`, 'pop', 0.56);
+          if (prog >= 0.62) fireOnce(`d_set_w2_${stepIdx}`, 'whoosh', 0.62);
+          if (prog >= 0.84) fireOnce(`d_set_d2_${stepIdx}`, 'ding', 0.84);
         } else if (k === 'round_first') {
           if (prog >= 0.03) fireOnce(`d_jump_${stepIdx}`, 'jump', 0.03);
           if (prog >= 0.2) fireOnce(`d_bonk_${stepIdx}`, 'bonk', 0.2);
@@ -288,7 +312,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
             fireOnce(`d_subgold_${stepIdx}`, 'coin', 0.56);
           }
           if (prog >= 0.8) fireOnce(`d_sub_${stepIdx}`, 'ding', 0.8);
+        } else if (k === 'order_trap' || k === 'leading_skip_trap') {
+          if (prog >= 0.03) fireOnce(`d_ot_jump_${stepIdx}`, 'jump', 0.03);
+          if (prog >= 0.22) fireOnce(`d_ot_pop_${stepIdx}`, 'pop', 0.22);
+          if (prog >= 0.3) fireOnce(`d_ot_sir_${stepIdx}`, 'siren', 0.3);
+          if (prog >= 0.56) fireOnce(`d_ot_bonk_${stepIdx}`, 'bonk', 0.56);
+          if (prog >= 0.62) fireOnce(`d_ot_shat_${stepIdx}`, 'shatter', 0.62);
+          if (prog >= 0.78) fireOnce(`d_ot_hop_${stepIdx}`, 'whoosh', 0.78);
         } else if (k === 'true_last_solve') {
+          if (prog >= 0.04) fireOnce(`d_tjump_${stepIdx}`, 'jump', 0.04);
           if (prog >= 0.12) fireOnce(`d_tpop_${stepIdx}`, 'pop', 0.12);
           if (prog >= 0.42) {
             fireOnce(`d_tdrop_${stepIdx}`, 'whoosh', 0.42);
@@ -318,6 +350,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
           if (prog >= 0.35) fireOnce(`d_tr_pop_${stepIdx}`, 'pop', 0.35);
           if (prog >= 0.78) fireOnce(`d_tr_boing_${stepIdx}`, 'boing', 0.78);
         } else if (k === 'under_q_siren') {
+          if (prog >= 0.06) fireOnce(`d_uq_bonk_${stepIdx}`, 'bonk', 0.06);
           if (prog >= 0.16) fireOnce(`d_blast5_${stepIdx}`, 'shatter', 0.16);
           if (prog >= 0.35) fireOnce(`d_blast12_${stepIdx}`, 'shatter', 0.35);
           if (prog >= 0.52) fireOnce(`d_cardjump_${stepIdx}`, 'jump', 0.52);
@@ -327,7 +360,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
           }
         } else if (k === 'middle_zero_siren' || k === 'ending_zero_siren') {
           if (prog >= 0.02) fireOnce(`d_sir_${stepIdx}`, 'siren', 0.02);
-          if (prog >= 0.4) fireOnce(`d_shat_${stepIdx}`, 'thud', 0.4);
+          if (prog >= 0.36) fireOnce(`d_bonk_z_${stepIdx}`, 'bonk', 0.36);
+          if (prog >= 0.42) fireOnce(`d_shat_${stepIdx}`, 'shatter', 0.42);
           if (prog >= 0.72) fireOnce(`d_zbrick_${stepIdx}`, 'ding', 0.72);
         } else if (k === 'verify_gold') {
           if (prog >= 0.05) fireOnce('d_gold_coin', 'coin', 0.05);
@@ -352,6 +386,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     dividend,
     divisor,
     suppressUnderQTrap,
+    trapMode,
+    conceptMode,
     stepIdx,
     currentStep.kind,
     math.steps.length,
@@ -408,7 +444,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
   const isTrapAlertOn =
     (currentStep.kind === 'under_q_trap' && p >= 0.54) ||
-    (currentStep.kind === 'under_q_siren' && p < 0.48);
+    (currentStep.kind === 'under_q_siren' && p < 0.48) ||
+    ((currentStep.kind === 'order_trap' || currentStep.kind === 'leading_skip_trap') &&
+      p >= 0.3 &&
+      p < 0.88);
 
   const showSirenVisual =
     currentStep.kind === 'middle_zero_siren' ||
@@ -460,21 +499,114 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       y = 396;
       scaleX = 0.8;
       scaleY = 0.62;
+    } else if (k === 'setup_from_horizontal') {
+      const divX = math.isThreeDigit ? DIVISOR_X : DIVISOR_X + 60;
+      const midBracketX = math.isThreeDigit ? COL_X[1] : (COL_X[1] + COL_X[2]) / 2;
+      if (p < 0.16) {
+        const t = easeOutCubic(p / 0.16);
+        x = lerp(COL_X[1], 68, t);
+        y = lerp(394, 52, t);
+        rotate = -12 * (1 - t);
+        armLeftX = -20;
+        armLeftY = -4;
+      } else if (p < 0.44) {
+        const t = easeInOutCubic((p - 0.16) / 0.28);
+        x = lerp(56, midBracketX, t) + 14;
+        y = lerp(43, 132, t) - 6;
+        rotate = -6;
+        armLeftX = -20;
+        armLeftY = 4;
+      } else if (p < 0.56) {
+        const t = easeInOutCubic((p - 0.44) / 0.12);
+        x = lerp(midBracketX + 14, 132, t);
+        y = lerp(126, 50, t) - Math.sin(t * Math.PI) * 24;
+        rotate = -8 * Math.sin(t * Math.PI);
+        armLeftX = -18;
+        armLeftY = -2;
+      } else if (p < 0.84) {
+        const t = easeInOutCubic((p - 0.56) / 0.28);
+        x = lerp(120, divX, t) - 18;
+        y = lerp(43, 132, t) - 6;
+        rotate = 6;
+        armRightX = 20;
+        armRightY = 4;
+      } else {
+        const t = easeInOutCubic((p - 0.84) / 0.16);
+        x = lerp(divX - 18, targetColX - 24, t);
+        y = lerp(126, 394, t) - Math.sin(t * Math.PI) * 40;
+      }
+    } else if (k === 'order_trap') {
+      const startColX = math.isThreeDigit ? COL_X[0] : COL_X[1];
+      const onesX = COL_X[2];
+      if (p < 0.22) {
+        const t = clamp01(p / 0.22);
+        x = lerp(startColX, onesX, easeOutCubic(t));
+        y = 394 - Math.sin(t * Math.PI) * 230;
+        rotate = 12 * Math.sin(t * Math.PI);
+      } else if (p < 0.42) {
+        x = onesX;
+        y = 394;
+      } else if (p < 0.6) {
+        const t = easeOutCubic((p - 0.42) / 0.18);
+        x = lerp(onesX, onesX + 10, t);
+        y = lerp(394, 152, t);
+        rotate = -14 * t;
+        armLeftX = -26;
+        armLeftY = -12;
+      } else if (p < 0.78) {
+        const t = easeInOutCubic((p - 0.6) / 0.18);
+        x = onesX + 10;
+        y = lerp(152, 394, t);
+        rotate = lerp(-14, 0, t);
+      } else {
+        const t = easeInOutCubic((p - 0.78) / 0.22);
+        x = lerp(onesX + 10, targetColX, t);
+        y = 394 - Math.sin(t * Math.PI) * 180;
+        rotate = -10 * Math.sin(t * Math.PI);
+      }
+    } else if (k === 'leading_skip_trap') {
+      const leadX = COL_X[0];
+      if (p < 0.22) {
+        const t = clamp01(p / 0.22);
+        x = leadX;
+        y = 394 - Math.sin(t * Math.PI) * 230;
+        rotate = -12 * Math.sin(t * Math.PI);
+      } else if (p < 0.42) {
+        x = leadX;
+        y = 394;
+      } else if (p < 0.6) {
+        const t = easeOutCubic((p - 0.42) / 0.18);
+        x = lerp(leadX, leadX + 12, t);
+        y = lerp(394, 152, t);
+        rotate = -14 * t;
+        armLeftX = -26;
+        armLeftY = -12;
+      } else if (p < 0.78) {
+        const t = easeInOutCubic((p - 0.6) / 0.18);
+        x = leadX + 12;
+        y = lerp(152, 394, t);
+        rotate = lerp(-14, 0, t);
+      } else {
+        const t = easeInOutCubic((p - 0.78) / 0.22);
+        x = lerp(leadX + 12, targetColX, t);
+        y = 394 - Math.sin(t * Math.PI) * 180;
+        rotate = 10 * Math.sin(t * Math.PI);
+      }
     } else if (k === 'round_first') {
       if (activeRound.includesSkippedLeading) {
         const skipColX = math.isThreeDigit ? COL_X[0] : COL_X[1];
         if (p < 0.2) {
           const t = p / 0.2;
           x = skipColX;
-          y = 394 - Math.sin(t * Math.PI) * 140;
+          y = 394 - Math.sin(t * Math.PI) * 232;
           rotate = -14 * Math.sin(t * Math.PI);
         } else if (p < 0.42) {
           const t = easeInOutCubic((p - 0.2) / 0.22);
           x = lerp(skipColX, targetColX, t);
-          y = 394 - Math.sin(t * Math.PI) * 55;
+          y = 394 - Math.sin(t * Math.PI) * 115;
         } else {
           x = targetColX;
-          y = p < 0.65 ? 394 - Math.sin(((p - 0.42) / 0.23) * Math.PI) * 180 : 394;
+          y = p < 0.65 ? 394 - Math.sin(((p - 0.42) / 0.23) * Math.PI) * 230 : 394;
         }
       } else {
         x = lerp(targetColX - 24, targetColX, Math.min(1, p / 0.16));
@@ -507,7 +639,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
         armLeftX = -22;
         armLeftY = 12;
       } else if (p < 0.54) {
-        // Hop onto grass and stay still (no second jump toward 25!)
+        // Hop onto grass and stay still
         const t = easeInOutCubic((p - 0.44) / 0.1);
         x = lerp(targetColX + 16, targetColX + 24, t);
         y = lerp(activeLayout.incomingRemY - 8, 394, t);
@@ -543,23 +675,55 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       }
     } else if (k === 'middle_zero_trap' || k === 'ending_zero_trap') {
       x = targetColX + (p < 0.6 ? lerp(-24, 36, p / 0.6) : 36);
-      y = 394 - Math.sin(clamp01(p / 0.6) * Math.PI) * 34;
-      rotate = p >= 0.6 ? 18 : 0;
+      y = 394 - Math.sin(clamp01(p / 0.6) * Math.PI) * 236;
+      rotate = p < 0.6 ? -10 * Math.sin((p / 0.6) * Math.PI) : 14;
     } else if (k === 'middle_zero_siren' || k === 'ending_zero_siren') {
-      x = 304;
-      y = p < 0.45 ? 394 - Math.sin((p / 0.45) * Math.PI * 3) * 14 : 394;
-      rotate = p < 0.45 ? Math.sin(p * 40) * 12 : 0;
+      if (p < 0.14) {
+        const t = easeOutCubic(p / 0.14);
+        x = lerp(304, targetColX + 22, t);
+        y = 396;
+        scaleX = 0.78;
+        scaleY = 0.64;
+      } else if (p < 0.38) {
+        const t = easeOutCubic((p - 0.14) / 0.24);
+        x = targetColX + 20;
+        y = lerp(396, 152, t);
+        rotate = -12 * t;
+        armLeftX = -26;
+        armLeftY = -14;
+      } else if (p < 0.58) {
+        const t = easeInOutCubic((p - 0.38) / 0.2);
+        x = lerp(targetColX + 20, 304, t);
+        y = lerp(152, 394, t);
+        rotate = lerp(-12, 0, t);
+      } else {
+        x = 304;
+        y = 394;
+      }
     } else if (k === 'under_q_trap') {
       // Jollaman stays still on the grass while siren turns on & 3 and 5 enlarge in red
       x = targetColX + 24;
       y = 394;
     } else if (k === 'under_q_siren') {
-      if (p < 0.5) {
-        // Stay still on grass while divisor '3' knocks out 5 first, then 12!
+      if (p < 0.11) {
+        // High leap up to bonk the oversized wrong remainder!
+        const t = easeOutCubic(p / 0.11);
+        x = targetColX + 24;
+        y = lerp(394, Math.max(158, activeLayout.remY - 40), t);
+        rotate = -12 * t;
+        armLeftX = -26;
+        armLeftY = -12;
+      } else if (p < 0.22) {
+        const t = easeInOutCubic((p - 0.11) / 0.11);
+        x = targetColX + 24;
+        y = lerp(Math.max(158, activeLayout.remY - 40), 394, t);
+        rotate = lerp(-12, 0, t);
+      } else if (p < 0.5) {
+        // Stay on grass while divisor blasts 5 first, then 12!
         x = targetColX + 24;
         y = 394;
       } else if (p < 0.64) {
-        // Leap up to upper-right diagonal above quotient '4' holding the '5' paper card
+        // Leap up to upper-right diagonal above quotient holding the correct paper card
         const t = easeOutCubic((p - 0.5) / 0.14);
         x = lerp(targetColX + 24, targetColX + 54, t);
         y = lerp(394, 42, t);
@@ -567,7 +731,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
         armLeftX = -24;
         armLeftY = 2;
       } else if (p < 0.8) {
-        // Swoop diagonally downward-left to slap the '5' card onto '4'
+        // Swoop diagonally downward-left to slap the card onto wrong quotient
         const t = easeInOutCubic((p - 0.64) / 0.16);
         x = lerp(targetColX + 54, targetColX + 30, t);
         y = lerp(42, 68, t);
@@ -582,7 +746,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       }
     } else if (k === 'true_last_solve') {
       x = targetColX + 24;
-      y = 394;
+      y = p < 0.38 ? 394 - Math.sin((p / 0.38) * Math.PI) * 210 : 394;
+      rotate = p < 0.38 ? -10 * Math.sin((p / 0.38) * Math.PI) : 0;
       if (p >= 0.72) {
         armRightX = 18;
         armRightY = 2;
@@ -605,7 +770,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       armRightX,
       armRightY,
     };
-  }, [activeRound, activeLayout.incomingRemY, currentStep.kind, math.isThreeDigit, p]);
+  }, [activeRound, activeLayout.incomingRemY, activeLayout.remY, currentStep.kind, math.isThreeDigit, p]);
 
   // Bracket geometry: spans active digits cleanly
   const bracketLeftX = math.isThreeDigit ? 112 : 172;
@@ -654,7 +819,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     return { dx: 0, dy: 0, scale: 1 };
   }, [currentStep.kind, p, math.isThreeDigit, activeRound.colIdx, activeLayout.remY, activeLayout.prodY]);
 
-  // Shatter shards for Siren steps (two bursts in under_q_siren: 5 at p=0.16, 12 at p=0.35)
+  // Shatter shards for Siren steps
   const sirenShards = useMemo(() => {
     if (!isSirenStep) return [];
     const dirs = [
@@ -665,7 +830,12 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       { vx: 18, vy: -58, rot: 120 },
       { vx: 32, vy: 42, rot: -110 },
     ];
-    const originX = COL_X[activeRound.colIdx];
+    const originX =
+      currentStep.kind === 'order_trap'
+        ? COL_X[2]
+        : currentStep.kind === 'leading_skip_trap'
+        ? COL_X[0]
+        : COL_X[activeRound.colIdx];
 
     if (currentStep.kind === 'under_q_siren') {
       const shards: { id: string; x: number; y: number; rot: number; opacity: number }[] = [];
@@ -696,8 +866,20 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       return shards;
     }
 
-    if (p < 0.4) return [];
-    const t = clamp01((p - 0.4) / 0.45);
+    if (currentStep.kind === 'order_trap' || currentStep.kind === 'leading_skip_trap') {
+      if (p < 0.6 || p > 0.94) return [];
+      const t = clamp01((p - 0.6) / 0.34);
+      return dirs.map((d, idx) => ({
+        id: `ot-${idx}`,
+        x: originX + d.vx * t,
+        y: 76 + d.vy * t + 38 * t * t,
+        rot: d.rot * t,
+        opacity: 1 - t,
+      }));
+    }
+
+    if (p < 0.42) return [];
+    const t = clamp01((p - 0.42) / 0.45);
     return dirs.map((d, idx) => ({
       id: `sz-${idx}`,
       x: originX + d.vx * t,
@@ -706,6 +888,58 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       opacity: 1 - t,
     }));
   }, [isSirenStep, p, activeRound.colIdx, currentStep.kind, activeLayout.remY, activeLayout.prodY]);
+
+  // Stretchy Bonk Fist + Impact Star visual (꿀밤 액션) across every trap video except 01
+  const bonkVisual = useMemo(() => {
+    const k = currentStep.kind;
+    let startP = 0;
+    let endP = 0;
+    let tx = COL_X[activeRound.colIdx];
+    let ty = 74;
+
+    if (k === 'order_trap') {
+      startP = 0.5;
+      endP = 0.72;
+      tx = COL_X[2];
+      ty = 78;
+    } else if (k === 'leading_skip_trap') {
+      startP = 0.5;
+      endP = 0.72;
+      tx = COL_X[0];
+      ty = 78;
+    } else if (k === 'under_q_siren') {
+      startP = 0.04;
+      endP = 0.22;
+      tx = COL_X[activeRound.colIdx];
+      ty = activeLayout.remY - 10;
+    } else if (k === 'middle_zero_siren' || k === 'ending_zero_siren') {
+      startP = 0.24;
+      endP = 0.48;
+      tx = COL_X[activeRound.colIdx];
+      ty = 74;
+    } else {
+      return null;
+    }
+
+    if (p < startP || p > endP) return null;
+    const localT = clamp01((p - startP) / (endP - startP));
+    const punchCurve = Math.sin(localT * Math.PI);
+    const armOriginX = jollaState.x - 10;
+    const armOriginY = jollaState.y - 6;
+    const fistX = lerp(armOriginX, tx, Math.min(1, punchCurve * 1.25));
+    const fistY = lerp(armOriginY, ty, Math.min(1, punchCurve * 1.25));
+    const impactScale = localT >= 0.35 && localT <= 0.85 ? 0.8 + Math.sin(((localT - 0.35) / 0.5) * Math.PI) * 0.55 : 0;
+
+    return {
+      armOriginX,
+      armOriginY,
+      fistX,
+      fistY,
+      tx,
+      ty,
+      impactScale,
+    };
+  }, [currentStep.kind, p, activeRound.colIdx, activeLayout.remY, jollaState.x, jollaState.y]);
 
   // Helper to render quotient digits up to completedRounds
   const visibleQuotientRounds = useMemo(() => {
@@ -1004,6 +1238,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                 if (idx === 0 && !math.isThreeDigit) return null;
                 const isActiveCol =
                   currentStep.kind !== 'idle' &&
+                  currentStep.kind !== 'setup_from_horizontal' &&
                   !isPullingDigitNow &&
                   activeRound.colIdx === idx &&
                   !isChampion;
@@ -1054,8 +1289,14 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                 strokeLinecap="round"
               />
 
-              {/* Divisor + tiny '단' label (scales & turns red in trap siren, blasts 5 then 12 in under_q_siren!) */}
+              {/* Divisor + tiny '단' label (hidden during setup_from_horizontal until dragged in at p=0.84!) */}
               {(() => {
+                const isSetup = currentStep.kind === 'setup_from_horizontal';
+                if (isSetup && p < 0.84) return null;
+                const setupDivPop =
+                  isSetup && p >= 0.84 && p < 0.96
+                    ? 1 + Math.sin(((p - 0.84) / 0.12) * Math.PI) * 0.24
+                    : 1;
                 const divX = math.isThreeDigit ? DIVISOR_X : DIVISOR_X + 60;
                 const effectiveScale =
                   currentStep.kind === 'under_q_siren'
@@ -1064,10 +1305,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     ? trapAlertScale
                     : activeWorkFlash.active
                     ? activeWorkFlash.scale
-                    : 1;
+                    : setupDivPop;
                 const divColor = isChampion
                   ? GOLD_SUM
-                  : isPullingDigitNow || currentStep.kind === 'idle'
+                  : isPullingDigitNow || currentStep.kind === 'idle' || isSetup
                   ? INK
                   : isTrapAlertOn
                   ? RED_WARN
@@ -1107,9 +1348,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                 );
               })()}
 
-              {/* Top Dividend Digits */}
+              {/* Top Dividend Digits (hidden during setup_from_horizontal until dragged in at p=0.44!) */}
               {math.digitsDividend.map((d, idx) => {
                 if (d === null) return null;
+                const isSetup = currentStep.kind === 'setup_from_horizontal';
+                if (isSetup && p < 0.44) return null;
+                const setupPop =
+                  isSetup && p >= 0.44 && p < 0.56
+                    ? 1 + Math.sin(((p - 0.44) / 0.12) * Math.PI) * 0.22
+                    : 1;
                 const isLeadBounce =
                   currentStep.kind === 'round_first' &&
                   activeRound.includesSkippedLeading &&
@@ -1128,11 +1375,63 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     stroke={isChampion ? INK : '#FFFFFF'}
                     strokeWidth="5.5"
                     paintOrder="stroke"
+                    style={
+                      setupPop !== 1
+                        ? {
+                            transform: `scale(${setupPop})`,
+                            transformOrigin: `${COL_X[idx]}px 120px`,
+                          }
+                        : undefined
+                    }
                   >
                     {d}
                   </text>
                 );
               })}
+
+              {/* Dragged Dividend / Divisor carried by J-man during setup_from_horizontal */}
+              {currentStep.kind === 'setup_from_horizontal' && p >= 0.16 && p < 0.44 && (() => {
+                const t = easeInOutCubic((p - 0.16) / 0.28);
+                const midBracketX = math.isThreeDigit ? COL_X[1] : (COL_X[1] + COL_X[2]) / 2;
+                const dx = lerp(56, midBracketX, t);
+                const dy = lerp(43, 132, t);
+                return (
+                  <text
+                    x={dx}
+                    y={dy}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="34"
+                    fill="#2563EB"
+                    stroke="#FFFFFF"
+                    strokeWidth="5"
+                    paintOrder="stroke"
+                  >
+                    {math.dividend}
+                  </text>
+                );
+              })()}
+              {currentStep.kind === 'setup_from_horizontal' && p >= 0.56 && p < 0.84 && (() => {
+                const t = easeInOutCubic((p - 0.56) / 0.28);
+                const divX = math.isThreeDigit ? DIVISOR_X : DIVISOR_X + 60;
+                const dx = lerp(120, divX, t);
+                const dy = lerp(43, 132, t);
+                return (
+                  <text
+                    x={dx}
+                    y={dy}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="34"
+                    fill="#059669"
+                    stroke="#FFFFFF"
+                    strokeWidth="5"
+                    paintOrder="stroke"
+                  >
+                    {math.divisor}
+                  </text>
+                );
+              })()}
 
               {/* ROTATING RED SIREN (when middle-0, ending-0, or under-quotient trap fires!) */}
               {showSirenVisual && (() => {
@@ -1233,6 +1532,49 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                 );
               })}
 
+              {/* Misplaced Wrong Quotient for order_trap (ones col) or leading_skip_trap (skipped hundreds col) */}
+              {(currentStep.kind === 'order_trap' || currentStep.kind === 'leading_skip_trap') &&
+                currentStep.wrongQuotient !== undefined &&
+                p >= 0.22 &&
+                p < 0.8 && (() => {
+                  const trapColX = currentStep.kind === 'order_trap' ? COL_X[2] : COL_X[0];
+                  const shakeX = p >= 0.54 && p < 0.6 ? Math.sin(p * 110) * 3.5 : 0;
+                  const flyT = p >= 0.6 ? clamp01((p - 0.6) / 0.2) : 0;
+                  const dx = shakeX + flyT * 140;
+                  const dy = -flyT * 60 + flyT * flyT * 32;
+                  const rot = flyT * 48;
+                  const op = clamp01(1 - flyT * 1.15);
+                  return (
+                    <g
+                      opacity={op}
+                      transform={`translate(${dx}, ${dy}) rotate(${rot})`}
+                      style={{ transformOrigin: `${trapColX}px 74px` }}
+                    >
+                      <text
+                        x={trapColX}
+                        y="84"
+                        textAnchor="middle"
+                        className="font-mono-num font-bold"
+                        fontSize="36"
+                        fill={p >= 0.3 ? RED_WARN : '#EA580C'}
+                        stroke="#FFFFFF"
+                        strokeWidth="5"
+                        paintOrder="stroke"
+                      >
+                        {currentStep.wrongQuotient}
+                      </text>
+                      {p >= 0.3 && (
+                        <g transform={`translate(${trapColX + 16}, 54)`}>
+                          <circle cx="0" cy="0" r="9" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="1.8" />
+                          <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="11" fill="#FFFFFF">
+                            ×
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })()}
+
               {/* Gold Champion Remainder Badge beside quotient ('… r') */}
               {isChampion && math.remainder > 0 && p >= 0.2 && (
                 <g transform={`translate(${COL_X[2] + 34}, 74)`} opacity={clamp01((p - 0.2) / 0.25)}>
@@ -1259,6 +1601,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                         (currentStep.kind === 'bring_wait' && p >= 0.22) ||
                         currentStep.kind === 'middle_zero_trap' ||
                         currentStep.kind === 'middle_zero_siren' ||
+                        (currentStep.kind === 'ending_zero_trap' && r.topDigit > 0) ||
+                        (currentStep.kind === 'ending_zero_siren' && r.topDigit > 0) ||
                         currentStep.kind === 'under_q_trap' ||
                         currentStep.kind === 'under_q_siren' ||
                         currentStep.kind === 'true_last_solve' ||
@@ -1270,13 +1614,16 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   i > 0 &&
                   ((currentStep.kind === 'round_next' && p < 0.44) ||
                     (currentStep.kind === 'bring_wait' && p < 0.68) ||
-                    (currentStep.kind === 'middle_zero_trap' && p < 0.42));
+                    (currentStep.kind === 'middle_zero_trap' && p < 0.42) ||
+                    (currentStep.kind === 'ending_zero_trap' && r.topDigit > 0 && p < 0.34));
 
                 const dropT =
                   currentStep.kind === 'bring_wait'
                     ? clamp01((p - 0.22) / 0.46)
                     : currentStep.kind === 'round_next'
                     ? clamp01((p - 0.14) / 0.3)
+                    : currentStep.kind === 'ending_zero_trap'
+                    ? clamp01(p / 0.34)
                     : clamp01(p / 0.42);
                 const dropY = isDroppingNow
                   ? lerp(132, layout.incomingRemY, easeInOutCubic(dropT))
@@ -1354,29 +1701,47 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
                 return (
                   <g key={`round-${i}`}>
-                    {/* Dropped digit */}
-                    {showBroughtDigit && !(r.isEndingZero && currentStep.kind === 'ending_zero_trap') && (
-                      <text
-                        x={COL_X[r.colIdx]}
-                        y={dropY}
-                        textAnchor="middle"
-                        className="font-mono-num font-bold"
-                        fontSize="32"
-                        fill={broughtDigitFill}
-                        stroke={isChampion ? INK : '#FFFFFF'}
-                        strokeWidth="4.5"
-                        paintOrder="stroke"
-                        style={
-                          broughtScale !== 1
-                            ? {
-                                transform: `scale(${broughtScale})`,
-                                transformOrigin: `${COL_X[r.colIdx]}px ${dropY - 11}px`,
-                              }
-                            : undefined
-                        }
-                      >
-                        {r.topDigit}
-                      </text>
+                    {/* Dropped digit (with gold remainder highlight when ending-zero has nonzero remainder like 641 ÷ 2) */}
+                    {showBroughtDigit && (
+                      <g>
+                        {r.isEndingZero && r.remainderAfter > 0 && isChampion && (
+                          <circle
+                            cx={COL_X[r.colIdx]}
+                            cy={dropY - 11}
+                            r={blinkOn ? 21 : 18}
+                            fill="rgba(250, 204, 21, 0.25)"
+                            stroke={GOLD_SUM}
+                            strokeWidth="2.4"
+                          />
+                        )}
+                        <text
+                          x={COL_X[r.colIdx]}
+                          y={dropY}
+                          textAnchor="middle"
+                          className="font-mono-num font-bold"
+                          fontSize="32"
+                          fill={
+                            r.isEndingZero && r.remainderAfter > 0 && isChampion
+                              ? GOLD_SUM
+                              : r.isEndingZero && r.remainderAfter > 0 && !isDroppingNow && !isChampion
+                              ? TONE_COLOR[r.tone]
+                              : broughtDigitFill
+                          }
+                          stroke={isChampion ? INK : '#FFFFFF'}
+                          strokeWidth="4.5"
+                          paintOrder="stroke"
+                          style={
+                            broughtScale !== 1
+                              ? {
+                                  transform: `scale(${broughtScale})`,
+                                  transformOrigin: `${COL_X[r.colIdx]}px ${dropY - 11}px`,
+                                }
+                              : undefined
+                          }
+                        >
+                          {r.topDigit}
+                        </text>
+                      </g>
                     )}
 
                     {/* Subtraction Product + Yellow Glowing Minus Sign + Full Horizontal Bar */}
@@ -1463,10 +1828,13 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     {showRemAfter &&
                       (r.remainderAfter > 0 ||
                         isLastRound ||
-                        (i === math.rounds.length - 2 && math.rounds[math.rounds.length - 1]?.isEndingZero)) && (() => {
+                        (i === math.rounds.length - 2 &&
+                          Boolean(math.rounds[math.rounds.length - 1]?.isEndingZero) &&
+                          math.rounds[math.rounds.length - 1]?.remainderAfter === 0)) && (() => {
                         const isEndingZeroTerminal =
                           i === math.rounds.length - 2 &&
-                          Boolean(math.rounds[math.rounds.length - 1]?.isEndingZero);
+                          Boolean(math.rounds[math.rounds.length - 1]?.isEndingZero) &&
+                          math.rounds[math.rounds.length - 1]?.remainderAfter === 0;
                         const isTerminalRem = isLastRound || isEndingZeroTerminal;
 
                         const remFill =
@@ -1748,7 +2116,189 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   transform={`translate(${shard.x}, ${shard.y}) rotate(${shard.rot})`}
                 />
               ))}
+
+              {/* Stretchy Bonk Fist + Impact Star (꿀밤!) */}
+              {bonkVisual && (
+                <g>
+                  <line
+                    x1={bonkVisual.armOriginX}
+                    y1={bonkVisual.armOriginY}
+                    x2={bonkVisual.fistX}
+                    y2={bonkVisual.fistY}
+                    stroke={INK}
+                    strokeWidth="4.2"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx={bonkVisual.fistX}
+                    cy={bonkVisual.fistY}
+                    r="11"
+                    fill="#FDE047"
+                    stroke={INK}
+                    strokeWidth="2.4"
+                  />
+                  {bonkVisual.impactScale > 0 && (
+                    <g transform={`translate(${bonkVisual.tx}, ${bonkVisual.ty}) scale(${bonkVisual.impactScale})`}>
+                      <polygon
+                        points="0,-20 5,-6 19,-8 9,3 15,17 1,10 -12,18 -8,4 -20,-5 -6,-6"
+                        fill={GOLD_SUM}
+                        stroke={RED_WARN}
+                        strokeWidth="2.2"
+                      />
+                      <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
+                        꿀밤!
+                      </text>
+                    </g>
+                  )}
+                </g>
+              )}
             </g>
+
+            {/* CONCISE ARROW-ONLY CONCEPT OVERLAYS (01 remainder_intro, 09 mid_zero_trap, 10 end_zero_trap) */}
+            {conceptMode === 'remainder_intro' && (
+              <g>
+                {/* Horizontal equation card at top-left */}
+                <g transform="translate(18, 16)">
+                  <rect x="2" y="2" width="140" height="40" rx="6" fill="rgba(20,27,41,0.18)" />
+                  <rect x="0" y="0" width="140" height="40" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+                  <text
+                    x="38"
+                    y="27"
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="22"
+                    fill="#2563EB"
+                    opacity={currentStep.kind === 'setup_from_horizontal' && p >= 0.16 ? 0.28 : 1}
+                  >
+                    {math.dividend}
+                  </text>
+                  <text x="70" y="27" textAnchor="middle" className="font-mono-num font-bold" fontSize="20" fill={INK}>
+                    ÷
+                  </text>
+                  <text
+                    x="102"
+                    y="27"
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="22"
+                    fill="#059669"
+                    opacity={currentStep.kind === 'setup_from_horizontal' && p >= 0.56 ? 0.28 : 1}
+                  >
+                    {math.divisor}
+                  </text>
+                </g>
+
+                {/* Divisor arrow label beside 4 (shown once divisor 4 is placed) */}
+                {(currentStep.kind !== 'setup_from_horizontal' || p >= 0.84) && (
+                  <g transform="translate(18, 109)">
+                    <rect x="0" y="0" width="84" height="22" rx="5" fill="#F8FAFC" stroke={INK} strokeWidth="1.8" />
+                    <text x="42" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+                      나누는 수 →
+                    </text>
+                  </g>
+                )}
+
+                {/* Quotient arrow label beside 3 */}
+                {((currentStep.kind === 'round_first' && p >= 0.36) || isChampion) && (
+                  <g transform="translate(298, 63)">
+                    <rect x="0" y="0" width="46" height="22" rx="5" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
+                    <text x="23" y="14.5" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+                      ← 몫
+                    </text>
+                  </g>
+                )}
+
+                {/* Remainder arrow label beside 1 */}
+                {((currentStep.kind === 'round_first' && p >= 0.78) || isChampion) && (
+                  <g transform="translate(284, 200)">
+                    <rect x="0" y="0" width="64" height="22" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+                    <text x="32" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill="#B91C1C">
+                      ← 나머지
+                    </text>
+                  </g>
+                )}
+              </g>
+            )}
+
+            {conceptMode === 'mid_zero_trap' && !isChampion && (
+              <g>
+                {currentStep.kind === 'middle_zero_trap' && (
+                  <g>
+                    <ellipse
+                      cx={COL_X[1]}
+                      cy="72"
+                      rx="14"
+                      ry="8"
+                      fill="#0F172A"
+                      stroke="#EF4444"
+                      strokeWidth="2.2"
+                    />
+                    <g transform={`translate(${COL_X[1] - 32}, 18)`}>
+                      <rect x="0" y="0" width="64" height="20" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+                      <text x="32" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#B91C1C">
+                        ↓ 빈칸 X
+                      </text>
+                    </g>
+                  </g>
+                )}
+                {((currentStep.kind === 'middle_zero_siren' && p >= 0.72) ||
+                  currentStep.kind === 'round_next') && (
+                  <g transform={`translate(${COL_X[1] - 32}, 18)`}>
+                    <rect x="0" y="0" width="64" height="20" rx="5" fill="#DCFCE7" stroke="#059669" strokeWidth="1.8" />
+                    <text x="32" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
+                      ↓ 0 벽돌!
+                    </text>
+                  </g>
+                )}
+              </g>
+            )}
+
+            {conceptMode === 'end_zero_trap' && !isChampion && (
+              <g>
+                {currentStep.kind === 'ending_zero_trap' && (
+                  <g>
+                    <rect
+                      x={COL_X[2] - 16}
+                      y="57"
+                      width="32"
+                      height="30"
+                      rx="5"
+                      fill="#FEE2E2"
+                      stroke="#DC2626"
+                      strokeWidth="2.2"
+                      strokeDasharray="4 3"
+                    />
+                    <text x={COL_X[2]} y="80" textAnchor="middle" className="font-game" fontSize="20" fill="#DC2626">
+                      ?
+                    </text>
+                    <g transform={`translate(${COL_X[2] - 30}, 18)`}>
+                      <rect x="0" y="0" width="60" height="20" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+                      <text x="30" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#B91C1C">
+                        ↓ 끝 0?
+                      </text>
+                    </g>
+                  </g>
+                )}
+                {currentStep.kind === 'ending_zero_siren' && p >= 0.72 && (
+                  <g>
+                    <g transform={`translate(${COL_X[2] - 30}, 18)`}>
+                      <rect x="0" y="0" width="60" height="20" rx="5" fill="#DCFCE7" stroke="#059669" strokeWidth="1.8" />
+                      <text x="30" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
+                        ↓ 끝 0!
+                      </text>
+                    </g>
+                    {math.remainder > 0 && (
+                      <g transform="translate(284, 286)">
+                        <rect x="0" y="0" width="64" height="22" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
+                        <text x="32" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill="#B91C1C">
+                          ← 나머지
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                )}
+              </g>
+            )}
 
             {/* GOLD VERIFICATION EQUATION CARD (verify_gold finale) */}
             {isChampion && (

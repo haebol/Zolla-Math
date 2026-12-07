@@ -35,6 +35,9 @@ export interface DivRound {
 
 export type DivStepKind =
   | 'idle'
+  | 'setup_from_horizontal'
+  | 'order_trap'
+  | 'leading_skip_trap'
   | 'round_first'
   | 'round_next'
   | 'bring_wait'
@@ -103,6 +106,8 @@ const colTone = (colIdx: 0 | 1 | 2): DivRoundTone =>
 
 export interface AnalyzeDivBibleOptions {
   suppressUnderQTrap?: boolean;
+  trapMode?: 'auto' | 'none' | 'order_right_first' | 'leading_skip';
+  includeHorizontalSetup?: boolean;
 }
 
 export function analyzeDivBible(
@@ -231,15 +236,51 @@ export function analyzeDivBible(
 
   const colName = (c: number) => (c === 0 ? '백' : c === 1 ? '십' : '일');
 
-  // Step 0: Idle
-  steps.push({
-    step: stepCounter++,
-    kind: 'idle',
-    shortTitle: '문제 대기',
-    tipBar: `0단계 · ${dividend} ÷ ${divisor} 시작! 나눗셈은 왼쪽 큰 자리부터!`,
-    roundIdx: 0,
-    completedRounds: 0,
-  });
+  // Step 0: Idle or Horizontal-to-Vertical Setup
+  if (options?.includeHorizontalSetup) {
+    steps.push({
+      step: stepCounter++,
+      kind: 'setup_from_horizontal',
+      shortTitle: '세로식 쓰기',
+      tipBar: `0단계 · 가로셈 ${dividend} ÷ ${divisor}! 제이맨이 세로셈으로 끌어와요!`,
+      roundIdx: 0,
+      completedRounds: 0,
+    });
+  } else {
+    steps.push({
+      step: stepCounter++,
+      kind: 'idle',
+      shortTitle: '문제 대기',
+      tipBar: `0단계 · ${dividend} ÷ ${divisor} 시작! 나눗셈은 왼쪽 큰 자리부터!`,
+      roundIdx: 0,
+      completedRounds: 0,
+    });
+  }
+
+  // Optional Entry Trap: starting from right (ones digit) OR writing quotient on skipped leading column
+  if (options?.trapMode === 'order_right_first') {
+    const onesDigit = digitsDividend[2] ?? 0;
+    const wrongOnesQ = Math.floor(onesDigit / divisor);
+    steps.push({
+      step: stepCounter++,
+      kind: 'order_trap',
+      shortTitle: '거꾸로 꿀밤!',
+      tipBar: `${stepCounter - 1}단계 · 일의 자리(${onesDigit})부터 나누면 경보+꿀밤!! 왼쪽 큰 자리부터!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: wrongOnesQ,
+    });
+  } else if (options?.trapMode === 'leading_skip' && leadingSkipped && rounds[0]) {
+    steps.push({
+      step: stepCounter++,
+      kind: 'leading_skip_trap',
+      shortTitle: '자리밀림 꿀밤!',
+      tipBar: `${stepCounter - 1}단계 · ${firstDigit}<${divisor}! 백 위에 ${rounds[0].quotientDigit} 쓰면 경보+꿀밤!! 한 칸 옆부터!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: rounds[0].quotientDigit,
+    });
+  }
 
   for (let i = 0; i < rounds.length; i++) {
     const r = rounds[i];
@@ -280,13 +321,16 @@ export function analyzeDivBible(
       continue;
     }
 
-    // Ending zero handling (e.g. 60 ÷ 3 -> ones digit 0)
+    // Ending zero handling (e.g. 60 ÷ 3 -> ones digit 0, or 641 ÷ 2 -> ones digit 1 < 2)
     if (r.isEndingZero && trapType === 'ending_zero') {
       steps.push({
         step: stepCounter++,
         kind: 'ending_zero_trap',
         shortTitle: '끝0 실수!',
-        tipBar: `${stepCounter - 1}단계 · 끝이 0이네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`,
+        tipBar:
+          r.topDigit > 0
+            ? `${stepCounter - 1}단계 · 끝의 ${r.topDigit}을 ${divisor}로 못 나누네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`
+            : `${stepCounter - 1}단계 · 끝이 0이네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`,
         roundIdx: i,
         completedRounds: i,
       });
@@ -294,7 +338,10 @@ export function analyzeDivBible(
         step: stepCounter++,
         kind: 'ending_zero_siren',
         shortTitle: '경보·0쿵!',
-        tipBar: `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!!`,
+        tipBar:
+          remainder > 0
+            ? `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!! 나머지 ${remainder}!`
+            : `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!!`,
         roundIdx: i,
         completedRounds: i + 1,
       });

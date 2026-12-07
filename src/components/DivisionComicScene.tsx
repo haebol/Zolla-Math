@@ -1,6 +1,7 @@
 import React from 'react';
 import { EpisodeSceneType, PrintInkMode } from '../types/card';
-import { HeroJMan } from './HeroJManVariants';
+import { HeroJMan, HeroJManVariant } from './HeroJManVariants';
+import { analyzeDivBible } from '../utils/divBibleEngine';
 
 interface DivisionComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -8,6 +9,7 @@ interface DivisionComicSceneProps {
 }
 
 const INK = '#141B29';
+const GOLD_SUM = '#FACC15';
 
 const LoopHair: React.FC<{ x?: number; y?: number; color?: string }> = ({
   x = 0,
@@ -272,6 +274,406 @@ const Coin1: React.FC<{ x: number; y: number; r?: number; fill?: string }> = ({
   </g>
 );
 
+type DivStageTone = 'blue' | 'emerald' | 'gold';
+
+interface DivJollaSpec {
+  variant?: HeroJManVariant;
+  pose?: StickPose;
+  flip?: boolean;
+  armL?: [number, number];
+  armR?: [number, number];
+}
+
+const DIV_STAGE_PALETTE: Record<
+  DivStageTone,
+  {
+    skyBg: string;
+    rayFill: string;
+    hillBack: string;
+    hillFront: string;
+    railStroke: string;
+    railLabel: string;
+    activeFill: string;
+    barStroke: string;
+    barText: string;
+  }
+> = {
+  blue: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    railLabel: '#1D4ED8',
+    activeFill: '#2563EB',
+    barStroke: '#2563EB',
+    barText: '#1E40AF',
+  },
+  emerald: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    railLabel: '#047857',
+    activeFill: '#059669',
+    barStroke: '#059669',
+    barText: '#065F46',
+  },
+  gold: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    railLabel: '#B45309',
+    activeFill: '#D97706',
+    barStroke: '#D97706',
+    barText: '#92400E',
+  },
+};
+
+const DIV_VIDEO_COL_X = [76, 112, 148] as const;
+const DIV_VIDEO_COL_STEP = 36;
+
+const DivVideoFinalCapture: React.FC<{
+  inkMode: PrintInkMode;
+  tone: DivStageTone;
+  dividend: number;
+  divisor: number;
+  jollaman: DivJollaSpec;
+  tipBar: string;
+}> = ({ inkMode, tone, dividend, divisor, jollaman, tipBar }) => {
+  const lightMode = inkMode !== 'full';
+  const bwMode = inkMode === 'bw_worksheet';
+  const palette = DIV_STAGE_PALETTE[tone];
+  const math = analyzeDivBible(dividend, divisor, { suppressUnderQTrap: true });
+  const isThreeSteps = math.rounds.length >= 3;
+
+  const qY = isThreeSteps ? 33 : 40;
+  const roofY = isThreeSteps ? 37 : 45;
+  const divY = isThreeSteps ? 54 : 64;
+  const slots = isThreeSteps
+    ? [
+        { prodY: 73, lineY: 77, remY: 95 },
+        { prodY: 112, lineY: 116, remY: 134 },
+        { prodY: 151, lineY: 155, remY: 174 },
+      ]
+    : [
+        { prodY: 88, lineY: 94, remY: 118 },
+        { prodY: 142, lineY: 148, remY: 173 },
+      ];
+
+  const divX = math.isThreeDigit ? 36 : 70;
+  const bracketLeftX = math.isThreeDigit ? 56 : 90;
+  const bracketRightX = 165;
+  const activeColIdx = math.rounds[math.rounds.length - 1]?.colIdx ?? 2;
+  const activeFill = bwMode ? INK : palette.activeFill;
+  const hillTop = 186;
+
+  return (
+    <svg viewBox="0 0 240 230" className="w-full h-full">
+      <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : palette.skyBg} />
+
+      {/* Bright Pre-Finale Studio Sky Rays */}
+      <g opacity={lightMode ? '0.5' : '0.68'}>
+        <polygon points="120,104 0,0 44,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 88,0 144,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 190,0 240,0 240,34" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 240,68 240,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 0,68 0,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+      </g>
+
+      {/* Rolling Green Hill */}
+      <path
+        d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#F1F5F9' : palette.hillBack}
+      />
+      <path
+        d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#E2E8F0' : palette.hillFront}
+      />
+
+      {/* Place-Value Rails (백 · 십 · 일) */}
+      {(['백', '십', '일'] as const).map((label, idx) => {
+        if (idx === 0 && !math.isThreeDigit) return null;
+        const isLastCol = idx === activeColIdx;
+        return (
+          <g key={`dvc-rail-${label}`}>
+            <line
+              x1={DIV_VIDEO_COL_X[idx]}
+              y1="21"
+              x2={DIV_VIDEO_COL_X[idx]}
+              y2={hillTop + 8}
+              stroke={lightMode ? '#CBD5E1' : palette.railStroke}
+              strokeWidth="1.1"
+              strokeDasharray="3 3"
+            />
+            <text
+              x={DIV_VIDEO_COL_X[idx]}
+              y={isThreeSteps ? 14 : 16}
+              textAnchor="middle"
+              className="font-game"
+              fontSize="8.5"
+              fill={bwMode ? INK : isLastCol ? activeFill : '#334155'}
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Division Bracket ')' & Roof */}
+      <path
+        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4.6"
+        strokeLinecap="round"
+      />
+      <path
+        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+
+      {/* Divisor + '단' */}
+      <text
+        x={divX}
+        y={divY}
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize={isThreeSteps ? 20 : 22}
+        fill={activeFill}
+        stroke="#FFFFFF"
+        strokeWidth="3.4"
+        paintOrder="stroke"
+      >
+        {math.divisor}
+      </text>
+      <text
+        x={divX + 9}
+        y={divY}
+        textAnchor="start"
+        className="font-game"
+        fontSize="7"
+        fill={bwMode ? INK : '#334155'}
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        paintOrder="stroke"
+      >
+        단
+      </text>
+
+      {/* Dividend Digits */}
+      {math.digitsDividend.map((d, idx) =>
+        d !== null ? (
+          <text
+            key={`dvc-dd-${idx}`}
+            x={DIV_VIDEO_COL_X[idx]}
+            y={divY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize={isThreeSteps ? 20 : 22}
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.4"
+            paintOrder="stroke"
+          >
+            {d}
+          </text>
+        ) : null
+      )}
+
+      {/* Completed Quotient Digits */}
+      {math.rounds.map((r, rIdx) => {
+        const isLast = rIdx === math.rounds.length - 1;
+        return (
+          <text
+            key={`dvc-q-${r.colIdx}`}
+            x={DIV_VIDEO_COL_X[r.colIdx]}
+            y={qY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize={isThreeSteps ? 19 : 21}
+            fill={isLast ? activeFill : INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.2"
+            paintOrder="stroke"
+          >
+            {r.quotientDigit}
+          </text>
+        );
+      })}
+
+      {/* Subtraction Rounds + Yellow Minus Circles + Final Remainder */}
+      {math.rounds.map((r, rIdx) => {
+        const isLast = rIdx === math.rounds.length - 1;
+        const slot = slots[Math.min(slots.length - 1, rIdx)];
+        const prevSlot = rIdx > 0 ? slots[rIdx - 1] : null;
+        const prodDigits = String(r.product).split('');
+        const effectiveLeftCol =
+          prodDigits.length > 1 || r.prevRemainder > 0 || r.includesSkippedLeading
+            ? Math.max(0, r.colIdx - 1)
+            : r.colIdx;
+        const minusX = DIV_VIDEO_COL_X[effectiveLeftCol] - 20;
+        const barLeft = minusX - 10;
+        const barRight = bracketRightX;
+        const roundFill = isLast ? activeFill : INK;
+
+        return (
+          <g key={`dvc-round-${rIdx}`}>
+            {rIdx > 0 && prevSlot && (
+              <text
+                x={DIV_VIDEO_COL_X[r.colIdx]}
+                y={prevSlot.remY}
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize={isThreeSteps ? 17.5 : 19}
+                fill={roundFill}
+                stroke="#FFFFFF"
+                strokeWidth="3"
+                paintOrder="stroke"
+              >
+                {r.topDigit}
+              </text>
+            )}
+
+            {/* Yellow Glowing Minus Circle */}
+            <circle
+              cx={minusX - 3}
+              cy={slot.prodY - 5.5}
+              r="7.2"
+              fill={bwMode ? '#FFFFFF' : 'rgba(250, 204, 21, 0.34)'}
+              stroke={bwMode ? INK : GOLD_SUM}
+              strokeWidth="1.4"
+            />
+            <text
+              x={minusX}
+              y={slot.prodY - 1}
+              textAnchor="end"
+              className="font-mono-num font-bold"
+              fontSize="14.5"
+              fill={bwMode ? INK : '#FDE047'}
+              stroke={INK}
+              strokeWidth="2.2"
+              paintOrder="stroke"
+            >
+              −
+            </text>
+
+            {/* Product */}
+            {prodDigits.map((ch, pIdx) => {
+              const offsetCols = prodDigits.length - 1 - pIdx;
+              return (
+                <text
+                  key={`dvc-p-${rIdx}-${pIdx}`}
+                  x={DIV_VIDEO_COL_X[r.colIdx] - offsetCols * DIV_VIDEO_COL_STEP}
+                  y={slot.prodY}
+                  textAnchor="middle"
+                  className="font-mono-num font-bold"
+                  fontSize={isThreeSteps ? 17.5 : 19}
+                  fill={roundFill}
+                  stroke="#FFFFFF"
+                  strokeWidth="3"
+                  paintOrder="stroke"
+                >
+                  {ch}
+                </text>
+              );
+            })}
+
+            {/* Subtraction Line */}
+            <line
+              x1={barLeft}
+              y1={slot.lineY}
+              x2={barRight}
+              y2={slot.lineY}
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <line
+              x1={barLeft}
+              y1={slot.lineY}
+              x2={barRight}
+              y2={slot.lineY}
+              stroke={INK}
+              strokeWidth="1.9"
+              strokeLinecap="round"
+            />
+
+            {/* Remainder */}
+            {(r.remainderAfter > 0 || isLast) && (
+              <text
+                x={DIV_VIDEO_COL_X[r.colIdx]}
+                y={slot.remY}
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize={isThreeSteps ? 17.5 : 19}
+                fill={isLast ? activeFill : INK}
+                stroke="#FFFFFF"
+                strokeWidth="3"
+                paintOrder="stroke"
+              >
+                {r.remainderAfter}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Right-Side J-man / HeroJMan */}
+      {jollaman.variant ? (
+        <HeroJMan
+          variant={jollaman.variant}
+          x={206}
+          y={136}
+          scale={0.62}
+          flip={jollaman.flip}
+          bwMode={bwMode}
+        />
+      ) : (
+        <Stickman
+          x={206}
+          y={136}
+          scale={0.66}
+          pose={jollaman.pose ?? 'sunglasses'}
+          armL={jollaman.armL}
+          armR={jollaman.armR}
+        />
+      )}
+
+      {/* Bottom Summary Bar */}
+      <g transform="translate(10, 198)">
+        <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+        <rect
+          x="0"
+          y="0"
+          width="220"
+          height="23"
+          rx="4"
+          fill="#FFFFFF"
+          stroke={bwMode ? INK : palette.barStroke}
+          strokeWidth="2"
+        />
+        <text
+          x="110"
+          y="15.5"
+          textAnchor="middle"
+          className="font-game"
+          fontSize="9.5"
+          fill={bwMode ? INK : palette.barText}
+        >
+          {tipBar}
+        </text>
+      </g>
+    </svg>
+  );
+};
+
 export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
   sceneType,
   inkMode = 'full',
@@ -291,25 +693,25 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "몇십÷·세로셈 (3장)"
+          desc: "나머지개념·몇십·두÷한 (4장)"
         },
         {
           color: "#059669",
           tag: "필살",
           rank: "★★ R",
-          desc: "10원쪼개기·검산 (3장)"
+          desc: "내림○·세÷한·검산 (3장)"
         },
         {
           color: "#D97706",
           tag: "핵심",
           rank: "★★★ SR",
-          desc: "나머지·딱떨어짐 (2장)"
+          desc: "세÷한 끝판왕 (1장)"
         },
         {
           color: "#EA580C",
           tag: "함정",
           rank: "★★★ SR",
-          desc: "0함정·나머지<수 (3장)"
+          desc: "두자리·0함정·나머지 (4장)"
         },
         {
           color: "#0F172A",
@@ -348,15 +750,15 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
           {/* 1. Order bar */}
           <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
           <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 몇십÷몇 → 내림합체 → 검산·완주
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.4" fill={INK}>
+            순서: 나머지개념 → 두·세÷한 → 함정4종 → 검산!
           </text>
 
           {/* 2. Role & Rarity Table */}
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 13장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 14장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -512,374 +914,261 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
       );
     }
 
-    /* 03. 내림 없는 세로셈 (48 ÷ 2 = 24) — 7÷2 세로식 스타일 색깔 화살표! */
+    /* 04. 내림 없는 세로셈 (48 ÷ 2 = 24) — 영상 캡처(금빛 검산 직전 계산 완료 단계) */
     case 'division_2by1_exact': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          <text x="58" y="23" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            48 ÷ 2 세로식!
-          </text>
-          <text x="174" y="23" textAnchor="middle" className="font-game" fontSize="11" fill="#2563EB">
-            무조건 큰 자리부터!
-          </text>
-
-          {/* Single crisp vertical division board */}
-          <rect x="15" y="37" width="98" height="148" rx="4" fill={shadowInk} />
-          <rect x="12" y="34" width="98" height="148" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-
-          {/* Quotient */}
-          <circle cx="66" cy="54" r="11" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
-          <text x="66" y="60" textAnchor="middle" className="font-game" fontSize="17" fill="#2563EB">
-            2
-          </text>
-          <circle cx="90" cy="54" r="11" fill="#FFEDD5" stroke="#EA580C" strokeWidth="2" />
-          <text x="90" y="60" textAnchor="middle" className="font-game" fontSize="17" fill="#EA580C">
-            4
-          </text>
-
-          <path d="M 46 71 Q 47 89 40 99" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-          <line x1="46" y1="71" x2="102" y2="71" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-          <text x="29" y="95" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            2
-          </text>
-          <text x="66" y="95" textAnchor="middle" className="font-game" fontSize="18" fill="#2563EB">
-            4
-          </text>
-          <text x="90" y="95" textAnchor="middle" className="font-game" fontSize="18" fill="#EA580C">
-            8
-          </text>
-
-          <text x="66" y="117" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill="#2563EB">
-            4
-          </text>
-          <line x1="46" y1="123" x2="102" y2="123" stroke={INK} strokeWidth="1.8" />
-          <path d="M 90 101 L 90 128" stroke="#EA580C" strokeWidth="2" strokeDasharray="2.5 2" />
-          <text x="90" y="143" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill="#EA580C">
-            8
-          </text>
-          <text x="90" y="160" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill="#EA580C">
-            8
-          </text>
-          <line x1="46" y1="165" x2="102" y2="165" stroke={INK} strokeWidth="1.8" />
-          <text x="90" y="179" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#059669">
-            0
-          </text>
-
-          {/* Blue curved arrow: Step 1 tens */}
-          <path d="M 76 47 Q 124 30 148 54" fill="none" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M 142 53 L 150 56 L 147 47" fill="none" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="176" y="68" textAnchor="middle" className="font-game" fontSize="12" fill="#2563EB">
-            ① 십: 4 ÷ 2 = 2
-          </text>
-
-          {/* Orange curved arrow: Step 2 ones */}
-          <path d="M 102 138 Q 134 128 152 106" fill="none" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M 145 107 L 154 104 L 152 113" fill="none" stroke="#EA580C" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="178" y="102" textAnchor="middle" className="font-game" fontSize="12" fill="#EA580C">
-            ② 일: 8 내려 ÷ 2 = 4
-          </text>
-
-          {/* Super J-man pointing to answer */}
-          <HeroJMan variant="super_stand" x={150} y={142} scale={0.72} bwMode={isBw} />
-          <text x="200" y="152" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
-            몫 = 24!
-          </text>
-
-          <text x="120" y="213" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            십의 자리 먼저, 일의 자리 내려서 차례로!
-          </text>
-        </svg>
+        <DivVideoFinalCapture
+          inkMode={inkMode}
+          tone="blue"
+          dividend={48}
+          divisor={2}
+          jollaman={{ variant: 'super_stand' }}
+          tipBar="4÷2=2 먼저 쓰고, 8 내려 8÷2=4 → 몫 24!"
+        />
       );
     }
 
-    /* 04. 내림 합체! 52 ÷ 2 = 26 */
+    /* 05. 두÷한 끝판왕! 내림○ · 나머지○ (74 ÷ 3 = 24 … 2) — 영상 캡처 */
     case 'division_2by1_regroup': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13" fill="#047857">
-            남은 <tspan fill="#DC2626">1</tspan>과 <tspan fill="#EA580C">2</tspan>가 만나 <tspan fill="#059669">12로 합체!!</tspan>
-          </text>
-
-          {/* Left vertical board */}
-          <rect x="15" y="37" width="98" height="148" rx="4" fill={shadowInk} />
-          <rect x="12" y="34" width="98" height="148" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-
-          <text x="66" y="57" textAnchor="middle" className="font-game" fontSize="17" fill="#059669">
-            2
-          </text>
-          <text x="90" y="57" textAnchor="middle" className="font-game" fontSize="17" fill="#EA580C">
-            6
-          </text>
-          <path d="M 46 66 Q 47 84 40 94" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-          <line x1="46" y1="66" x2="102" y2="66" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-          <text x="29" y="88" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            2
-          </text>
-          <text x="66" y="88" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            5
-          </text>
-          <text x="90" y="88" textAnchor="middle" className="font-game" fontSize="18" fill="#EA580C">
-            2
-          </text>
-          <text x="66" y="109" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill="#2563EB">
-            4
-          </text>
-          <line x1="46" y1="114" x2="102" y2="114" stroke={INK} strokeWidth="1.6" />
-
-          {/* Highlighted 12 */}
-          <rect x="53" y="119" width="49" height="22" rx="3" fill="#FEF08A" stroke="#DC2626" strokeWidth="1.8" />
-          <text x="66" y="135" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill="#DC2626">
-            1
-          </text>
-          <text x="90" y="135" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill="#EA580C">
-            2
-          </text>
-          <path d="M 90 93 L 90 118" stroke="#EA580C" strokeWidth="2" strokeDasharray="2 2" />
-          <text x="78" y="157" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill="#059669">
-            1 2
-          </text>
-          <line x1="46" y1="162" x2="102" y2="162" stroke={INK} strokeWidth="1.6" />
-          <text x="90" y="177" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill={INK}>
-            0
-          </text>
-
-          {/* Red curved arrow flying from 12 to Comic Fusion */}
-          <path d="M 105 130 Q 130 120 144 92" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M 138 94 L 145 89 L 146 98" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Comic Fusion: 1 + 2 -> BOOM 12! */}
-          <circle cx="152" cy="64" r="13" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-          <text x="152" y="70" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
-            1
-          </text>
-          <text x="176" y="69" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            +
-          </text>
-          <circle cx="200" cy="64" r="13" fill="#FFEDD5" stroke="#EA580C" strokeWidth="2" />
-          <text x="200" y="70" textAnchor="middle" className="font-game" fontSize="15" fill="#EA580C">
-            2
-          </text>
-          <text x="176" y="96" textAnchor="middle" className="font-game" fontSize="13.5" fill="#059669">
-            ⚡ 12 합체!
-          </text>
-          <text x="176" y="115" textAnchor="middle" className="font-game" fontSize="12.5" fill={INK}>
-            12 ÷ 2 = <tspan fill="#EA580C">6!</tspan>
-          </text>
-
-          <HeroJMan variant="strange_shield" x={150} y={145} scale={0.68} bwMode={isBw} />
-          <text x="202" y="160" textAnchor="middle" className="font-game" fontSize="17" fill="#059669">
-            26!
-          </text>
-
-          <text x="120" y="213" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
-            십의 자리에서 남은 1이 내려와 12로 변신!
-          </text>
-        </svg>
+        <DivVideoFinalCapture
+          inkMode={inkMode}
+          tone="emerald"
+          dividend={74}
+          divisor={3}
+          jollaman={{ variant: 'strange_shield' }}
+          tipBar="남은 1과 4 합체→14! 14÷3=4 … 나머지 2!"
+        />
       );
     }
 
-    /* 05. 세로셈 줄맞춤 & 0 함정! 60 ÷ 3 = 20 */
+    /* 09차시 함정. 몫의 끝에 0이 들어가는 경우! 641 ÷ 2 = 320 … 1 */
     case 'division_vertical_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF7ED')} />
 
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
-            60원 ÷ 3명 = 2원?! 엉터리야!!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="12.8" fill="#DC2626">
+            끝에 0 빼먹으면 320원이 32원?!
           </text>
 
-          {/* Left: WRONG (missing 0 -> crying stickman) */}
-          <g transform="translate(26, 46)">
-            <text x="34" y="14" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
-              2
-            </text>
-            <text x="53" y="14" textAnchor="middle" className="font-game" fontSize="13" fill="#94A3B8">
-              ?
-            </text>
-            <path d="M 16 40 Q 20 29 18 19 L 64 19" fill="none" stroke={INK} strokeWidth="2.2" />
-            <text x="6" y="38" className="font-game" fontSize="16" fill={INK}>
+          {/* Left: WRONG (stopping at 32 ... 1, missing trailing 0) */}
+          <g transform="translate(18, 42)">
+            <text x="30" y="14" textAnchor="middle" className="font-game" fontSize="15.5" fill="#DC2626">
               3
             </text>
-            <text x="34" y="38" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+            <text x="48" y="14" textAnchor="middle" className="font-game" fontSize="15.5" fill="#DC2626">
+              2
+            </text>
+            <text x="66" y="14" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">
+              ?
+            </text>
+            <path d="M 16 39 Q 20 29 18 19 L 78 19" fill="none" stroke={INK} strokeWidth="2.2" />
+            <text x="7" y="37" className="font-game" fontSize="15" fill={INK}>
+              2
+            </text>
+            <text x="30" y="37" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
               6
             </text>
-            <text x="53" y="38" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
-              0
+            <text x="48" y="37" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              4
             </text>
-            <text x="34" y="58" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#64748B">
+            <text x="66" y="37" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+              1
+            </text>
+            <text x="30" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#64748B">
               6
             </text>
-            <line x1="20" y1="63" x2="62" y2="63" stroke={INK} strokeWidth="1.6" />
+            <line x1="20" y1="58" x2="76" y2="58" stroke={INK} strokeWidth="1.4" />
+            <text x="48" y="72" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#64748B">
+              4 / 4
+            </text>
+            <line x1="20" y1="77" x2="76" y2="77" stroke={INK} strokeWidth="1.4" />
+            <text x="66" y="92" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#DC2626">
+              1
+            </text>
             {/* Big red X */}
-            <line x1="16" y1="2" x2="64" y2="54" stroke="#EF4444" strokeWidth="3.6" strokeLinecap="round" />
-            <line x1="64" y1="2" x2="16" y2="54" stroke="#EF4444" strokeWidth="3.6" strokeLinecap="round" />
+            <line x1="16" y1="2" x2="76" y2="48" stroke="#EF4444" strokeWidth="3.4" strokeLinecap="round" />
+            <line x1="76" y1="2" x2="16" y2="48" stroke="#EF4444" strokeWidth="3.4" strokeLinecap="round" />
           </g>
 
           <Stickman
-            x={46}
-            y={142}
-            scale={0.78}
+            x={42}
+            y={148}
+            scale={0.72}
             pose="crying"
             armL={[-15, 8]}
             armR={[14, 14]}
             legL={[-9, 44]}
             legR={[9, 44]}
           />
-          <text x="80" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            “2원은 너무해ㅠ”
+          <text x="80" y="166" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
+            “32…1은 땡ㅠ”
           </text>
 
-          <line x1="121" y1="36" x2="121" y2="192" stroke="#FED7AA" strokeWidth="2.2" strokeDasharray="4 3" />
+          <line x1="118" y1="34" x2="118" y2="192" stroke="#FED7AA" strokeWidth="2.2" strokeDasharray="4 3" />
 
-          {/* Right: RIGHT (aligned 20!) */}
-          <g transform="translate(142, 46)">
-            <rect x="44" y="-2" width="20" height="22" rx="3" fill="#FEF08A" stroke="#DC2626" strokeWidth="2" />
-            <text x="34" y="14" textAnchor="middle" className="font-game" fontSize="18" fill="#059669">
-              2
-            </text>
-            <text x="54" y="14" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
-              0
-            </text>
-            <path d="M 16 40 Q 20 29 18 19 L 66 19" fill="none" stroke={INK} strokeWidth="2.2" />
-            <text x="6" y="38" className="font-game" fontSize="16" fill={INK}>
+          {/* Right: RIGHT (320 ... 1!) */}
+          <g transform="translate(132, 42)">
+            <rect x="57" y="-3" width="20" height="22" rx="3" fill="#FEF08A" stroke="#DC2626" strokeWidth="2" />
+            <text x="31" y="14" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
               3
             </text>
-            <text x="34" y="38" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
-              6
+            <text x="49" y="14" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
+              2
             </text>
-            <text x="54" y="38" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+            <text x="67" y="14" textAnchor="middle" className="font-game" fontSize="17" fill="#DC2626">
               0
             </text>
-            <text x="34" y="58" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#64748B">
+            <path d="M 16 39 Q 20 29 18 19 L 82 19" fill="none" stroke={INK} strokeWidth="2.2" />
+            <text x="7" y="37" className="font-game" fontSize="15" fill={INK}>
+              2
+            </text>
+            <text x="31" y="37" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
               6
             </text>
-            <line x1="20" y1="63" x2="64" y2="63" stroke={INK} strokeWidth="1.6" />
-            <text x="54" y="79" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#059669">
-              0
+            <text x="49" y="37" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              4
+            </text>
+            <text x="67" y="37" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+              1
+            </text>
+            <text x="31" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#64748B">
+              6
+            </text>
+            <line x1="20" y1="58" x2="80" y2="58" stroke={INK} strokeWidth="1.4" />
+            <text x="49" y="72" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#64748B">
+              4 / 4
+            </text>
+            <line x1="20" y1="77" x2="80" y2="77" stroke={INK} strokeWidth="1.4" />
+            <text x="67" y="92" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#DC2626">
+              1
             </text>
           </g>
 
-          {/* Arrow emphasizing the 0 */}
-          <path d="M 218 82 Q 228 60 209 54" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M 214 50 L 207 54 L 214 58" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Arrow emphasizing trailing 0 */}
+          <path d="M 218 78 Q 229 56 212 49" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M 217 45 L 210 49 L 217 53" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
 
           <Stickman
-            x={178}
-            y={146}
-            scale={0.76}
+            x={158}
+            y={150}
+            scale={0.7}
             pose="smug"
             armL={[-15, 16]}
             armR={[16, 4]}
             legL={[-8, 44]}
             legR={[8, 44]}
           />
-          <text x="210" y="156" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
-            20원!
+          <text x="202" y="162" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
+            320 … <tspan fill="#DC2626">1!</tspan>
           </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#9A3412">
-            십은 십 위에, 일의 자리 0도 꼭 써야 해!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill="#9A3412">
+            1÷2 못 나눠도 일의 자리 몫 ‘0’ 꼭 쓰고 끝!
           </text>
         </svg>
       );
     }
 
-    /* 06. 남으면 그건 바로 나머지! 47 ÷ 3 = 15 ... 2 */
+    /* 1차시 ①. 교과서 개념: 몫과 나머지 & 세로로 쓰기! 13 ÷ 4 = 3 … 1 */
     case 'division_remainder_basic': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
           <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            47 ÷ 3 = <tspan fill="#2563EB">15</tspan> … <tspan fill="#DC2626">2</tspan>
+          {/* Top Textbook Horizontal Equation with Quotient & Remainder Labels */}
+          <rect x="14" y="10" width="214" height="44" rx="4" fill={shadowInk} />
+          <rect x="12" y="8" width="214" height="44" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="118" y="30" textAnchor="middle" className="font-game" fontSize="18.5" fill={INK}>
+            13 ÷ 4 = <tspan fill="#2563EB">3</tspan> … <tspan fill="#DC2626">1</tspan>
+          </text>
+          <text x="132" y="45" textAnchor="middle" className="font-game" fontSize="9.8" fill="#2563EB">
+            ↑ 몫
+          </text>
+          <text x="172" y="45" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            ↑ 나머지
           </text>
 
-          {/* Left clean vertical division */}
-          <rect x="15" y="36" width="90" height="148" rx="4" fill={shadowInk} />
-          <rect x="12" y="33" width="90" height="148" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="64" y="54" textAnchor="middle" className="font-game" fontSize="16" fill="#2563EB">
-            1
-          </text>
-          <text x="84" y="54" textAnchor="middle" className="font-game" fontSize="16" fill="#2563EB">
-            5
-          </text>
-          <path d="M 46 62 Q 48 79 41 88" fill="none" stroke={INK} strokeWidth="2.2" />
-          <line x1="46" y1="62" x2="96" y2="62" stroke={INK} strokeWidth="2.2" />
-          <text x="31" y="83" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
-            3
-          </text>
-          <text x="64" y="83" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
-            4
-          </text>
-          <text x="84" y="83" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
-            7
-          </text>
-          <text x="64" y="102" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#475569">
-            3
-          </text>
-          <line x1="48" y1="107" x2="95" y2="107" stroke={INK} strokeWidth="1.5" />
-          <text x="74" y="124" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill={INK}>
-            1 7
-          </text>
-          <text x="74" y="142" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#475569">
-            1 5
-          </text>
-          <line x1="48" y1="147" x2="95" y2="147" stroke={INK} strokeWidth="1.5" />
-          <circle cx="84" cy="164" r="11.5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
-          <text x="84" y="169" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
-            2
-          </text>
-
-          {/* Red curved arrow sweeping out from remainder 2 */}
-          <path d="M 96 164 Q 124 164 138 142" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M 132 143 L 140 140 L 139 149" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Right: 3 mini stickmen holding 15 each + 2 lonely candies */}
-          {[0, 1, 2].map((i) => {
-            const cx = 132 + i * 38;
+          {/* Left: 4 equal shares of 3 + 1 leftover candy */}
+          {[0, 1, 2, 3].map((i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const cx = 30 + col * 36;
+            const cy = 80 + row * 34;
             return (
-              <g key={i}>
-                <text x={cx} y={54} textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
-                  15개
+              <g key={i} transform={`translate(${cx}, ${cy})`}>
+                <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.8" />
+                <text x="0" y="4" textAnchor="middle" className="font-game" fontSize="10.5" fill="#2563EB">
+                  3개
                 </text>
-                <Stickman
-                  x={cx}
-                  y={74}
-                  scale={0.56}
-                  pose="happy"
-                  armL={[-13, 8]}
-                  armR={[13, 8]}
-                  legL={[-8, 42]}
-                  legR={[8, 42]}
-                />
               </g>
             );
           })}
-
-          {/* 2 leftover candies rolling with sad eyes */}
-          <g transform="translate(156, 138)">
+          {/* 1 lonely leftover */}
+          <g transform="translate(36, 156)">
             <circle cx="0" cy="0" r="10.5" fill="#FCA5A5" stroke={INK} strokeWidth="1.8" />
             <circle cx="-3" cy="-2" r="1.4" fill={INK} />
             <circle cx="3" cy="-2" r="1.4" fill={INK} />
             <path d="M -3 4 Q 0 1 3 4" fill="none" stroke={INK} strokeWidth="1.4" />
           </g>
-          <g transform="translate(184, 138)">
-            <circle cx="0" cy="0" r="10.5" fill="#FCA5A5" stroke={INK} strokeWidth="1.8" />
-            <circle cx="-3" cy="-2" r="1.4" fill={INK} />
-            <circle cx="3" cy="-2" r="1.4" fill={INK} />
-            <path d="M -3 4 Q 0 1 3 4" fill="none" stroke={INK} strokeWidth="1.4" />
-          </g>
-          <text x="172" y="168" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626">
-            짜투리 2 = 나머지!
+          <text x="72" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
+            남는 1!
           </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            더 이상 못 나눠 남는 수 = 나머지 (… 뒤에 표기!)
+          {/* Middle Blue Badge Arrow: 세로로 쓰기 */}
+          <path d="M 96 106 L 122 106" stroke="#2563EB" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M 116 100 L 124 106 L 116 112" fill="none" stroke="#2563EB" strokeWidth="2.8" strokeLinecap="round" />
+          <text x="109" y="96" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
+            세로!
+          </text>
+
+          {/* Right: Textbook Vertical Division 4 ) 13 */}
+          <rect x="131" y="64" width="97" height="122" rx="4" fill={shadowInk} />
+          <rect x="128" y="61" width="97" height="122" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+
+          <text x="176" y="82" textAnchor="middle" className="font-game" fontSize="16" fill="#2563EB">
+            3
+          </text>
+          <text x="204" y="80" textAnchor="middle" className="font-game" fontSize="9.5" fill="#2563EB">
+            ←몫
+          </text>
+
+          <path d="M 152 88 Q 154 103 147 112" fill="none" stroke={INK} strokeWidth="2.2" />
+          <line x1="152" y1="88" x2="191" y2="88" stroke={INK} strokeWidth="2.2" />
+          <text x="139" y="108" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
+            4
+          </text>
+          <text x="163" y="108" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
+            1
+          </text>
+          <text x="177" y="108" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
+            3
+          </text>
+
+          <text x="163" y="128" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#475569">
+            1
+          </text>
+          <text x="177" y="128" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill="#475569">
+            2
+          </text>
+          <line x1="152" y1="133" x2="191" y2="133" stroke={INK} strokeWidth="1.6" />
+
+          <circle cx="177" cy="151" r="10.5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.9" />
+          <text x="177" y="156" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+            1
+          </text>
+          <text x="204" y="154" textAnchor="middle" className="font-game" fontSize="9" fill="#DC2626">
+            ←나머지
+          </text>
+
+          <text x="176" y="176" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill="#059669">
+            나머지 1 &lt; 나누는 수 4
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill="#92400E">
+            13을 4로 나누면 몫은 3, 남는 1이 ‘나머지’!
           </text>
         </svg>
       );
@@ -989,92 +1278,157 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
       );
     }
 
-    /* 09. (세 자리)÷(한 자리) 486 ÷ 2 = 243 — 3층 계단 내려오는 J-man! */
+    /* 06. 세÷한 · 세 자리 몫 (내림×·나머지×) 486 ÷ 2 = 243 — 영상 캡처 */
     case 'division_3by1_basic': {
       return (
+        <DivVideoFinalCapture
+          inkMode={inkMode}
+          tone="emerald"
+          dividend={486}
+          divisor={2}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 20], armR: [15, 8] }}
+          tipBar="백(4÷2=2)→십(8÷2=4)→일(6÷2=3) = 243!"
+        />
+      );
+    }
+
+    /* 07. 세÷한 · 세 자리 몫 (내림○·나머지○) 746 ÷ 3 = 248 … 2 — 영상 캡처 */
+    case 'division_3by1_full': {
+      return (
+        <DivVideoFinalCapture
+          inkMode={inkMode}
+          tone="gold"
+          dividend={746}
+          divisor={3}
+          jollaman={{ variant: 'iron_fly' }}
+          tipBar="백→십(14)→일(26) 연속 내림! 몫 248 … 2!"
+        />
+      );
+    }
+
+    /* 07차시 함정. 두 자리 몫 함정! 246 ÷ 3 = 82 */
+    case 'division_3by1_two_digit_trap': {
+      return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF7ED')} />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            백 → 십 → 일! 3층 계단 내려오기!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
+            백의 자리 못 나누면 한 칸 옆(십)부터!!
           </text>
 
-          {/* Left vertical division */}
-          <rect x="13" y="36" width="104" height="154" rx="4" fill={shadowInk} />
-          <rect x="10" y="33" width="104" height="154" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="54" y="54" textAnchor="middle" className="font-game" fontSize="15" fill="#2563EB">
-            2
-          </text>
-          <text x="74" y="54" textAnchor="middle" className="font-game" fontSize="15" fill="#059669">
-            4
-          </text>
-          <text x="94" y="54" textAnchor="middle" className="font-game" fontSize="15" fill="#EA580C">
-            3
-          </text>
-          <path d="M 38 61 Q 40 76 34 84" fill="none" stroke={INK} strokeWidth="2.2" />
-          <line x1="38" y1="61" x2="106" y2="61" stroke={INK} strokeWidth="2.2" />
-          <text x="24" y="80" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            2
-          </text>
-          <text x="54" y="80" textAnchor="middle" className="font-game" fontSize="15" fill="#2563EB">
-            4
-          </text>
-          <text x="74" y="80" textAnchor="middle" className="font-game" fontSize="15" fill="#059669">
-            8
-          </text>
-          <text x="94" y="80" textAnchor="middle" className="font-game" fontSize="15" fill="#EA580C">
-            6
-          </text>
-          <text x="54" y="99" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill="#2563EB">
-            4
-          </text>
-          <line x1="40" y1="104" x2="104" y2="104" stroke={INK} strokeWidth="1.4" />
-          <text x="74" y="121" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill="#059669">
-            8
-          </text>
-          <text x="74" y="137" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill="#059669">
-            8
-          </text>
-          <line x1="40" y1="142" x2="104" y2="142" stroke={INK} strokeWidth="1.4" />
-          <text x="94" y="159" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill="#EA580C">
-            6
-          </text>
-          <text x="94" y="174" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill="#EA580C">
-            6
-          </text>
-          <line x1="40" y1="178" x2="104" y2="178" stroke={INK} strokeWidth="1.4" />
+          {/* Left: WRONG! Writing 8 above 2 (hundreds column) */}
+          <g transform="translate(16, 44)">
+            <rect x="23" y="-2" width="18" height="20" rx="2" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.5" />
+            <text x="32" y="13" textAnchor="middle" className="font-game" fontSize="15.5" fill="#DC2626">
+              8
+            </text>
+            <text x="50" y="13" textAnchor="middle" className="font-game" fontSize="15.5" fill="#DC2626">
+              2
+            </text>
+            <text x="68" y="13" textAnchor="middle" className="font-game" fontSize="13" fill="#94A3B8">
+              ?
+            </text>
+            <path d="M 16 38 Q 20 28 18 19 L 80 19" fill="none" stroke={INK} strokeWidth="2.2" />
+            <text x="7" y="36" className="font-game" fontSize="15" fill={INK}>
+              3
+            </text>
+            <text x="32" y="36" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+              2
+            </text>
+            <text x="50" y="36" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              4
+            </text>
+            <text x="68" y="36" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              6
+            </text>
+            <text x="41" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#64748B">
+              2 4
+            </text>
+            <line x1="20" y1="59" x2="78" y2="59" stroke={INK} strokeWidth="1.4" />
+            <line x1="18" y1="2" x2="76" y2="48" stroke="#EF4444" strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="76" y1="2" x2="18" y2="48" stroke="#EF4444" strokeWidth="3.2" strokeLinecap="round" />
+          </g>
 
-          {/* Right: Real staircase drawn cleanly (not 3 boxes!) + Jollaman hopping down */}
-          <path
-            d="M 124 72 L 164 72 L 164 116 L 198 116 L 198 160 L 232 160"
-            fill="none"
-            stroke={INK}
-            strokeWidth="3"
-            strokeLinejoin="round"
+          <Stickman
+            x={44}
+            y={146}
+            scale={0.7}
+            pose="dizzy"
+            armL={[-15, 6]}
+            armR={[15, 6]}
+            legL={[-9, 44]}
+            legR={[9, 44]}
           />
-          <text x="142" y="65" textAnchor="middle" className="font-game" fontSize="10.5" fill="#2563EB">
-            4÷2=2
-          </text>
-          <text x="180" y="109" textAnchor="middle" className="font-game" fontSize="10.5" fill="#059669">
-            8÷2=4
-          </text>
-          <text x="214" y="153" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            6÷2=3
+          <text x="78" y="164" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
+            “자리가 밀렸어ㅠ”
           </text>
 
-          {/* Spider J-man swinging down the staircase */}
-          <HeroJMan variant="spider_hang" x={196} y={76} scale={0.62} bwMode={isBw} />
-          <path d="M 150 48 Q 168 35 184 54" fill="none" stroke="#059669" strokeWidth="2.2" strokeDasharray="3 2" />
-          <path d="M 186 100 Q 208 90 218 134" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeDasharray="3 2" />
+          <line x1="118" y1="34" x2="118" y2="192" stroke="#FED7AA" strokeWidth="2.2" strokeDasharray="4 3" />
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.8" fill="#1E40AF">
-            세 자리도 똑같아! 한 층씩 내려오면 243!
+          {/* Right: RIGHT! Empty above 2, write 8 above 4 (tens)! */}
+          <g transform="translate(132, 44)">
+            <text x="32" y="13" textAnchor="middle" className="font-game" fontSize="11.5" fill="#94A3B8">
+              ×
+            </text>
+            <rect x="41" y="-2" width="18" height="20" rx="2" fill="#DCFCE7" stroke="#059669" strokeWidth="1.8" />
+            <text x="50" y="13" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
+              8
+            </text>
+            <text x="69" y="13" textAnchor="middle" className="font-game" fontSize="16" fill="#2563EB">
+              2
+            </text>
+            <path d="M 16 38 Q 20 28 18 19 L 82 19" fill="none" stroke={INK} strokeWidth="2.2" />
+            <text x="7" y="36" className="font-game" fontSize="15" fill={INK}>
+              3
+            </text>
+            <rect x="22" y="22" width="37" height="18" rx="3" fill="#FEF08A" stroke="#EA580C" strokeWidth="1.5" />
+            <text x="32" y="36" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              2
+            </text>
+            <text x="50" y="36" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+              4
+            </text>
+            <text x="69" y="36" textAnchor="middle" className="font-game" fontSize="15" fill="#2563EB">
+              6
+            </text>
+            <text x="41" y="55" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#059669">
+              2 4
+            </text>
+            <line x1="20" y1="59" x2="80" y2="59" stroke={INK} strokeWidth="1.4" />
+            <text x="69" y="73" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#2563EB">
+              6 / 6
+            </text>
+            <line x1="20" y1="77" x2="80" y2="77" stroke={INK} strokeWidth="1.4" />
+            <text x="69" y="90" textAnchor="middle" className="font-mono-num font-bold" fontSize="12.5" fill="#059669">
+              0
+            </text>
+          </g>
+
+          <Stickman
+            x={156}
+            y={150}
+            scale={0.68}
+            pose="sunglasses"
+            armL={[-15, 16]}
+            armR={[16, 4]}
+            legL={[-8, 44]}
+            legR={[8, 44]}
+          />
+          <text x="200" y="158" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
+            십 위 8!
+          </text>
+          <text x="200" y="175" textAnchor="middle" className="font-game" fontSize="13.5" fill="#2563EB">
+            몫 = 82!
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11" fill="#9A3412">
+            2 &lt; 3이면 24÷3=8을 십의 자리 위에 적자!
           </text>
         </svg>
       );
     }
 
-    /* 10. 몫이 두 자리 & 중간 0 함정! 612÷3=204 & 246÷3=82 */
+    /* 08차시 함정. 몫의 중간에 0이 들어가는 경우! 612 ÷ 3 = 204 */
     case 'division_3by1_zero_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -1133,7 +1487,7 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
             “으악 24가 됐어!!”
           </text>
 
-          {/* Red rescue arrow bridging left to right */}
+          {/* Rescue arrow bridging left to right */}
           <path d="M 96 68 Q 118 44 148 56" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
           <path d="M 142 51 L 150 57 L 141 60" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
 
@@ -1163,90 +1517,32 @@ export const DivisionComicScene: React.FC<DivisionComicSceneProps> = ({
               2
             </text>
           </g>
-          <text x="180" y="114" textAnchor="middle" className="font-game" fontSize="10.5" fill="#059669">
+          <text x="180" y="108" textAnchor="middle" className="font-game" fontSize="10.5" fill="#059669">
             1÷3 못 나눠? 0 쓰고 2 내려!
           </text>
-          <text x="180" y="146" textAnchor="middle" className="font-body font-bold" fontSize="9.2" fill="#2563EB">
-            ※ 246÷3처럼 맨 앞이
-          </text>
-          <text x="180" y="160" textAnchor="middle" className="font-body font-bold" fontSize="9.2" fill="#2563EB">
-            작으면 82 (앞 0 생략!)
+          <HeroJMan variant="super_stand" x={156} y={148} scale={0.68} bwMode={isBw} />
+          <text x="204" y="156" textAnchor="middle" className="font-game" fontSize="15" fill="#059669">
+            204!
           </text>
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#9A3412">
-            맨 앞 0은 빼고, 중간·끝 0은 무조건 사수!
+            중간을 못 나눌 땐 ‘0’을 채워 자릿값을 지키자!
           </text>
         </svg>
       );
     }
 
-    /* 11. 역돌리기 검산 치트키! 19 ÷ 4 = 4 ... 3 -> 4 × 4 + 3 = 19 */
+    /* 11. 역돌리기 검산 치트키! 19 ÷ 4 = 4 ... 3 — 영상 캡처 (금빛 검산 직전 계산 완료 단계) */
     case 'division_check_verify': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-
-          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
-            시간 역돌리기 검산 치트키!
-          </text>
-
-          {/* Big colored circles equation */}
-          <circle cx="48" cy="78" r="17" fill="#EDE9FE" stroke="#7C3AED" strokeWidth="2.4" />
-          <text x="48" y="85" textAnchor="middle" className="font-game" fontSize="20" fill="#7C3AED">
-            19
-          </text>
-          <text x="76" y="84" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            ÷
-          </text>
-
-          <circle cx="102" cy="78" r="15" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.4" />
-          <text x="102" y="85" textAnchor="middle" className="font-game" fontSize="20" fill="#2563EB">
-            4
-          </text>
-          <text x="126" y="84" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            =
-          </text>
-
-          <circle cx="150" cy="78" r="15" fill="#DCFCE7" stroke="#059669" strokeWidth="2.4" />
-          <text x="150" y="85" textAnchor="middle" className="font-game" fontSize="20" fill="#059669">
-            4
-          </text>
-          <text x="176" y="84" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            …
-          </text>
-
-          <circle cx="202" cy="78" r="15" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2.4" />
-          <text x="202" y="85" textAnchor="middle" className="font-game" fontSize="20" fill="#DC2626">
-            3
-          </text>
-
-          {/* Blue bottom arc: 4 × 4 = 16 */}
-          <path d="M 102 95 Q 126 128 150 95" fill="none" stroke="#2563EB" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 143 97 L 151 94 L 150 103" fill="none" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="126" y="129" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
-            ① × 곱하기 (16)
-          </text>
-
-          {/* Red top arc: + 3 */}
-          <path d="M 154 61 Q 178 34 202 61" fill="none" stroke="#DC2626" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 195 59 L 203 62 L 202 53" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="178" y="42" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
-            ② + 나머지!
-          </text>
-
-          {/* Green sweeping check arc back to 19 */}
-          <path d="M 202 95 Q 202 158 118 158 Q 48 158 48 99" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 43 105 L 48 97 L 53 105" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
-          <text x="136" y="176" textAnchor="middle" className="font-game" fontSize="12.5" fill="#059669">
-            ③ 4 × 4 + 3 = 19 딱 맞아!!
-          </text>
-
-          <HeroJMan variant="strange_dual" x={31} y={150} scale={0.62} bwMode={isBw} />
-
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill="#065F46">
-            (나누는 수 × 몫) + 나머지 = 처음 수면 100점!
-          </text>
-        </svg>
+        <DivVideoFinalCapture
+          inkMode={inkMode}
+          tone="emerald"
+          dividend={19}
+          divisor={4}
+          jollaman={{ variant: 'strange_dual' }}
+          tipBar="19÷4 = 4 … 3! 검산: 4×4+3 = 19 ✓"
+        />
       );
     }
 

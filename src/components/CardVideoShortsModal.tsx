@@ -104,6 +104,8 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
             initialDivisor={target.divisor}
             lockedLessonTitle={target.lockedTitle}
             suppressUnderQTrap={target.suppressUnderQTrap}
+            conceptMode={target.conceptMode}
+            trapMode={target.trapMode}
             closeLabel={closeLabel}
             onClose={onClose}
           />

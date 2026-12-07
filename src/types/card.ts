@@ -357,6 +357,8 @@ export type EpisodeSceneType =
   | 'division_remainder_rule_trap'
   | 'division_exact_zero'
   | 'division_3by1_basic'
+  | 'division_3by1_full'
+  | 'division_3by1_two_digit_trap'
   | 'division_3by1_zero_trap'
   | 'division_check_verify'
   | 'division_boss'
