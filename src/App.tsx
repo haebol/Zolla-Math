@@ -368,7 +368,7 @@ function clearStoredAdminToken(): void {
 }
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
-const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-2-1'];
+const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-1-4', '3-2-1'];
 const PUBLIC_UNIT_SET = new Set<UnitId>(PUBLIC_UNIT_IDS);
 const PUBLIC_PRINT_ENABLED = true;
 
