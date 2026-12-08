@@ -49,6 +49,12 @@ import { Graph6ComicScene } from './Graph6ComicScene';
 import { Rule5ComicScene } from './Rule5ComicScene';
 import { Graph3ComicScene } from './Graph3ComicScene';
 import { Move4ComicScene } from './Move4ComicScene';
+import { Vacation32ComicScene } from './Vacation32ComicScene';
+import { Vacation22ComicScene } from './Vacation22ComicScene';
+import { Vacation12ComicScene } from './Vacation12ComicScene';
+import { Vacation42ComicScene } from './Vacation42ComicScene';
+import { Vacation52ComicScene } from './Vacation52ComicScene';
+import { Vacation62ComicScene } from './Vacation62ComicScene';
 
 interface JollamanComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -449,6 +455,24 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('move4_')) {
     return <Move4ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac32_')) {
+    return <Vacation32ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac22_')) {
+    return <Vacation22ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac12_')) {
+    return <Vacation12ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac42_')) {
+    return <Vacation42ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac52_')) {
+    return <Vacation52ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('vac62_')) {
+    return <Vacation62ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
 
   switch (sceneType) {

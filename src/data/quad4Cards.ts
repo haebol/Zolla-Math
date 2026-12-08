@@ -19,23 +19,6 @@ export const INITIAL_QUAD4_CARDS: ConceptCard[] = [
       '18장 다 모으면 사각형 족보와 성질 완전 정복! ‘몇 쌍 평행·변·각·대각선’ 4가지만 체크하면 백점!',
   },
   {
-    id: 'quad4-01',
-    cardCode: '4-2-4-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 직각 90° & 직·정사각형',
-    title: '[선수학습] 직각(90°)과 직사각형·정사각형 복습',
-    themeColor: 'blue',
-    sceneType: 'quad4_prereq_right_angle',
-    denominator: 4,
-    numerator: 4,
-    whole: 1,
-    tipText:
-      '직사각형은 {{네 각이 모두 직각(90°)}}인 사각형, 정사각형은 네 각이 직각이면서 {{네 변의 길이까지 모두 같은}} 사각형이야!',
-    easyTipText:
-      '3학년에 배운 직각(90°) 표시 ㄱ만 기억하면 오늘 배울 수직·평행·사각형이 훨씬 쉬워져!',
-  },
-  {
     id: 'quad4-02',
     cardCode: '4-2-4-02',
     rarityLabel: '★ N',

@@ -19,23 +19,6 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
       '18장 다 모으면 소수 ÷ 자연수 완전 정복! ‘소수점 위로 그대로 올리고, 못 나누면 0 쓰기’만 기억하면 백점!',
   },
   {
-    id: 'decdiv6_1-01',
-    cardCode: '6-1-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 소수 = 분모 10, 100 분수!',
-    title: '[선수학습] 자연수 나눗셈 & 소수 ↔ 분수 변신 복습',
-    themeColor: 'blue',
-    sceneType: 'decdiv6_1_prereq_div_frac',
-    denominator: 10,
-    numerator: 34,
-    whole: 1,
-    tipText:
-      '6.8은 {{68/10}}, 3.66은 {{366/100}}! 분수로 바꿀 줄 알면 (소수) ÷ (자연수)도 자연수 나눗셈처럼 뚝딱 해결할 수 있어!',
-    easyTipText:
-      '소수 첫째 자리는 /10, 둘째 자리는 /100! 4학년 때 배운 소수와 6-1 분수의 나눗셈이 합체해!',
-  },
-  {
     id: 'decdiv6_1-02',
     cardCode: '6-1-3-02',
     rarityLabel: '★ N',

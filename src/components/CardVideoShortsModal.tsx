@@ -4,6 +4,7 @@ import { MulLessonShortsPlayer } from './MulLessonShortsPlayer';
 import { MulBibleJollamanStudio } from './MulBibleJollamanStudio';
 import { DivLessonShortsPlayer } from './DivLessonShortsPlayer';
 import { DivBibleJollamanStudio } from './DivBibleJollamanStudio';
+import { DecMulShortsPlayer } from './DecMulShortsPlayer';
 
 export interface ActiveCardVideoModal {
   target: CardVideoTarget;
@@ -106,6 +107,15 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
             suppressUnderQTrap={target.suppressUnderQTrap}
             conceptMode={target.conceptMode}
             trapMode={target.trapMode}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'dec_mul_lesson' && (
+          <DecMulShortsPlayer
+            isModal
+            lessonId={target.lessonId}
             closeLabel={closeLabel}
             onClose={onClose}
           />

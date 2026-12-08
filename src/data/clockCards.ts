@@ -19,57 +19,6 @@ export const INITIAL_CLOCK_CARDS: ConceptCard[] = [
       '18장 다 모으면 시계 천재! 시침·분침 구별부터 60분 빌려오기까지 한 번에 끝내자!',
   },
   {
-    id: 'clock-01',
-    cardCode: '2-2-4-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 짧은바늘 긴바늘',
-    title: '[선수학습] 시침 vs 분침 딱 구별!',
-    themeColor: 'blue',
-    sceneType: 'clock_hands_intro',
-    denominator: 12,
-    numerator: 1,
-    whole: 3,
-    tipText:
-      '짧고 굵은 바늘이 {{시침}}(몇 시!), 길고 날씬한 바늘이 {{분침}}(몇 분!)이야! 시침은 큰 숫자 1칸, 분침은 작은 눈금 1칸씩 세!',
-    easyTipText:
-      '짧은 바늘은 ‘시’, 긴 바늘은 ‘분’! 키 차이만 기억하면 절대 안 헷갈려!',
-  },
-  {
-    id: 'clock-02',
-    cardCode: '2-2-4-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 12는 정각! 6은 반!',
-    title: '[선수학습] 정각과 몇 시 30분 읽기',
-    themeColor: 'blue',
-    sceneType: 'clock_oclock_half',
-    denominator: 60,
-    numerator: 30,
-    whole: 3,
-    tipText:
-      '분침이 12에 오면 딱 정각(3시)! 분침이 반 바퀴 돌아 6에 오면 {{3시 30분}}! 이때 시침은 3과 4의 딱 한가운데에 서 있어!',
-    easyTipText:
-      '긴 바늘 12 = 정각(00분)! 긴 바늘 6 = 반 바퀴 30분! 30분일 땐 시침이 3과 4 사이!',
-  },
-  {
-    id: 'clock-03',
-    cardCode: '2-2-4-03',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '함정',
-    memeStat: '선수학습 · 4시 아니야!!',
-    title: '[선수학습] 3시 50분인데 왜 4시 같지?!',
-    themeColor: 'hazard',
-    sceneType: 'clock_hour_hand_trap',
-    denominator: 60,
-    numerator: 50,
-    whole: 3,
-    tipText:
-      '3시 50분엔 시침이 4 바로 코앞까지 가 있어! 그래도 아직 4시 문턱을 안 넘었으니 {{3시 50분}}이야! 4시 50분 쓰면 땡!',
-    easyTipText:
-      '긴 바늘이 10·11 근처일 때 조심! 짧은 바늘이 다음 숫자 코앞이어도 아직 앞의 시야!',
-  },
-  {
     id: 'clock-04',
     cardCode: '2-2-4-04',
     rarityLabel: '★★ R',

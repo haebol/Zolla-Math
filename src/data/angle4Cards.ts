@@ -19,23 +19,6 @@ export const INITIAL_ANGLE4_CARDS: ConceptCard[] = [
       '18장 다 모으면 각도 마스터! 각도기 0° 눈금부터 삼각형 180°·사각형 360° 비밀까지 한 방에!',
   },
   {
-    id: 'angle4-01',
-    cardCode: '4-1-2-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 한 점 + 두 반직선!',
-    title: '[선수학습] 각의 뜻 · 꼭짓점 · 변 & 직각(90°)',
-    themeColor: 'blue',
-    sceneType: 'angle4_prereq_ray_right',
-    denominator: 90,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '한 점({{각의 꼭짓점}})에서 그은 두 반직선({{각의 변}})으로 이루어진 도형이 각! 종이를 두 번 접어 만든 반듯한 각이 {{직각(90°)}}이야!',
-    easyTipText:
-      '꼭짓점에서 반직선 2개가 뻗으면 각! 책 모서리처럼 반듯한 각이 바로 직각(90°)!',
-  },
-  {
     id: 'angle4-02',
     cardCode: '4-1-2-02',
     rarityLabel: '★★★ SR',

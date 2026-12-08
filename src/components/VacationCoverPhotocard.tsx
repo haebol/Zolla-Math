@@ -198,7 +198,7 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
           backgroundSize: '12px 12px',
         }}
         className={`relative flex flex-col gap-[5px] p-[8px] ${
-          isLightPrint ? 'border-[1.5px]' : 'border-[4px]'
+          isLightPrint ? 'border-[1.5px]' : 'border-[2px]'
         } ${showCornerGuide ? 'rounded-[12px]' : 'rounded-[3px]'} box-border`}
       >
         {/* 0. 상단 TCG 스탯 바 (ConceptPhotocard 동일 규격) */}
@@ -207,9 +207,7 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
             backgroundColor: resolvedStatusBg,
             borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
           }}
-          className={`flex items-center justify-between px-[6px] h-[18px] ${
-            isLightPrint ? 'border-[1.2px]' : 'border-[2px]'
-          } rounded-[2px] shrink-0 leading-none`}
+          className="flex items-center justify-between px-[6px] h-[18px] border-[1.2px] rounded-[2px] shrink-0 leading-none"
         >
           <span
             style={{ color: resolvedCodeText }}
@@ -236,11 +234,9 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
           style={{
             backgroundColor: resolvedHeaderBg,
             borderColor: resolvedPanelBorder,
-            boxShadow: isLightPrint ? 'none' : `3px 3px 0px ${INK}`,
+            boxShadow: 'none',
           }}
-          className={`h-[42px] w-full rounded-[2px] ${
-            isLightPrint ? 'border-[1.6px]' : 'border-[2.5px]'
-          } px-[6px] flex items-center gap-[6px] shrink-0 overflow-hidden`}
+          className="h-[42px] w-full rounded-[2px] border-[1.6px] px-[6px] flex items-center gap-[6px] shrink-0 overflow-hidden"
         >
           <span
             style={{
@@ -249,7 +245,7 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
               borderColor: resolvedBadgeBorder,
             }}
             className={`font-game text-[11px] px-[6px] py-[2.5px] rounded-[2px] ${
-              isLightPrint ? 'border-[1.4px]' : 'border-[2px]'
+              isLightPrint ? 'border-[1.4px]' : 'border-[1.6px]'
             } leading-none shrink-0 -skew-x-10`}
           >
             <span className="inline-block skew-x-10">도감</span>
@@ -269,11 +265,9 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
         <div
           style={{
             borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
-            boxShadow: isLightPrint ? 'none' : `3px 3px 0px ${INK}`,
+            boxShadow: 'none',
           }}
-          className={`relative flex-1 w-full rounded-[2px] ${
-            isLightPrint ? 'border-[1.6px]' : 'border-[3px]'
-          } bg-white overflow-hidden flex items-center justify-center`}
+          className="relative flex-1 w-full rounded-[2px] border-[1.6px] bg-white overflow-hidden flex items-center justify-center"
         >
           <svg viewBox="0 0 240 230" className="w-full h-full">
             <rect x="0" y="0" width="240" height="230" fill={softSceneBg} />
@@ -571,11 +565,9 @@ export const VacationCoverPhotocard: React.FC<VacationCoverPhotocardProps> = ({
           style={{
             backgroundColor: '#FFFFFF',
             borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
-            boxShadow: isLightPrint ? 'none' : `3px 3px 0px ${INK}`,
+            boxShadow: 'none',
           }}
-          className={`relative h-[86px] w-full rounded-[2px] ${
-            isLightPrint ? 'border-[1.6px]' : 'border-[2.5px]'
-          } px-[9px] pt-[5px] pb-[12px] shrink-0 flex items-center overflow-hidden`}
+          className="relative h-[86px] w-full rounded-[2px] border-[1.6px] px-[9px] pt-[5px] pb-[12px] shrink-0 flex items-center overflow-hidden"
         >
           <div className="w-full flex items-start gap-[7px]">
             <span
@@ -646,7 +638,7 @@ export const VacationBackCoverCard: React.FC<VacationBackCoverCardProps> = ({
       style={{
         width: `${widthMm}mm`,
         height: `${heightMm}mm`,
-        boxShadow: isLightPrint ? 'none' : `2.5px 2.5px 0px ${INK}`,
+        boxShadow: 'none',
       }}
       className={`border-[2px] border-slate-900 rounded-[3px] bg-white p-[4.5mm] flex flex-col justify-between box-border select-none overflow-hidden ${
         isBw ? 'grayscale' : ''

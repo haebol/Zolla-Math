@@ -19,57 +19,6 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
       '18장 다 모으면 소수의 나눗셈 마스터! 6-2 최고 오답률 ‘나머지 소수점’까지 한 번에 정복하자!',
   },
   {
-    id: 'decdiv-01',
-    cardCode: '6-2-2-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 점 그대로 위로!',
-    title: '[선수학습] (소수) ÷ (자연수) 기본 세로셈',
-    themeColor: 'blue',
-    sceneType: 'decdiv_prereq_div_nat',
-    denominator: 4,
-    numerator: 48,
-    whole: 0,
-    tipText:
-      '4.8 ÷ 4 = 1.2! 자연수 나눗셈처럼 나눈 뒤, 몫의 소수점은 {{나누어지는 수의 소수점 자리 그대로 위}}에 찍어! 0.36 ÷ 4 = {{0.09}}처럼 빈칸엔 0!',
-    easyTipText:
-      '자연수로 나눌 땐 소수점 옮길 필요 없어! 원래 소수점 위치 그대로 위로 올려 콕!',
-  },
-  {
-    id: 'decdiv-02',
-    cardCode: '6-2-2-02',
-    rarityLabel: '★★ R',
-    badgeLabel: '필살',
-    memeStat: '선수학습 · 끝 0 소환술!',
-    title: '[선수학습] 안 나눠 떨어질 땐 끝 0 내려받기!',
-    themeColor: 'emerald',
-    sceneType: 'decdiv_prereq_zero_drop',
-    denominator: 2,
-    numerator: 15,
-    whole: 0,
-    tipText:
-      '1.5 ÷ 2! 1은 2로 못 나누니 몫에 {{0.}} 찍고, 15÷2=7 나머지 1이 남지? 소수 끝엔 0이 숨어 있으니 {{0을 내려받아}} 10÷2=5 → {{0.75}}!',
-    easyTipText:
-      '나머지가 남으면 소수 맨 뒤에 숨은 0을 하나씩 소환해서 나누어 떨어질 때까지 내려!',
-  },
-  {
-    id: 'decdiv-03',
-    cardCode: '6-2-2-03',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '핵심',
-    memeStat: '선수학습 · 둘 다 ×10 해도 몫 같다!',
-    title: '[선수학습] 똑같이 ×10, ×100 해도 몫은 그대로!',
-    themeColor: 'gold',
-    sceneType: 'decdiv_prereq_same_scale',
-    denominator: 9,
-    numerator: 36,
-    whole: 0,
-    tipText:
-      '3.6 ÷ 0.9 = 4! 양쪽에 똑같이 ×10을 한 36 ÷ 9도 몫이 {{4}}, ×100을 한 360 ÷ 90도 몫이 {{4}}! 이 성질로 소수를 자연수 나눗셈으로 바꿔!',
-    easyTipText:
-      '나누어지는 수와 나누는 수에 똑같은 10, 100을 곱하면 몫이 절대 안 변해! 이게 치트키 원리!',
-  },
-  {
     id: 'decdiv-04',
     cardCode: '6-2-2-04',
     rarityLabel: '★ N',

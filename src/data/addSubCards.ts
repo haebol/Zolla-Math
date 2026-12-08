@@ -19,40 +19,6 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
       '15장 다 모으면 계산 왕! 10 만들기랑 받아내림 펀치까지 전부 클리어!',
   },
   {
-    id: 'addsub-01',
-    cardCode: '1-2-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 1단계',
-    title: '[선수학습] 10 모으기와 가르기',
-    themeColor: 'blue',
-    sceneType: 'addsub_make_split_10',
-    denominator: 10,
-    numerator: 7,
-    whole: 3,
-    tipText:
-      '10은 두 수로 여러 가지로 가를 수 있고, 그 두 수를 다시 모으면 딱 10이 돼! (예: 10 = 7 + 3)',
-    easyTipText:
-      '10을 7과 3으로 쏙 가르고, 7과 3이 만나면 다시 딱 10 합체!',
-  },
-  {
-    id: 'addsub-02',
-    cardCode: '1-2-6-02',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '핵심',
-    memeStat: '10의 보수 5쌍!',
-    title: '[선수학습] 10의 보수 짝꿍 외우기!',
-    themeColor: 'gold',
-    sceneType: 'addsub_complement_10',
-    denominator: 10,
-    numerator: 5,
-    whole: 5,
-    tipText:
-      '합쳐서 10이 되는 짝꿍을 (10의 보수)라고 해! 1↔9, 2↔8, 3↔7, 4↔6, 5↔5 다섯 쌍만 외우면 덧셈·뺄셈 치트키!',
-    easyTipText:
-      '더해서 10 되는 베프 5쌍! 1·9 / 2·8 / 3·7 / 4·6 / 5·5 입에 붙이자!',
-  },
-  {
     id: 'addsub-03',
     cardCode: '1-2-6-03',
     rarityLabel: '★ N',

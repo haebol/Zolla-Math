@@ -19,40 +19,6 @@ export const INITIAL_RANGE_CARDS: ConceptCard[] = [
       '18장 다 모으면 5학년 1단원 정복! ●(포함) vs ○(미포함)와 ‘까지 vs 에서’ 함정까지 1초 컷!',
   },
   {
-    id: 'range-01',
-    cardCode: '5-2-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 수직선 크기 비교',
-    title: '[선수학습] 크다(>) · 작다(<) · 같다(=)',
-    themeColor: 'blue',
-    sceneType: 'range_prereq_compare',
-    denominator: 10,
-    numerator: 5,
-    whole: 0,
-    tipText:
-      '수직선에서는 오른쪽으로 갈수록 큰 수, 왼쪽으로 갈수록 작은 수! 입이 크게 벌어진 쪽이 더 큰 수야! (예: 52 > 49)',
-    easyTipText:
-      '악어 입(>, <)은 항상 더 큰 수를 향해 벌려! 수직선에선 오른쪽이 큰 수!',
-  },
-  {
-    id: 'range-02',
-    cardCode: '5-2-1-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 어림수 감각',
-    title: '[선수학습] 어림수란? 대충 얼마쯤일까?',
-    themeColor: 'blue',
-    sceneType: 'range_prereq_approx',
-    denominator: 100,
-    numerator: 98,
-    whole: 2,
-    tipText:
-      '298원을 “약 300원”, 42명을 “약 40명”처럼 딱 떨어지는 가까운 수로 대강 나타낸 수를 {{어림수}}라고 해!',
-    easyTipText:
-      '어림수는 “대충 약 몇 백, 약 몇 십!” 하고 쉽게 묶어서 말할 때 쓰는 수야!',
-  },
-  {
     id: 'range-03',
     cardCode: '5-2-1-03',
     rarityLabel: '★★★ SR',

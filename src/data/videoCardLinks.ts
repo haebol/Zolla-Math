@@ -1,12 +1,14 @@
 import { UnitId } from '../types/card';
 import { MUL_CURRICULUM_LESSONS, MulLessonId } from './mulLessonConfigs';
 import { DIV_CURRICULUM_LESSONS, DivLessonId } from './divLessonConfigs';
+import { DEC_MUL_CURRICULUM_LESSONS, DecMulLessonId } from './decMulLessonConfigs';
 import { resolveCardIdFromVideoQuery } from '../utils/videoQr';
 
 export type CardVideoTarget =
   | { kind: 'mul_lesson'; lessonId: MulLessonId }
   | { kind: 'mul_bible'; numA: number; numB: number; lockedTitle?: string }
   | { kind: 'div_lesson'; lessonId: DivLessonId }
+  | { kind: 'dec_mul_lesson'; lessonId: DecMulLessonId }
   | {
       kind: 'div_bible';
       dividend: number;
@@ -14,7 +16,13 @@ export type CardVideoTarget =
       lockedTitle?: string;
       suppressUnderQTrap?: boolean;
       conceptMode?: 'remainder_intro' | 'mid_zero_trap' | 'end_zero_trap';
-      trapMode?: 'auto' | 'none' | 'order_right_first' | 'leading_skip';
+      trapMode?:
+        | 'auto'
+        | 'none'
+        | 'order_right_first'
+        | 'leading_skip'
+        | 'leading_skip_move'
+        | 'skip_subtract_bring';
     };
 
 export interface CardVideoLink {
@@ -136,6 +144,7 @@ const LINKS_LIST: readonly CardVideoLink[] = [
       lockedTitle: '13 ÷ 4 (몫과 나머지 세로식)',
       suppressUnderQTrap: true,
       conceptMode: 'remainder_intro',
+      trapMode: 'leading_skip_move',
     },
   },
   {
@@ -158,12 +167,14 @@ const LINKS_LIST: readonly CardVideoLink[] = [
     unitId: '3-2-2',
     badgeText: '끝판왕 영상',
     title: '74 ÷ 3 (두÷한 · 내림○ · 나머지○)',
-    bridgeNote: '14÷3에서 몫을 작게 적으면 나머지 경보+꿀밤! 14÷3=4…나머지 2까지 완성해요.',
+    bridgeNote: '7-6을 안 빼고 오른쪽 4부터 먼저 내리면 경보+꿀밤! 7-6=1부터 뺀 뒤 14÷3=4…2를 완성해요.',
     target: {
       kind: 'div_bible',
       dividend: 74,
       divisor: 3,
       lockedTitle: '74 ÷ 3 (두÷한 내림·나머지 끝판왕)',
+      suppressUnderQTrap: true,
+      trapMode: 'skip_subtract_bring',
     },
   },
   {
@@ -239,6 +250,163 @@ const LINKS_LIST: readonly CardVideoLink[] = [
   },
 
   // =========================================================================
+  // 4-1-3 곱셈과 나눗셈 — 곱셈 카드 영상 연동 (02~06) & 나눗셈 카드 영상 연동 (07~13)
+  // =========================================================================
+  {
+    cardId: 'muldiv4-02',
+    unitId: '4-1-3',
+    badgeText: '기본 영상',
+    title: '240 × 30 ((세 자리 수) × (몇십))',
+    bridgeNote: '뒤의 0 두 개를 먼저 일·십 자리에 깔고, 남은 24×3=72를 올림 1 꿀밤과 함께 완성해요!',
+    target: { kind: 'mul_lesson', lessonId: 'mul_3by_tens_zeros' },
+  },
+  {
+    cardId: 'muldiv4-03',
+    unitId: '4-1-3',
+    badgeText: '필살 영상',
+    title: '213 × 24 ((세 자리 수) × (두 자리 수) 원리)',
+    bridgeNote: '1층 213×4=852 + 2층 213×20=4260(둘째 줄 0 벽돌 밀기!) 합체해 5112가 되는 과정을 봐요.',
+    target: {
+      kind: 'mul_bible',
+      numA: 213,
+      numB: 24,
+      lockedTitle: '213 × 24 (세×두 세로셈 원리)',
+    },
+  },
+  {
+    cardId: 'muldiv4-04',
+    unitId: '4-1-3',
+    badgeText: '핵심 영상',
+    title: '342 × 26 ((세 자리 수) × (두 자리 수) 연속 올림)',
+    bridgeNote: '1층 342×6=2052(올림 포함) + 2층 342×20=6840을 한 칸 맞춰 더해 8892를 구해요.',
+    target: {
+      kind: 'mul_bible',
+      numA: 342,
+      numB: 26,
+      lockedTitle: '342 × 26 (세×두 세로셈 한 방 정리)',
+    },
+  },
+  {
+    cardId: 'muldiv4-05',
+    unitId: '4-1-3',
+    badgeText: '함정 영상',
+    title: '304 × 26 (가운데 0 있는 세×두!)',
+    bridgeNote: '4×6=24의 올림 2가 0×6=0에서도 살아남고, 2층 304×20=6080까지 0을 지키는 과정을 봐요.',
+    target: {
+      kind: 'mul_bible',
+      numA: 304,
+      numB: 26,
+      lockedTitle: '304 × 26 (가운데 0 있는 세×두)',
+    },
+  },
+  {
+    cardId: 'muldiv4-06',
+    unitId: '4-1-3',
+    badgeText: '함정 영상',
+    title: '250 × 40 (끝 0 개수 함정 → 10000!)',
+    bridgeNote: '원래 0 두 개만 보고 1000이라 쓰면 경광등! 25×4=100에서 보너스 0 두 개가 더 태어나요.',
+    target: { kind: 'mul_lesson', lessonId: 'mul_3by_bonus_zero_trap' },
+  },
+  {
+    cardId: 'muldiv4-07',
+    unitId: '4-1-3',
+    badgeText: '기본 영상',
+    title: '240 ÷ 30 (몇십으로 나누기)',
+    bridgeNote: '24 안에 30은 못 들어가니 일의 자리에 몫 8! 30×8=240으로 딱 나누어떨어져요.',
+    target: {
+      kind: 'div_bible',
+      dividend: 240,
+      divisor: 30,
+      lockedTitle: '240 ÷ 30 (몇십으로 나누기)',
+      suppressUnderQTrap: true,
+      trapMode: 'leading_skip_move',
+    },
+  },
+  {
+    cardId: 'muldiv4-08',
+    unitId: '4-1-3',
+    badgeText: '함정 영상',
+    title: '195 ÷ 30 (나머지 1 ❌ → 15 ⭕)',
+    bridgeNote: '몫 5를 쓰면 나머지 45≥30 경광등+꿀밤! 바른 몫 6으로 180을 빼면 진짜 나머지 15!',
+    target: {
+      kind: 'div_bible',
+      dividend: 195,
+      divisor: 30,
+      lockedTitle: '195 ÷ 30 (몇십 나눗셈 나머지)',
+    },
+  },
+  {
+    cardId: 'muldiv4-09',
+    unitId: '4-1-3',
+    badgeText: '기본 영상',
+    title: '86 ÷ 21 (두÷두 어림하기)',
+    bridgeNote: '몫 3을 적으면 나머지 23≥21 경광등+꿀밤! 21×4=84 빼고 나머지 2를 완성해요.',
+    target: {
+      kind: 'div_bible',
+      dividend: 86,
+      divisor: 21,
+      lockedTitle: '86 ÷ 21 (두 자리 ÷ 두 자리)',
+    },
+  },
+  {
+    cardId: 'muldiv4-10',
+    unitId: '4-1-3',
+    badgeText: '필살 영상',
+    title: '256 ÷ 32 (몫이 한 자리 수)',
+    bridgeNote: '25 안에 32는 못 들어가니 십의 자리 몫은 이동! 일의 자리에 8을 써서 256 딱 떨어져요.',
+    target: {
+      kind: 'div_bible',
+      dividend: 256,
+      divisor: 32,
+      lockedTitle: '256 ÷ 32 (몫이 한 자리 수)',
+      suppressUnderQTrap: true,
+      trapMode: 'leading_skip_move',
+    },
+  },
+  {
+    cardId: 'muldiv4-11',
+    unitId: '4-1-3',
+    badgeText: '핵심 영상',
+    title: '294 ÷ 48 (어림 몫 UP·DOWN)',
+    bridgeNote: '어림 몫 5를 넣으면 나머지 54≥48 경광등+꿀밤! 몫을 +1 UP해 6으로 고쳐요(못 빼면 -1 DOWN).',
+    target: {
+      kind: 'div_bible',
+      dividend: 294,
+      divisor: 48,
+      lockedTitle: '294 ÷ 48 (어림 몫 조절하기)',
+    },
+  },
+  {
+    cardId: 'muldiv4-12',
+    unitId: '4-1-3',
+    badgeText: '핵심 영상',
+    title: '768 ÷ 32 (몫이 두 자리 수)',
+    bridgeNote: '76−64를 안 빼고 8부터 내리면 경광등+꿀밤! 76−64=12를 먼저 구한 뒤 128÷32=4!',
+    target: {
+      kind: 'div_bible',
+      dividend: 768,
+      divisor: 32,
+      lockedTitle: '768 ÷ 32 (몫이 두 자리 수)',
+      suppressUnderQTrap: true,
+      trapMode: 'skip_subtract_bring',
+    },
+  },
+  {
+    cardId: 'muldiv4-13',
+    unitId: '4-1-3',
+    badgeText: '함정 영상',
+    title: '728 ÷ 36 (몫 일의 자리 0 함정)',
+    bridgeNote: '내려온 8<36이라 못 나눌 때 끝 0을 빼먹으면 2…8 대참사! 끝자리 0 벽돌 쿵으로 20…8!',
+    target: {
+      kind: 'div_bible',
+      dividend: 728,
+      divisor: 36,
+      lockedTitle: '728 ÷ 36 (몫 일의 자리 0 함정)',
+      conceptMode: 'end_zero_trap',
+    },
+  },
+
+  // =========================================================================
   // 3-1-4 (1~5차시 영상 연결 — 06·07·09 및 미사용 카드 제외)
   // =========================================================================
   {
@@ -286,14 +454,6 @@ const LINKS_LIST: readonly CardVideoLink[] = [
   // 3-1-3 (나눗셈 기초 ↔ 세로셈 연결)
   // =========================================================================
   {
-    cardId: 'div3_1-01',
-    unitId: '3-1-3',
-    badgeText: '기초 영상',
-    title: '12 ÷ 4 (뺄셈→나눗셈)',
-    bridgeNote: '12에서 4를 3번 빼서 0이 되는 나눗셈의 탄생을 세로셈으로 확인해요.',
-    target: { kind: 'div_bible', dividend: 12, divisor: 4, lockedTitle: '12 ÷ 4 (나눗셈 탄생)', suppressUnderQTrap: true },
-  },
-  {
     cardId: 'div3_1-02',
     unitId: '3-1-3',
     badgeText: '기초 영상',
@@ -340,6 +500,74 @@ const LINKS_LIST: readonly CardVideoLink[] = [
     title: '56 ÷ 8 (보스전 1단계)',
     bridgeNote: '보스 문제 56÷8=7의 세로셈 몫 찾기와 금빛 검산을 바로 확인해요.',
     target: { kind: 'div_bible', dividend: 56, divisor: 8, lockedTitle: '56 ÷ 8 (보스 1단계)', suppressUnderQTrap: true },
+  },
+
+  // =========================================================================
+  // 5-2-4 소수의 곱셈 (8개 핵심 세로셈·함정 차시 영상 연동)
+  // =========================================================================
+  {
+    cardId: 'decmul-04',
+    unitId: '5-2-4',
+    badgeText: '1차시 영상',
+    title: '0.4 × 3 (1보다 작은 소수 × 자연수)',
+    bridgeNote: '4×3=12를 구한 뒤 0.4의 소수 1자리만큼 왼쪽 1칸 점프해 1.2를 완성해요.',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_04_x_3' },
+  },
+  {
+    cardId: 'decmul-05',
+    unitId: '5-2-4',
+    badgeText: '2차시 영상',
+    title: '2.4 × 3 (1보다 큰 소수 × 자연수)',
+    bridgeNote: '4×3=12 올림 1 꿀밤 합체로 72를 만든 뒤, 소수 1칸 점을 찍어 7.2!',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_24_x_3' },
+  },
+  {
+    cardId: 'decmul-06',
+    unitId: '5-2-4',
+    badgeText: '함정 영상',
+    title: '2.5 × 3 (곱셈 세로셈 오른쪽 끝맞춤!)',
+    bridgeNote: '덧셈처럼 소수점 줄맞춤하면 경광등! 오른쪽 끝숫자를 맞춰 곱해 7.5!',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_align_trap' },
+  },
+  {
+    cardId: 'decmul-07',
+    unitId: '5-2-4',
+    badgeText: '3차시 영상',
+    title: '6 × 0.5 (자연수 × 소수)',
+    bridgeNote: '6×5=30을 구하고 1칸 점 3.0 찍은 뒤 끝 0을 삭제해 3을 완성해요.',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_6_x_05' },
+  },
+  {
+    cardId: 'decmul-twofloor',
+    unitId: '5-2-4',
+    badgeText: '5차시 영상',
+    title: '2.4 × 1.3 (소수 × 소수 2층 세로셈)',
+    bridgeNote: '1층 72 + 2층 240(0 벽돌!) = 312! 소수 1+1=2칸 점 찍어 3.12 완성!',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_24_x_13' },
+  },
+  {
+    cardId: 'decmul-10',
+    unitId: '5-2-4',
+    badgeText: '심화 영상',
+    title: '1.2 × 0.04 (1칸 + 2칸 = 3칸 점프!)',
+    bridgeNote: '12×4=48에서 1+2=3칸 왼쪽 점프! 모자란 빈칸에 주황 0을 채워 0.048!',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_12_x_004' },
+  },
+  {
+    cardId: 'decmul-11',
+    unitId: '5-2-4',
+    badgeText: '함정 영상',
+    title: '0.2 × 0.3 (빈자리 0 채우기 → 0.06)',
+    bridgeNote: '0.6이라 쓰면 경광등! 1+1=2칸 점프해 빈칸에 0을 채워 0.06을 지켜요.',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_leading_zero_trap' },
+  },
+  {
+    cardId: 'decmul-12',
+    unitId: '5-2-4',
+    badgeText: '함정 영상',
+    title: '2.5 × 0.4 (1.00 찍고 → 끝 0 삭제!)',
+    bridgeNote: '0을 먼저 지우면 0.01 대참사! 먼저 2칸 점 1.00 찍고 마지막에 끝 0 삭제!',
+    target: { kind: 'dec_mul_lesson', lessonId: 'decmul_trailing_zero_trap' },
   },
 ];
 
@@ -396,12 +624,22 @@ export function getUnitLessonShorts(unitId: UnitId): UnitLessonShortItem[] {
     return items;
   }
 
+  if (unitId === '5-2-4') {
+    return DEC_MUL_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel.split('=')[0].trim(),
+      title: l.title,
+      target: { kind: 'dec_mul_lesson', lessonId: l.id },
+    }));
+  }
+
   return [];
 }
 
 export interface VideoCatalogItem {
   id: string;
-  unitTag: '3-2-1' | '3-2-2' | '3-1';
+  unitTag: '3-2-1' | '3-2-2' | '3-1' | '5-2-4';
   category: 'bible' | 'lesson' | 'card';
   opType: 'mul' | 'div';
   badge: string;
@@ -710,5 +948,20 @@ export const VIDEO_CATALOG: readonly VideoCatalogItem[] = [
     summary: '보스 문제 56÷8=7의 세로셈과 금빛 검산을 바로 확인해요.',
     target: { kind: 'div_bible', dividend: 56, divisor: 8, lockedTitle: '56 ÷ 8 (보스 1단계)', suppressUnderQTrap: true },
   },
+  ...DEC_MUL_CURRICULUM_LESSONS.map((l, idx): VideoCatalogItem => {
+    const [eqPart, ansPart] = l.problemLabel.split('=').map((s) => s.trim());
+    return {
+      id: `cat_${l.id}`,
+      unitTag: '5-2-4',
+      category: 'lesson',
+      opType: 'mul',
+      badge: `5-2 ${['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'][idx] ?? idx + 1}`,
+      equation: eqPart,
+      answerHint: ansPart ? `= ${ansPart}` : '',
+      title: l.title,
+      summary: l.summary,
+      target: { kind: 'dec_mul_lesson', lessonId: l.id },
+    };
+  }),
 ];
 

@@ -37,9 +37,9 @@ const RED_2F = '#DC2626';
 const GOLD_SUM = '#FACC15';
 const GOLD_DARK = '#B45309';
 
-// 4-column grid: [천, 백, 십, 일] with 62px pitch and generous left operator margin (x=36)
-const COL_X = [90, 152, 214, 276] as const;
-const COL_STEP = 62;
+// Dynamic 4-column [천, 백, 십, 일] or 5-column [만, 천, 백, 십, 일] grid
+const COL_X_4 = [90, 152, 214, 276] as const;
+const COL_X_5 = [74, 126, 178, 230, 282] as const;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
@@ -92,8 +92,32 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     }
   }, [math.activeSteps, step]);
 
+  const COL_X = math.colCount === 5 ? COL_X_5 : COL_X_4;
+  const COL_STEP = math.colCount === 5 ? 52 : 62;
+  const colLabels =
+    math.colCount === 5
+      ? (['만', '천', '백', '십', '일'] as const)
+      : (['천', '백', '십', '일'] as const);
+  const onesCol = math.onesCol;
+  const tensCol = math.tensCol;
+  const hundCol = math.hundCol;
+  const thouCol = math.thouCol;
+
+  const skipStep3Mistake = math.hasHundredsA && math.mechanics.hasFloor2;
+
+  // Step 3 timeline thresholds (shifted earlier & smoother when bonk/siren intro is skipped)
+  const s3ReachStart = skipStep3Mistake ? 0.04 : 0.16;
+  const s3PullStart = skipStep3Mistake ? 0.14 : 0.24;
+  const s3PullEnd = skipStep3Mistake ? 0.36 : 0.44;
+  const s3MorphAt = skipStep3Mistake ? 0.42 : 0.48;
+  const s3ArmRetractEnd = skipStep3Mistake ? 0.44 : 0.52;
+  const s3Carry1HStart = skipStep3Mistake ? 0.46 : 0.52;
+  const s3HopStart = skipStep3Mistake ? 0.48 : 0.54;
+  const s3VictoryPoseAt = skipStep3Mistake ? 0.68 : 0.76;
+
   const stepsMeta = useMemo<StepMeta[]>(() => {
     const isOneFloor = !math.mechanics.hasFloor2;
+    const is3Digit = math.hasHundredsA;
     const all: StepMeta[] = [
       {
         step: 0,
@@ -120,18 +144,41 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           ? `2단계 · ${math.b0}×${math.a1}=${math.rawTensProd}! ${
               math.rawTensProd >= 10 ? '백·십 자리 맞춰' : '십의 자리에 맞춰'
             } 아래로 쿵!!`
-          : `2단계(파랑) · ${math.b0}×${math.a1}=${math.rawTensProd}! 두 자리도 자리 맞춰 아래로 쿵!!`,
+          : `2단계(파랑) · ${math.b0}×${math.a1}=${math.rawTensProd}! 자리 맞춰 십의 자리 아래로 쿵!!`,
       },
       {
         step: 3,
-        shortTitle: isOneFloor ? (math.carry1 > 0 ? '꿀밤→완성!' : '완성!') : '꿀밤→사용✓',
-        tipBar: isOneFloor
+        shortTitle: isOneFloor
           ? math.carry1 > 0
-            ? `3단계 · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
-            : `3단계 · ${math.numA} × ${math.numB} = ${math.floor1} 세로셈 완성!`
-          : math.carry1 > 0
-          ? `3단계(파랑) · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
-          : `3단계(파랑) · 파란 1층 ${math.floor1} 완성!`,
+            ? '꿀밤→합체!'
+            : '확인!'
+          : skipStep3Mistake
+          ? math.carry1 > 0
+            ? '올림 합체✓'
+            : '십 확인✓'
+          : '꿀밤→사용✓',
+        tipBar:
+          math.carry1 > 0
+            ? is3Digit
+              ? skipStep3Mistake
+                ? math.carry1H > 0
+                  ? `3단계(파랑) · ${math.rawTensProd}+올림 ${math.carry1}=${math.tensWithCarry} 합체 → ${math.tens1Digit} 남고 ${math.carry1H}은 백의 올림!`
+                  : `3단계(파랑) · ${math.rawTensProd}+올림 ${math.carry1}=${math.tensWithCarry} 합체 → 올림 ${math.carry1} 사용 완료 /!`
+                : math.carry1H > 0
+                ? `3단계(파랑) · 꿀밤! ${math.rawTensProd}+${math.carry1}=${math.tensWithCarry} → ${math.tens1Digit} 남고 ${math.carry1H}은 백의 올림!`
+                : `3단계(파랑) · 꿀밤! ${math.rawTensProd}+${math.carry1}=${math.tensWithCarry} 합체 → 올림 ${math.carry1} 사용 완료 /!`
+              : `3단계(파랑) · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
+            : is3Digit
+            ? `3단계(파랑) · 십의 자리 ${math.tens1Digit} 확인 완료! 이제 백의 자리로!`
+            : `3단계(파랑) · 파란 1층 ${math.floor1} 완성!`,
+      },
+      {
+        step: 3.5,
+        shortTitle: `백 ${math.b0}×${math.a2}`,
+        tipBar:
+          math.carry1H > 0
+            ? `1층 백의 자리 · ${math.b0}×${math.a2}=${math.rawHundProd}에 백의 올림 ${math.carry1H} 합쳐 ${math.floor1} 완성!`
+            : `1층 백의 자리 · ${math.b0}×${math.a2}=${math.rawHundProd} 착지 → 파란 1층 ${math.floor1} 완성!`,
       },
       {
         step: 4,
@@ -156,8 +203,22 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         shortTitle: `위로 ${math.b1}×${math.a1}`,
         tipBar:
           math.carry2 > 0
-            ? `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → ${math.floor2Full} 완성 · 사용 완료 /!`
+            ? is3Digit
+              ? math.carry2H > 0
+                ? `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → ${math.tens2Digit} 남고 ${math.carry2H}은 천의 올림!`
+                : `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → 사용 완료 /!`
+              : `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → ${math.floor2Full} 완성 · 사용 완료 /!`
+            : is3Digit
+            ? `7단계(빨강) · 십의 자리 ${math.b1}×${math.a1}=${math.rawTens2} 백의 자리에 착지!`
             : `7단계(빨강) · 빨간 2층 ${math.floor2Full} 완성!`,
+      },
+      {
+        step: 7.5,
+        shortTitle: `2층 ${math.b1}×${math.a2}`,
+        tipBar:
+          math.carry2H > 0
+            ? `2층 백의 자리 · ${math.b1}×${math.a2}=${math.rawHund2}+올림 ${math.carry2H}=${math.hund2WithCarry} → ${math.floor2Full} 완성!`
+            : `2층 백의 자리 · ${math.b1}×${math.a2}=${math.rawHund2} 천의 자리 착지 → 2층 ${math.floor2Full} 완성!`,
       },
       {
         step: 8,
@@ -173,7 +234,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       },
     ];
     return all.filter((m) => math.activeSteps.includes(m.step));
-  }, [math]);
+  }, [math, skipStep3Mistake]);
 
   const activeMeta = useMemo(
     () => stepsMeta.find((m) => m.step === step) ?? stepsMeta[0],
@@ -181,7 +242,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   );
 
   const digitsRawTens = useMemo(() => String(math.rawTensProd).split(''), [math.rawTensProd]);
+  const digitsRawHund = useMemo(() => String(math.rawHundProd).split(''), [math.rawHundProd]);
   const digitsRawTens2 = useMemo(() => String(math.rawTens2).split(''), [math.rawTens2]);
+  const digitsRawHund2 = useMemo(() => String(math.rawHund2).split(''), [math.rawHund2]);
 
   // Unlock Web Audio on interaction
   useEffect(() => {
@@ -221,7 +284,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       step === 0
         ? 1400
         : step === 3
-        ? 3000
+        ? math.hasHundredsA && math.carry1 === 0
+          ? 1600
+          : skipStep3Mistake
+          ? 2400
+          : 3000
+        : step === 3.5 || step === 7.5
+        ? 3400
         : step === 8
         ? 2800
         : step === 7
@@ -306,17 +375,33 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           if (prog >= 0.86) fireOnce('b_s2_kung', 'thud', 0.86);
         } else if (step === 3) {
           if (math.carry1 > 0) {
-            if (prog >= 0.02) fireOnce('b_s3_reach', 'whoosh', 0.02);
-            if (prog >= 0.04) fireOnce('b_s3_siren', 'siren', 0.04);
-            if (prog >= 0.07) fireOnce('b_s3_bonk', 'bonk', 0.07);
-            if (prog >= 0.22) fireOnce('b_s3_fetch', 'whoosh', 0.22);
-            if (prog >= 0.48) fireOnce('b_s3_morph', 'ding', 0.48);
+            if (skipStep3Mistake) {
+              if (prog >= s3PullStart) fireOnce('b_s3_fetch', 'whoosh', s3PullStart);
+              if (prog >= s3MorphAt) fireOnce('b_s3_morph', 'ding', s3MorphAt);
+              if (math.carry1H > 0 && prog >= s3Carry1HStart + 0.02) {
+                fireOnce('b_s3_c1h', 'pop', s3Carry1HStart + 0.02);
+              }
+            } else {
+              if (prog >= 0.02) fireOnce('b_s3_reach', 'whoosh', 0.02);
+              if (prog >= 0.04) fireOnce('b_s3_siren', 'siren', 0.04);
+              if (prog >= 0.07) fireOnce('b_s3_bonk', 'bonk', 0.07);
+              if (prog >= 0.22) fireOnce('b_s3_fetch', 'whoosh', 0.22);
+              if (prog >= 0.48) fireOnce('b_s3_morph', 'ding', 0.48);
+              if (math.carry1H > 0 && prog >= 0.54) fireOnce('b_s3_c1h', 'pop', 0.54);
+            }
           } else {
             if (prog >= 0.2) fireOnce('b_s3_clean', 'ding', 0.2);
           }
-          if (!math.mechanics.hasFloor2 && prog >= 0.72) {
+          if (!math.mechanics.hasFloor2 && !math.hasHundredsA && prog >= 0.72) {
             fireOnce('b_s3_fanfare', 'fanfare', 0.72);
           }
+        } else if (step === 3.5) {
+          if (prog >= 0.04) fireOnce('b_s35_jump', 'jump', 0.04);
+          if (prog >= 0.2) fireOnce('b_s35_hit', 'bonk', 0.2);
+          if (prog >= 0.34) fireOnce('b_s35_pop', 'pop', 0.34);
+          if (math.carry1H > 0 && prog >= 0.62) fireOnce('b_s35_fetch', 'whoosh', 0.62);
+          if (prog >= (math.carry1H > 0 ? 0.8 : 0.74)) fireOnce('b_s35_land', 'ding', math.carry1H > 0 ? 0.8 : 0.74);
+          if (!math.mechanics.hasFloor2 && prog >= 0.84) fireOnce('b_s35_fanfare', 'fanfare', 0.84);
         } else if (step === 4) {
           if (prog >= 0.02) fireOnce('b_s4_jump', 'jump', 0.02);
           if (prog >= 0.17) fireOnce('b_s4_hit3', 'bonk', 0.17);
@@ -338,6 +423,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           if (prog >= 0.33) fireOnce('b_s7_hit2', 'pop', 0.33);
           if (math.carry2 > 0 && prog >= 0.6) fireOnce('b_s7_fetch', 'whoosh', 0.6);
           if (prog >= (math.carry2 > 0 ? 0.8 : 0.72)) fireOnce('b_s7_merge', 'ding', math.carry2 > 0 ? 0.8 : 0.72);
+          if (math.carry2H > 0 && prog >= 0.82) fireOnce('b_s7_c2h', 'pop', 0.82);
+        } else if (step === 7.5) {
+          if (prog >= 0.04) fireOnce('b_s75_jump', 'jump', 0.04);
+          if (prog >= 0.2) fireOnce('b_s75_hit', 'bonk', 0.2);
+          if (prog >= 0.34) fireOnce('b_s75_pop', 'pop', 0.34);
+          if (math.carry2H > 0 && prog >= 0.62) fireOnce('b_s75_fetch', 'whoosh', 0.62);
+          if (prog >= (math.carry2H > 0 ? 0.8 : 0.74)) fireOnce('b_s75_land', 'ding', math.carry2H > 0 ? 0.8 : 0.74);
         } else if (step === 8) {
           if (prog >= 0.06) fireOnce('b_s8_spin', 'whoosh', 0.06);
           if (prog >= 0.38) fireOnce('b_s8_drop', 'pop', 0.38);
@@ -383,25 +475,32 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     soundEnabled,
     math.numA,
     math.numB,
+    math.hasHundredsA,
     math.carry1,
+    math.carry1H,
     math.carry2,
+    math.carry2H,
     math.mechanics.hasFloor2,
     math.mechanics.hasAddCarry,
     math.totalColsRtl,
     math.addCols,
     math.activeSteps,
+    skipStep3Mistake,
+    s3PullStart,
+    s3MorphAt,
+    s3Carry1HStart,
   ]);
 
   // Blink timer for Step 3 carry bonk siren, Step 5 red siren & Steps 8~9 gold '+'
   useEffect(() => {
-    const needsBlink = (step === 3 && math.carry1 > 0) || step === 5 || step === 8 || step === 9;
+    const needsBlink = (step === 3 && math.carry1 > 0 && !skipStep3Mistake) || step === 5 || step === 8 || step === 9;
     if (!needsBlink) {
       setBlinkOn(true);
       return;
     }
     const id = window.setInterval(() => setBlinkOn((v) => !v), 320);
     return () => window.clearInterval(id);
-  }, [step, math.carry1]);
+  }, [step, math.carry1, skipStep3Mistake]);
 
   useEffect(() => {
     if (!isModal) return;
@@ -455,16 +554,20 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
   const isChampion =
     (step === 9 && animProgress >= 0.86) ||
-    (!math.mechanics.hasFloor2 && step === 3 && animProgress >= 0.72);
+    (!math.mechanics.hasFloor2 &&
+      ((math.hasHundredsA && step === 3.5 && animProgress >= 0.84) ||
+        (!math.hasHundredsA && step === 3 && animProgress >= 0.72)));
 
   // Per-step normalized progress
   const p = step === 1 ? animProgress : step > 1 ? 1 : 0;
   const p2 = step === 2 ? animProgress : step > 2 ? 1 : 0;
   const p3 = step === 3 ? animProgress : step > 3 ? 1 : 0;
+  const p35 = step === 3.5 ? animProgress : step > 3.5 ? 1 : 0;
   const p4 = step === 4 ? animProgress : 0;
   const p5 = step === 5 ? animProgress : 0;
   const p6 = step === 6 ? animProgress : 0;
-  const p7 = step === 7 ? animProgress : 0;
+  const p7 = step === 7 ? animProgress : step > 7 ? 1 : 0;
+  const p75 = step === 7.5 ? animProgress : step > 7.5 ? 1 : 0;
   const p8 = step === 8 ? animProgress : step > 8 ? 1 : 0;
   const p9 = step === 9 ? animProgress : 0;
 
@@ -479,16 +582,16 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   const jollaStep2 = useMemo(() => {
     if (p2 < 0.18) {
       const t = easeOutCubic(p2 / 0.18);
-      return { x: lerp(316, 286, t), y: lerp(318, 220, t), rotate: lerp(0, -26, t) };
+      return { x: lerp(316, COL_X[onesCol] + 10, t), y: lerp(318, 220, t), rotate: lerp(0, -26, t) };
     }
     if (p2 < 0.4) {
       const t = easeInOutCubic((p2 - 0.18) / 0.22);
-      return { x: lerp(286, 316, t), y: lerp(220, 318, t), rotate: lerp(-26, 0, t) };
+      return { x: lerp(COL_X[onesCol] + 10, 316, t), y: lerp(220, 318, t), rotate: lerp(-26, 0, t) };
     }
     return { x: 316, y: 318, rotate: 0 };
-  }, [p2]);
+  }, [p2, COL_X, onesCol]);
 
-  // === STEP 3 FAST IN-PLACE BONK + CARRY PULL FROM (316, 318) ===
+  // === STEP 3 CARRY PULL FROM (316, 318) (+ OPTIONAL BONK FOR 1F/2-DIGIT) ===
   const jollaStep3 = useMemo(() => {
     if (math.carry1 === 0) {
       return { x: 316, y: 318, rotate: 0, bonkExt: 0, fetchReach: 0, fetchPullY: 76 };
@@ -496,6 +599,35 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     let x = 316;
     let y = 318;
     let rotate = 0;
+
+    if (skipStep3Mistake) {
+      if (p3 >= s3PullStart && p3 < s3PullEnd) {
+        const t = clamp01((p3 - s3PullStart) / (s3PullEnd - s3PullStart));
+        x = lerp(316, 321, Math.sin(t * Math.PI));
+        rotate = lerp(0, 11, Math.sin(t * Math.PI));
+      } else if (p3 >= s3HopStart) {
+        const t = clamp01((p3 - s3HopStart) / 0.3);
+        y = 318 - Math.sin(t * Math.PI) * 10;
+      }
+
+      let fetchReach = 0;
+      if (p3 >= s3ReachStart && p3 < s3PullStart) {
+        fetchReach = easeOutCubic((p3 - s3ReachStart) / (s3PullStart - s3ReachStart));
+      } else if (p3 >= s3PullStart && p3 < s3PullEnd) {
+        fetchReach = 1;
+      } else if (p3 >= s3PullEnd && p3 < s3ArmRetractEnd) {
+        fetchReach = 1 - easeInOutCubic((p3 - s3PullEnd) / (s3ArmRetractEnd - s3PullEnd));
+      }
+
+      const fetchPullY =
+        p3 < s3PullStart
+          ? 76
+          : p3 < s3PullEnd
+          ? lerp(76, 256, easeInOutCubic((p3 - s3PullStart) / (s3PullEnd - s3PullStart)))
+          : lerp(256, 276, easeOutCubic((p3 - s3PullEnd) / 0.06));
+
+      return { x, y, rotate, bonkExt: 0, fetchReach, fetchPullY };
+    }
 
     if (p3 < 0.04) {
       const t = easeOutCubic(p3 / 0.04);
@@ -531,42 +663,122 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         : lerp(256, 276, easeOutCubic((p3 - 0.44) / 0.06));
 
     return { x, y, rotate, bonkExt, fetchReach, fetchPullY };
-  }, [math.carry1, p3]);
+  }, [math.carry1, p3, skipStep3Mistake, s3ReachStart, s3PullStart, s3PullEnd, s3ArmRetractEnd, s3HopStart]);
 
-  // === STEP 4 & 6 DIAGONAL JUMP FROM LEFT (124, 304) -> HITS b1 (214, 204) -> HITS a0 (276, 138) ===
+  // === STEP 3.5 (1F HUNDREDS a2 * b0) + OPTIONAL carry1H PULL ===
+  const jollaStep35 = useMemo(() => {
+    const idleX = 316;
+    const idleY = 318;
+    let x = idleX;
+    let y = idleY;
+    let rotate = 0;
+    let fetchReach = 0;
+    let fetchPullY = 76;
+
+    if (p35 < 0.18) {
+      const t = easeOutCubic(p35 / 0.18);
+      x = lerp(idleX, COL_X[onesCol] + 4, t);
+      y = lerp(idleY, 218, t);
+      rotate = lerp(0, -30, t);
+    } else if (p35 < 0.4) {
+      const t = easeInOutCubic((p35 - 0.18) / 0.22);
+      x = lerp(COL_X[onesCol] + 4, idleX, t);
+      y = lerp(218, idleY, t);
+      rotate = lerp(-30, 0, t);
+    } else if (math.carry1H > 0) {
+      if (p35 >= 0.56 && p35 < 0.64) {
+        fetchReach = easeOutCubic((p35 - 0.56) / 0.08);
+      } else if (p35 >= 0.64 && p35 < 0.8) {
+        fetchReach = 1;
+        const t = easeInOutCubic((p35 - 0.64) / 0.16);
+        fetchPullY = lerp(76, 256, t);
+        x = lerp(idleX, idleX + 4, Math.sin(t * Math.PI));
+      } else if (p35 >= 0.8 && p35 < 0.88) {
+        fetchReach = 1 - easeInOutCubic((p35 - 0.8) / 0.08);
+        fetchPullY = 276;
+      }
+    }
+    if (isChampion && p35 >= 0.84) {
+      const t = clamp01((p35 - 0.84) / 0.16);
+      y = idleY - Math.sin(t * Math.PI) * 10;
+    }
+    return { x, y, rotate, fetchReach, fetchPullY };
+  }, [p35, math.carry1H, COL_X, onesCol, isChampion]);
+
+  // === STEP 4 & 6 DIAGONAL JUMP FROM LEFT -> HITS b1 -> HITS a0 ===
   const step46P = step === 4 ? p4 : p6;
+  const step46IdleX = math.colCount === 5 ? 92 : 124;
   const jollaStep46 = useMemo(() => {
+    const hitX = COL_X[tensCol] - 14;
     if (step46P < 0.18) {
       const t = easeOutCubic(step46P / 0.18);
-      return { x: lerp(124, 198, t), y: lerp(304, 222, t), rotate: lerp(0, 26, t) };
+      return { x: lerp(step46IdleX, hitX, t), y: lerp(304, 222, t), rotate: lerp(0, 26, t) };
     }
     if (step46P < 0.4) {
       const t = easeInOutCubic((step46P - 0.18) / 0.22);
-      return { x: lerp(198, 124, t), y: lerp(222, 304, t), rotate: lerp(26, 0, t) };
+      return { x: lerp(hitX, step46IdleX, t), y: lerp(222, 304, t), rotate: lerp(26, 0, t) };
     }
-    return { x: 124, y: 304, rotate: 0 };
-  }, [step46P]);
+    return { x: step46IdleX, y: 304, rotate: 0 };
+  }, [step46P, COL_X, tensCol, step46IdleX]);
 
-  // === STEP 7 STRAIGHT-UP JUMP UNDER b1 (214) -> b1 HITS a1 (214, 138) ===
+  // === STEP 7 STRAIGHT-UP JUMP UNDER b1 -> b1 HITS a1 ===
+  const step75IdleX = COL_X[onesCol] + (math.colCount === 5 ? 26 : 32);
+  const step7LandX = math.hasHundredsA ? step75IdleX : step46IdleX;
   const jollaStep7 = useMemo(() => {
+    const b1X = COL_X[tensCol];
     if (p7 < 0.1) {
       const t = easeOutCubic(p7 / 0.1);
-      return { x: lerp(124, 214, t), y: lerp(304, 290, t) - Math.sin(t * Math.PI) * 14 };
+      return { x: lerp(step46IdleX, b1X, t), y: lerp(304, 290, t) - Math.sin(t * Math.PI) * 14 };
     }
     if (p7 < 0.24) {
       const t = easeOutCubic((p7 - 0.1) / 0.14);
-      return { x: 214, y: lerp(290, 224, t) };
+      return { x: b1X, y: lerp(290, 224, t) };
     }
     if (p7 < 0.42) {
       const t = easeInOutCubic((p7 - 0.24) / 0.18);
-      return { x: lerp(214, 124, t), y: lerp(224, 304, t) };
+      return { x: lerp(b1X, step7LandX, t), y: lerp(224, 304, t) };
     }
     if (p7 >= 0.78) {
       const t = clamp01((p7 - 0.78) / 0.22);
-      return { x: 124, y: 304 - Math.sin(t * Math.PI) * 10 };
+      return { x: step7LandX, y: 304 - Math.sin(t * Math.PI) * 10 };
     }
-    return { x: 124, y: 304 };
-  }, [p7]);
+    return { x: step7LandX, y: 304 };
+  }, [p7, COL_X, tensCol, step46IdleX, step7LandX]);
+
+  // === STEP 7.5 (2F HUNDREDS a2 * b1) + OPTIONAL carry2H PULL ===
+  const jollaStep75 = useMemo(() => {
+    let x = step75IdleX;
+    let y = 304;
+    let rotate = 0;
+    let fetchReach = 0;
+    let fetchPullY = 76;
+    const hitX = COL_X[tensCol] + 10;
+
+    if (p75 < 0.18) {
+      const t = easeOutCubic(p75 / 0.18);
+      x = lerp(step75IdleX, hitX, t);
+      y = lerp(304, 220, t);
+      rotate = lerp(0, -24, t);
+    } else if (p75 < 0.4) {
+      const t = easeInOutCubic((p75 - 0.18) / 0.22);
+      x = lerp(hitX, step75IdleX, t);
+      y = lerp(220, 304, t);
+      rotate = lerp(-24, 0, t);
+    } else if (math.carry2H > 0) {
+      if (p75 >= 0.56 && p75 < 0.64) {
+        fetchReach = easeOutCubic((p75 - 0.56) / 0.08);
+      } else if (p75 >= 0.64 && p75 < 0.8) {
+        fetchReach = 1;
+        const t = easeInOutCubic((p75 - 0.64) / 0.16);
+        fetchPullY = lerp(76, 320, t);
+        x = lerp(step75IdleX, step75IdleX + 4, Math.sin(t * Math.PI));
+      } else if (p75 >= 0.8 && p75 < 0.88) {
+        fetchReach = 1 - easeInOutCubic((p75 - 0.8) / 0.08);
+        fetchPullY = 338;
+      }
+    }
+    return { x, y, rotate, fetchReach, fetchPullY };
+  }, [p75, math.carry2H, COL_X, tensCol, step75IdleX]);
 
   // === STEP 9 RIGHT-TO-LEFT MARCH + GOLD ADDITION CARRIES ===
   const step9Seg = 0.84 / math.totalColsRtl.length;
@@ -586,9 +798,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     const x = localT < 0.26 ? lerp(prevX, curX, easeOutCubic(localT / 0.26)) : curX;
     const hop = localT < 0.26 ? Math.sin((localT / 0.26) * Math.PI) * 8 : 0;
     return { x, y: 388 - hop };
-  }, [p9, step9Seg, math.totalColsRtl]);
+  }, [p9, step9Seg, math.totalColsRtl, COL_X]);
 
-  // Recoil offsets for numB (b0 at COL_X[3]=276, b1 at COL_X[2]=214) & numA (a0 at 276, a1 at 214)
+  // Recoil offsets for numB (b0 at onesCol, b1 at tensCol) & numA (a0 at onesCol, a1 at tensCol, a2 at hundCol)
   const b0Offset = useMemo(() => {
     if (step === 1) {
       if (p >= 0.17 && p < 0.29) return { x: 0, y: lerp(0, -52, easeOutCubic((p - 0.17) / 0.12)) };
@@ -597,33 +809,53 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     if (step === 2) {
       if (p2 >= 0.18 && p2 < 0.33) {
         const t = easeOutCubic((p2 - 0.18) / 0.15);
-        return { x: lerp(0, -48, t), y: lerp(0, -54, t) };
+        return { x: lerp(0, -COL_STEP * 0.78, t), y: lerp(0, -54, t) };
       }
       if (p2 >= 0.33 && p2 < 0.52) {
         const t = easeInOutCubic((p2 - 0.33) / 0.19);
-        return { x: lerp(-48, 0, t), y: lerp(-54, 0, t) };
+        return { x: lerp(-COL_STEP * 0.78, 0, t), y: lerp(-54, 0, t) };
+      }
+    }
+    if (step === 3.5) {
+      if (p35 >= 0.18 && p35 < 0.33) {
+        const t = easeOutCubic((p35 - 0.18) / 0.15);
+        return { x: lerp(0, -COL_STEP * 1.78, t), y: lerp(0, -54, t) };
+      }
+      if (p35 >= 0.33 && p35 < 0.52) {
+        const t = easeInOutCubic((p35 - 0.33) / 0.19);
+        return { x: lerp(-COL_STEP * 1.78, 0, t), y: lerp(-54, 0, t) };
       }
     }
     return { x: 0, y: 0 };
-  }, [step, p, p2]);
+  }, [step, p, p2, p35, COL_STEP]);
 
   const b1Offset = useMemo(() => {
     if (step === 4 || step === 6) {
       if (step46P >= 0.18 && step46P < 0.33) {
         const t = easeOutCubic((step46P - 0.18) / 0.15);
-        return { x: lerp(0, 48, t), y: lerp(0, -54, t) };
+        return { x: lerp(0, COL_STEP * 0.78, t), y: lerp(0, -54, t) };
       }
       if (step46P >= 0.33 && step46P < 0.52) {
         const t = easeInOutCubic((step46P - 0.33) / 0.19);
-        return { x: lerp(48, 0, t), y: lerp(-54, 0, t) };
+        return { x: lerp(COL_STEP * 0.78, 0, t), y: lerp(-54, 0, t) };
       }
     }
     if (step === 7) {
       if (p7 >= 0.22 && p7 < 0.34) return { x: 0, y: lerp(0, -52, easeOutCubic((p7 - 0.22) / 0.12)) };
       if (p7 >= 0.34 && p7 < 0.48) return { x: 0, y: lerp(-52, 0, easeInOutCubic((p7 - 0.34) / 0.14)) };
     }
+    if (step === 7.5) {
+      if (p75 >= 0.18 && p75 < 0.33) {
+        const t = easeOutCubic((p75 - 0.18) / 0.15);
+        return { x: lerp(0, -COL_STEP * 0.78, t), y: lerp(0, -54, t) };
+      }
+      if (p75 >= 0.33 && p75 < 0.52) {
+        const t = easeInOutCubic((p75 - 0.33) / 0.19);
+        return { x: lerp(-COL_STEP * 0.78, 0, t), y: lerp(-54, 0, t) };
+      }
+    }
     return { x: 0, y: 0 };
-  }, [step, step46P, p7]);
+  }, [step, step46P, p7, p75, COL_STEP]);
 
   const a0Offset = useMemo(() => {
     if (step === 1) {
@@ -661,100 +893,182 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     return { x: 0, y: 0 };
   }, [step, p2, p7]);
 
-  // === 1F BLUE CARRY1 (above tens COL_X[2]=214, y=76) ===
+  const a2Offset = useMemo(() => {
+    if (step === 3.5) {
+      if (p35 >= 0.33 && p35 < 0.42) {
+        const t = easeOutCubic((p35 - 0.33) / 0.09);
+        return { x: lerp(0, -7, t), y: lerp(0, -12, t) };
+      }
+      if (p35 >= 0.42 && p35 < 0.52) {
+        const t = easeInOutCubic((p35 - 0.42) / 0.1);
+        return { x: lerp(-7, 0, t), y: lerp(-12, 0, t) };
+      }
+    }
+    if (step === 7.5) {
+      if (p75 >= 0.33 && p75 < 0.42) {
+        const t = easeOutCubic((p75 - 0.33) / 0.09);
+        return { x: lerp(0, -7, t), y: lerp(0, -12, t) };
+      }
+      if (p75 >= 0.42 && p75 < 0.52) {
+        const t = easeInOutCubic((p75 - 0.42) / 0.1);
+        return { x: lerp(-7, 0, t), y: lerp(-12, 0, t) };
+      }
+    }
+    return { x: 0, y: 0 };
+  }, [step, p35, p75]);
+
+  // === 1F BLUE CARRY1 (above tensCol, y=76) ===
   const carry1Anim = useMemo(() => {
     if (math.carry1 === 0 || step === 0) return null;
-    const targetX = COL_X[2];
+    const targetX = COL_X[tensCol];
     const targetY = 76;
     if (step === 1) {
       if (p < 0.34) return null;
       if (p < 0.54) {
         const t = easeOutCubic((p - 0.34) / 0.2);
-        return { x: lerp(COL_X[3], COL_X[3] - 16, t), y: lerp(126, 86, t), scale: lerp(0.5, 1.15, t) };
+        return { x: lerp(COL_X[onesCol], COL_X[onesCol] - 16, t), y: lerp(126, 86, t), scale: lerp(0.5, 1.15, t) };
       }
       if (p < 0.86) {
         const t = easeInOutCubic((p - 0.54) / 0.32);
         const arcLift = Math.sin(t * Math.PI) * 18;
-        return { x: lerp(COL_X[3] - 16, targetX, t), y: lerp(86, targetY, t) - arcLift, scale: lerp(1.15, 1.0, t) };
+        return { x: lerp(COL_X[onesCol] - 16, targetX, t), y: lerp(86, targetY, t) - arcLift, scale: lerp(1.15, 1.0, t) };
       }
       const settleT = clamp01((p - 0.86) / 0.14);
       return { x: targetX, y: targetY, scale: 1 + Math.sin(settleT * Math.PI) * 0.22 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry1, step, p]);
+  }, [math.carry1, step, p, COL_X, onesCol, tensCol]);
+
+  // === 1F BLUE HUNDREDS CARRY1H (when hasHundredsA & tensWithCarry >= 10, lifts in Step 3 to hundCol, y=76) ===
+  const carry1HAnim = useMemo(() => {
+    if (math.carry1H === 0 || step < 3) return null;
+    const targetX = COL_X[hundCol];
+    const targetY = 76;
+    if (step === 3) {
+      if (p3 < s3Carry1HStart) return null;
+      if (p3 < 0.86) {
+        const t = easeInOutCubic((p3 - s3Carry1HStart) / (0.86 - s3Carry1HStart));
+        return {
+          x: targetX - Math.sin(t * Math.PI) * 20,
+          y: lerp(286, targetY, t),
+          scale: lerp(1.1, 1.0, t),
+        };
+      }
+      return { x: targetX, y: targetY, scale: 1 };
+    }
+    return { x: targetX, y: targetY, scale: 1 };
+  }, [math.carry1H, step, p3, COL_X, hundCol, s3Carry1HStart]);
+
+  const carry1HCopyDrop = useMemo(() => {
+    if (math.carry1H === 0 || step !== 3.5) return null;
+    if (p35 < 0.64 || p35 >= 0.82) return null;
+    const t = easeInOutCubic((p35 - 0.64) / 0.18);
+    return {
+      x: COL_X[hundCol],
+      y: lerp(76, 280, t),
+      scale: lerp(1.05, 0.55, t),
+      opacity: p35 > 0.77 ? clamp01(1 - (p35 - 0.77) / 0.05) : 1,
+    };
+  }, [math.carry1H, step, p35, COL_X, hundCol]);
 
   const carry1CopyDrop = useMemo(() => {
     if (math.carry1 === 0 || step !== 3) return null;
-    if (p3 < 0.24 || p3 >= 0.5) return null;
-    if (p3 < 0.44) return { x: COL_X[2], y: jollaStep3.fetchPullY, scale: 1.05, opacity: 1 };
-    const t = clamp01((p3 - 0.44) / 0.06);
-    return { x: COL_X[2], y: lerp(256, 280, t), scale: lerp(1.05, 0.5, t), opacity: 1 - t };
-  }, [math.carry1, step, p3, jollaStep3.fetchPullY]);
+    const dropEnd = s3PullEnd + 0.06;
+    if (p3 < s3PullStart || p3 >= dropEnd) return null;
+    if (p3 < s3PullEnd) return { x: COL_X[tensCol], y: jollaStep3.fetchPullY, scale: 1.05, opacity: 1 };
+    const t = clamp01((p3 - s3PullEnd) / 0.06);
+    return { x: COL_X[tensCol], y: lerp(256, 280, t), scale: lerp(1.05, 0.5, t), opacity: 1 - t };
+  }, [math.carry1, step, p3, jollaStep3.fetchPullY, COL_X, tensCol, s3PullStart, s3PullEnd]);
 
   const ones1Anim = useMemo(() => {
     if (step === 0) return null;
-    if (step >= 2) return { x: COL_X[3], y: 286, scale: 1 };
+    if (step >= 2) return { x: COL_X[onesCol], y: 286, scale: 1 };
     if (p < 0.34) return null;
     if (p < 0.54) {
       const t = easeOutCubic((p - 0.34) / 0.2);
-      return { x: lerp(COL_X[3], COL_X[3] + 16, t), y: lerp(126, 94, t), scale: lerp(0.5, 1.12, t) };
+      return { x: lerp(COL_X[onesCol], COL_X[onesCol] + 16, t), y: lerp(126, 94, t), scale: lerp(0.5, 1.12, t) };
     }
     if (p < 0.86) {
       const t = easeInOutCubic((p - 0.54) / 0.32);
       const detourRight = Math.sin(t * Math.PI) * 40;
-      return { x: lerp(COL_X[3] + 16, COL_X[3], t) + detourRight, y: lerp(94, 286, t), scale: lerp(1.12, 1.0, t) };
+      return { x: lerp(COL_X[onesCol] + 16, COL_X[onesCol], t) + detourRight, y: lerp(94, 286, t), scale: lerp(1.12, 1.0, t) };
     }
     const settleT = clamp01((p - 0.86) / 0.14);
-    return { x: COL_X[3], y: 286, scale: 1 + Math.sin(settleT * Math.PI) * 0.2 };
-  }, [step, p]);
+    return { x: COL_X[onesCol], y: 286, scale: 1 + Math.sin(settleT * Math.PI) * 0.2 };
+  }, [step, p, COL_X, onesCol]);
 
-  // Step 2 rawTensProd (1 or 2 digits, e.g. '63' -> '6' at 152 백, '3' at 214 십!)
+  // Step 2 rawTensProd (lands at tensCol, and hundCol if 2 digits!)
   const rawTensAnim = useMemo(() => {
     if (step === 2) {
       if (p2 < 0.36) return null;
       if (p2 < 0.56) {
         const t = easeOutCubic((p2 - 0.36) / 0.2);
-        return { x: COL_X[2], y: lerp(126, 86, t), scaleX: lerp(0.45, 1.16, t), scaleY: lerp(0.45, 1.16, t) };
+        return { x: COL_X[tensCol], y: lerp(126, 86, t), scaleX: lerp(0.45, 1.16, t), scaleY: lerp(0.45, 1.16, t) };
       }
       if (p2 < 0.86) {
         const t = (p2 - 0.56) / 0.3;
         const grav = t * t;
-        return { x: COL_X[2], y: lerp(86, 286, grav), scaleX: 1, scaleY: lerp(1.06, 0.94, grav) };
+        return { x: COL_X[tensCol], y: lerp(86, 286, grav), scaleX: 1, scaleY: lerp(1.06, 0.94, grav) };
       }
       const impactT = clamp01((p2 - 0.86) / 0.14);
       const squash = impactT < 0.45 ? lerp(0.76, 1.08, impactT / 0.45) : lerp(1.08, 1, (impactT - 0.45) / 0.55);
-      return { x: COL_X[2], y: 286, scaleX: impactT < 0.45 ? 1.2 : 1, scaleY: squash };
+      return { x: COL_X[tensCol], y: 286, scaleX: impactT < 0.45 ? 1.2 : 1, scaleY: squash };
     }
-    if (step === 3 && math.carry1 > 0 && p3 < 0.48) {
-      if (p3 >= 0.06 && p3 < 0.16) {
+    if (step === 3 && math.carry1 > 0 && p3 < s3MorphAt) {
+      if (!skipStep3Mistake && p3 >= 0.06 && p3 < 0.16) {
         const bt = (p3 - 0.06) / 0.1;
         const squashed = bt < 0.35 ? lerp(1, 0.7, bt / 0.35) : lerp(0.7, 1, (bt - 0.35) / 0.65);
-        return { x: COL_X[2], y: 286, scaleX: bt < 0.35 ? 1.2 : 1, scaleY: squashed };
+        return { x: COL_X[tensCol], y: 286, scaleX: bt < 0.35 ? 1.2 : 1, scaleY: squashed };
       }
-      return { x: COL_X[2], y: 286, scaleX: 1, scaleY: 1 };
+      return { x: COL_X[tensCol], y: 286, scaleX: 1, scaleY: 1 };
     }
     return null;
-  }, [step, p2, p3, math.carry1]);
+  }, [step, p2, p3, math.carry1, COL_X, tensCol, skipStep3Mistake, s3MorphAt]);
+
+  // Step 3.5 rawHundProd (for 3-digit numA, lands at hundCol and thouCol if 2 digits!)
+  const rawHundAnim = useMemo(() => {
+    if (step !== 3.5) return null;
+    const hideAt = math.carry1H > 0 ? 0.8 : 0.74;
+    if (p35 >= hideAt) return null;
+    if (p35 < 0.34) return null;
+    if (p35 < 0.52) {
+      const t = easeOutCubic((p35 - 0.34) / 0.18);
+      return { x: COL_X[hundCol], y: lerp(126, 86, t), scale: lerp(0.45, 1.14, t) };
+    }
+    if (p35 < 0.68) {
+      const t = easeInOutCubic((p35 - 0.52) / 0.16);
+      return { x: COL_X[hundCol], y: lerp(86, 286, t), scale: lerp(1.14, 1.0, t) };
+    }
+    return { x: COL_X[hundCol], y: 286, scale: 1 };
+  }, [step, p35, math.carry1H, COL_X, hundCol]);
 
   const floor1MorphScale = useMemo(() => {
-    if (step !== 3 || math.carry1 === 0) return 1;
-    if (p3 < 0.48) return 0;
-    const t = clamp01((p3 - 0.48) / 0.16);
-    return 1 + Math.sin(t * Math.PI) * 0.24;
-  }, [step, math.carry1, p3]);
+    if (step === 3 && math.carry1 > 0) {
+      if (p3 < s3MorphAt) return 0;
+      const t = clamp01((p3 - s3MorphAt) / 0.16);
+      return 1 + Math.sin(t * Math.PI) * 0.24;
+    }
+    if (step === 3.5) {
+      const revealAt = math.carry1H > 0 ? 0.8 : 0.74;
+      if (p35 < revealAt) return 0;
+      const t = clamp01((p35 - revealAt) / 0.14);
+      return 1 + Math.sin(t * Math.PI) * 0.24;
+    }
+    return 1;
+  }, [step, math.carry1, math.carry1H, p3, p35, s3MorphAt]);
 
-  // === STEP 4 WRONG prod2Ones ('40' / '21') BURSTING FROM HIT a0 ABOVE PROBLEM (y=86) ===
+  // === STEP 4 WRONG prod2Ones BURSTING FROM HIT a0 ABOVE PROBLEM (y=86) ===
   const step4WrongAnim = useMemo(() => {
     if (step !== 4) return null;
     if (p4 < 0.34) return null;
     const str = String(math.prod2Ones);
     return str.split('').map((ch, i) => {
-      const targetColIdx = 4 - str.length + i;
+      const targetColIdx = math.colCount - str.length + i;
       const targetX = COL_X[targetColIdx];
-      const peakX = str.length === 1 ? COL_X[3] : i === 0 ? COL_X[3] - 16 : COL_X[3] + 16;
+      const peakX = str.length === 1 ? COL_X[onesCol] : i === 0 ? COL_X[onesCol] - 16 : COL_X[onesCol] + 16;
       if (p4 < 0.56) {
         const t = easeOutCubic((p4 - 0.34) / 0.22);
-        return { char: ch, x: lerp(COL_X[3], peakX, t), y: lerp(126, 86, t), scale: lerp(0.45, 1.15, t) };
+        return { char: ch, x: lerp(COL_X[onesCol], peakX, t), y: lerp(126, 86, t), scale: lerp(0.45, 1.15, t) };
       }
       if (p4 < 0.86) {
         const t = easeInOutCubic((p4 - 0.56) / 0.3);
@@ -763,7 +1077,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       const settleT = clamp01((p4 - 0.86) / 0.14);
       return { char: ch, x: targetX, y: 346, scale: 1 + Math.sin(settleT * Math.PI) * 0.16 };
     });
-  }, [step, p4, math.prod2Ones]);
+  }, [step, p4, math.prod2Ones, math.colCount, COL_X, onesCol]);
 
   // === STEP 5 0-BRICK SLAM & SHATTERING SHARDS ===
   const step5BrickY = useMemo(() => {
@@ -788,16 +1102,16 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     if (step !== 5 || p5 < 0.38 || p5 > 0.86) return [];
     const t = clamp01((p5 - 0.38) / 0.48);
     const seeds = [
-      { ox: COL_X[2], oy: 334, vx: -68, vy: -52, rot: -220 },
-      { ox: COL_X[2], oy: 334, vx: -42, vy: -84, rot: 180 },
-      { ox: COL_X[2], oy: 334, vx: -20, vy: 28, rot: -140 },
-      { ox: COL_X[2], oy: 334, vx: -78, vy: 12, rot: 260 },
-      { ox: COL_X[2], oy: 334, vx: 18, vy: -74, rot: -190 },
-      { ox: COL_X[3], oy: 334, vx: 58, vy: -64, rot: 210 },
-      { ox: COL_X[3], oy: 334, vx: 72, vy: -18, rot: -260 },
-      { ox: COL_X[3], oy: 334, vx: 44, vy: 34, rot: 170 },
-      { ox: COL_X[3], oy: 334, vx: -36, vy: -68, rot: -150 },
-      { ox: COL_X[3], oy: 334, vx: 16, vy: -90, rot: 240 },
+      { ox: COL_X[tensCol], oy: 334, vx: -68, vy: -52, rot: -220 },
+      { ox: COL_X[tensCol], oy: 334, vx: -42, vy: -84, rot: 180 },
+      { ox: COL_X[tensCol], oy: 334, vx: -20, vy: 28, rot: -140 },
+      { ox: COL_X[tensCol], oy: 334, vx: -78, vy: 12, rot: 260 },
+      { ox: COL_X[tensCol], oy: 334, vx: 18, vy: -74, rot: -190 },
+      { ox: COL_X[onesCol], oy: 334, vx: 58, vy: -64, rot: 210 },
+      { ox: COL_X[onesCol], oy: 334, vx: 72, vy: -18, rot: -260 },
+      { ox: COL_X[onesCol], oy: 334, vx: 44, vy: 34, rot: 170 },
+      { ox: COL_X[onesCol], oy: 334, vx: -36, vy: -68, rot: -150 },
+      { ox: COL_X[onesCol], oy: 334, vx: 16, vy: -90, rot: 240 },
     ];
     return seeds.map((s, idx) => ({
       id: idx,
@@ -806,48 +1120,48 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       rot: s.rot * t,
       opacity: clamp01(1 - t * 1.15),
     }));
-  }, [step, p5]);
+  }, [step, p5, COL_X, tensCol, onesCol]);
 
-  // === STEP 6 PROPER 2F ONES2 + RED CARRY2 IN HUNDREDS (COL_X[1]=152, y=76) ===
+  // === STEP 6 PROPER 2F ONES2 + RED CARRY2 IN HUNDREDS (COL_X[hundCol], y=76) ===
   const carry2Anim = useMemo(() => {
     if (math.carry2 === 0 || step < 6) return null;
-    const targetX = COL_X[1];
+    const targetX = COL_X[hundCol];
     const targetY = 76;
     if (step === 6) {
       if (p6 < 0.34) return null;
       if (p6 < 0.54) {
         const t = easeOutCubic((p6 - 0.34) / 0.2);
-        return { x: lerp(COL_X[3], COL_X[3] - 16, t), y: lerp(126, 84, t), scale: lerp(0.5, 1.14, t) };
+        return { x: lerp(COL_X[onesCol], COL_X[onesCol] - 16, t), y: lerp(126, 84, t), scale: lerp(0.5, 1.14, t) };
       }
       if (p6 < 0.86) {
         const t = easeInOutCubic((p6 - 0.54) / 0.32);
         const arcLift = Math.sin(t * Math.PI) * 20;
-        return { x: lerp(COL_X[3] - 16, targetX, t), y: lerp(84, targetY, t) - arcLift, scale: lerp(1.14, 1.0, t) };
+        return { x: lerp(COL_X[onesCol] - 16, targetX, t), y: lerp(84, targetY, t) - arcLift, scale: lerp(1.14, 1.0, t) };
       }
       const settleT = clamp01((p6 - 0.86) / 0.14);
       return { x: targetX, y: targetY, scale: 1 + Math.sin(settleT * Math.PI) * 0.2 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry2, step, p6]);
+  }, [math.carry2, step, p6, COL_X, onesCol, hundCol]);
 
   const ones2Anim = useMemo(() => {
     if (step < 6) return null;
-    if (step >= 7) return { x: COL_X[2], y: 346, scale: 1 };
+    if (step >= 7) return { x: COL_X[tensCol], y: 346, scale: 1 };
     if (p6 < 0.34) return null;
     if (p6 < 0.54) {
       const t = easeOutCubic((p6 - 0.34) / 0.2);
-      return { x: lerp(COL_X[3], COL_X[3] + 16, t), y: lerp(126, 88, t), scale: lerp(0.5, 1.14, t) };
+      return { x: lerp(COL_X[onesCol], COL_X[onesCol] + 16, t), y: lerp(126, 88, t), scale: lerp(0.5, 1.14, t) };
     }
     if (p6 < 0.86) {
       const t = easeInOutCubic((p6 - 0.54) / 0.32);
       const curveX = Math.sin(t * Math.PI) * 24;
-      return { x: lerp(COL_X[3] + 16, COL_X[2], t) + curveX, y: lerp(88, 346, t), scale: lerp(1.14, 1.0, t) };
+      return { x: lerp(COL_X[onesCol] + 16, COL_X[tensCol], t) + curveX, y: lerp(88, 346, t), scale: lerp(1.14, 1.0, t) };
     }
     const settleT = clamp01((p6 - 0.86) / 0.14);
-    return { x: COL_X[2], y: 346, scale: 1 + Math.sin(settleT * Math.PI) * 0.18 };
-  }, [step, p6]);
+    return { x: COL_X[tensCol], y: 346, scale: 1 + Math.sin(settleT * Math.PI) * 0.18 };
+  }, [step, p6, COL_X, onesCol, tensCol]);
 
-  // === STEP 7 rawTens2 (1 or 2 digits, e.g. '45' -> '4' at 천 COL_X[0], '5' at 백 COL_X[1]!) ===
+  // === STEP 7 rawTens2 (lands at hundCol and thouCol if 2 digits!) ===
   const rawTens2Anim = useMemo(() => {
     if (step !== 7) return null;
     if (math.carry2 === 0 && p7 >= 0.72) return null;
@@ -855,34 +1169,91 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     if (p7 < 0.36) return null;
     if (p7 < 0.52) {
       const t = easeOutCubic((p7 - 0.36) / 0.16);
-      return { x: lerp(COL_X[2], COL_X[1] + 28, t), y: lerp(126, 86, t), scale: lerp(0.45, 1.14, t) };
+      return { x: lerp(COL_X[tensCol], COL_X[hundCol] + 28, t), y: lerp(126, 86, t), scale: lerp(0.45, 1.14, t) };
     }
     if (p7 < 0.68) {
       const t = easeInOutCubic((p7 - 0.52) / 0.16);
-      return { x: lerp(COL_X[1] + 28, COL_X[1], t), y: lerp(86, 346, t), scale: lerp(1.14, 1.0, t) };
+      return { x: lerp(COL_X[hundCol] + 28, COL_X[hundCol], t), y: lerp(86, 346, t), scale: lerp(1.14, 1.0, t) };
     }
-    return { x: COL_X[1], y: 346, scale: 1 };
-  }, [step, p7, math.carry2]);
+    return { x: COL_X[hundCol], y: 346, scale: 1 };
+  }, [step, p7, math.carry2, COL_X, tensCol, hundCol]);
 
   const carry2CopyDrop = useMemo(() => {
     if (math.carry2 === 0 || step !== 7) return null;
     if (p7 < 0.6 || p7 >= 0.82) return null;
     const t = easeInOutCubic((p7 - 0.6) / 0.22);
     return {
-      x: COL_X[1],
+      x: COL_X[hundCol],
       y: lerp(76, 340, t),
       scale: lerp(1.05, 0.55, t),
       opacity: p7 > 0.76 ? clamp01(1 - (p7 - 0.76) / 0.06) : 1,
     };
-  }, [math.carry2, step, p7]);
+  }, [math.carry2, step, p7, COL_X, hundCol]);
+
+  // === 2F RED THOUSANDS CARRY2H (lifts in Step 7 to thouCol, y=76) ===
+  const carry2HAnim = useMemo(() => {
+    if (math.carry2H === 0 || step < 7) return null;
+    const targetX = COL_X[thouCol];
+    const targetY = 76;
+    if (step === 7) {
+      if (p7 < 0.78) return null;
+      if (p7 < 0.96) {
+        const t = easeInOutCubic((p7 - 0.78) / 0.18);
+        return {
+          x: targetX - Math.sin(t * Math.PI) * 18,
+          y: lerp(346, targetY, t),
+          scale: lerp(1.1, 1.0, t),
+        };
+      }
+      return { x: targetX, y: targetY, scale: 1 };
+    }
+    return { x: targetX, y: targetY, scale: 1 };
+  }, [math.carry2H, step, p7, COL_X, thouCol]);
+
+  const carry2HCopyDrop = useMemo(() => {
+    if (math.carry2H === 0 || step !== 7.5) return null;
+    if (p75 < 0.64 || p75 >= 0.82) return null;
+    const t = easeInOutCubic((p75 - 0.64) / 0.18);
+    return {
+      x: COL_X[thouCol],
+      y: lerp(76, 340, t),
+      scale: lerp(1.05, 0.55, t),
+      opacity: p75 > 0.77 ? clamp01(1 - (p75 - 0.77) / 0.05) : 1,
+    };
+  }, [math.carry2H, step, p75, COL_X, thouCol]);
+
+  // === STEP 7.5 rawHund2 (for 3-digit numA, lands at thouCol and left if 2 digits) ===
+  const rawHund2Anim = useMemo(() => {
+    if (step !== 7.5) return null;
+    const hideAt = math.carry2H > 0 ? 0.8 : 0.74;
+    if (p75 >= hideAt) return null;
+    if (p75 < 0.34) return null;
+    if (p75 < 0.52) {
+      const t = easeOutCubic((p75 - 0.34) / 0.18);
+      return { x: COL_X[thouCol], y: lerp(126, 86, t), scale: lerp(0.45, 1.14, t) };
+    }
+    if (p75 < 0.68) {
+      const t = easeInOutCubic((p75 - 0.52) / 0.16);
+      return { x: COL_X[thouCol], y: lerp(86, 346, t), scale: lerp(1.14, 1.0, t) };
+    }
+    return { x: COL_X[thouCol], y: 346, scale: 1 };
+  }, [step, p75, math.carry2H, COL_X, thouCol]);
 
   const floor2TensMorphScale = useMemo(() => {
-    if (step !== 7) return 1;
-    const revealAt = math.carry2 > 0 ? 0.8 : 0.72;
-    if (p7 < revealAt) return 0;
-    const t = clamp01((p7 - revealAt) / 0.14);
-    return 1 + Math.sin(t * Math.PI) * 0.24;
-  }, [step, p7, math.carry2]);
+    if (step === 7) {
+      const revealAt = math.carry2 > 0 ? 0.8 : 0.72;
+      if (p7 < revealAt) return 0;
+      const t = clamp01((p7 - revealAt) / 0.14);
+      return 1 + Math.sin(t * Math.PI) * 0.24;
+    }
+    if (step === 7.5) {
+      const revealAt = math.carry2H > 0 ? 0.8 : 0.74;
+      if (p75 < revealAt) return 0;
+      const t = clamp01((p75 - revealAt) / 0.14);
+      return 1 + Math.sin(t * Math.PI) * 0.24;
+    }
+    return 1;
+  }, [step, p7, p75, math.carry2, math.carry2H]);
 
   // === STEP 9 GOLD ADDITION CARRY COINS (rendered dynamically per column in `y=240` lane!) ===
   const goldAdditionCarries = useMemo(() => {
@@ -928,7 +1299,6 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           ? 0
           : clamp01((p9 - useEnd) / 0.08);
 
-      // Pull-down copy while target column is actively absorbing carryIn
       items.push({ targetColIdx, value: info.carryOut, x, y, scale, used, slashT });
 
       if (targetRank !== -1 && p9 >= useStart && p9 < useEnd) {
@@ -945,16 +1315,16 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       }
     }
     return items;
-  }, [step, p9, step9Seg, math.totalColsRtl, math.addCols]);
+  }, [step, p9, step9Seg, math.totalColsRtl, math.addCols, COL_X]);
 
   // Jollaman transform across Steps 0~9
   const jollaTransform = useMemo(() => {
     switch (step) {
       case 0:
-        return { x: COL_X[3], y: 334, rotate: 0, scaleX: 0.84, scaleY: 0.64 };
+        return { x: COL_X[onesCol], y: 334, rotate: 0, scaleX: 0.84, scaleY: 0.64 };
       case 1:
         return {
-          x: COL_X[3],
+          x: COL_X[onesCol],
           y: jollaStep1Y,
           rotate: 0,
           scaleX: p < 0.17 ? 0.72 : 0.75,
@@ -970,15 +1340,25 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           scaleX: isChampion ? 0.76 : 0.72,
           scaleY: isChampion ? 0.76 : 0.72,
         };
+      case 3.5:
+        return {
+          x: jollaStep35.x,
+          y: jollaStep35.y,
+          rotate: jollaStep35.rotate,
+          scaleX: isChampion ? 0.76 : 0.72,
+          scaleY: isChampion ? 0.76 : 0.72,
+        };
       case 4:
       case 6:
         return { x: jollaStep46.x, y: jollaStep46.y, rotate: jollaStep46.rotate, scaleX: 0.7, scaleY: 0.7 };
       case 5: {
         const hop = p5 >= 0.38 && p5 < 0.56 ? Math.sin(((p5 - 0.38) / 0.18) * Math.PI) * 14 : 0;
-        return { x: 124, y: 304 - hop, rotate: p5 >= 0.38 && p5 < 0.56 ? -10 : 0, scaleX: 0.7, scaleY: 0.7 };
+        return { x: step46IdleX, y: 304 - hop, rotate: p5 >= 0.38 && p5 < 0.56 ? -10 : 0, scaleX: 0.7, scaleY: 0.7 };
       }
       case 7:
         return { x: jollaStep7.x, y: jollaStep7.y, rotate: 0, scaleX: 0.7, scaleY: 0.7 };
+      case 7.5:
+        return { x: jollaStep75.x, y: jollaStep75.y, rotate: jollaStep75.rotate, scaleX: 0.7, scaleY: 0.7 };
       case 8:
         return { x: 318, y: 386, rotate: 0, scaleX: 0.64, scaleY: 0.64 };
       case 9:
@@ -990,11 +1370,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           scaleY: isChampion ? 0.74 : 0.62,
         };
     }
-  }, [step, isChampion, jollaStep1Y, jollaStep2, jollaStep3, jollaStep46, p5, jollaStep7, jollaStep9, p]);
+  }, [step, isChampion, jollaStep1Y, jollaStep2, jollaStep3, jollaStep35, jollaStep46, p5, jollaStep7, jollaStep75, jollaStep9, p, COL_X, onesCol, step46IdleX]);
 
-  const showRedSiren = step === 5 || (step === 3 && math.carry1 > 0 && p3 < 0.56);
-  const showStep3BonkArm = step === 3 && math.carry1 > 0 && jollaStep3.bonkExt > 0.02;
+  const showRedSiren = step === 5 || (step === 3 && !skipStep3Mistake && math.carry1 > 0 && p3 < 0.56);
+  const showStep3BonkArm = step === 3 && !skipStep3Mistake && math.carry1 > 0 && jollaStep3.bonkExt > 0.02;
   const showStep3FetchArm = step === 3 && math.carry1 > 0 && jollaStep3.fetchReach > 0.02;
+  const showStep35FetchArm = step === 3.5 && math.carry1H > 0 && jollaStep35.fetchReach > 0.02;
+  const showStep75FetchArm = step === 7.5 && math.carry2H > 0 && jollaStep75.fetchReach > 0.02;
 
   const xSignRot = useMemo(() => {
     if (step !== 8) return 0;
@@ -1011,19 +1393,25 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     const p0y = step3ShoulderY;
     const cpx = 264;
     const cpy = 204;
-    const p2x = COL_X[2];
+    const p2x = COL_X[tensCol];
     const p2y = 248;
     const q0x = lerp(p0x, cpx, t);
     const q0y = lerp(p0y, cpy, t);
     const q1x = lerp(cpx, p2x, t);
     const q1y = lerp(cpy, p2y, t);
     return { p0x, p0y, cpx: q0x, cpy: q0y, endX: lerp(q0x, q1x, t), endY: lerp(q0y, q1y, t) };
-  }, [jollaStep3.bonkExt, step3ShoulderX, step3ShoulderY]);
+  }, [jollaStep3.bonkExt, step3ShoulderX, step3ShoulderY, COL_X, tensCol]);
 
-  const fetchTargetX = COL_X[2] + 2;
-  const fetchTargetY = p3 < 0.24 ? 76 : jollaStep3.fetchPullY;
+  const fetchTargetX = COL_X[tensCol] + 2;
+  const fetchTargetY = p3 < s3PullStart ? 76 : jollaStep3.fetchPullY;
   const fetchEndX = lerp(step3ShoulderX, fetchTargetX, jollaStep3.fetchReach);
   const fetchEndY = lerp(step3ShoulderY, fetchTargetY, jollaStep3.fetchReach);
+
+  const fetch35EndX = lerp(step3ShoulderX, COL_X[hundCol] + 2, jollaStep35.fetchReach);
+  const fetch35EndY = lerp(step3ShoulderY, p35 < 0.64 ? 76 : jollaStep35.fetchPullY, jollaStep35.fetchReach);
+
+  const fetch75EndX = lerp(step3ShoulderX, COL_X[thouCol] + 2, jollaStep75.fetchReach);
+  const fetch75EndY = lerp(step3ShoulderY, p75 < 0.64 ? 76 : jollaStep75.fetchPullY, jollaStep75.fetchReach);
 
   return (
     <div
@@ -1125,14 +1513,14 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               <input
                 type="number"
                 min={10}
-                max={99}
+                max={999}
                 aria-label="위의 수"
                 value={numA}
                 onChange={(e) => {
                   const parsed = Number(e.target.value);
                   if (!Number.isNaN(parsed)) setNumA(clampMulOperands(parsed, numB).a);
                 }}
-                className="w-11 h-7 px-1 text-center border-2 border-slate-900 font-mono-num font-bold text-xs bg-white"
+                className="w-12 h-7 px-1 text-center border-2 border-slate-900 font-mono-num font-bold text-xs bg-white"
               />
               <span className="font-mono-num font-bold text-xs text-slate-600">×</span>
               <input
@@ -1244,7 +1632,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             />
 
             {/* Place-Value Rails & Headers */}
-            {(['천', '백', '십', '일'] as const).map((label, idx) => (
+            {colLabels.map((label, idx) => (
               <g key={label}>
                 <line
                   x1={COL_X[idx]}
@@ -1264,9 +1652,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   fill={
                     isChampion
                       ? '#FDE047'
-                      : idx === 3
+                      : idx === onesCol
                       ? BLUE_1F
-                      : idx === 2 && step >= 4
+                      : idx === tensCol && step >= 4
                       ? RED_2F
                       : '#334155'
                   }
@@ -1312,29 +1700,37 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             {step === 1 && p >= 0.46 && p < 0.88 && (
               <g opacity="0.55">
                 {math.carry1 > 0 && (
-                  <path d={`M ${COL_X[3] - 16} 86 Q 238 64 ${COL_X[2] + 2} 76`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
+                  <path d={`M ${COL_X[onesCol] - 16} 86 Q ${(COL_X[onesCol] + COL_X[tensCol]) / 2} 64 ${COL_X[tensCol] + 2} 76`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
                 )}
-                <path d={`M ${COL_X[3] + 16} 94 Q 328 190 ${COL_X[3] + 4} 274`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
+                <path d={`M ${COL_X[onesCol] + 16} 94 Q ${COL_X[onesCol] + 52} 190 ${COL_X[onesCol] + 4} 274`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
               </g>
             )}
 
             {step === 2 && p2 >= 0.48 && p2 < 0.88 && (
-              <line x1={COL_X[2]} y1="92" x2={COL_X[2]} y2="266" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="4 3" opacity="0.55" />
+              <line x1={COL_X[tensCol]} y1="92" x2={COL_X[tensCol]} y2="266" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="4 3" opacity="0.55" />
             )}
 
-            {step === 3 && math.carry1 > 0 && p3 >= 0.18 && p3 < 0.5 && (
-              <line x1={COL_X[2]} y1="92" x2={COL_X[2]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
+            {step === 3 && math.carry1 > 0 && p3 >= s3ReachStart + 0.02 && p3 < s3MorphAt + 0.02 && (
+              <line x1={COL_X[tensCol]} y1="92" x2={COL_X[tensCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
+            )}
+
+            {step === 3.5 && math.carry1H > 0 && p35 >= 0.56 && p35 < 0.82 && (
+              <line x1={COL_X[hundCol]} y1="92" x2={COL_X[hundCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
             )}
 
             {step === 7 && math.carry2 > 0 && p7 >= 0.58 && p7 < 0.82 && (
-              <line x1={COL_X[1]} y1="92" x2={COL_X[1]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
+              <line x1={COL_X[hundCol]} y1="92" x2={COL_X[hundCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
+            )}
+
+            {step === 7.5 && math.carry2H > 0 && p75 >= 0.56 && p75 < 0.82 && (
+              <line x1={COL_X[thouCol]} y1="92" x2={COL_X[thouCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
             )}
 
             {/* TOP NUMBER (numA) at y=138 */}
             {math.digitsA.map((d, idx) => {
               if (d === null) return null;
-              const dx = idx === 3 ? a0Offset.x : idx === 2 ? a1Offset.x : 0;
-              const dy = idx === 3 ? a0Offset.y : idx === 2 ? a1Offset.y : 0;
+              const dx = idx === onesCol ? a0Offset.x : idx === tensCol ? a1Offset.x : idx === hundCol ? a2Offset.x : 0;
+              const dy = idx === onesCol ? a0Offset.y : idx === tensCol ? a1Offset.y : idx === hundCol ? a2Offset.y : 0;
               return (
                 <text
                   key={`ba-${idx}`}
@@ -1356,26 +1752,42 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             {/* V-SHAPED MULTIPLICATION CONNECTORS */}
             {step === 2 && (
               <g opacity={p2 >= 0.16 ? 1 : 0.45}>
-                <line x1={COL_X[3]} y1="170" x2={COL_X[3]} y2="148" stroke={BLUE_1F} strokeWidth="3.2" strokeLinecap="round" opacity="0.45" />
-                <polygon points={`${COL_X[3] - 6},153 ${COL_X[3]},142 ${COL_X[3] + 6},153`} fill={BLUE_1F} opacity="0.45" />
-                <line x1={COL_X[3]} y1="170" x2={COL_X[2] + 5} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
-                <polygon points={`${COL_X[2] + 1},155 ${COL_X[2]},143 ${COL_X[2] + 11},147`} fill={BLUE_1F} />
+                <line x1={COL_X[onesCol]} y1="170" x2={COL_X[onesCol]} y2="148" stroke={BLUE_1F} strokeWidth="3.2" strokeLinecap="round" opacity="0.45" />
+                <polygon points={`${COL_X[onesCol] - 6},153 ${COL_X[onesCol]},142 ${COL_X[onesCol] + 6},153`} fill={BLUE_1F} opacity="0.45" />
+                <line x1={COL_X[onesCol]} y1="170" x2={COL_X[tensCol] + 5} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+                <polygon points={`${COL_X[tensCol] + 1},155 ${COL_X[tensCol]},143 ${COL_X[tensCol] + 11},147`} fill={BLUE_1F} />
+              </g>
+            )}
+
+            {step === 3.5 && (
+              <g opacity={p35 >= 0.16 ? 1 : 0.45}>
+                <line x1={COL_X[onesCol]} y1="170" x2={COL_X[tensCol] + 5} y2="148" stroke={BLUE_1F} strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+                <line x1={COL_X[onesCol]} y1="170" x2={COL_X[hundCol] + 6} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+                <polygon points={`${COL_X[hundCol] + 2},155 ${COL_X[hundCol]},143 ${COL_X[hundCol] + 12},147`} fill={BLUE_1F} />
               </g>
             )}
 
             {(step === 4 || step === 6) && (
               <g opacity={step46P >= 0.16 ? 1 : 0.45}>
-                <line x1={COL_X[2]} y1="170" x2={COL_X[3] - 5} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
-                <polygon points={`${COL_X[3] - 11},147 ${COL_X[3]},143 ${COL_X[3] - 1},155`} fill={RED_2F} />
+                <line x1={COL_X[tensCol]} y1="170" x2={COL_X[onesCol] - 5} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
+                <polygon points={`${COL_X[onesCol] - 11},147 ${COL_X[onesCol]},143 ${COL_X[onesCol] - 1},155`} fill={RED_2F} />
               </g>
             )}
 
             {step === 7 && (
               <g>
-                <line x1={COL_X[2]} y1="170" x2={COL_X[3] - 5} y2="148" stroke={RED_2F} strokeWidth="3.2" strokeLinecap="round" opacity="0.45" />
-                <polygon points={`${COL_X[3] - 11},147 ${COL_X[3]},143 ${COL_X[3] - 1},155`} fill={RED_2F} opacity="0.45" />
-                <line x1={COL_X[2]} y1="170" x2={COL_X[2]} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
-                <polygon points={`${COL_X[2] - 6},153 ${COL_X[2]},142 ${COL_X[2] + 6},153`} fill={RED_2F} />
+                <line x1={COL_X[tensCol]} y1="170" x2={COL_X[onesCol] - 5} y2="148" stroke={RED_2F} strokeWidth="3.2" strokeLinecap="round" opacity="0.45" />
+                <polygon points={`${COL_X[onesCol] - 11},147 ${COL_X[onesCol]},143 ${COL_X[onesCol] - 1},155`} fill={RED_2F} opacity="0.45" />
+                <line x1={COL_X[tensCol]} y1="170" x2={COL_X[tensCol]} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
+                <polygon points={`${COL_X[tensCol] - 6},153 ${COL_X[tensCol]},142 ${COL_X[tensCol] + 6},153`} fill={RED_2F} />
+              </g>
+            )}
+
+            {step === 7.5 && (
+              <g opacity={p75 >= 0.16 ? 1 : 0.45}>
+                <line x1={COL_X[tensCol]} y1="170" x2={COL_X[tensCol]} y2="148" stroke={RED_2F} strokeWidth="3" strokeLinecap="round" opacity="0.35" />
+                <line x1={COL_X[tensCol]} y1="170" x2={COL_X[hundCol] + 5} y2="148" stroke={RED_2F} strokeWidth="3.8" strokeLinecap="round" />
+                <polygon points={`${COL_X[hundCol] + 1},155 ${COL_X[hundCol]},143 ${COL_X[hundCol] + 11},147`} fill={RED_2F} />
               </g>
             )}
 
@@ -1404,8 +1816,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
             {math.digitsB.map((d, idx) => {
               if (d === null) return null;
-              const isB0 = idx === 3;
-              const isB1 = idx === 2;
+              const isB0 = idx === onesCol;
+              const isB1 = idx === tensCol;
               const isB1RedNow = isB1 && step >= 4;
               const fillColor = isB0 ? BLUE_1F : isB1RedNow ? RED_2F : INK;
               const dx = isB0 ? b0Offset.x : isB1 ? b1Offset.x : 0;
@@ -1434,11 +1846,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
             {/* === 1F BLUE CARRY1 WITH USED SLASH '/' IN STEP 3+ === */}
             {carry1Anim && (() => {
-              const carry1Used = (step === 3 && p3 >= 0.48) || step >= 4;
+              const carry1Used = (step === 3 && p3 >= s3MorphAt) || step >= 3.5;
               const slashT =
-                step === 3 && p3 >= 0.48
-                  ? clamp01((p3 - 0.48) / 0.16)
-                  : step >= 4
+                step === 3 && p3 >= s3MorphAt
+                  ? clamp01((p3 - s3MorphAt) / 0.16)
+                  : step >= 3.5
                   ? 1
                   : 0;
               return (
@@ -1491,8 +1903,67 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
+            {/* === 1F BLUE HUNDREDS CARRY1H WITH USED SLASH '/' IN STEP 3.5+ === */}
+            {carry1HAnim && (() => {
+              const carry1HUsed = (step === 3.5 && p35 >= 0.8) || step >= 4;
+              const slashT =
+                step === 3.5 && p35 >= 0.8
+                  ? clamp01((p35 - 0.8) / 0.14)
+                  : step >= 4
+                  ? 1
+                  : 0;
+              return (
+                <g
+                  opacity={carry1HUsed ? 0.58 : 1}
+                  transform={`translate(${carry1HAnim.x}, ${carry1HAnim.y}) scale(${carry1HAnim.scale})`}
+                >
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="11.5"
+                    fill={carry1HUsed ? '#F1F5F9' : '#DBEAFE'}
+                    stroke={carry1HUsed ? '#64748B' : BLUE_1F}
+                    strokeWidth="2.3"
+                  />
+                  <text
+                    x="0"
+                    y="4.5"
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="13.5"
+                    fill={carry1HUsed ? '#475569' : BLUE_1F}
+                  >
+                    {math.carry1H}
+                  </text>
+                  {slashT > 0 && (
+                    <line
+                      x1="-9.5"
+                      y1="9.5"
+                      x2={lerp(-9.5, 9.5, slashT)}
+                      y2={lerp(9.5, -9.5, slashT)}
+                      stroke="#475569"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  )}
+                </g>
+              );
+            })()}
+
+            {carry1HCopyDrop && (
+              <g
+                opacity={carry1HCopyDrop.opacity}
+                transform={`translate(${carry1HCopyDrop.x}, ${carry1HCopyDrop.y}) scale(${carry1HCopyDrop.scale})`}
+              >
+                <circle cx="0" cy="0" r="11.5" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="2.2" />
+                <text x="0" y="4.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="12.5" fill="#FFFFFF">
+                  +{math.carry1H}
+                </text>
+              </g>
+            )}
+
             {/* 1F ONES1 */}
-            {(step === 1 || step === 2 || (step === 3 && math.carry1 > 0 && p3 < 0.48)) && ones1Anim && (
+            {(step === 1 || step === 2 || (step === 3 && math.carry1 > 0 && p3 < s3MorphAt)) && ones1Anim && (
               <g transform={`translate(${ones1Anim.x}, ${ones1Anim.y}) scale(${ones1Anim.scale})`}>
                 <text
                   x="0"
@@ -1510,7 +1981,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
-            {/* 1F RAW TENS PROD (handles 1-digit '8' AND 2-digit '63' spilling into 백 COL_X[1]!) */}
+            {/* 1F RAW TENS PROD (handles 1-digit AND 2-digit spilling into hundCol) */}
             {rawTensAnim && (
               <g transform={`translate(${rawTensAnim.x}, ${rawTensAnim.y}) scale(${rawTensAnim.scaleX}, ${rawTensAnim.scaleY})`}>
                 {digitsRawTens.map((digitChar, i) => {
@@ -1535,11 +2006,47 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
-            {/* 1F COMPLETE FLOOR 1 (e.g. '6 8 6' in 98×67) */}
-            {((step === 3 && (math.carry1 === 0 || p3 >= 0.48)) || step >= 4) && (
+            {/* 1F RAW HUNDREDS PROD in Step 3.5 */}
+            {rawHundAnim && (
+              <g transform={`translate(${rawHundAnim.x}, ${rawHundAnim.y}) scale(${rawHundAnim.scale})`}>
+                {digitsRawHund.map((digitChar, i) => {
+                  const idxFromRight = digitsRawHund.length - 1 - i;
+                  return (
+                    <text
+                      key={`brawh-${i}`}
+                      x={-idxFromRight * COL_STEP}
+                      y="0"
+                      textAnchor="middle"
+                      className="font-mono-num font-bold"
+                      fontSize="36"
+                      fill={BLUE_1F}
+                      stroke="#FFFFFF"
+                      strokeWidth="5"
+                      paintOrder="stroke"
+                    >
+                      {digitChar}
+                    </text>
+                  );
+                })}
+              </g>
+            )}
+
+            {/* 1F COMPLETE FLOOR 1 (progressive across Step 3 -> Step 3.5 -> Step 4+) */}
+            {((step === 3 && (math.carry1 === 0 || p3 >= s3MorphAt)) || step >= 3.5) && (
               <g>
-                {math.digitsF1.map((d, idx) =>
-                  d !== null ? (
+                {math.digitsF1.map((d, idx) => {
+                  if (d === null) return null;
+                  if (math.hasHundredsA) {
+                    if (step === 3 && idx < tensCol) return null;
+                    if (step === 3.5 && idx < tensCol) {
+                      const reveal35At = math.carry1H > 0 ? 0.8 : 0.74;
+                      if (p35 < reveal35At) return null;
+                    }
+                  }
+                  const morphNow =
+                    ((step === 3 && idx < onesCol) || (step === 3.5 && idx < tensCol)) &&
+                    floor1MorphScale !== 1;
+                  return (
                     <text
                       key={`bf1-${idx}`}
                       x={COL_X[idx]}
@@ -1552,7 +2059,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                       strokeWidth="5"
                       paintOrder="stroke"
                       style={
-                        step === 3 && idx < 3 && floor1MorphScale !== 1
+                        morphNow
                           ? {
                               transform: `scale(${floor1MorphScale})`,
                               transformOrigin: `${COL_X[idx]}px 274px`,
@@ -1562,18 +2069,18 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                     >
                       {d}
                     </text>
-                  ) : null
-                )}
+                  );
+                })}
               </g>
             )}
 
             {/* === 2F RED CARRY2 WITH USED SLASH '/' IN STEP 7+ === */}
             {carry2Anim && (() => {
-              const carry2Used = (step === 7 && p7 >= 0.8) || step >= 8;
+              const carry2Used = (step === 7 && p7 >= 0.8) || step >= 7.5;
               const slashT =
                 step === 7 && p7 >= 0.8
                   ? clamp01((p7 - 0.8) / 0.14)
-                  : step >= 8
+                  : step >= 7.5
                   ? 1
                   : 0;
               return (
@@ -1626,6 +2133,65 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
+            {/* === 2F RED THOUSANDS CARRY2H WITH USED SLASH '/' IN STEP 7.5+ === */}
+            {carry2HAnim && (() => {
+              const carry2HUsed = (step === 7.5 && p75 >= 0.8) || step >= 8;
+              const slashT =
+                step === 7.5 && p75 >= 0.8
+                  ? clamp01((p75 - 0.8) / 0.14)
+                  : step >= 8
+                  ? 1
+                  : 0;
+              return (
+                <g
+                  opacity={carry2HUsed ? 0.58 : 1}
+                  transform={`translate(${carry2HAnim.x}, ${carry2HAnim.y}) scale(${carry2HAnim.scale})`}
+                >
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="11"
+                    fill={carry2HUsed ? '#F1F5F9' : '#FEE2E2'}
+                    stroke={carry2HUsed ? '#64748B' : RED_2F}
+                    strokeWidth="2.2"
+                  />
+                  <text
+                    x="0"
+                    y="4"
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize="13"
+                    fill={carry2HUsed ? '#475569' : RED_2F}
+                  >
+                    {math.carry2H}
+                  </text>
+                  {slashT > 0 && (
+                    <line
+                      x1="-9"
+                      y1="9"
+                      x2={lerp(-9, 9, slashT)}
+                      y2={lerp(9, -9, slashT)}
+                      stroke="#64748B"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  )}
+                </g>
+              );
+            })()}
+
+            {carry2HCopyDrop && (
+              <g
+                opacity={carry2HCopyDrop.opacity}
+                transform={`translate(${carry2HCopyDrop.x}, ${carry2HCopyDrop.y}) scale(${carry2HCopyDrop.scale})`}
+              >
+                <circle cx="0" cy="0" r="11" fill={RED_2F} stroke="#FFFFFF" strokeWidth="2.2" />
+                <text x="0" y="4" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill="#FFFFFF">
+                  +{math.carry2H}
+                </text>
+              </g>
+            )}
+
             {/* === 2F ROW (STEPS 4~9) === */}
             {step >= 4 && (
               <g>
@@ -1650,7 +2216,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
                 {step === 5 && p5 < 0.38 && (
                   <g>
-                    {splitDigitsRightAligned(math.prod2Ones, 4).map((d, idx) =>
+                    {splitDigitsRightAligned(math.prod2Ones, math.colCount).map((d, idx) =>
                       d !== null ? (
                         <text
                           key={`b5pre-${idx}`}
@@ -1683,10 +2249,10 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   />
                 ))}
 
-                {/* RED 0-BRICK AT (COL_X[3]=276, 333) */}
+                {/* RED 0-BRICK AT COL_X[onesCol] */}
                 {step >= 5 && (
                   <g
-                    transform={`translate(${COL_X[3]}, ${step === 5 ? step5BrickY : 333}) scale(${
+                    transform={`translate(${COL_X[onesCol]}, ${step === 5 ? step5BrickY : 333}) scale(${
                       step === 5 ? step5BrickScale.x : 1
                     }, ${step === 5 ? step5BrickScale.y : 1})`}
                   >
@@ -1715,7 +2281,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   </g>
                 )}
 
-                {/* STEP 7 RAW TENS2 (handles 1-digit '6' AND 2-digit '45' spilling into 천 COL_X[0]!) */}
+                {/* STEP 7 RAW TENS2 */}
                 {rawTens2Anim && (
                   <g transform={`translate(${rawTens2Anim.x}, ${rawTens2Anim.y}) scale(${rawTens2Anim.scale})`}>
                     {digitsRawTens2.map((digitChar, i) => (
@@ -1737,13 +2303,51 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   </g>
                 )}
 
-                {/* 2F COMPLETE DIGITS (e.g. '4 9 0' next to 0-brick -> '4900') */}
+                {/* STEP 7.5 RAW HUND2 */}
+                {rawHund2Anim && (
+                  <g transform={`translate(${rawHund2Anim.x}, ${rawHund2Anim.y}) scale(${rawHund2Anim.scale})`}>
+                    {digitsRawHund2.map((digitChar, i) => (
+                      <text
+                        key={`brh2-${i}`}
+                        x={-(digitsRawHund2.length - 1 - i) * COL_STEP}
+                        y="0"
+                        textAnchor="middle"
+                        className="font-mono-num font-bold"
+                        fontSize="36"
+                        fill={RED_2F}
+                        stroke="#FFFFFF"
+                        strokeWidth="5"
+                        paintOrder="stroke"
+                      >
+                        {digitChar}
+                      </text>
+                    ))}
+                  </g>
+                )}
+
+                {/* 2F COMPLETE DIGITS (progressive across Step 7 -> Step 7.5 -> Step 8+) */}
                 {step >= 7 &&
                   math.digitsF2Correct.map((d, idx) => {
-                    if (idx >= 3 || d === null) return null;
-                    const isStep7Tens = step === 7 && idx < 2;
-                    const showTensNow = math.carry2 > 0 ? p7 >= 0.8 : p7 >= 0.72;
-                    if (isStep7Tens && !showTensNow) return null;
+                    if (idx >= onesCol || d === null) return null;
+                    if (math.hasHundredsA) {
+                      if (step === 7) {
+                        if (idx < hundCol) return null;
+                        if (idx === hundCol) {
+                          const showHundNow = math.carry2 > 0 ? p7 >= 0.8 : p7 >= 0.72;
+                          if (!showHundNow) return null;
+                        }
+                      } else if (step === 7.5 && idx < hundCol) {
+                        const reveal75At = math.carry2H > 0 ? 0.8 : 0.74;
+                        if (p75 < reveal75At) return null;
+                      }
+                    } else {
+                      const isStep7Tens = step === 7 && idx < tensCol;
+                      const showTensNow = math.carry2 > 0 ? p7 >= 0.8 : p7 >= 0.72;
+                      if (isStep7Tens && !showTensNow) return null;
+                    }
+                    const morphNow =
+                      ((step === 7 && idx < tensCol) || (step === 7.5 && idx < hundCol)) &&
+                      floor2TensMorphScale !== 1;
                     return (
                       <text
                         key={`bf2c-${idx}`}
@@ -1757,7 +2361,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                         strokeWidth="5"
                         paintOrder="stroke"
                         style={
-                          isStep7Tens && floor2TensMorphScale !== 1
+                          morphNow
                             ? {
                                 transform: `scale(${floor2TensMorphScale})`,
                                 transformOrigin: `${COL_X[idx]}px 334px`,
@@ -1910,7 +2514,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               );
             })()}
 
-            {/* STEP 3 STRETCHY ARMS */}
+            {/* STEP 3 / 3.5 / 7.5 STRETCHY ARMS */}
             {showStep3BonkArm && (
               <g>
                 <path
@@ -1936,6 +2540,36 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   strokeLinecap="round"
                 />
                 <circle cx={fetchEndX} cy={fetchEndY} r="5.5" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+              </g>
+            )}
+
+            {showStep35FetchArm && (
+              <g>
+                <line
+                  x1={step3ShoulderX}
+                  y1={step3ShoulderY}
+                  x2={fetch35EndX}
+                  y2={fetch35EndY}
+                  stroke={INK}
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+                <circle cx={fetch35EndX} cy={fetch35EndY} r="5.5" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+              </g>
+            )}
+
+            {showStep75FetchArm && (
+              <g>
+                <line
+                  x1={step3ShoulderX}
+                  y1={step3ShoulderY}
+                  x2={fetch75EndX}
+                  y2={fetch75EndY}
+                  stroke={INK}
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+                <circle cx={fetch75EndX} cy={fetch75EndY} r="5.5" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
               </g>
             )}
 
@@ -1990,12 +2624,12 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               )}
 
               <line x1="0" y1="14" x2="0" y2="38" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="4" strokeLinecap="round" />
-              {!(showStep3BonkArm || showStep3FetchArm) && (
+              {!(showStep3BonkArm || showStep3FetchArm || showStep35FetchArm || showStep75FetchArm) && (
                 <line
                   x1="0"
                   y1="21"
                   x2={
-                    (step === 1 && p < 0.2) || (step === 3 && p3 >= 0.76) || step === 9
+                    (step === 1 && p < 0.2) || (step === 3 && p3 >= s3VictoryPoseAt) || step === 9
                       ? -18
                       : isChampion
                       ? -16
@@ -2006,7 +2640,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                       ? -4
                       : step === 1 && p < 0.2
                       ? 6
-                      : step === 3 && p3 >= 0.76
+                      : step === 3 && p3 >= s3VictoryPoseAt
                       ? 4
                       : isChampion
                       ? 10
@@ -2020,8 +2654,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               <line
                 x1="0"
                 y1="21"
-                x2={(step === 1 && p < 0.2) || (step === 3 && p3 >= 0.76) || step === 9 ? 18 : isChampion ? 18 : 15}
-                y2={step === 9 ? 6 : step === 1 && p < 0.2 ? -4 : step === 3 && p3 >= 0.76 ? 4 : isChampion ? 4 : 15}
+                x2={(step === 1 && p < 0.2) || (step === 3 && p3 >= s3VictoryPoseAt) || step === 9 ? 18 : isChampion ? 18 : 15}
+                y2={step === 9 ? 6 : step === 1 && p < 0.2 ? -4 : step === 3 && p3 >= s3VictoryPoseAt ? 4 : isChampion ? 4 : 15}
                 stroke={isChampion ? GOLD_SUM : INK}
                 strokeWidth="3"
                 strokeLinecap="round"

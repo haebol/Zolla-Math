@@ -19,57 +19,6 @@ export const INITIAL_FRACDIV_CARDS: ConceptCard[] = [
       '18장 풀세트! 6-1 분수÷자연수 복습부터 뒤집어 곱하기 원리까지 한 방에 끝!',
   },
   {
-    id: 'fracdiv-01',
-    cardCode: '6-2-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 윗층·아랫층',
-    title: '[선수학습] (자연수) ÷ (자연수) = 분수!',
-    themeColor: 'blue',
-    sceneType: 'fracdiv_nat_to_frac',
-    denominator: 4,
-    numerator: 3,
-    whole: 0,
-    tipText:
-      '3 ÷ 4는 피자 3판을 4명이 나누는 것! {{앞 수(3)는 분자(위)로, 뒤 수(4)는 분모(아래)로}} 쏙 들어가 [[3/4]] 완성!',
-    easyTipText:
-      '나눗셈은 바로 분수! 앞에 있는 수는 위(분자)로 점프, ÷ 뒤에 있는 수는 아래(분모)로 쏙!',
-  },
-  {
-    id: 'fracdiv-02',
-    cardCode: '6-2-1-02',
-    rarityLabel: '★★ R',
-    badgeLabel: '필살',
-    memeStat: '선수학습 · 2가지 길!',
-    title: '[선수학습] (분수) ÷ (자연수) 한 방 정리',
-    themeColor: 'emerald',
-    sceneType: 'fracdiv_frac_div_nat',
-    denominator: 8,
-    numerator: 3,
-    whole: 2,
-    tipText:
-      '분자가 나눠떨어지면 분자만 쏙!([[6/7]]÷2=[[3/7]]) 안 나눠지면 {{× [[1/자연수]]}}로 바꿔 곱해! ([[3/4]]÷2 = [[3/4]]×[[1/2]] = [[3/8]])',
-    easyTipText:
-      '분자가 깔끔히 나눠지면 그대로 ÷! 안 나눠지면 ÷자연수를 ×(1/자연수)로 변신시켜!',
-  },
-  {
-    id: 'fracdiv-03',
-    cardCode: '6-2-1-03',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '함정',
-    memeStat: '나눴는데 왜 커져?!',
-    title: '[선수학습] ÷ 자연수를 분자에 곱하면 땡!',
-    themeColor: 'hazard',
-    sceneType: 'fracdiv_div_nat_trap',
-    denominator: 10,
-    numerator: 3,
-    whole: 2,
-    tipText:
-      '[[3/5]] ÷ 2에서 2를 분자 3에 곱해 [[6/5]] 만들면 땡! 2명으로 나눴는데 1보다 커지면 말도 안 되잖아? 분모에 2를 곱해 [[3/10]]!',
-    easyTipText:
-      '나누기 2를 했는데 피자가 두 배([[6/5]])로 늘어나면 사기지! ×[[1/2]] 해서 분모에 2를 곱해!',
-  },
-  {
     id: 'fracdiv-04',
     cardCode: '6-2-1-04',
     rarityLabel: '★★★ SR',

@@ -19,23 +19,6 @@ export const INITIAL_PRISM6_CARDS: ConceptCard[] = [
       '밑면 모양이 이름을 결정해! 기둥은 옆면이 직사각형(+2,×2,×3), 뿔은 옆면이 삼각형(+1,+1,×2)만 외우면 끝!',
   },
   {
-    id: 'prism6-01',
-    cardCode: '6-1-2-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 2D 다각형 → 3D 입체!',
-    title: '[선수학습] 평면도형(다각형) vs 입체도형(3D)',
-    themeColor: 'blue',
-    sceneType: 'prism6_prereq_poly',
-    denominator: 3,
-    numerator: 2,
-    whole: 1,
-    tipText:
-      '종이처럼 납작한 삼각형·사각형은 {{평면도형}}, 상자나 뿔처럼 부피가 있는 도형은 {{입체도형}}! 입체는 {{면·모서리·꼭짓점}}으로 이루어져!',
-    easyTipText:
-      '만졌을 때 납작하면 평면, 쥐어지는 부피가 있으면 입체! 면과 면이 만나는 선분이 모서리야!',
-  },
-  {
     id: 'prism6-02',
     cardCode: '6-1-2-02',
     rarityLabel: '★ N',

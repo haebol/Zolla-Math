@@ -19,23 +19,6 @@ export const INITIAL_TRI4_CARDS: ConceptCard[] = [
       '18장 다 모으면 삼각형 분류와 각도 계산 완전 정복! ‘변 기준(이등변·정)’과 ‘각 기준(예·직·둔)’ 두 눈으로 딱 나누면 백점!',
   },
   {
-    id: 'tri4-01',
-    cardCode: '4-2-2-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 세 각 합 = 180°!',
-    title: '[선수학습] 예각·직각·둔각 & 삼각형 세 각의 합 180°',
-    themeColor: 'blue',
-    sceneType: 'tri4_prereq_angle_180',
-    denominator: 180,
-    numerator: 180,
-    whole: 1,
-    tipText:
-      '90°보다 작으면 {{예각}}, 딱 90°면 {{직각}}, 90°보다 크고 180°보다 작으면 {{둔각}}! 어떤 삼각형이든 세 각의 합은 항상 {{180°}}야!',
-    easyTipText:
-      '4-1 각도 단원에서 배운 예각·직각·둔각과 180° 규칙만 기억하면 삼각형 단원은 반 이상 먹고 들어가!',
-  },
-  {
     id: 'tri4-02',
     cardCode: '4-2-2-02',
     rarityLabel: '★ N',

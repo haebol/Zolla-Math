@@ -19,57 +19,6 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
       '18장 다 모으면 소수 덧뺄셈 마스터! 곱셈이랑 헷갈리지 않는 소수점 줄맞춤 비밀까지 끝내자!',
   },
   {
-    id: 'decadd-01',
-    cardCode: '4-2-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 0.1 vs 0.01',
-    title: '[선수학습] 0.1(한 자리) · 0.01(두 자리) · 0.001',
-    themeColor: 'blue',
-    sceneType: 'decadd_prereq_tenths_hundredths',
-    denominator: 100,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '1을 10조각 낸 1조각이 {{0.1}}, 100조각 낸 1조각이 {{0.01}}, 1000조각이 {{0.001}}! 0.1과 0.10은 조각 크기만 다를 뿐 양은 똑같아!',
-    easyTipText:
-      '소수 첫째 자리 0.1 = 10칸 중 1칸, 둘째 자리 0.01 = 100칸 중 1칸! 0.1 = 0.10 = 0.100!',
-  },
-  {
-    id: 'decadd-02',
-    cardCode: '4-2-3-02',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '함정',
-    memeStat: '선수학습 · 12가 더 크다고?!',
-    title: '[선수학습] 0.9 vs 0.12 누가 더 클까?!',
-    themeColor: 'hazard',
-    sceneType: 'decadd_prereq_size_trap',
-    denominator: 100,
-    numerator: 90,
-    whole: 0,
-    tipText:
-      '12가 9보다 크다고 0.12 > 0.9 하면 대참사! 소수 둘째 자리로 길이를 맞추면 0.9 = {{0.90}}! 그래서 {{0.9 > 0.12}}!',
-    easyTipText:
-      '소수 크기 비교할 땐 뒤에 0을 채워 칸수를 맞춰 봐! 0.90이 0.12보다 훨씬 커!',
-  },
-  {
-    id: 'decadd-03',
-    cardCode: '4-2-3-03',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '핵심',
-    memeStat: '선수학습 · 10배 vs 1/10배',
-    title: '[선수학습] 10배 하면 오른쪽, [[1/10]]배 하면 왼쪽!',
-    themeColor: 'gold',
-    sceneType: 'decadd_prereq_10x_shift',
-    denominator: 10,
-    numerator: 1,
-    whole: 1,
-    tipText:
-      '0.01을 {{10배}} 하면 오른쪽으로 한 자리 커져 0.1, 다시 10배 하면 1! 반대로 {{[[1/10]]배}} 하면 왼쪽으로 한 자리 작아져 1 → 0.1 → 0.01!',
-    easyTipText:
-      '10배 하면 숫자가 커지고(소수점 오른쪽), [[1/10]]배 하면 작아져(소수점 왼쪽)!',
-  },
-  {
     id: 'decadd-04',
     cardCode: '4-2-3-04',
     rarityLabel: '★★★ SR',

@@ -19,23 +19,6 @@ export const INITIAL_CUBOID5_CARDS: ConceptCard[] = [
       '직육면체는 면6·모서리12·꼭짓점8! 전개도는 한 칸 건너뛰면 마주 보는 평행한 면이라는 치트키만 기억하자!',
   },
   {
-    id: 'cuboid5-01',
-    cardCode: '5-2-5-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 직사각형과 정사각형!',
-    title: '[선수학습] 직사각형 vs 정사각형 성질 복습',
-    themeColor: 'blue',
-    sceneType: 'cuboid5_prereq_rect_sq',
-    denominator: 4,
-    numerator: 4,
-    whole: 1,
-    tipText:
-      '네 각이 모두 직각인 사각형은 {{직사각형}}(마주 보는 변이 평행·길이 같음), 네 각이 직각이고 네 변 길이까지 모두 같으면 {{정사각형}}이야!',
-    easyTipText:
-      '정사각형은 네 변이 똑같은 특별한 직사각형! 이 조각 6장이 모이면 입체 상자가 돼!',
-  },
-  {
     id: 'cuboid5-02',
     cardCode: '5-2-5-02',
     rarityLabel: '★ N',

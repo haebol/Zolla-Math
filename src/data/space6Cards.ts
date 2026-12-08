@@ -19,23 +19,6 @@ export const INITIAL_SPACE6_CARDS: ConceptCard[] = [
       '위에서 본 모양 칸마다 “몇 층인지 숫자”만 적으면 앞·옆 그림과 전체 개수까지 한 방에 끝나는 치트키 단원!',
   },
   {
-    id: 'space6-01',
-    cardCode: '6-2-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 앞/뒤/왼/오/위 기준 잡기!',
-    title: '[선수학습] 정육면체 쌓기와 보는 방향 약속',
-    themeColor: 'blue',
-    sceneType: 'space6_prereq_cube_views',
-    denominator: 3,
-    numerator: 3,
-    whole: 1,
-    tipText:
-      '입체 블록을 볼 때는 기준 방향을 정해: {{앞}}(나를 정면으로 보는 쪽), {{위}}(하늘에서 수직으로 내려다봄), {{오른쪽 옆}}(오른편에서 정면으로 봄)!',
-    easyTipText:
-      '쌓기나무 문제에서는 화살표가 가리키는 방향이 항상 ‘앞’! 내 몸을 화살표 방향에 맞춰 서면 방향이 절대 안 헷갈려!',
-  },
-  {
     id: 'space6-02',
     cardCode: '6-2-3-02',
     rarityLabel: '★ N',

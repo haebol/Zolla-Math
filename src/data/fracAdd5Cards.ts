@@ -19,23 +19,6 @@ export const INITIAL_FRACADD5_CARDS: ConceptCard[] = [
       '18장 다 모으면 분모 다른 분수 덧셈·뺄셈 완전 정복! 통분 → 계산 → 약분 3단계면 백점!',
   },
   {
-    id: 'fracadd5-01',
-    cardCode: '5-1-5-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 통분 후 분자만!',
-    title: '[선수학습] 동분모 덧·뺄셈 & 최소공배수 통분 복습',
-    themeColor: 'blue',
-    sceneType: 'fracadd5_prereq_comm',
-    denominator: 6,
-    numerator: 5,
-    whole: 0,
-    tipText:
-      '분모가 같을 땐 분자끼리만 더하고 빼면 끝! 분모가 다를 땐 먼저 {{두 분모의 최소공배수로 통분}}해서 조각 크기를 똑같이 맞추자!',
-    easyTipText:
-      '조각 크기가 달라서 못 더할 땐 최소공배수로 통분해서 조각 크기를 같게 만든 다음 계산해!',
-  },
-  {
     id: 'fracadd5-02',
     cardCode: '5-1-5-02',
     rarityLabel: '★★★ SR',

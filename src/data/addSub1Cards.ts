@@ -19,40 +19,6 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
       '18장 다 모으면 1학년 두 자리 수 계산 왕! 세로셈 줄맞춤이랑 맨 앞 0 금지까지 1초 컷!',
   },
   {
-    id: 'addsub1-01',
-    cardCode: '1-2-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 10묶음과 낱개',
-    title: '[선수학습] 10개씩 묶음 3개 + 낱개 4개 = 34!',
-    themeColor: 'blue',
-    sceneType: 'addsub1_prereq_bundles',
-    denominator: 10,
-    numerator: 34,
-    whole: 3,
-    tipText:
-      '10개씩 묶음이 3개면 {{30}}, 낱개가 4개면 {{4}}! 합쳐서 {{34}}(서른넷·삼십사)야! 십의 자리와 일의 자리는 방이 따로 있어!',
-    easyTipText:
-      '10묶음은 앞자리(십의 자리), 낱개는 뒷자리(일의 자리)에 나란히 쓰면 34!',
-  },
-  {
-    id: 'addsub1-02',
-    cardCode: '1-2-3-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 한 자리 워밍업',
-    title: '[선수학습] 한 자리 수 덧셈·뺄셈 치트키',
-    themeColor: 'blue',
-    sceneType: 'addsub1_prereq_one_digit',
-    denominator: 8,
-    numerator: 4,
-    whole: 3,
-    tipText:
-      '{{4 + 3 = 7}}, {{8 - 5 = 3}}! 한 자리 수 더하기·빼기만 빠르면 두 자리 수 계산도 10묶음끼리·낱개끼리 똑같이 풀 수 있어!',
-    easyTipText:
-      '한 자리 수 계산이 기본 체력! 이것만 알면 34+25도 똑같이 1초 컷!',
-  },
-  {
     id: 'addsub1-03',
     cardCode: '1-2-3-03',
     rarityLabel: '★ N',

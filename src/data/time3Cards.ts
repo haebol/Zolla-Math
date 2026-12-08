@@ -19,40 +19,6 @@ export const INITIAL_TIME3_CARDS: ConceptCard[] = [
       '18장 다 모으면 3학년 시간 왕! 1분=60초부터 60 빌려오기 뺄셈까지 한 번에 마스터!',
   },
   {
-    id: 'time3-01',
-    cardCode: '3-1-5-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 1시간 = 60분!',
-    title: '[선수학습] 5분·1분 읽기 & 1시간 = 60분',
-    themeColor: 'blue',
-    sceneType: 'time3_prereq_clock',
-    denominator: 60,
-    numerator: 60,
-    whole: 1,
-    tipText:
-      '짧은 바늘은 시, 긴 바늘은 분! 긴 바늘이 작은 눈금 60칸을 한 바퀴 돌면 {{1시간 = 60분}}이 돼!',
-    easyTipText:
-      '긴 바늘이 큰 숫자 1칸 가면 5분, 한 바퀴 다 돌면 60분 = 딱 1시간이야!',
-  },
-  {
-    id: 'time3-02',
-    cardCode: '3-1-5-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 10 말고 60!',
-    title: '[선수학습] 시간은 60이 차야 올라간다!',
-    themeColor: 'blue',
-    sceneType: 'time3_prereq_60base',
-    denominator: 60,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '일반 숫자는 10이 차면 올리고(10진법), 시간은 {{60}}이 가득 차야 다음 단위로 올라가는 {{60진법}}이야!',
-    easyTipText:
-      '길이나 일반 덧셈은 10씩! 시간은 60초=1분, 60분=1시간이라 무조건 60 기준이야!',
-  },
-  {
     id: 'time3-03',
     cardCode: '3-1-5-03',
     rarityLabel: '★★★ SR',

@@ -19,23 +19,6 @@ export const INITIAL_BIGNUM4_CARDS: ConceptCard[] = [
       '18장 다 모으면 아무리 긴 숫자도 뒤에서 4자리씩 / 뚝뚝 끊어서 1초 만에 읽을 수 있어!',
   },
   {
-    id: 'bignum4-01',
-    cardCode: '4-1-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 1000×10 = 10000!',
-    title: '[선수학습] 1000이 10개 모이면 10000 (만)!',
-    themeColor: 'blue',
-    sceneType: 'bignum4_prereq_4digit',
-    denominator: 10000,
-    numerator: 1000,
-    whole: 10,
-    tipText:
-      '100이 10개면 1000, {{1000이 10개면 10000(만)}}! 9999보다 1 큰 수, 9990보다 10 큰 수, 9900보다 100 큰 수 모두 {{10000}}!',
-    easyTipText:
-      '1000원짜리 10장이 모이면 만 원짜리 1장(10000)! 네 자리 수 다음이 다섯 자리 수 ‘만’이야!',
-  },
-  {
     id: 'bignum4-02',
     cardCode: '4-1-1-02',
     rarityLabel: '★★★ SR',

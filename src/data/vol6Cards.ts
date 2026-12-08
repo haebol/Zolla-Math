@@ -19,23 +19,6 @@ export const INITIAL_VOL6_CARDS: ConceptCard[] = [
       '부피는 속이 꽉 찬 공간 크기(cm³, 세 제곱), 겉넓이는 6개 겉면 포장지 넓이(cm², 제곱)! 둘만 절대 헷갈리지 마!',
   },
   {
-    id: 'vol6-01',
-    cardCode: '6-1-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 넓이(가로×세로) & 면 3쌍!',
-    title: '[선수학습] 직사각형 넓이와 마주 보는 합동 3쌍',
-    themeColor: 'blue',
-    sceneType: 'vol6_prereq_area_cube',
-    denominator: 3,
-    numerator: 3,
-    whole: 1,
-    tipText:
-      '겉넓이와 부피의 기초! ① 직사각형 넓이 = {{가로 × 세로}}, ② 직육면체의 6개 면은 서로 평행하고 {{합동인 3쌍}}(위아래·앞뒤·양옆)으로 이루어져 있어!',
-    easyTipText:
-      '직사각형 넓이 구하기와 마주 보는 면 3쌍의 크기 같음만 기억하면 부피와 겉넓이는 자동 계산!',
-  },
-  {
     id: 'vol6-02',
     cardCode: '6-1-6-02',
     rarityLabel: '★ N',

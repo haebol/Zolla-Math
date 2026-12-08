@@ -21,6 +21,14 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3_1-07': 'm31_3',
   'mul3_1-08': 'm31_4',
   'mul3_1-10': 'm31_5',
+  'decmul-04': 'dm1',
+  'decmul-05': 'dm2',
+  'decmul-06': 'dm3',
+  'decmul-07': 'dm4',
+  'decmul-twofloor': 'dm5',
+  'decmul-10': 'dm6',
+  'decmul-11': 'dm7',
+  'decmul-12': 'dm8',
 };
 
 export const PILOT_QR_CARD_IDS = new Set<string>(Object.keys(CARD_QR_SHORT_CODE_MAP));

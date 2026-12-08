@@ -19,23 +19,6 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
       '나누는 수는 무조건 분모(아래)! 분수 ÷ 자연수는 × (1 / 자연수)로 바꿔서 약분하면 100% 풀려!',
   },
   {
-    id: 'fracdiv6-1-01',
-    cardCode: '6-1-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 대분수 ↔ 가분수 & 약분!',
-    title: '[선수학습] 대분수를 가분수로 & 기약분수 약분',
-    themeColor: 'blue',
-    sceneType: 'fracdiv6_1_prereq_equiv',
-    denominator: 4,
-    numerator: 3,
-    whole: 1,
-    tipText:
-      '나눗셈 전 필수 준비! {{2와 1/4 = (2×4+1)/4 = 9/4}}로 고치기, 그리고 {{6/8 = 3/4}}처럼 분모·분자를 공약수로 나누어 약분하기!',
-    easyTipText:
-      '대분수를 가분수로 바꾸는 법과 짝수·3의 배수 약분만 기억하면 6-1 분수 나눗셈은 식은 죽 먹기!',
-  },
-  {
     id: 'fracdiv6-1-02',
     cardCode: '6-1-1-02',
     rarityLabel: '★ N',

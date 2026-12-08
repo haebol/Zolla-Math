@@ -19,40 +19,6 @@ export const INITIAL_FOURDIGIT_CARDS: ConceptCard[] = [
       '18장 다 모으면 2학년 1단원 정복! ‘삼천사십=3040’이랑 ‘맨 앞 0 금지’ 함정까지 1초 컷!',
   },
   {
-    id: 'fourdigit-01',
-    cardCode: '2-2-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 10이 10개!',
-    title: '[선수학습] 10이 10개 모이면 100!',
-    themeColor: 'blue',
-    sceneType: 'fourdigit_prereq_100',
-    denominator: 100,
-    numerator: 10,
-    whole: 0,
-    tipText:
-      '10원 동전 10개가 모이면 {{100원}}! 99보다 1 큰 수도 100, 90보다 10 큰 수도 100이야!',
-    easyTipText:
-      '10이 10개 모이면 100으로 변신! 99 다음 숫자가 바로 100!',
-  },
-  {
-    id: 'fourdigit-02',
-    cardCode: '2-2-1-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 백·십·일 분해',
-    title: '[선수학습] 세 자리 수 425 해부하기',
-    themeColor: 'blue',
-    sceneType: 'fourdigit_prereq_3digit',
-    denominator: 100,
-    numerator: 425,
-    whole: 0,
-    tipText:
-      '세 자리 수 {{425}}는 100이 4개({{400}}), 10이 2개({{20}}), 1이 5개({{5}})가 합쳐진 수! 읽을 때는 ‘사백이십오’!',
-    easyTipText:
-      '425 = 400 + 20 + 5! 백의 자리, 십의 자리, 일의 자리가 각각 자기 값을 가져!',
-  },
-  {
     id: 'fourdigit-03',
     cardCode: '2-2-1-03',
     rarityLabel: '★★★ SR',

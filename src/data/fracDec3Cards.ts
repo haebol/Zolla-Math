@@ -19,40 +19,6 @@ export const INITIAL_FRACDEC3_CARDS: ConceptCard[] = [
       '똑같이 나누기부터 분수, 단위분수, 소수 0.1까지! 이 덱을 끝내면 3-2 분수도 껌이야!',
   },
   {
-    id: 'fracdec3-01',
-    cardCode: '3-1-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 반칙 분할 금지!',
-    title: '[선수학습] 크기와 모양이 똑같이 나누기',
-    themeColor: 'blue',
-    sceneType: 'fracdec3_prereq_equal',
-    denominator: 4,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '분수는 아무렇게나 자른 게 아니야! {{모양과 크기가 똑같이}} 나눈 조각만 분수로 나타낼 수 있어!',
-    easyTipText:
-      '두 조각으로 잘라도 한쪽이 크고 한쪽이 작으면 땡! 완전히 똑같이 나눠야 분수 출동!',
-  },
-  {
-    id: 'fracdec3-02',
-    cardCode: '3-1-6-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 3-1 길이 연결!',
-    title: '[선수학습] 1 cm = 10 mm 눈금 연결',
-    themeColor: 'blue',
-    sceneType: 'fracdec3_prereq_10mm',
-    denominator: 10,
-    numerator: 1,
-    whole: 1,
-    tipText:
-      '3-1 길이 기억나지? 1 cm를 {{똑같이 10칸}}으로 나눈 1칸이 1 mm! 이 1칸이 바로 [[1/10]] cm = {{0.1}} cm야!',
-    easyTipText:
-      '자의 1 cm 안 작은 눈금 10칸 중 1칸(1 mm)이 바로 소수 0.1 cm의 진짜 정체야!',
-  },
-  {
     id: 'fracdec3-03',
     cardCode: '3-1-6-03',
     rarityLabel: '★ N',

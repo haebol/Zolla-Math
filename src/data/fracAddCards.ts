@@ -19,57 +19,6 @@ export const INITIAL_FRACADD_CARDS: ConceptCard[] = [
       '18장 풀세트! 분모는 그대로 분자끼리 계산부터 받아내림 치트키까지 다 모으자!',
   },
   {
-    id: 'fracadd-01',
-    cardCode: '4-2-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 조각 합체',
-    title: '[선수학습] 단위분수 몇 개?',
-    themeColor: 'blue',
-    sceneType: 'fracadd_unit_count',
-    denominator: 5,
-    numerator: 3,
-    whole: 0,
-    tipText:
-      '[[3/5]]는 전체를 똑같이 5로 나눈 것 중 하나인 단위분수 [[1/5]]이 3개! 분모가 같아야 조각 크기가 같아서 합칠 수 있어!',
-    easyTipText:
-      '[[3/5]]는 [[1/5]] 조각이 3개 모인 것! 조각 크기가 같으니 개수(분자)만 세면 끝!',
-  },
-  {
-    id: 'fracadd-02',
-    cardCode: '4-2-1-02',
-    rarityLabel: '★★★ SR',
-    badgeLabel: '핵심',
-    memeStat: '선수학습 · 1의 변신술',
-    title: '[선수학습] 1은 분모·분자 같아!',
-    themeColor: 'gold',
-    sceneType: 'fracadd_whole_one',
-    denominator: 4,
-    numerator: 4,
-    whole: 1,
-    tipText:
-      '자연수 1은 [[2/2]] = [[3/3]] = [[4/4]] = [[5/5]]처럼 분모와 분자가 같은 분수로 언제든 변신 가능! 뺄셈 받아내림의 비밀 무기야!',
-    easyTipText:
-      '1은 상대 분모에 맞춰 [[4/4]], [[5/5]]로 뚝딱 변신하는 치트키! 뺄셈할 때 엄청 써먹어!',
-  },
-  {
-    id: 'fracadd-03',
-    cardCode: '4-2-1-03',
-    rarityLabel: '★★ R',
-    badgeLabel: '필살',
-    memeStat: '선수학습 · 1 쪼개기',
-    title: '[선수학습] 대분수 ↔ 가분수 변신',
-    themeColor: 'emerald',
-    sceneType: 'fracadd_mixed_improper',
-    denominator: 4,
-    numerator: 9,
-    whole: 2,
-    tipText:
-      '[[2|1/4]]에서 자연수 1만 쪼개면 [[1|5/4]], 2를 다 쪼개면 가분수 [[9/4]]! 자연수 1이 넘어올 때마다 분자에 분모만큼(+) 더해져!',
-    easyTipText:
-      '자연수 1이 분수로 넘어오면 분모(4)만큼 분자가 커져! [[2|1/4]] → [[1|5/4]] → [[9/4]]!',
-  },
-  {
     id: 'fracadd-04',
     cardCode: '4-2-1-04',
     rarityLabel: '★ N',

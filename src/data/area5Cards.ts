@@ -19,40 +19,6 @@ export const INITIAL_AREA5_CARDS: ConceptCard[] = [
       '18장 다 모으면 도형 측정 왕! 둘레·넓이 공식부터 m²=10000 cm² 단위 제곱 비밀까지 한 방에!',
   },
   {
-    id: 'area5-01',
-    cardCode: '5-1-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 수직(⊥) 체크!',
-    title: '[선수학습] 정다각형 & 밑변과 수직(높이)',
-    themeColor: 'blue',
-    sceneType: 'area5_prereq_poly',
-    denominator: 4,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '변의 길이와 각 크기가 모두 같으면 {{정다각형}}! 도형의 높이는 비스듬한 변이 아니라 꼭 {{밑변과 수직(90°)}}인 선분이야!',
-    easyTipText:
-      '정다각형은 모든 변 길이가 똑같아! 높이는 바닥(밑변)과 딱 90° 직각으로 세운 길이!',
-  },
-  {
-    id: 'area5-02',
-    cardCode: '5-1-6-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 3-1 길이 연결!',
-    title: '[선수학습] 길이 단위 복습 (1 m=100 cm, 1 km=1000 m)',
-    themeColor: 'blue',
-    sceneType: 'area5_prereq_unit_len',
-    denominator: 1000,
-    numerator: 100,
-    whole: 1,
-    tipText:
-      '3-1 길이 기억나지? {{1 m = 100 cm}}, {{1 km = 1000 m}}! 넓이 단위(²)로 가면 가로·세로 때문에 이 수를 {{두 번}} 곱하게 돼!',
-    easyTipText:
-      '1 m=100 cm, 1 km=1000 m만 기억하면 끝! 넓이에선 이 숫자를 가로·세로 2번 곱해!',
-  },
-  {
     id: 'area5-03',
     cardCode: '5-1-6-03',
     rarityLabel: '★ N',

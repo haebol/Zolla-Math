@@ -19,23 +19,6 @@ export const INITIAL_DIVMUL5_CARDS: ConceptCard[] = [
       '18장 다 모으면 약분·통분의 뿌리인 약수와 배수 완전 정복! 최대공약수·최소공배수까지 1초 컷!',
   },
   {
-    id: 'divmul5-01',
-    cardCode: '5-1-2-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 나머지 0 체크!',
-    title: '[선수학습] 딱 나누어떨어지는 나눗셈 & 곱셈',
-    themeColor: 'blue',
-    sceneType: 'divmul5_prereq_mul_div',
-    denominator: 12,
-    numerator: 3,
-    whole: 4,
-    tipText:
-      '12 ÷ 3 = 4 (나머지 0)처럼 나머지가 0이면 ‘나누어떨어진다’고 해! 거꾸로 {{3 × 4 = 12}} 곱셈 짝꿍으로 바로 연결돼!',
-    easyTipText:
-      '나머지 0으로 딱 떨어지면 통과! 12 ÷ 3 = 4는 3 × 4 = 12와 한 팀이야!',
-  },
-  {
     id: 'divmul5-02',
     cardCode: '5-1-2-02',
     rarityLabel: '★★★ SR',

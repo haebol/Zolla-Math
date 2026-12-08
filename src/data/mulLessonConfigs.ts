@@ -8,7 +8,10 @@ export type MulLessonId =
   | 'mul_1by2_split'
   | 'mul_3by1_mid_zero'
   | 'mul_2by1_carry_ones'
-  | 'mul_2by1_double_carry';
+  | 'mul_2by1_double_carry'
+  | 'mul_3by_tens_zeros'
+  | 'mul_3by2_shift_trap'
+  | 'mul_3by_bonus_zero_trap';
 
 export interface MulLessonConfig {
   id: MulLessonId;
@@ -135,6 +138,39 @@ const EXTRA_MUL_LESSONS: readonly MulLessonConfig[] = [
     summary: '4×8=32의 3을 아래에 쓰지 않고 제이맨이 직접 십의 자리 위로 올린 뒤 20+3=23으로 완성해요!',
     cardBgClass: 'bg-amber-50',
     btnBgClass: 'bg-amber-500 hover:bg-amber-600 text-slate-900',
+  },
+  {
+    id: 'mul_3by_tens_zeros',
+    badge: '4-1 2차시 · (세 자리 수) × (몇십)',
+    title: '240 × 30 (0이 2개 → 00 먼저!)',
+    problemLabel: '240 × 30 = 7200',
+    numA: 240,
+    numB: 30,
+    summary: '뒤의 0 두 개를 먼저 일·십 자리에 깔고, 남은 24×3을 3×4=12(올림 1), 3×2+1=7로 완성해요!',
+    cardBgClass: 'bg-sky-50',
+    btnBgClass: 'bg-sky-600 hover:bg-sky-700 text-white',
+  },
+  {
+    id: 'mul_3by2_shift_trap',
+    badge: '4-1 5차시 · 둘째 줄 한 칸 밀기 함정',
+    title: '213 × 24 (둘째 줄 0 벽돌 필수!)',
+    problemLabel: '213 × 24 = 5112',
+    numA: 213,
+    numB: 24,
+    summary: '1층 852 아래 둘째 줄 426을 안 밀어 쓰면 1278 오답! 빨간 0 벽돌로 밀어 5112를 지켜요!',
+    cardBgClass: 'bg-rose-50',
+    btnBgClass: 'bg-rose-600 hover:bg-rose-700 text-white',
+  },
+  {
+    id: 'mul_3by_bonus_zero_trap',
+    badge: '4-1 6차시 · 끝 0 개수 함정',
+    title: '250 × 40 (보너스 0이 2개 더 → 10000!)',
+    problemLabel: '250 × 40 = 10000',
+    numA: 250,
+    numB: 40,
+    summary: '0이 2개라고 1000을 쓰면 경광등! 알맹이 25×4=100에서 0이 2개 더 태어나 10000이 돼요!',
+    cardBgClass: 'bg-amber-50',
+    btnBgClass: 'bg-amber-600 hover:bg-amber-700 text-white',
   },
 ] as const;
 

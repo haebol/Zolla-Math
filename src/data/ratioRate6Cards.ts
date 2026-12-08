@@ -19,23 +19,6 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
       '18장 다 모으면 비·비율·백분율(%) 완전 정복! 세일 가격, 소금물 진하기까지 1초 컷!',
   },
   {
-    id: 'ratiorate6-01',
-    cardCode: '6-1-4-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 나눗셈=분수!',
-    title: '[선수학습] 나눗셈을 분수와 소수로 변신시키기',
-    themeColor: 'blue',
-    sceneType: 'ratiorate6_prereq_div_frac',
-    denominator: 4,
-    numerator: 3,
-    whole: 0,
-    tipText:
-      '{{3 ÷ 4 = 3/4}}! 앞에 있는 수가 분자, 뒤에 있는 수가 분모로 쏙 내려가! 분모를 10·100으로 만들면 {{75/100 = 0.75}} 소수 변신 끝!',
-    easyTipText:
-      '3 ÷ 4는 3/4! 나누기 뒤 숫자가 분모로 간다는 것만 기억하면 비율 준비 완료!',
-  },
-  {
     id: 'ratiorate6-02',
     cardCode: '6-1-4-02',
     rarityLabel: '★★★ SR',

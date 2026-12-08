@@ -19,23 +19,6 @@ export const INITIAL_SYM5_CARDS: ConceptCard[] = [
       '선대칭은 종이접기, 점대칭은 180도 물구나무서기! 도형별 대칭축 개수 함정만 피하면 백점!',
   },
   {
-    id: 'sym5-01',
-    cardCode: '5-2-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 삼각형 180° & 컴퍼스!',
-    title: '[선수학습] 삼각형 세 각 합 180° & 길이 옮기기',
-    themeColor: 'blue',
-    sceneType: 'sym5_prereq_circle_tri',
-    denominator: 180,
-    numerator: 180,
-    whole: 1,
-    tipText:
-      '4학년 때 배운 {{삼각형 세 각의 합 = 180°}}와 컴퍼스로 길이를 똑같이 재는 기술이 합동과 대칭의 기본 무기야!',
-    easyTipText:
-      '두 각만 알면 세 번째 각은 180°에서 빼서 바로 찾고, 컴퍼스 벌린 폭으로 같은 길이를 옮길 수 있어!',
-  },
-  {
     id: 'sym5-02',
     cardCode: '5-2-3-02',
     rarityLabel: '★ N',

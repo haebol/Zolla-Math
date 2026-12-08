@@ -38,6 +38,8 @@ export type DivStepKind =
   | 'setup_from_horizontal'
   | 'order_trap'
   | 'leading_skip_trap'
+  | 'leading_skip_move_trap'
+  | 'skip_sub_trap'
   | 'round_first'
   | 'round_next'
   | 'bring_wait'
@@ -88,7 +90,7 @@ export function clampDivOperands(
   rawDivisor: number
 ): { dividend: number; divisor: number } {
   const dividend = Math.max(10, Math.min(999, Math.round(rawDividend)));
-  const divisor = Math.max(2, Math.min(9, Math.round(rawDivisor)));
+  const divisor = Math.max(2, Math.min(99, Math.round(rawDivisor)));
   return { dividend, divisor };
 }
 
@@ -106,7 +108,13 @@ const colTone = (colIdx: 0 | 1 | 2): DivRoundTone =>
 
 export interface AnalyzeDivBibleOptions {
   suppressUnderQTrap?: boolean;
-  trapMode?: 'auto' | 'none' | 'order_right_first' | 'leading_skip';
+  trapMode?:
+    | 'auto'
+    | 'none'
+    | 'order_right_first'
+    | 'leading_skip'
+    | 'leading_skip_move'
+    | 'skip_subtract_bring';
   includeHorizontalSetup?: boolean;
 }
 
@@ -122,17 +130,69 @@ export function analyzeDivBible(
   const digitsDividend = splitDivDigitsRightAligned(dividend);
   const digitsQuotient = splitDivDigitsRightAligned(quotient);
   const isThreeDigit = dividend >= 100;
+  const isTwoDigitDivisor = divisor >= 10;
   const startCol: 0 | 1 = isThreeDigit ? 0 : 1;
 
   const rounds: DivRound[] = [];
   const firstDigit = digitsDividend[startCol] ?? 0;
-  const leadingSkipped = firstDigit < divisor;
+  const firstTwoDigits = isThreeDigit
+    ? (digitsDividend[0] ?? 0) * 10 + (digitsDividend[1] ?? 0)
+    : firstDigit;
+  const leadingSkipped = isTwoDigitDivisor
+    ? !isThreeDigit || firstTwoDigits < divisor
+    : firstDigit < divisor;
 
   let cursorCol: number = startCol;
   let roundIdx = 0;
 
   // Round 0
-  if (leadingSkipped) {
+  if (isTwoDigitDivisor) {
+    if (leadingSkipped) {
+      // 2-digit / 2-digit (e.g. 86÷21) OR 3-digit / 2-digit where first two digits < divisor (e.g. 256÷32)
+      const q = Math.floor(dividend / divisor);
+      const prod = q * divisor;
+      const rem = dividend - prod;
+      rounds.push({
+        roundIdx,
+        colIdx: 2,
+        tone: colTone(2),
+        topDigit: digitsDividend[2] ?? 0,
+        prevRemainder: firstTwoDigits,
+        workingNumber: dividend,
+        includesSkippedLeading: true,
+        skippedLeadingDigit: firstTwoDigits,
+        quotientDigit: q,
+        product: prod,
+        remainderAfter: rem,
+        isMiddleZero: false,
+        isEndingZero: false,
+      });
+      cursorCol = 3;
+      roundIdx += 1;
+    } else {
+      // 3-digit / 2-digit where first two digits >= divisor (e.g. 768÷32, 728÷36)
+      const q = Math.floor(firstTwoDigits / divisor);
+      const prod = q * divisor;
+      const rem = firstTwoDigits - prod;
+      rounds.push({
+        roundIdx,
+        colIdx: 1,
+        tone: colTone(1),
+        topDigit: digitsDividend[1] ?? 0,
+        prevRemainder: 0,
+        workingNumber: firstTwoDigits,
+        includesSkippedLeading: false,
+        skippedLeadingDigit: null,
+        quotientDigit: q,
+        product: prod,
+        remainderAfter: rem,
+        isMiddleZero: false,
+        isEndingZero: false,
+      });
+      cursorCol = 2;
+      roundIdx += 1;
+    }
+  } else if (leadingSkipped) {
     const secondCol = (startCol + 1) as 0 | 1 | 2;
     const secondDigit = digitsDividend[secondCol] ?? 0;
     const workingNumber = firstDigit * 10 + secondDigit;
@@ -257,7 +317,10 @@ export function analyzeDivBible(
     });
   }
 
-  // Optional Entry Trap: starting from right (ones digit) OR writing quotient on skipped leading column
+  const digitSubjectParticle = (n: number) =>
+    [0, 1, 3, 6, 7, 8].includes(n % 10) ? '은' : '는';
+
+  // Optional Entry Trap: starting from right (ones), skipped leading column, or skipping first subtraction
   if (options?.trapMode === 'order_right_first') {
     const onesDigit = digitsDividend[2] ?? 0;
     const wrongOnesQ = Math.floor(onesDigit / divisor);
@@ -280,6 +343,30 @@ export function analyzeDivBible(
       completedRounds: 0,
       wrongQuotient: rounds[0].quotientDigit,
     });
+  } else if (options?.trapMode === 'leading_skip_move' && leadingSkipped && rounds[0]) {
+    const skippedVal = rounds[0].skippedLeadingDigit ?? firstDigit;
+    steps.push({
+      step: stepCounter++,
+      kind: 'leading_skip_move_trap',
+      shortTitle: '자리 이동!',
+      tipBar: `${stepCounter - 1}단계 · ${skippedVal} 안에 ${divisor}${digitSubjectParticle(divisor)} 못 들어가요! ${rounds[0].quotientDigit}을 일의 자리로!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: rounds[0].quotientDigit,
+    });
+  } else if (
+    options?.trapMode === 'skip_subtract_bring' &&
+    rounds.length >= 2 &&
+    rounds[0].remainderAfter > 0
+  ) {
+    steps.push({
+      step: stepCounter++,
+      kind: 'skip_sub_trap',
+      shortTitle: '뺄셈 생략?!',
+      tipBar: `${stepCounter - 1}단계 · ${rounds[0].workingNumber}−${rounds[0].product} 안 빼고 오른쪽 ${rounds[1].topDigit}부터 내리면 경보+꿀밤!!`,
+      roundIdx: 0,
+      completedRounds: 0,
+    });
   }
 
   for (let i = 0; i < rounds.length; i++) {
@@ -287,12 +374,20 @@ export function analyzeDivBible(
     const isLast = i === rounds.length - 1;
 
     if (i === 0) {
+      const isSkipSubFollowup =
+        options?.trapMode === 'skip_subtract_bring' &&
+        rounds.length >= 2 &&
+        rounds[0].remainderAfter > 0;
       steps.push({
         step: stepCounter++,
         kind: 'round_first',
-        shortTitle: `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
-        tipBar: r.includesSkippedLeading
-          ? `1단계 · ${r.skippedLeadingDigit}<${divisor} 못 나눠! ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 ${r.remainderAfter} 남음!`
+        shortTitle: isSkipSubFollowup
+          ? `${r.workingNumber}−${r.product}=${r.remainderAfter} 먼저!`
+          : `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
+        tipBar: isSkipSubFollowup
+          ? `${stepCounter - 1}단계 · 먼저 ${r.workingNumber} − ${r.product} = ${r.remainderAfter}! 내림 뺄셈부터 꼭 하자!`
+          : r.includesSkippedLeading
+          ? `${stepCounter - 1}단계 · ${r.workingNumber}÷${divisor}=${r.quotientDigit}! ${divisor}×${r.quotientDigit}=${r.product} 빼고 나머지 ${r.remainderAfter}!`
           : `1단계 · ${colName(r.colIdx)} ${r.workingNumber}÷${divisor}=${r.quotientDigit}! ${divisor}×${r.quotientDigit}=${r.product} 빼고 ${r.remainderAfter} 남음!`,
         roundIdx: i,
         completedRounds: 1,
@@ -414,15 +509,15 @@ export function analyzeDivBible(
     });
   }
 
-  // Final Gold Verification Step
+  // Final Celebration Step (NO verification equation/ment; show exact message only when remainder is 0)
   steps.push({
     step: stepCounter++,
     kind: 'verify_gold',
-    shortTitle: '금빛 검산!',
+    shortTitle: remainder === 0 ? '나누어떨어짐!' : '계산 완성!',
     tipBar:
       remainder > 0
-        ? `최종 · 몫 ${quotient} … ${remainder}! 검산 ${divisor}×${quotient}+${remainder}=${dividend} ✓`
-        : `최종 · 몫 ${quotient} (딱 떨어짐)! 검산 ${divisor}×${quotient}=${dividend} ✓`,
+        ? `최종 · ${dividend} ÷ ${divisor} = 몫 ${quotient} … 나머지 ${remainder} 완성! ✓`
+        : `최종 · 몫 ${quotient}! 나머지가 0, 나누어 떨어져요! ✓`,
     roundIdx: rounds.length - 1,
     completedRounds: rounds.length,
   });

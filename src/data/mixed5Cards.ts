@@ -19,23 +19,6 @@ export const INITIAL_MIXED5_CARDS: ConceptCard[] = [
       '18장 다 모으면 계산 순서 실수 제로! ‘괄호 1등 → 곱·나 2등 → 덧·뺄 3등 (같은 등급은 앞부터!)’만 외우면 백점!',
   },
   {
-    id: 'mixed5-01',
-    cardCode: '5-1-1-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · + − × ÷ 한 번에 모였다!',
-    title: '[선수학습] 사칙연산(+ − × ÷) 기본 실력 워밍업',
-    themeColor: 'blue',
-    sceneType: 'mixed5_prereq_ops',
-    denominator: 4,
-    numerator: 4,
-    whole: 1,
-    tipText:
-      '1~4학년에 따로 배우던 {{+, -, ×, ÷}} 네 친구가 한 줄에 모였어! 누가 먼저 계산될지 서열 순위만 알면 5학년 첫 단원 완전 정복!',
-    easyTipText:
-      '더하기·빼기·곱하기·나누기가 한 식에 다 나올 땐 ‘계산 순서표’만 지키면 절대 틀리지 않아!',
-  },
-  {
     id: 'mixed5-02',
     cardCode: '5-1-1-02',
     rarityLabel: '★ N',

@@ -19,23 +19,6 @@ export const INITIAL_DIV3_1_CARDS: ConceptCard[] = [
       '구구단을 거꾸로 쓰면 나눗셈이 1초 만에 풀려! 나누는 수·나누어지는 수 자리만 안 헷갈리면 완승이야!',
   },
   {
-    id: 'div3_1-01',
-    cardCode: '3-1-3-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 뺄셈+구구단 = 나눗셈!',
-    title: '[선수학습] 뺄셈과 곱셈구구가 만나 나눗셈 탄생!',
-    themeColor: 'blue',
-    sceneType: 'div3_1_prereq_gugu_sub',
-    denominator: 4,
-    numerator: 12,
-    whole: 1,
-    tipText:
-      '같은 수를 여러 번 더하기 귀찮아 곱셈(×)을 만들었듯, 같은 수를 여러 번 {{빼기(−)}} 귀찮아 {{나눗셈(÷)}}이 탄생했어!',
-    easyTipText:
-      '12에서 4를 몇 번 빼면 0이 될까? 3번! 이걸 한 줄로 쓰면 12 ÷ 4 = 3이야!',
-  },
-  {
     id: 'div3_1-02',
     cardCode: '3-1-3-02',
     rarityLabel: '★ N',

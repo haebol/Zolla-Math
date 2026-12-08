@@ -19,23 +19,6 @@ export const INITIAL_AVG5_CARDS: ConceptCard[] = [
       '평균은 들쭉날쭉한 걸 똑같이 고르게 만든 값! 가능성은 0(불가능)~1/2(반반)~1(확실)까지 수로 나타내!',
   },
   {
-    id: 'avg5-01',
-    cardCode: '5-2-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 다 합쳐서 똑같이 나누기!',
-    title: '[선수학습] 여러 수의 덧셈과 똑같이 나누기',
-    themeColor: 'blue',
-    sceneType: 'avg5_prereq_add_div',
-    denominator: 3,
-    numerator: 2,
-    whole: 1,
-    tipText:
-      '사탕 3개, 5개, 7개를 모두 한 바구니에 모아 {{3 + 5 + 7 = 15개}}를 만든 뒤 3명에게 똑같이 나누면 {{15 ÷ 3 = 5개}}씩 나눠 가질 수 있어!',
-    easyTipText:
-      '다 모아서 사람 수대로 똑같이 나누는 나눗셈 실력이 평균 계산의 가장 기본이 돼!',
-  },
-  {
     id: 'avg5-02',
     cardCode: '5-2-6-02',
     rarityLabel: '★ N',

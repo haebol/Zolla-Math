@@ -19,23 +19,6 @@ export const INITIAL_REDFRAC5_CARDS: ConceptCard[] = [
       '18장 다 모으면 약분과 통분 완전 정복! 분수 덧셈·뺄셈과 크기 비교가 1초 컷으로 바뀐다!',
   },
   {
-    id: 'redfrac5-01',
-    cardCode: '5-1-4-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · GCD·LCM 복습!',
-    title: '[선수학습] 공약수·최대공약수 & 최소공배수 1초 복습',
-    themeColor: 'blue',
-    sceneType: 'redfrac5_prereq_divmul',
-    denominator: 18,
-    numerator: 12,
-    whole: 6,
-    tipText:
-      '약분할 땐 두 수를 동시에 나누는 {{최대공약수}}(왼쪽만 곱)! 통분할 땐 두 분모가 처음 만나는 {{최소공배수}}(L자 전부 곱)!',
-    easyTipText:
-      '약분은 최대공약수로 작게, 통분은 최소공배수로 딱 맞추기! 2단원 ㄴ자 나눗셈만 기억하면 끝!',
-  },
-  {
     id: 'redfrac5-02',
     cardCode: '5-1-4-02',
     rarityLabel: '★★★ SR',

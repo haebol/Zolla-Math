@@ -103,6 +103,40 @@ import {
   VIDEO_CATALOG,
 } from './data/videoCardLinks';
 import { VacationPacket32View } from './components/VacationPacket32View';
+import {
+  VacationGalleryView,
+  VacationSemesterId,
+} from './components/VacationGalleryView';
+import {
+  VACATION_32_CARD_ENTRIES,
+  VACATION_32_CARDS,
+  VACATION_32_UNITS,
+} from './data/vacation32Cards';
+import {
+  VACATION_12_CARD_ENTRIES,
+  VACATION_12_CARDS,
+  VACATION_12_UNITS,
+} from './data/vacation12Cards';
+import {
+  VACATION_22_CARD_ENTRIES,
+  VACATION_22_CARDS,
+  VACATION_22_UNITS,
+} from './data/vacation22Cards';
+import {
+  VACATION_42_CARD_ENTRIES,
+  VACATION_42_CARDS,
+  VACATION_42_UNITS,
+} from './data/vacation42Cards';
+import {
+  VACATION_52_CARD_ENTRIES,
+  VACATION_52_CARDS,
+  VACATION_52_UNITS,
+} from './data/vacation52Cards';
+import {
+  VACATION_62_CARD_ENTRIES,
+  VACATION_62_CARDS,
+  VACATION_62_UNITS,
+} from './data/vacation62Cards';
 import { UnitSummarySheetView } from './components/UnitSummarySheetView';
 import { UnitChecklistView } from './components/UnitChecklistView';
 import { LanguageSelector } from './components/LanguageSelector';
@@ -136,7 +170,7 @@ import {
   SheetMode,
 } from './components/PrintSheetView';
 
-type ActiveView = 'gallery' | 'videos' | 'print' | 'haebol';
+type ActiveView = 'gallery' | 'vacation' | 'print' | 'haebol';
 type TeacherSubTab =
   | 'admin_manager'
   | 'checklist'
@@ -337,7 +371,6 @@ function clearStoredAdminToken(): void {
 const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-2-1'];
 const PUBLIC_UNIT_SET = new Set<UnitId>(PUBLIC_UNIT_IDS);
 const PUBLIC_PRINT_ENABLED = true;
-const PUBLIC_VIDEOS_ENABLED = false;
 
 const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '1-2-3': INITIAL_ADDSUB1_CARDS,
@@ -487,6 +520,8 @@ export default function App() {
     return initialDeepLinkUnit;
   });
   const [deckFilter, setDeckFilter] = useState<DeckFilter>('ALL');
+  const [vacationSemester, setVacationSemester] = useState<VacationSemesterId>('3-2');
+  const [vacationUnitFilter, setVacationUnitFilter] = useState<'ALL' | string>('ALL');
   const [galleryColMode, setGalleryColMode] = useState<GalleryColMode>(() =>
     typeof window !== 'undefined' && window.innerWidth >= 768 ? 4 : 2
   );
@@ -1092,8 +1127,68 @@ export default function App() {
         }
       }
     }
+    for (const card of [
+      ...VACATION_12_CARDS,
+      ...VACATION_22_CARDS,
+      ...VACATION_32_CARDS,
+      ...VACATION_42_CARDS,
+      ...VACATION_52_CARDS,
+      ...VACATION_62_CARDS,
+    ]) {
+      if (favoriteIdSet.has(card.id) && !seen.has(card.id)) {
+        seen.add(card.id);
+        result.push(card);
+      }
+    }
     return result;
   }, [unitOrder, decks, favoriteIdSet]);
+
+  const activeVacationUnits =
+    vacationSemester === '1-2'
+      ? VACATION_12_UNITS
+      : vacationSemester === '2-2'
+      ? VACATION_22_UNITS
+      : vacationSemester === '4-2'
+      ? VACATION_42_UNITS
+      : vacationSemester === '5-2'
+      ? VACATION_52_UNITS
+      : vacationSemester === '6-2'
+      ? VACATION_62_UNITS
+      : VACATION_32_UNITS;
+  const activeVacationEntries =
+    vacationSemester === '1-2'
+      ? VACATION_12_CARD_ENTRIES
+      : vacationSemester === '2-2'
+      ? VACATION_22_CARD_ENTRIES
+      : vacationSemester === '4-2'
+      ? VACATION_42_CARD_ENTRIES
+      : vacationSemester === '5-2'
+      ? VACATION_52_CARD_ENTRIES
+      : vacationSemester === '6-2'
+      ? VACATION_62_CARD_ENTRIES
+      : VACATION_32_CARD_ENTRIES;
+  const activeVacationCards =
+    vacationSemester === '1-2'
+      ? VACATION_12_CARDS
+      : vacationSemester === '2-2'
+      ? VACATION_22_CARDS
+      : vacationSemester === '4-2'
+      ? VACATION_42_CARDS
+      : vacationSemester === '5-2'
+      ? VACATION_52_CARDS
+      : vacationSemester === '6-2'
+      ? VACATION_62_CARDS
+      : VACATION_32_CARDS;
+
+  const vacationVisibleCards = useMemo(
+    () =>
+      vacationUnitFilter === 'ALL'
+        ? activeVacationCards
+        : activeVacationEntries
+            .filter((entry) => entry.unitId === vacationUnitFilter)
+            .map((entry) => entry.card),
+    [vacationUnitFilter, activeVacationCards, activeVacationEntries]
+  );
 
   const baseGalleryCards = showFavoritesOnly ? favoriteCardsPool : cards;
 
@@ -1103,7 +1198,7 @@ export default function App() {
     ['도감', '핵심', '함정', '도전', '스페셜', '보스', '칭찬', '손필기'].includes(c.badgeLabel)
   ).length;
 
-  const visibleCards = baseGalleryCards.filter((c) => {
+  const galleryFilteredCards = baseGalleryCards.filter((c) => {
     if (deckFilter === 'BASIC') return c.badgeLabel === '기본';
     if (deckFilter === 'SKILL') return c.badgeLabel === '필살';
     if (deckFilter === 'SPECIAL_BOSS') {
@@ -1113,6 +1208,9 @@ export default function App() {
     }
     return true;
   });
+
+  const visibleCards =
+    activeView === 'vacation' ? vacationVisibleCards : galleryFilteredCards;
 
   const zoomedCardIndex = zoomedCard
     ? visibleCards.findIndex((c) => c.id === zoomedCard.id)
@@ -1200,9 +1298,6 @@ export default function App() {
   useEffect(() => {
     if (activeView === 'haebol') return;
     if (!PUBLIC_PRINT_ENABLED && activeView === 'print') {
-      setActiveView('gallery');
-    }
-    if (!PUBLIC_VIDEOS_ENABLED && activeView === 'videos') {
       setActiveView('gallery');
     }
     if (PUBLIC_UNIT_SET.has(activeUnit)) return;
@@ -1413,27 +1508,17 @@ export default function App() {
 
                 <button
                   type="button"
-                  disabled={!PUBLIC_VIDEOS_ENABLED}
-                  aria-disabled={!PUBLIC_VIDEOS_ENABLED}
-                  title={!PUBLIC_VIDEOS_ENABLED ? `${t.navVideos} (잠금)` : t.navVideos}
-                  onClick={
-                    PUBLIC_VIDEOS_ENABLED
-                      ? () => {
-                          setShowFavoritesOnly(false);
-                          setActiveView('videos');
-                        }
-                      : undefined
-                  }
-                  className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 inline-flex items-center gap-1 ${
-                    !PUBLIC_VIDEOS_ENABLED
-                      ? 'text-slate-300 border-transparent cursor-not-allowed'
-                      : activeView === 'videos'
-                      ? 'text-violet-700 border-violet-600 cursor-pointer'
-                      : 'text-slate-600 border-transparent hover:text-slate-900 cursor-pointer'
+                  onClick={() => {
+                    setShowFavoritesOnly(false);
+                    setActiveView('vacation');
+                  }}
+                  className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+                    activeView === 'vacation'
+                      ? 'text-[#133158] border-[#133158]'
+                      : 'text-slate-600 border-transparent hover:text-slate-900'
                   }`}
                 >
-                  <span>{t.navVideos}</span>
-                  {!PUBLIC_VIDEOS_ENABLED && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  {t.navVacation}
                 </button>
 
                 <button
@@ -1948,15 +2033,28 @@ export default function App() {
           </div>
         )}
 
-        {activeView === 'videos' && PUBLIC_VIDEOS_ENABLED && (
-          <VideoGalleryView
+        {activeView === 'vacation' && (
+          <VacationGalleryView
+            semester={vacationSemester}
+            onChangeSemester={(next) => {
+              setVacationSemester(next);
+              setVacationUnitFilter('ALL');
+            }}
+            units={activeVacationUnits}
+            cards={vacationVisibleCards}
+            unitFilter={vacationUnitFilter}
+            onChangeUnitFilter={setVacationUnitFilter}
             colMode={galleryColMode}
             onChangeColMode={(mode) => {
               hasManualColModeRef.current = true;
               setGalleryColMode(mode);
+              if (mode === 'auto') setZoomedCard(null);
             }}
             cardWidthPx={galleryCardWidth}
-            onSelectVideo={setLearnerVideoModal}
+            favoriteIdSet={favoriteIdSet}
+            onToggleFavorite={toggleFavoriteCard}
+            onOpenCard={openZoomCard}
+            t={t}
           />
         )}
 
@@ -2638,7 +2736,7 @@ export default function App() {
                     <span>{zoomedCardVideoLink.badgeText}</span>
                   </button>
                 )}
-                {zoomedCard.easyTipText && zoomedCard.tipText && (
+                {!zoomedCard.hideTipBox && zoomedCard.easyTipText && zoomedCard.tipText && (
                   <button
                     type="button"
                     aria-pressed={zoomTipMode === 'detail'}
@@ -2797,8 +2895,8 @@ export default function App() {
             ? learnerVideoModal.qrLanding.fromAppClick
               ? '인쇄 화면으로 돌아가기'
               : '개념포카 보러가기'
-            : activeView === 'videos'
-            ? '영상 도감으로 돌아가기'
+            : activeView === 'vacation'
+            ? '방학 카드로 돌아가기'
             : '카드로 돌아가기'
         }
         onClose={() => {

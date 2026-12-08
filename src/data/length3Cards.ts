@@ -19,40 +19,6 @@ export const INITIAL_LENGTH3_CARDS: ConceptCard[] = [
       '18장 다 모으면 길이 단위 왕! mm·cm·m·km 단위 계단부터 10·1000 받아내림까지 한 방에!',
   },
   {
-    id: 'len3-01',
-    cardCode: '3-1-5L-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 1m = 100cm',
-    title: '[선수학습] 0 눈금부터 재기 & 1 m = 100 cm',
-    themeColor: 'blue',
-    sceneType: 'len3_prereq_cm',
-    denominator: 100,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '자 로 잴 땐 물건 끝을 꼭 {{0 눈금}}에 맞춰! 1 cm가 100개 모이면 {{1 m = 100 cm}}! (c=센티는 100분의 1!)',
-    easyTipText:
-      '자로 잴 땐 1이 아니라 0부터 시작! 100 cm가 모이면 딱 1 m야!',
-  },
-  {
-    id: 'len3-02',
-    cardCode: '3-1-5L-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 공정한 약속 단위!',
-    title: '[선수학습] 왜 뼘 말고 cm·m 표준 단위를 쓸까?',
-    themeColor: 'blue',
-    sceneType: 'len3_prereq_unit_why',
-    denominator: 10,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '사람마다 뼘이나 발 크기가 달라서 길이가 제각각이야! 누구나 똑같이 재려고 정한 {{약속 단위}}가 바로 {{mm·cm·m·km}}!',
-    easyTipText:
-      '아빠 뼘이랑 내 뼘은 길이가 다르지? 그래서 전 세계가 똑같이 쓰는 cm·m·km를 정했어!',
-  },
-  {
     id: 'len3-03',
     cardCode: '3-1-5L-03',
     rarityLabel: '★★★ SR',

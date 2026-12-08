@@ -19,40 +19,6 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
       '18장 다 모으면 1학년 시계 보기 왕! 몇 시랑 몇 시 30분, 시침 사이 함정까지 1초 컷!',
   },
   {
-    id: 'clock1-01',
-    cardCode: '1-2-4-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 12·3·6·9 십자 기준!',
-    title: '[선수학습] 시계 판 숫자 1~12 자리 외우기',
-    themeColor: 'blue',
-    sceneType: 'clock1_prereq_1to12',
-    denominator: 12,
-    numerator: 12,
-    whole: 0,
-    tipText:
-      '시계 판은 맨 위 {{12}}, 맨 아래 {{6}}, 오른쪽 {{3}}, 왼쪽 {{9}}! 시계 바늘은 항상 오른쪽으로 돌아 1→2→3…→12 순서로 가!',
-    easyTipText:
-      '위 12, 아래 6, 오른쪽 3, 왼쪽 9! 네 자리만 먼저 잡으면 시계 판 완성!',
-  },
-  {
-    id: 'clock1-02',
-    cardCode: '1-2-4-02',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 딱 반 바퀴 = 30분!',
-    title: '[선수학습] 둥근 시계 반 바퀴의 비밀!',
-    themeColor: 'blue',
-    sceneType: 'clock1_prereq_half',
-    denominator: 2,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '둥근 피자를 위(12)에서 아래(6)로 딱 반 자르면 반쪽이지? 시계도 12에서 출발해 {{6까지 반 바퀴}} 오면 딱 {{30분(반)}}이야!',
-    easyTipText:
-      '12에서 6까지는 딱 반 바퀴! 그래서 몇 시 30분을 ‘몇 시 반’이라고도 불러!',
-  },
-  {
     id: 'clock1-03',
     cardCode: '1-2-4-03',
     rarityLabel: '★★★ SR',

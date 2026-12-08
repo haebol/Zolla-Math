@@ -113,6 +113,7 @@ export interface UiTranslations {
   navAriaLabel: string;
   navGallery: string;
   navVideos: string;
+  navVacation: string;
   navFavorites: string;
   navPlay: string;
   navPlayShort: string;
@@ -175,6 +176,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navAriaLabel: '주 메뉴',
     navGallery: '도감',
     navVideos: '영상',
+    navVacation: '방학',
     navFavorites: '찜',
     navPlay: '분수실험실',
     navPlayShort: '실험실',
@@ -291,6 +293,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navAriaLabel: 'Main navigation',
     navGallery: 'Collection',
     navVideos: 'Videos',
+    navVacation: 'Break',
     navFavorites: 'Favorites',
     navPlay: 'Fraction Lab',
     navPlayShort: 'Lab',
@@ -417,6 +420,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navAriaLabel: 'Menu chính',
     navGallery: 'Bộ sưu tập',
     navVideos: 'Video',
+    navVacation: 'Ôn tập',
     navFavorites: 'Yêu thích',
     navPlay: 'Thí nghiệm Phân số',
     navPlayShort: 'Lab',
@@ -533,6 +537,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navAriaLabel: 'প্রধান মেনু',
     navGallery: 'সংগ্রহ',
     navVideos: 'ভিডিও',
+    navVacation: 'ছুটি',
     navFavorites: 'পছন্দ',
     navPlay: 'ভগ্নাংশ ল্যাব',
     navPlayShort: 'ল্যাব',

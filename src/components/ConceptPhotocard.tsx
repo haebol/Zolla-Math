@@ -201,6 +201,30 @@ const THEME_PALETTES: Record<CardThemeColor, ThemePalette> = {
     inkSaverAccent: '#B45309',
     inkSaverOuterBorder: '#94A3B8',
   },
+  vacation: {
+    outerBg: '#E6EFF9',
+    outerPattern:
+      'radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1px), radial-gradient(rgba(186,230,253,0.45) 1.2px, transparent 1.2px), linear-gradient(180deg, #0D2545 0%, #1B3D68 22%, #90AFCE 45%, #DCE8F5 70%, #F5F9FE 100%)',
+    outerPatternSize: '24px 24px, 37px 37px, 100% 100%',
+    border: '#0F2948',
+    panelBorder: '#1E3A5F',
+    headerBg: '#133158',
+    headerText: '#FFFFFF',
+    badgeBg: '#F0F6FC',
+    badgeText: '#0F2948',
+    statusBarBg: '#F8FBFF',
+    statusCodeText: '#1E3A5F',
+    statusMemeText: '#0F3D75',
+    statusRarityText: '#0F2948',
+    tipTagBg: '#133158',
+    tipTagText: '#FFFFFF',
+    tipTagLabel: '방학',
+    tipBoxBg: '#FFFFFF',
+    tipBoxText: '#0F172A',
+    shadowColor: '#0F2948',
+    inkSaverAccent: '#133158',
+    inkSaverOuterBorder: '#93B4D8',
+  },
 };
 
 interface ConceptPhotocardProps {
@@ -234,7 +258,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
 }) => {
   const palette = THEME_PALETTES[card.themeColor] ?? THEME_PALETTES.blue;
   const isBoss = card.themeColor === 'boss';
-  const isFractionUnit = card.cardCode.startsWith('3-2-4');
+  const isVacation = card.themeColor === 'vacation';
   const isInkSaver = inkMode === 'ink_saver';
   const isBw = inkMode === 'bw_worksheet';
   const isLightPrint = inkMode !== 'full';
@@ -242,6 +266,15 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
   const displayTipText = useEasyTip && card.easyTipText ? card.easyTipText : card.tipText;
   const plainTipLen = displayTipText.replace(/\[\[|\]\]|\{\{|\}\}/g, '').length;
   const plainTitleLen = card.title.replace(/\[\[|\]\]/g, '').length;
+  const badgeLen = card.badgeLabel.length;
+  const badgeSizeClass =
+    badgeLen >= 6
+      ? 'text-[8.2px] px-[4px] py-[2.5px] tracking-tight'
+      : badgeLen >= 5
+      ? 'text-[9px] px-[4.5px] py-[2.5px] tracking-tight'
+      : badgeLen >= 4
+      ? 'text-[9.6px] px-[5px] py-[2.5px] tracking-tight'
+      : 'text-[11px] px-[6px] py-[2.5px]';
   const titleSizeClass =
     plainTitleLen >= 27
       ? 'text-[10.8px] leading-[1.15]'
@@ -276,7 +309,8 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
   const customHw = card.customHandwriting;
   const hasCustomHandwriting = Boolean(customHw?.imageDataUrl);
   const showTipBox =
-    !hasCustomHandwriting || (!customHw?.hideTipBox && displayTipText.trim().length > 0);
+    !card.hideTipBox &&
+    (!hasCustomHandwriting || (!customHw?.hideTipBox && displayTipText.trim().length > 0));
   const qrLink =
     showVideoQr && !hasCustomHandwriting && PILOT_QR_CARD_IDS.has(card.id)
       ? getVideoLinkForCard(card.id)
@@ -290,16 +324,16 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
     ? '#475569'
     : isInkSaver
     ? palette.inkSaverOuterBorder
-    : isFractionUnit && !isBoss
-    ? '#334155'
-    : palette.border;
+    : isBoss || isVacation
+    ? palette.border
+    : '#334155';
   const resolvedPanelBorder = isBw
     ? '#334155'
     : isInkSaver
     ? palette.inkSaverAccent
-    : isFractionUnit && !isBoss
-    ? '#334155'
-    : palette.panelBorder;
+    : isBoss || isVacation
+    ? palette.panelBorder
+    : '#334155';
   const resolvedHeaderBg = isLightPrint ? '#FFFFFF' : palette.headerBg;
   const resolvedHeaderText = isBw
     ? '#0F172A'
@@ -322,6 +356,8 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
     ? palette.inkSaverAccent
     : isBoss
     ? '#FACC15'
+    : isVacation
+    ? '#0B1F3A'
     : '#141B29';
   const resolvedStatusBg = isLightPrint ? '#FFFFFF' : palette.statusBarBg;
   const resolvedCodeText = isBw
@@ -373,7 +409,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
           backgroundSize: palette.outerPatternSize,
         }}
         className={`relative flex flex-col gap-[5px] p-[8px] ${
-          isLightPrint ? 'border-[1.5px]' : isFractionUnit ? 'border-[2px]' : 'border-[4px]'
+          isLightPrint ? 'border-[1.5px]' : 'border-[2px]'
         } ${showCornerGuide ? 'rounded-[12px]' : 'rounded-[3px]'} box-border`}
       >
         {/* 0. 상단 TCG 스탯 바: 좌측 코드 / 중앙 한줄 상태 / 우측 등급 */}
@@ -382,9 +418,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
             backgroundColor: resolvedStatusBg,
             borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
           }}
-          className={`flex items-center justify-between px-[6px] h-[18px] ${
-            isLightPrint || isFractionUnit ? 'border-[1.2px]' : 'border-[2px]'
-          } rounded-[2px] shrink-0 leading-none`}
+          className="flex items-center justify-between px-[6px] h-[18px] border-[1.2px] rounded-[2px] shrink-0 leading-none"
         >
           <span
             style={{ color: resolvedCodeText }}
@@ -413,11 +447,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
           style={{
             backgroundColor: resolvedHeaderBg,
             borderColor: resolvedPanelBorder,
-            boxShadow: isLightPrint || isFractionUnit ? 'none' : `3px 3px 0px ${palette.shadowColor}`,
+            boxShadow: 'none',
           }}
-          className={`h-[42px] w-full rounded-[2px] ${
-            isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[2.5px]'
-          } px-[6px] flex items-center gap-[6px] shrink-0 overflow-hidden`}
+          className="h-[42px] w-full rounded-[2px] border-[1.6px] px-[6px] flex items-center gap-[6px] shrink-0 overflow-hidden"
         >
           <span
             style={{
@@ -425,9 +457,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               color: resolvedBadgeText,
               borderColor: resolvedBadgeBorder,
             }}
-            className={`font-game text-[11px] px-[6px] py-[2.5px] rounded-[2px] ${
-              isLightPrint ? 'border-[1.4px]' : 'border-[2px]'
-            } leading-none shrink-0 -skew-x-10`}
+            className={`font-game ${badgeSizeClass} rounded-[2px] ${
+              isLightPrint ? 'border-[1.4px]' : 'border-[1.6px]'
+            } leading-none shrink-0 whitespace-nowrap -skew-x-10`}
           >
             <span className="inline-block skew-x-10">{card.badgeLabel}</span>
           </span>
@@ -454,11 +486,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
         <div
           style={{
             borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
-            boxShadow: isLightPrint || isFractionUnit ? 'none' : `3px 3px 0px ${palette.shadowColor}`,
+            boxShadow: 'none',
           }}
-          className={`relative flex-1 w-full rounded-[2px] ${
-            isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[3px]'
-          } bg-white overflow-hidden flex items-center justify-center`}
+          className="relative flex-1 w-full rounded-[2px] border-[1.6px] bg-white overflow-hidden flex items-center justify-center"
         >
           {hasCustomHandwriting && customHw ? (
             <div className="w-full h-full flex items-center justify-center p-2.5 overflow-hidden bg-white">
@@ -480,6 +510,14 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               inkMode={inkMode}
             />
           )}
+          {!showTipBox && (
+            <span
+              style={{ color: '#94A3B8' }}
+              className="absolute bottom-[2.5px] right-[6px] font-mono-num text-[7px] font-normal leading-none tracking-tight pointer-events-none select-none"
+            >
+              J-man수학 | haebol.com
+            </span>
+          )}
         </div>
 
         {/* 4. 하단 만화 코멘트 창 */}
@@ -488,11 +526,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
             style={{
               backgroundColor: resolvedTipBoxBg,
               borderColor: isLightPrint ? '#CBD5E1' : resolvedPanelBorder,
-              boxShadow: isLightPrint || isFractionUnit ? 'none' : `3px 3px 0px ${palette.shadowColor}`,
+              boxShadow: 'none',
             }}
-            className={`relative h-[86px] w-full rounded-[2px] ${
-              isLightPrint || isFractionUnit ? 'border-[1.6px]' : 'border-[2.5px]'
-            } ${
+            className={`relative h-[86px] w-full rounded-[2px] border-[1.6px] ${
               hasRightActionSlot
                 ? 'px-[7px] py-[4px] flex items-center justify-between gap-[6px]'
                 : 'px-[9px] pt-[5px] pb-[12px] flex items-center'

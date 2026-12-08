@@ -19,23 +19,6 @@ export const INITIAL_CIRCLEAREA6_CARDS: ConceptCard[] = [
       '18장 다 모으면 원주(지름×3.14)와 원 넓이(반지름×반지름×3.14)가 헷갈리지 않고 1초 컷!',
   },
   {
-    id: 'circlearea6-01',
-    cardCode: '6-2-5-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 지름 = 반지름 × 2!',
-    title: '[선수학습] 원의 중심 · 반지름 · 지름 1초 복습',
-    themeColor: 'blue',
-    sceneType: 'circlearea6_prereq_circle',
-    denominator: 2,
-    numerator: 1,
-    whole: 0,
-    tipText:
-      '지름이 10 cm면 반지름은 {{절반인 5 cm}}! 반지름이 6 cm면 지름은 {{2배인 12 cm}}! 둘레엔 지름, 넓이엔 반지름을 쓰니 꼭 구분해!',
-    easyTipText:
-      '지름을 절반(÷2)하면 반지름! 원주 구할 땐 지름, 넓이 구할 땐 반지름이 출동해!',
-  },
-  {
     id: 'circlearea6-02',
     cardCode: '6-2-5-02',
     rarityLabel: '★★★ SR',

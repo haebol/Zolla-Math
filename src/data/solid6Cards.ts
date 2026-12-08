@@ -19,23 +19,6 @@ export const INITIAL_SOLID6_CARDS: ConceptCard[] = [
       '직사각형 돌리면 원기둥, 직각삼각형 돌리면 원뿔, 반원 돌리면 구! 전개도 옆면 가로=밑면 둘레만 외워도 절반 성공이야!',
   },
   {
-    id: 'solid6-01',
-    cardCode: '6-2-6-01',
-    rarityLabel: '★ N',
-    badgeLabel: '기본',
-    memeStat: '선수학습 · 다각형 vs 동그란 원!',
-    title: '[선수학습] 각기둥·각뿔 vs 둥근 입체 3형제',
-    themeColor: 'blue',
-    sceneType: 'solid6_prereq_prism_vs_cylinder',
-    denominator: 3,
-    numerator: 1,
-    whole: 1,
-    tipText:
-      '6-1에서 배운 각기둥·각뿔은 밑면이 {{다각형(각진 도형)}}이었지? 6-2의 {{원기둥·원뿔·구}}는 둥근 {{원·곡면}}으로 이루어진 회전체야!',
-    easyTipText:
-      '각진 기둥이 각기둥이면 둥근 기둥은 원기둥! 각진 뿔이 각뿔이면 둥근 뿔은 원뿔이야!',
-  },
-  {
     id: 'solid6-02',
     cardCode: '6-2-6-02',
     rarityLabel: '★ N',

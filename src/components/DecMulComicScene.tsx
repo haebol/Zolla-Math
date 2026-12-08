@@ -1,5 +1,6 @@
 import React from 'react';
 import { EpisodeSceneType, PrintInkMode } from '../types/card';
+import { HeroJMan, HeroJManVariant } from './HeroJManVariants';
 
 interface DecMulComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -7,6 +8,10 @@ interface DecMulComicSceneProps {
 }
 
 const INK = '#141B29';
+const BLUE_INK = '#2563EB';
+const RED_2F = '#DC2626';
+const ORANGE = '#EA580C';
+const EMERALD = '#059669';
 
 const LoopHair: React.FC<{ x?: number; y?: number; color?: string }> = ({
   x = 0,
@@ -205,6 +210,464 @@ const Frac: React.FC<{
   </g>
 );
 
+// ============================================================================
+// [영상] 연동 5-2-4 소수의 곱셈 카드 전용 — 3-2 곱셈 바이블 종료직전 스튜디오 캡처
+// ============================================================================
+const DEC_COL_X = [44, 78, 112, 146, 180] as const;
+
+type DecLessonTone = 'blue' | 'emerald' | 'gold' | 'hazard';
+
+interface DecCarrySpec {
+  colIdx: 0 | 1 | 2 | 3 | 4;
+  digit: number;
+  floor?: 1 | 2;
+}
+
+interface DecJollamanSpec {
+  pose: StickPose;
+  variant?: HeroJManVariant;
+  flip?: boolean;
+  armL?: [number, number];
+  armR?: [number, number];
+  rotate?: number;
+  sweat?: boolean;
+}
+
+const DEC_THEME_PALETTE: Record<
+  DecLessonTone,
+  {
+    skyBg: string;
+    rayFill: string;
+    hillBack: string;
+    hillFront: string;
+    railStroke: string;
+    ansFill: string;
+    barStroke: string;
+    barText: string;
+  }
+> = {
+  blue: {
+    skyBg: '#EFF6FF',
+    rayFill: '#DBEAFE',
+    hillBack: '#BFDBFE',
+    hillFront: '#93C5FD',
+    railStroke: 'rgba(37, 99, 235, 0.16)',
+    ansFill: '#1D4ED8',
+    barStroke: '#2563EB',
+    barText: '#1E40AF',
+  },
+  emerald: {
+    skyBg: '#ECFDF5',
+    rayFill: '#D1FAE5',
+    hillBack: '#A7F3D0',
+    hillFront: '#6EE7B7',
+    railStroke: 'rgba(5, 150, 105, 0.16)',
+    ansFill: '#047857',
+    barStroke: '#059669',
+    barText: '#065F46',
+  },
+  gold: {
+    skyBg: '#FEFCE8',
+    rayFill: '#FEF08A',
+    hillBack: '#FDE68A',
+    hillFront: '#FCD34D',
+    railStroke: 'rgba(217, 119, 6, 0.18)',
+    ansFill: '#B45309',
+    barStroke: '#D97706',
+    barText: '#92400E',
+  },
+  hazard: {
+    skyBg: '#FFF7ED',
+    rayFill: '#FFEDD5',
+    hillBack: '#FED7AA',
+    hillFront: '#FDBA74',
+    railStroke: 'rgba(234, 88, 12, 0.17)',
+    ansFill: '#C2410C',
+    barStroke: '#EA580C',
+    barText: '#9A3412',
+  },
+};
+
+const DecLessonStageFrame: React.FC<{
+  inkMode: PrintInkMode;
+  tone: DecLessonTone;
+  tipBar: string;
+  badgeChip?: string;
+  jollaman: DecJollamanSpec;
+  compactHill?: boolean;
+  children: React.ReactNode;
+}> = ({ inkMode, tone, tipBar, badgeChip, jollaman, compactHill = false, children }) => {
+  const lightMode = inkMode !== 'full';
+  const bwMode = inkMode === 'bw_worksheet';
+  const palette = DEC_THEME_PALETTE[tone];
+  const hillTop = compactHill ? 186 : 178;
+
+  return (
+    <svg viewBox="0 0 240 230" className="w-full h-full">
+      <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : palette.skyBg} />
+
+      <g opacity={lightMode ? '0.5' : '0.78'}>
+        <polygon points="120,104 0,0 44,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 88,0 144,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 190,0 240,0 240,34" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 240,68 240,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 0,68 0,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+      </g>
+
+      <path
+        d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#F1F5F9' : palette.hillBack}
+      />
+      <path
+        d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#E2E8F0' : palette.hillFront}
+      />
+
+      {DEC_COL_X.map((cx, idx) => (
+        <line
+          key={`drail-${idx}`}
+          x1={cx}
+          y1="22"
+          x2={cx}
+          y2={hillTop + 10}
+          stroke={lightMode ? '#CBD5E1' : palette.railStroke}
+          strokeWidth="1.05"
+          strokeDasharray="3 3"
+        />
+      ))}
+
+      {badgeChip && (
+        <g transform="translate(10, 8)">
+          <rect
+            x="0"
+            y="0"
+            width="92"
+            height="17"
+            rx="3"
+            fill={bwMode ? '#FFFFFF' : '#FFFFFF'}
+            stroke={bwMode ? INK : palette.barStroke}
+            strokeWidth="1.5"
+          />
+          <text
+            x="46"
+            y="11.8"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="8.6"
+            fill={bwMode ? INK : palette.barText}
+          >
+            {badgeChip}
+          </text>
+        </g>
+      )}
+
+      {children}
+
+      {jollaman.variant ? (
+        <HeroJMan
+          variant={jollaman.variant}
+          x={212}
+          y={140}
+          scale={0.62}
+          flip={jollaman.flip}
+          bwMode={bwMode}
+        />
+      ) : (
+        <Stickman
+          x={212}
+          y={140}
+          scale={0.64}
+          pose={jollaman.pose}
+          armL={jollaman.armL}
+          armR={jollaman.armR}
+          rotate={jollaman.rotate ?? 0}
+          sweat={jollaman.sweat ?? false}
+        />
+      )}
+
+      <g transform="translate(10, 198)">
+        <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+        <rect
+          x="0"
+          y="0"
+          width="220"
+          height="23"
+          rx="4"
+          fill="#FFFFFF"
+          stroke={bwMode ? INK : palette.barStroke}
+          strokeWidth="2"
+        />
+        <text
+          x="110"
+          y="15.5"
+          textAnchor="middle"
+          className="font-game"
+          fontSize="9.6"
+          fill={bwMode ? INK : palette.barText}
+        >
+          {tipBar}
+        </text>
+      </g>
+    </svg>
+  );
+};
+
+const renderDecDot = (colLeftIdx: number, y: number, color: string) => (
+  <circle
+    cx={(DEC_COL_X[colLeftIdx] + DEC_COL_X[colLeftIdx + 1]) / 2}
+    cy={y}
+    r="2.9"
+    fill={color}
+    stroke="#FFFFFF"
+    strokeWidth="1"
+  />
+);
+
+const DecMulSingleFloorVideoFinal: React.FC<{
+  inkMode: PrintInkMode;
+  tone: DecLessonTone;
+  badgeChip?: string;
+  topDigits: (string | null)[];
+  topDotAfterCol?: number;
+  multDigits: (string | null)[];
+  multDotAfterCol?: number;
+  answerDigits: (string | null)[];
+  ansDotAfterCol?: number;
+  hopCount?: number;
+  orangeBrickColIdx?: number;
+  slashTrailingCols?: number[];
+  carries?: DecCarrySpec[];
+  rightAlignHighlight?: boolean;
+  jollaman: DecJollamanSpec;
+  tipBar: string;
+}> = ({
+  inkMode,
+  tone,
+  badgeChip,
+  topDigits,
+  topDotAfterCol,
+  multDigits,
+  multDotAfterCol,
+  answerDigits,
+  ansDotAfterCol,
+  hopCount = 0,
+  orangeBrickColIdx,
+  slashTrailingCols = [],
+  carries = [],
+  rightAlignHighlight = false,
+  jollaman,
+  tipBar,
+}) => {
+  const bwMode = inkMode === 'bw_worksheet';
+  const palette = DEC_THEME_PALETTE[tone];
+  const multFill = bwMode ? INK : BLUE_INK;
+  const ansFill = bwMode ? INK : palette.ansFill;
+  const dotColor = bwMode ? INK : RED_2F;
+
+  return (
+    <DecLessonStageFrame inkMode={inkMode} tone={tone} badgeChip={badgeChip} tipBar={tipBar} jollaman={jollaman}>
+      {rightAlignHighlight && (
+        <rect
+          x={DEC_COL_X[4] - 15}
+          y="48"
+          width="30"
+          height="118"
+          rx="4"
+          fill={bwMode ? 'none' : 'rgba(5, 150, 105, 0.1)'}
+          stroke={bwMode ? INK : EMERALD}
+          strokeWidth="1.6"
+          strokeDasharray="3 2"
+        />
+      )}
+
+      {carries.map((c, idx) => (
+        <g key={`dc-${idx}`} transform={`translate(${DEC_COL_X[c.colIdx]}, 38)`}>
+          <circle cx="0" cy="0" r="8" fill={bwMode ? '#FFFFFF' : '#DBEAFE'} stroke={bwMode ? INK : BLUE_INK} strokeWidth="1.8" />
+          <text x="0" y="3.3" textAnchor="middle" className="font-mono-num font-bold" fontSize="10" fill={bwMode ? INK : '#1E40AF'}>
+            {c.digit}
+          </text>
+        </g>
+      ))}
+
+      {topDigits.map((d, idx) =>
+        d !== null ? (
+          <text
+            key={`dt-${idx}`}
+            x={DEC_COL_X[idx]}
+            y="72"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="26"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.8"
+            paintOrder="stroke"
+          >
+            {d}
+          </text>
+        ) : null
+      )}
+      {topDotAfterCol !== undefined && renderDecDot(topDotAfterCol, 70, dotColor)}
+
+      <text x="20" y="108" textAnchor="middle" className="font-mono-num font-bold" fontSize="19" fill={INK} stroke="#FFFFFF" strokeWidth="3.2" paintOrder="stroke">
+        ×
+      </text>
+      {multDigits.map((d, idx) =>
+        d !== null ? (
+          <text
+            key={`dm-${idx}`}
+            x={DEC_COL_X[idx]}
+            y="110"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="26"
+            fill={multFill}
+            stroke="#FFFFFF"
+            strokeWidth="3.8"
+            paintOrder="stroke"
+          >
+            {d}
+          </text>
+        ) : null
+      )}
+      {multDotAfterCol !== undefined && renderDecDot(multDotAfterCol, 108, dotColor)}
+
+      <line x1="22" y1="121" x2="196" y2="121" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+      <line x1="22" y1="121" x2="196" y2="121" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+
+      {answerDigits.map((d, idx) => {
+        if (d === null) return null;
+        const isOrangeBrick = orangeBrickColIdx === idx;
+        const isSlashed = slashTrailingCols.includes(idx);
+        if (isOrangeBrick) {
+          return (
+            <g key={`da-${idx}`} transform={`translate(${DEC_COL_X[idx]}, 149)`}>
+              <rect
+                x="-11.5"
+                y="-12"
+                width="23"
+                height="24"
+                rx="3.5"
+                fill={bwMode ? '#FFFFFF' : '#FFEDD5'}
+                stroke={bwMode ? INK : ORANGE}
+                strokeWidth="2"
+              />
+              <text x="0" y="7" textAnchor="middle" className="font-mono-num font-bold" fontSize="21" fill={bwMode ? INK : ORANGE}>
+                {d}
+              </text>
+            </g>
+          );
+        }
+        return (
+          <g key={`da-${idx}`}>
+            <text
+              x={DEC_COL_X[idx]}
+              y="157"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="27"
+              fill={isSlashed ? '#94A3B8' : ansFill}
+              stroke="#FFFFFF"
+              strokeWidth="4.2"
+              paintOrder="stroke"
+            >
+              {d}
+            </text>
+            {isSlashed && (
+              <line
+                x1={DEC_COL_X[idx] - 9}
+                y1="160"
+                x2={DEC_COL_X[idx] + 9}
+                y2="136"
+                stroke={bwMode ? INK : RED_2F}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
+        );
+      })}
+      {ansDotAfterCol !== undefined &&
+        renderDecDot(ansDotAfterCol, 155, slashTrailingCols.length > 0 ? '#94A3B8' : dotColor)}
+
+      {Array.from({ length: hopCount }, (_, h) => {
+        const sx = DEC_COL_X[4 - h] + 13;
+        const ex = DEC_COL_X[4 - h] - 16;
+        return (
+          <path
+            key={`dh-${h}`}
+            d={`M ${sx} 163 Q ${(sx + ex) / 2} 178 ${ex} 163`}
+            fill="none"
+            stroke={bwMode ? INK : RED_2F}
+            strokeWidth="1.9"
+            strokeDasharray="2.5 2"
+            strokeLinecap="round"
+          />
+        );
+      })}
+    </DecLessonStageFrame>
+  );
+};
+
+const DecMulTwoFloorVideoFinal: React.FC<{
+  inkMode: PrintInkMode;
+  tone: DecLessonTone;
+  badgeChip?: string;
+  jollaman: DecJollamanSpec;
+  tipBar: string;
+}> = ({ inkMode, tone, badgeChip, jollaman, tipBar }) => {
+  const bwMode = inkMode === 'bw_worksheet';
+  const palette = DEC_THEME_PALETTE[tone];
+  const f1Fill = bwMode ? INK : BLUE_INK;
+  const f2Fill = bwMode ? INK : RED_2F;
+  const ansFill = bwMode ? INK : palette.ansFill;
+  const dotCol = bwMode ? INK : RED_2F;
+
+  // 2.4 × 1.3 = 3.12 (cols: 2='', 3='2', 4='4')
+  return (
+    <DecLessonStageFrame inkMode={inkMode} tone={tone} badgeChip={badgeChip} tipBar={tipBar} jollaman={jollaman} compactHill>
+      <g transform="translate(146, 28)">
+        <circle cx="0" cy="0" r="7" fill={bwMode ? '#FFFFFF' : '#DBEAFE'} stroke={bwMode ? INK : BLUE_INK} strokeWidth="1.6" />
+        <text x="0" y="3" textAnchor="middle" className="font-mono-num font-bold" fontSize="9" fill={bwMode ? INK : '#1E40AF'}>1</text>
+      </g>
+
+      <text x={DEC_COL_X[3]} y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="23" fill={INK} stroke="#FFFFFF" strokeWidth="3.4" paintOrder="stroke">2</text>
+      {renderDecDot(3, 52, dotCol)}
+      <text x={DEC_COL_X[4]} y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="23" fill={INK} stroke="#FFFFFF" strokeWidth="3.4" paintOrder="stroke">4</text>
+
+      <text x="42" y="80" textAnchor="middle" className="font-mono-num font-bold" fontSize="18" fill={INK} stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">×</text>
+      <text x={DEC_COL_X[3]} y="81" textAnchor="middle" className="font-mono-num font-bold" fontSize="23" fill={f2Fill} stroke="#FFFFFF" strokeWidth="3.4" paintOrder="stroke">1</text>
+      {renderDecDot(3, 79, dotCol)}
+      <text x={DEC_COL_X[4]} y="81" textAnchor="middle" className="font-mono-num font-bold" fontSize="23" fill={f1Fill} stroke="#FFFFFF" strokeWidth="3.4" paintOrder="stroke">3</text>
+
+      <line x1="26" y1="89" x2="196" y2="89" stroke="#FFFFFF" strokeWidth="4.6" strokeLinecap="round" />
+      <line x1="26" y1="89" x2="196" y2="89" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+
+      <text x={DEC_COL_X[3]} y="110" textAnchor="middle" className="font-mono-num font-bold" fontSize="21" fill={f1Fill} stroke="#FFFFFF" strokeWidth="3.2" paintOrder="stroke">7</text>
+      <text x={DEC_COL_X[4]} y="110" textAnchor="middle" className="font-mono-num font-bold" fontSize="21" fill={f1Fill} stroke="#FFFFFF" strokeWidth="3.2" paintOrder="stroke">2</text>
+
+      <text x="42" y="135" textAnchor="middle" className="font-mono-num font-bold" fontSize="18" fill={ansFill} stroke="#FFFFFF" strokeWidth="3" paintOrder="stroke">+</text>
+      <text x={DEC_COL_X[2]} y="136" textAnchor="middle" className="font-mono-num font-bold" fontSize="21" fill={f2Fill} stroke="#FFFFFF" strokeWidth="3.2" paintOrder="stroke">2</text>
+      <text x={DEC_COL_X[3]} y="136" textAnchor="middle" className="font-mono-num font-bold" fontSize="21" fill={f2Fill} stroke="#FFFFFF" strokeWidth="3.2" paintOrder="stroke">4</text>
+      <g transform={`translate(${DEC_COL_X[4]}, 128)`}>
+        <rect x="-11.5" y="-9.5" width="23" height="19" rx="3.2" fill={bwMode ? '#FFFFFF' : '#FEE2E2'} stroke={bwMode ? INK : RED_2F} strokeWidth="1.9" />
+        <text x="0" y="6" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={f2Fill}>0</text>
+      </g>
+
+      <line x1="26" y1="145" x2="196" y2="145" stroke="#FFFFFF" strokeWidth="4.6" strokeLinecap="round" />
+      <line x1="26" y1="145" x2="196" y2="145" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+
+      <text x={DEC_COL_X[2]} y="172" textAnchor="middle" className="font-mono-num font-bold" fontSize="25" fill={ansFill} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">3</text>
+      {renderDecDot(2, 170, dotCol)}
+      <text x={DEC_COL_X[3]} y="172" textAnchor="middle" className="font-mono-num font-bold" fontSize="25" fill={ansFill} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">1</text>
+      <text x={DEC_COL_X[4]} y="172" textAnchor="middle" className="font-mono-num font-bold" fontSize="25" fill={ansFill} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">2</text>
+
+      <path d={`M ${DEC_COL_X[4] + 12} 176 Q ${DEC_COL_X[4] - 2} 187 ${DEC_COL_X[4] - 16} 176`} fill="none" stroke={dotCol} strokeWidth="1.7" strokeDasharray="2.5 2" />
+      <path d={`M ${DEC_COL_X[3] + 12} 176 Q ${DEC_COL_X[3] - 2} 187 ${DEC_COL_X[3] - 16} 176`} fill="none" stroke={dotCol} strokeWidth="1.7" strokeDasharray="2.5 2" />
+    </DecLessonStageFrame>
+  );
+};
+
 export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
   sceneType,
   inkMode = 'full',
@@ -223,31 +686,31 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "소수곱셈기초 (3장)"
+          desc: "소수×자연수 기초 (2장)"
         },
         {
           color: "#059669",
           tag: "필살",
           rank: "★★ R",
-          desc: "자연수곱·점이동 (4장)"
+          desc: "모눈·점이동·배열 (4장)"
         },
         {
           color: "#D97706",
           tag: "핵심",
           rank: "★★★ SR",
-          desc: "소수점자리합법 (3장)"
+          desc: "2층세로·자리합·크기 (3장)"
         },
         {
           color: "#EA580C",
           tag: "함정·도전",
           rank: "★★★ SR",
-          desc: "빈0·어림크기 (5장)"
+          desc: "줄맞춤·앞0·끝0·어림 (5장)"
         },
         {
           color: "#0F172A",
           tag: "보스·칭찬",
           rank: "★★★★ SSR",
-          desc: "최종보스·완주보상 (2장)"
+          desc: "최종보스·완주 (2장)"
         }
       ];
       return (
@@ -280,15 +743,15 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
           {/* 1. Order bar */}
           <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
           <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 소수×자연수 → 소수×소수 → 완주
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.4" fill={INK}>
+            순서: 1~6차시 · 2층세로 → 함정 · 어림 → 보스!
           </text>
 
           {/* 2. Role & Rarity Table */}
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 16장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -482,228 +945,81 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
       );
     }
 
-    /* 04: (소수) × (자연수) 뜻과 원리 */
-    case 'decmul_dec_times_nat_model': {
+    /* 01 (1차시 · 영상): (1보다 작은 소수) × (자연수) — 0.4 × 3 = 1.2 */
+    case 'decmul_dec_times_nat_model':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            0.4 × 3 = 0.4를 3번 더하기!
-          </text>
-
-          {/* Number line 0 to 1.5 with 3 hops of 0.4 */}
-          <rect x="12" y="34" width="216" height="90" rx="3" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.2" />
-          <line x1="26" y1="98" x2="214" y2="98" stroke={INK} strokeWidth="2.4" />
-          {[0, 0.4, 0.8, 1.2].map((val, idx) => {
-            const tx = 30 + idx * 54;
-            return (
-              <g key={val}>
-                <line x1={tx} y1="92" x2={tx} y2="104" stroke={INK} strokeWidth="2" />
-                <text x={tx} y="117" textAnchor="middle" className="font-game" fontSize="11.5" fill={idx === 3 ? '#DC2626' : INK}>
-                  {val === 0 ? '0' : val.toFixed(1)}
-                </text>
-              </g>
-            );
-          })}
-          {[0, 1, 2].map((hop) => {
-            const x1 = 30 + hop * 54;
-            const x2 = x1 + 54;
-            return (
-              <g key={hop}>
-                <path d={`M ${x1} 92 Q ${(x1 + x2) / 2} 52 ${x2} 92`} fill="none" stroke="#2563EB" strokeWidth="2.6" strokeDasharray="3 2" />
-                <text x={(x1 + x2) / 2} y="64" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-                  0.4
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Fraction conversion proof */}
-          <rect x="16" y="136" width="208" height="58" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="48" y="169" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            0.4×3 =
-          </text>
-          <Frac x={96} y={165} num={4} den={10} scale={0.78} />
-          <text x="121" y="169" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            ×3 =
-          </text>
-          <Frac x={152} y={165} num={12} den={10} scale={0.78} />
-          <text x="192" y="170" textAnchor="middle" className="font-game" fontSize="17" fill="#059669">
-            = 1.2!
-          </text>
-
-          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E3A8A">
-            0.1이 4×3 = 12개 모이면 1.2!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="blue"
+          badgeChip="소수 1칸 점프!"
+          topDigits={[null, null, null, '0', '4']}
+          topDotAfterCol={3}
+          multDigits={[null, null, null, null, '3']}
+          answerDigits={[null, null, null, '1', '2']}
+          ansDotAfterCol={3}
+          hopCount={1}
+          jollaman={{ pose: 'happy', armL: [-16, 4], armR: [18, -4] }}
+          tipBar="4×3=12 구하고 왼쪽 1칸 점 콕 → 1.2!"
+        />
       );
-    }
 
-    /* 05: (소수) × (자연수) 세로셈 2단계 치트키 */
-    case 'decmul_dec_times_nat_vertical': {
+    /* 02 (2차시 · 영상): (1보다 큰 소수) × (자연수) — 2.4 × 3 = 7.2 */
+    case 'decmul_dec_times_nat_vertical':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
-            세로셈 2단계! 곱하고 → 점 콕!
-          </text>
-
-          {/* Left: Step 1 natural multiply */}
-          <rect x="14" y="34" width="96" height="134" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="2" />
-          <text x="62" y="54" textAnchor="middle" className="font-game" fontSize="11" fill="#2563EB">
-            ① 점 빼고 곱하기
-          </text>
-          <text x="74" y="84" textAnchor="end" className="font-game" fontSize="22" fill={INK}>
-            2 4
-          </text>
-          <text x="34" y="112" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            ×
-          </text>
-          <text x="74" y="112" textAnchor="end" className="font-game" fontSize="22" fill={INK}>
-            3
-          </text>
-          <line x1="26" y1="122" x2="94" y2="122" stroke={INK} strokeWidth="2.4" />
-          <text x="74" y="150" textAnchor="end" className="font-game" fontSize="24" fill="#2563EB">
-            7 2
-          </text>
-
-          <text x="120" y="106" textAnchor="middle" className="font-game" fontSize="18" fill="#059669">
-            →
-          </text>
-
-          {/* Right: Step 2 put dot */}
-          <rect x="130" y="34" width="96" height="134" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
-          <text x="178" y="54" textAnchor="middle" className="font-game" fontSize="11" fill="#059669">
-            ② 1칸 점 콕!
-          </text>
-          <text x="194" y="84" textAnchor="end" className="font-game" fontSize="22" fill={INK}>
-            2<tspan fill="#EF4444">.</tspan>4
-          </text>
-          <text x="148" y="112" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            ×
-          </text>
-          <text x="194" y="112" textAnchor="end" className="font-game" fontSize="22" fill={INK}>
-            3
-          </text>
-          <line x1="142" y1="122" x2="210" y2="122" stroke={INK} strokeWidth="2.4" />
-          <text x="194" y="150" textAnchor="end" className="font-game" fontSize="24" fill="#059669">
-            7<tspan fill="#EF4444">.</tspan>2
-          </text>
-          {/* Dot alignment highlight */}
-          <path d="M 193 155 Q 183 164 176 155" fill="none" stroke="#EF4444" strokeWidth="2" />
-
-          <text x="120" y="202" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
-            자연수처럼 72 구하고, 1칸 왼쪽에 소수점 콕!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="emerald"
+          badgeChip="올림1 + 점 1칸!"
+          topDigits={[null, null, null, '2', '4']}
+          topDotAfterCol={3}
+          multDigits={[null, null, null, null, '3']}
+          answerDigits={[null, null, null, '7', '2']}
+          ansDotAfterCol={3}
+          hopCount={1}
+          carries={[{ colIdx: 3, digit: 1 }]}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 22], armR: [17, -6], rotate: -4 }}
+          tipBar="24×3=72 세로셈 뒤 1칸 점 콕 → 7.2!"
+        />
       );
-    }
 
-    /* 06: 곱셈 세로셈 함정! 소수점 줄맞춤 금지! */
-    case 'decmul_nat_times_dec_trap': {
+    /* 03 (함정 · 영상): 곱셈 세로셈 소수점 줄맞춤 금지! — 2.5 × 3 = 7.5 */
+    case 'decmul_nat_times_dec_trap':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
-            곱셈 세로셈: 소수점 줄맞춤 금지!!
-          </text>
-
-          {/* Left: WRONG decimal-aligned */}
-          <rect x="12" y="34" width="102" height="128" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
-          <text x="63" y="53" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            ❌ 덧셈처럼 줄맞춤
-          </text>
-          <text x="68" y="82" textAnchor="middle" className="font-game" fontSize="20" fill={INK}>
-            2.5
-          </text>
-          <text x="58" y="108" textAnchor="middle" className="font-game" fontSize="20" fill={INK}>
-            × 3
-          </text>
-          <line x1="26" y1="118" x2="100" y2="118" stroke={INK} strokeWidth="2" />
-          <text x="63" y="146" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
-            자리 뒤죽박죽!
-          </text>
-          <line x1="24" y1="68" x2="98" y2="128" stroke="#EF4444" strokeWidth="2.6" />
-
-          {/* Right: CORRECT right-aligned */}
-          <rect x="126" y="34" width="102" height="128" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
-          <text x="177" y="53" textAnchor="middle" className="font-game" fontSize="11" fill="#059669">
-            ⭕ 오른쪽 끝 맞춤!
-          </text>
-          <rect x="184" y="64" width="18" height="84" rx="2" fill="#DCFCE7" stroke="#22C55E" strokeWidth="1.2" strokeDasharray="2 2" />
-          <text x="199" y="82" textAnchor="end" className="font-game" fontSize="20" fill={INK}>
-            2.5
-          </text>
-          <text x="150" y="108" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            ×
-          </text>
-          <text x="199" y="108" textAnchor="end" className="font-game" fontSize="20" fill={INK}>
-            3
-          </text>
-          <line x1="140" y1="118" x2="212" y2="118" stroke={INK} strokeWidth="2.2" />
-          <text x="199" y="144" textAnchor="end" className="font-game" fontSize="20" fill="#059669">
-            7.5
-          </text>
-
-          <Stickman x={36} y={178} scale={0.56} pose="panic" sweat armL={[-12, 12]} armR={[14, 2]} />
-          <text x="138" y="205" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            곱셈은 무조건 오른쪽 끝숫자 줄맞춤!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="hazard"
+          badgeChip="오른쪽 끝맞춤 ⭕"
+          topDigits={[null, null, null, '2', '5']}
+          topDotAfterCol={3}
+          multDigits={[null, null, null, null, '3']}
+          answerDigits={[null, null, null, '7', '5']}
+          ansDotAfterCol={3}
+          hopCount={1}
+          carries={[{ colIdx: 3, digit: 1 }]}
+          rightAlignHighlight
+          jollaman={{ pose: 'panic', armL: [-17, -4], armR: [17, -4], sweat: true }}
+          tipBar="소수점 줄맞춤 ❌! 오른쪽 끝맞춤 → 7.5!"
+        />
       );
-    }
 
-    /* 07: (자연수) × (소수) 뜻과 계산법 */
-    case 'decmul_nat_times_dec': {
+    /* 04 (3차시 · 영상): (자연수) × (소수) — 6 × 0.5 = 3 */
+    case 'decmul_nat_times_dec':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            6 × 0.5 = 6의 절반(5/10)!
-          </text>
-
-          {/* 6 blocks split into half */}
-          <rect x="14" y="34" width="212" height="76" rx="3" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.2" />
-          {Array.from({ length: 6 }, (_, i) => (
-            <rect
-              key={i}
-              x={24 + i * 33}
-              y="48"
-              width="28"
-              height="28"
-              rx="3"
-              fill={i < 3 ? '#93C5FD' : '#F1F5F9'}
-              stroke={i < 3 ? '#1D4ED8' : '#94A3B8'}
-              strokeWidth="2"
-            />
-          ))}
-          <text x="71" y="96" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            딱 절반 = 3개!
-          </text>
-          <text x="172" y="96" textAnchor="middle" className="font-body font-bold" fontSize="10" fill="#64748B">
-            (나머지 절반)
-          </text>
-
-          {/* Vertical calculation */}
-          <rect x="14" y="122" width="212" height="72" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="120" y="145" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            6 × 0.5 → 6 × 5 = <tspan fill="#2563EB">30</tspan>
-          </text>
-          <text x="120" y="175" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
-            1칸 점 찍기 → 3.<tspan fill="#94A3B8">0</tspan> = 3!
-          </text>
-          <line x1="164" y1="162" x2="174" y2="177" stroke="#EF4444" strokeWidth="2" />
-
-          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E3A8A">
-            자연수 × 소수도 자연수처럼 곱하고 점 콕!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="blue"
+          badgeChip="끝 0 쓱싹 삭제!"
+          topDigits={[null, null, null, null, '6']}
+          multDigits={[null, null, null, '0', '5']}
+          multDotAfterCol={3}
+          answerDigits={[null, null, null, '3', '0']}
+          ansDotAfterCol={3}
+          hopCount={1}
+          slashTrailingCols={[4]}
+          jollaman={{ pose: 'headband', variant: 'super_fly' }}
+          tipBar="6×5=30 → 1칸 점 3.0 → 끝 0 지워 3!"
+        />
       );
-    }
 
     /* 08: 곱하는 소수 크기로 결과 어림하기! */
     case 'decmul_size_compare': {
@@ -815,158 +1131,77 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
       );
     }
 
-    /* 10: 소수점 아래 자릿수 더하기 대원칙! */
-    case 'decmul_count_decimal_places': {
+    /* 07 (5차시 · 영상): (소수) × (소수) 2층 세로셈 — 2.4 × 1.3 = 3.12 */
+    case 'decmul_two_floor':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13" fill="#B45309">
-            소수 칸수 = 앞 칸수 + 뒤 칸수!
-          </text>
-
-          {/* Equation card */}
-          <rect x="14" y="34" width="212" height="134" rx="3" fill="#FFFFFF" stroke="#D97706" strokeWidth="2.2" />
-
-          <text x="58" y="68" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
-            1.<tspan fill="#2563EB">2</tspan>
-          </text>
-          <text x="98" y="68" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            ×
-          </text>
-          <text x="146" y="68" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
-            0.<tspan fill="#EA580C">04</tspan>
-          </text>
-          <text x="196" y="68" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
-            = ?
-          </text>
-
-          {/* Digit count badges */}
-          <rect x="34" y="80" width="48" height="20" rx="2" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.4" />
-          <text x="58" y="94" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            1칸
-          </text>
-
-          <text x="98" y="94" textAnchor="middle" className="font-game" fontSize="13" fill="#059669">
-            +
-          </text>
-
-          <rect x="120" y="80" width="52" height="20" rx="2" fill="#FFEDD5" stroke="#EA580C" strokeWidth="1.4" />
-          <text x="146" y="94" textAnchor="middle" className="font-game" fontSize="10.5" fill="#C2410C">
-            2칸
-          </text>
-
-          <text x="182" y="94" textAnchor="middle" className="font-game" fontSize="13" fill="#059669">
-            =
-          </text>
-          <text x="204" y="94" textAnchor="middle" className="font-game" fontSize="12.5" fill="#059669">
-            3칸!
-          </text>
-
-          <line x1="26" y1="112" x2="214" y2="112" stroke="#FDE68A" strokeWidth="1.6" />
-
-          <text x="120" y="136" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            12 × 4 = 48 → 왼쪽 3칸 이동!
-          </text>
-          <text x="120" y="158" textAnchor="middle" className="font-game" fontSize="20" fill="#059669">
-            0.048!
-          </text>
-
-          <text x="120" y="202" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            1자리 × 2자리 = 소수점 아래 총 3자리!
-          </text>
-        </svg>
+        <DecMulTwoFloorVideoFinal
+          inkMode={inkMode}
+          tone="gold"
+          badgeChip="1+1 = 2칸 점!"
+          jollaman={{ pose: 'sunglasses', variant: 'spider_hang' }}
+          tipBar="1층 72 + 2층 240 = 312 → 2칸 점 3.12!"
+        />
       );
-    }
 
-    /* 11: 빈자리에 0 채우기 함정! (0.2 × 0.3) */
-    case 'decmul_leading_zero_trap': {
+    /* 08 (5차시 심화 · 영상): 소수점 아래 자릿수 더하기 — 1.2 × 0.04 = 0.048 */
+    case 'decmul_count_decimal_places':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
-            0.2 × 0.3 = 0.6 이라 쓰면 대참사!!
-          </text>
-
-          {/* Wrong card */}
-          <rect x="14" y="34" width="98" height="106" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
-          <text x="63" y="54" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
-            ❌ 오답 함정
-          </text>
-          <text x="63" y="88" textAnchor="middle" className="font-game" fontSize="26" fill="#94A3B8">
-            0.6
-          </text>
-          <line x1="36" y1="68" x2="90" y2="94" stroke="#EF4444" strokeWidth="3" />
-          <line x1="90" y1="68" x2="36" y2="94" stroke="#EF4444" strokeWidth="3" />
-          <text x="63" y="120" textAnchor="middle" className="font-body font-bold" fontSize="9.5" fill="#DC2626">
-            1칸만 옮겼어!
-          </text>
-
-          {/* Right card */}
-          <rect x="126" y="34" width="100" height="106" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
-          <text x="176" y="54" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
-            ⭕ 빈자리 0 채움!
-          </text>
-          <text x="176" y="88" textAnchor="middle" className="font-game" fontSize="25" fill="#059669">
-            0.<tspan fill="#EA580C">0</tspan>6
-          </text>
-          {/* Two hops under 0 and 6 */}
-          <path d="M 196 94 Q 189 104 182 94" fill="none" stroke="#EA580C" strokeWidth="1.8" />
-          <path d="M 182 94 Q 174 104 166 94" fill="none" stroke="#EA580C" strokeWidth="1.8" />
-          <text x="176" y="122" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            1칸 + 1칸 = 2칸!
-          </text>
-
-          <Stickman x={40} y={160} scale={0.62} pose="panic" sweat armL={[-12, 14]} armR={[16, 4]} />
-          <rect x="76" y="154" width="150" height="52" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="151" y="176" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
-            자리가 모자라면
-          </text>
-          <text x="151" y="195" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-            앞에 꼭 0을 채워 0.06!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="gold"
+          badgeChip="1칸 + 2칸 = 3칸!"
+          topDigits={[null, null, null, '1', '2']}
+          topDotAfterCol={3}
+          multDigits={[null, null, '0', '0', '4']}
+          multDotAfterCol={2}
+          answerDigits={[null, '0', '0', '4', '8']}
+          ansDotAfterCol={1}
+          hopCount={3}
+          orangeBrickColIdx={2}
+          jollaman={{ pose: 'headband', variant: 'iron_fly' }}
+          tipBar="12×4=48 → 3칸 점프! 빈자리 0 → 0.048!"
+        />
       );
-    }
 
-    /* 12: 끝자리 0은 소수점 찍은 뒤 마지막에 지워! */
-    case 'decmul_trailing_zero_order_trap': {
+    /* 09 (함정 · 영상): 빈자리에 0 채우기 함정 — 0.2 × 0.3 = 0.06 */
+    case 'decmul_leading_zero_trap':
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
-            2.5 × 0.4! 끝 0 먼저 지우면 땡!!
-          </text>
-
-          {/* Wrong order */}
-          <rect x="14" y="34" width="212" height="58" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2" />
-          <text x="42" y="54" className="font-game" fontSize="11" fill="#DC2626">
-            ❌ 0 먼저 지움
-          </text>
-          <text x="128" y="74" textAnchor="middle" className="font-game" fontSize="13.5" fill="#64748B">
-            100 → 1 → 2칸 점 → 0.01 (대참사!)
-          </text>
-
-          {/* Correct order */}
-          <rect x="14" y="102" width="212" height="86" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
-          <text x="120" y="122" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-            ⭕ 올바른 순서 (2.5 × 0.4)
-          </text>
-          <text x="120" y="146" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
-            25×4 = 100 → ① 2칸 점: <tspan fill="#2563EB">1.00</tspan>
-          </text>
-          <text x="120" y="172" textAnchor="middle" className="font-game" fontSize="15" fill="#059669">
-            ② 마지막에 끝 0 삭제 → 1!
-          </text>
-
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            무조건 소수점 먼저 찍고, 끝 0은 맨 마지막!
-          </text>
-        </svg>
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="hazard"
+          badgeChip="0.6 ❌ → 0.06 ⭕"
+          topDigits={[null, null, null, '0', '2']}
+          topDotAfterCol={3}
+          multDigits={[null, null, null, '0', '3']}
+          multDotAfterCol={3}
+          answerDigits={[null, null, '0', '0', '6']}
+          ansDotAfterCol={2}
+          hopCount={2}
+          orangeBrickColIdx={3}
+          jollaman={{ pose: 'panic', armL: [-17, -4], armR: [17, -4], sweat: true }}
+          tipBar="2칸 점프! 빈자리에 앞 0 채워 0.06!"
+        />
       );
-    }
+
+    /* 10 (함정 · 영상): 끝자리 0 삭제 순서 — 2.5 × 0.4 = 1 */
+    case 'decmul_trailing_zero_order_trap':
+      return (
+        <DecMulSingleFloorVideoFinal
+          inkMode={inkMode}
+          tone="hazard"
+          badgeChip="1.00 찍고 끝 0 컷!"
+          topDigits={[null, null, null, '2', '5']}
+          topDotAfterCol={3}
+          multDigits={[null, null, null, '0', '4']}
+          multDotAfterCol={3}
+          answerDigits={[null, null, '1', '0', '0']}
+          ansDotAfterCol={2}
+          hopCount={2}
+          slashTrailingCols={[3, 4]}
+          jollaman={{ pose: 'strain', armL: [-16, 14], armR: [16, 14], sweat: true }}
+          tipBar="먼저 2칸 점 1.00 찍고 끝 0 삭제 → 1!"
+        />
+      );
 
     /* 13: 숫자 배열 같을 때 소수점 1초 스캔 치트키 */
     case 'decmul_pattern_digits': {
