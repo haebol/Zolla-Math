@@ -1,9 +1,15 @@
 import QRCode from 'qrcode';
 
 /**
- * QR enablement for all video-linked multiplication cards:
+ * QR enablement for all video-linked cards:
  * - 3-2-1 곱셈 (1~10차시)
  * - 3-1-4 곱셈 (1~5차시)
+ * - 4-2-3 소수의 덧셈과 뺄셈 (10차시)
+ * - 5-2-2 분수의 곱셈 (9차시)
+ * - 5-2-4 소수의 곱셈 (8차시)
+ * - 6-1-1 분수의 나눗셈 (12차시)
+ * - 6-1-3 소수의 나눗셈 (9차시)
+ * - 6-2-2 소수의 나눗셈 (7차시)
  */
 const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3-03': 'm1',
@@ -21,6 +27,25 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3_1-07': 'm31_3',
   'mul3_1-08': 'm31_4',
   'mul3_1-10': 'm31_5',
+  'decadd-04': 'da1',
+  'decadd-05': 'da2',
+  'decadd-07': 'da3',
+  'decadd-08': 'da4',
+  'decadd-09': 'da5',
+  'decadd-10': 'da6',
+  'decadd-11': 'da7',
+  'decadd-12': 'da8',
+  'decadd-13': 'da9',
+  'decadd-14': 'da10',
+  'fracmul-07': 'fm1',
+  'fracmul-08': 'fm2',
+  'fracmul-09': 'fm3',
+  'fracmul-10': 'fm4',
+  'fracmul-12': 'fm5',
+  'fracmul-13': 'fm6',
+  'fracmul-14': 'fm7',
+  'fracmul-15': 'fm8',
+  'fracmul-16': 'fm9',
   'decmul-04': 'dm1',
   'decmul-05': 'dm2',
   'decmul-06': 'dm3',
@@ -29,6 +54,34 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'decmul-10': 'dm6',
   'decmul-11': 'dm7',
   'decmul-12': 'dm8',
+  'decdiv6_1-04': 'dd1',
+  'decdiv6_1-05': 'dd2',
+  'decdiv6_1-06': 'dd3',
+  'decdiv6_1-07': 'dd4',
+  'decdiv6_1-08': 'dd5',
+  'decdiv6_1-09': 'dd6',
+  'decdiv6_1-10': 'dd7',
+  'decdiv6_1-11': 'dd8',
+  'decdiv6_1-12': 'dd9',
+  'decdiv-05': 'dd2_1',
+  'decdiv-06': 'dd2_2',
+  'decdiv-07': 'dd2_3',
+  'decdiv-08': 'dd2_4',
+  'decdiv-11': 'dd2_5',
+  'decdiv-12': 'dd2_6',
+  'decdiv-13': 'dd2_7',
+  'fracdiv6-1-02': 'fd1',
+  'fracdiv6-1-03': 'fd2',
+  'fracdiv6-1-04': 'fd3',
+  'fracdiv6-1-05': 'fd4',
+  'fracdiv6-1-06': 'fd5',
+  'fracdiv6-1-07': 'fd6',
+  'fracdiv6-1-08': 'fd7',
+  'fracdiv6-1-09': 'fd8',
+  'fracdiv6-1-10': 'fd9',
+  'fracdiv6-1-11': 'fd10',
+  'fracdiv6-1-12': 'fd11',
+  'fracdiv6-1-13': 'fd12',
 };
 
 export const PILOT_QR_CARD_IDS = new Set<string>(Object.keys(CARD_QR_SHORT_CODE_MAP));

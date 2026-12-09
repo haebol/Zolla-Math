@@ -7,20 +7,20 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '소수의 나눗셈 도감 설명서',
+    title: '6-2 소수의 나눗셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'decdiv_guide',
-    denominator: 10,
-    numerator: 4,
-    whole: 0,
+    denominator: 15,
+    numerator: 15,
+    whole: 1,
     tipText:
-      '설명서 1장 + 6-1 소수÷자연수 선수학습 3장 + 소수점 이동·몫 0 함정·나머지 소수점·반올림·보스·칭찬 14장 = 총 18장!',
+      '설명서 1장 + 소수점 같은 칸 이동 + 몫 0·크기 비교 + 나머지 원래 점·반올림·보스·칭찬 = 총 15장!',
     easyTipText:
-      '18장 다 모으면 소수의 나눗셈 마스터! 6-2 최고 오답률 ‘나머지 소수점’까지 한 번에 정복하자!',
+      '15장 다 모으면 소수의 나눗셈 완전 정복! 6-2 오답률 1위 ‘나머지 원래 소수점’까지 한 번에 끝내자!',
   },
   {
     id: 'decdiv-04',
-    cardCode: '6-2-2-04',
+    cardCode: '6-2-2-01',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '몇 번 덜어낼까?',
@@ -37,10 +37,10 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
   },
   {
     id: 'decdiv-05',
-    cardCode: '6-2-2-05',
+    cardCode: '6-2-2-02',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '뒤 수 자연수 만들기!',
+    memeStat: '영상 연동 · 1.25÷0.5',
     title: '소수점 똑같이 옮기기 (같은 칸 수 이동!)',
     themeColor: 'emerald',
     sceneType: 'decdiv_shift_equal',
@@ -48,16 +48,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 125,
     whole: 0,
     tipText:
-      '1.25 ÷ 0.5! ① {{나누는 수(0.5)}}를 자연수 5로 만들려면 오른쪽 1칸! ② 앞의 1.25도 똑같이 1칸 옮겨 {{12.5 ÷ 5 = 2.5}}!',
+      '1.25÷0.5! ① {{나누는 수(0.5)}}가 5 되게 오른쪽 1칸! ② 앞 1.25도 똑같이 1칸 옮겨 {{12.5 ÷ 5 = 2.5}}!',
     easyTipText:
       '뒤의 나누는 수만 자연수로 만들면 돼! 뒤가 1칸 가면 앞도 딱 1칸만 이동!',
   },
   {
     id: 'decdiv-06',
-    cardCode: '6-2-2-06',
+    cardCode: '6-2-2-03',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '각자 딴 칸수 가면 땡!',
+    memeStat: '영상 연동 · 1.25÷0.5 ❌',
     title: '소수점 이동 함정! 기준은 무조건 나누는 수!',
     themeColor: 'hazard',
     sceneType: 'decdiv_shift_mismatch_trap',
@@ -65,16 +65,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 125,
     whole: 0,
     tipText:
-      '1.25 ÷ 0.5를 풀 때 0.5는 1칸, 1.25는 2칸 옮겨 125 ÷ 5 = 25로 쓰면 대참사! 앞·뒤 무조건 {{같은 칸 수(1칸)}}만 옮겨야 해!',
+      '1.25÷0.5를 풀 때 0.5는 1칸, 1.25는 2칸 옮겨 125÷5=25 쓰면 땡! 앞·뒤 꼭 {{같은 칸(1칸)}}만 옮겨!',
     easyTipText:
       '앞 수까지 억지로 자연수 만들려고 2칸 옮기면 땡! 뒤(나누는 수)가 간 칸수만큼만 딱 같이 가!',
   },
   {
     id: 'decdiv-07',
-    cardCode: '6-2-2-07',
+    cardCode: '6-2-2-04',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '자연수 뒤엔 .0이 숨어있어!',
+    memeStat: '영상 연동 · 6÷0.4',
     title: '(자연수) ÷ (소수) 빈칸에 0 붙이기 마법!',
     themeColor: 'blue',
     sceneType: 'decdiv_nat_div_dec',
@@ -82,16 +82,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 60,
     whole: 6,
     tipText:
-      '6 ÷ 0.4! 0.4를 1칸 옮겨 4로 만들면, 소수점이 안 보이는 6 뒤에도 소수점이 있으니 1칸 옮겨 {{60}}! 그래서 60 ÷ 4 = {{15}}!',
+      '6÷0.4! 0.4를 1칸 옮겨 4로 만들면, 6 뒤 숨은 소수점도 1칸 옮겨 {{60}}! 그래서 60 ÷ 4 = {{15}}!',
     easyTipText:
       '자연수 6은 6.0이야! 뒤 수가 1칸 가면 자연수 뒤에는 0을 1개, 2칸 가면 0을 2개 붙여!',
   },
   {
     id: 'decdiv-08',
-    cardCode: '6-2-2-08',
+    cardCode: '6-2-2-05',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '몫 0 빼먹으면 1/10 참사!',
+    memeStat: '영상 연동 · 8.24÷0.4 ❌',
     title: '몫 중간에 0 빼먹지 마!! (8.24 ÷ 0.4)',
     themeColor: 'hazard',
     sceneType: 'decdiv_quotient_zero_trap',
@@ -99,16 +99,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 824,
     whole: 0,
     tipText:
-      '8.24 ÷ 0.4 → 82.4 ÷ 4! 8÷4=2 다음 2는 4로 못 나누지? 이때 몫의 일의 자리에 {{0}}을 꼭 쓰고 소수점 찍은 뒤 24÷4=6 → {{20.6}}! (2.6은 땡!)',
+      '8.24÷0.4 → 82.4÷4! 8÷4=2 뒤 2는 못 나누니 몫 일의 자리에 {{0}} 쓰고 점 찍어 24÷4=6 → {{20.6}}!',
     easyTipText:
       '숫자 하나 내렸는데 못 나누면 무조건 몫에 0을 쓰고 다음 숫자를 내려야 해!',
   },
   {
     id: 'decdiv-09',
-    cardCode: '6-2-2-09',
+    cardCode: '6-2-2-06',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '0.몇으로 나누면 커져!!',
+    memeStat: '1보다 작은 소수로 ÷',
     title: '1보다 작은 소수로 나누면 오히려 커진다!',
     themeColor: 'gold',
     sceneType: 'decdiv_size_compare',
@@ -116,13 +116,13 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 6,
     whole: 6,
     tipText:
-      '6 ÷ 1.5 = 4 (1보다 큰 수로 나누면 작아짐!), 6 ÷ 1 = 6 (그대로!), 6 ÷ {{0.5}} = {{12}} (1보다 작은 소수로 나누면 원래 수 6보다 커져!!)!',
+      '6÷1.5=4(작아짐), 6÷1=6(그대로), 6÷{{0.5}}={{12}}! 1보다 작은 소수로 나누면 몫이 원래 수보다 커져!',
     easyTipText:
       '나눈다고 무조건 작아지지 않아! 1보다 작은 소수(0.5)로 쪼개면 조각 수가 늘어 오히려 커져!',
   },
   {
     id: 'decdiv-10',
-    cardCode: '6-2-2-10',
+    cardCode: '6-2-2-07',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '분수로 변신해도 1초 컷!',
@@ -133,16 +133,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 75,
     whole: 0,
     tipText:
-      '0.75 ÷ 0.5! 분모가 같게 [[75/100]] ÷ [[50/100]]로 바꾸면 분자끼리 {{75 ÷ 50 = 1.5}}! 또는 [[3/4]] ÷ [[1/2]] = [[3/2]] = 1.5!',
+      '0.75÷0.5! 분모 같게 [[75/100]]÷[[50/100]] 바꾸면 {{75÷50=1.5}}! [[3/4]]÷[[1/2]]=[[3/2]]=1.5도 ⭕!',
     easyTipText:
       '소수점 자리 이동이 헷갈릴 땐 분모 10, 100 분수로 통분해서 분자끼리 나누어도 똑같이 나와!',
   },
   {
     id: 'decdiv-11',
-    cardCode: '6-2-2-11',
+    cardCode: '6-2-2-08',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '몫은 자연수, 남는 끈은?',
+    memeStat: '영상 연동 · 8.5÷2.5',
     title: '나누어 주고 남는 양 구하기 (몫은 자연수)',
     themeColor: 'gold',
     sceneType: 'decdiv_remainder_rule',
@@ -150,16 +150,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 85,
     whole: 3,
     tipText:
-      '8.5m 리본을 2.5m씩 자르면 몇 명에게 주고 몇 m 남을까? 85÷25 = 몫 {{3}}명! 남은 10은 처음 점 위치로 내리면 {{1m}} (1.0m)!',
+      '8.5m 리본을 2.5m씩 자르면? 85÷25 = 몫 {{3}}도막! 남은 10엔 처음 점 그대로 내려 {{1m}} (1.0m)!',
     easyTipText:
       '사람·도막 수는 자연수 몫(3)! 남는 양은 계산 끝난 뒤 남은 수에 처음 소수점을 내려서 읽어!',
   },
   {
     id: 'decdiv-12',
-    cardCode: '6-2-2-12',
+    cardCode: '6-2-2-09',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '6-2 오답률 1위 함정!!',
+    memeStat: '영상 연동 · 4.7÷0.8 ❌',
     title: '나머지 소수점은 ‘옮기기 전 원래 점’!!',
     themeColor: 'hazard',
     sceneType: 'decdiv_remainder_dot_trap',
@@ -167,16 +167,16 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 47,
     whole: 5,
     tipText:
-      '4.7 ÷ 0.8 → 47 ÷ 8 = 몫 5, 남은 수 7! 여기서 나머지를 7이라 쓰면 대참사! {{옮기기 전 원래 소수점}}을 그대로 내려 {{0.7}}!',
+      '4.7÷0.8 → 47÷8 = 몫 5, 남은 수 7! 나머지 7은 땡! {{옮기기 전 원래 소수점}}을 내려 {{0.7}}!',
     easyTipText:
       '몫은 옮긴 점으로 구하고, 나머지는 무조건 ‘원래 처음 소수점’을 뚝 떨어뜨려 읽어! (0.7)',
   },
   {
     id: 'decdiv-13',
-    cardCode: '6-2-2-13',
+    cardCode: '6-2-2-10',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '끝없이 나올 땐 반올림!',
+    memeStat: '영상 연동 · 5÷0.7',
     title: '안 나눠 떨어지는 몫, 반올림해서 구하기',
     themeColor: 'emerald',
     sceneType: 'decdiv_quotient_round',
@@ -184,13 +184,13 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 50,
     whole: 7,
     tipText:
-      '5 ÷ 0.7 = 7.1428… 끝없이 나와! “소수 {{첫째 자리}}까지 구하라”면 한 칸 뒤인 {{둘째 자리(4)}}를 보고 버림해서 {{7.1}}!',
+      '5÷0.7 = 7.1428… 끝없어! {{소수 첫째 자리}}까지 구할 땐 뒤의 {{둘째 자리(4)}}를 버림해 {{7.1}}!',
     easyTipText:
       '원하는 자리 바로 다음 칸까지만 나누고 반올림해! (0~4 버림, 5~9 올림!)',
   },
   {
     id: 'decdiv-14',
-    cardCode: '6-2-2-14',
+    cardCode: '6-2-2-11',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '검산하면 실수 0%!',
@@ -201,13 +201,13 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 47,
     whole: 5,
     tipText:
-      '4.7 ÷ 0.8 = 몫 5, 나머지 0.7이 맞을까? 검산식: {{0.8 × 5 + 0.7}} = 4.0 + 0.7 = {{4.7}}! 만약 나머지를 7로 썼다면 4+7=11 돼서 바로 들통나!',
+      '4.7÷0.8=몫 5, 나머지 0.7 검산: {{0.8×5+0.7=4.7}}! 만약 나머지를 7로 쓰면 4+7=11 돼서 바로 들통!',
     easyTipText:
       '(나누는 수)×(몫)+(나머지) 해 봐! 원래 수보다 나머지가 크거나 합이 다르면 바로 오답 적발!',
   },
   {
     id: 'decdiv-15',
-    cardCode: '6-2-2-15',
+    cardCode: '6-2-2-12',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '1 만들고 싶은 단위가 ÷ 뒤!',
@@ -218,13 +218,13 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
     numerator: 24,
     whole: 4,
     tipText:
-      '“0.6kg에 2.4만 원인 사과, {{1kg}}의 가격은?” 구하려는 기준 단위({{1kg}}으로 만들고 싶은 0.6kg)가 무조건 ÷ 뒤로! → 2.4 ÷ 0.6 = {{4만 원}}!',
+      '“0.6kg에 2.4만 원, {{1kg}} 값은?” 기준 단위({{1kg}} 될 0.6)가 ÷ 뒤! → 2.4÷0.6 = {{4만 원}}!',
     easyTipText:
       '‘1kg당’, ‘1시간당’처럼 1로 만들고 싶은 쪽 숫자가 무조건 나누는 수(÷ 뒤)!',
   },
   {
     id: 'decdiv-16',
-    cardCode: '6-2-2-16',
+    cardCode: '6-2-2-13',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
@@ -241,19 +241,19 @@ export const INITIAL_DECDIV_CARDS: ConceptCard[] = [
   },
   {
     id: 'decdiv-17',
-    cardCode: '6-2-2-17',
+    cardCode: '6-2-2-14',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
     title: '6-2 소수의 나눗셈 완주 축하 포카!',
     themeColor: 'boss',
     sceneType: 'decdiv_praise',
-    denominator: 10,
-    numerator: 10,
+    denominator: 15,
+    numerator: 15,
     whole: 1,
     tipText:
-      '소수점 같은 칸 이동, 자연수÷소수 0 붙이기, 몫 중간 0, 나머지 원래 소수점, 반올림까지 18장 올 클리어! 이제 4-2 소수 덧뺄셈만 남았다!',
+      '소수점 같은 칸 이동, 자연수 0 채움, 몫 0, 나머지 원래 점, 반올림까지 15장 올 클리어! 소수 나눗셈 정복!',
     easyTipText:
-      '와! 6-2 소수의 나눗셈 18장 전부 모았다! 넌 공식 나눗셈 소수점 챔피언!',
+      '와! 6-2 소수의 나눗셈 15장 전부 모았다! 넌 공식 나눗셈 소수점 챔피언!',
   },
 ];

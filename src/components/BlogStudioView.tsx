@@ -498,6 +498,9 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
     '2-2-2-3': getDefaultHeroConfig('2-2-2', 3),
     '3-1-4-0': getDefaultHeroConfig('3-1-4', 0),
     '3-1-4-1': getDefaultHeroConfig('3-1-4', 1),
+    '3-2-1-0': getDefaultHeroConfig('3-2-1', 0),
+    '3-2-1-1': getDefaultHeroConfig('3-2-1', 1),
+    '3-2-1-2': getDefaultHeroConfig('3-2-1', 2),
     '3-2-2-0': getDefaultHeroConfig('3-2-2', 0),
     '3-2-2-1': getDefaultHeroConfig('3-2-2', 1),
     '3-2-2-2': getDefaultHeroConfig('3-2-2', 2),
@@ -884,6 +887,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       ? '2-2곱셈구구'
       : kind === '3-1-4'
       ? '3-1곱셈'
+      : kind === '3-2-1'
+      ? '3-2곱셈'
       : kind === '3-2-2'
       ? '3-2나눗셈'
       : kind === '3-2-3'
@@ -1029,6 +1034,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     { id: 'intro', label: '소개글 (대표 1장)' },
     { id: '2-2-2', label: '2-2 곱셈구구 (4챕터)' },
     { id: '3-1-4', label: '3-1 곱셈 (2챕터)' },
+    { id: '3-2-1', label: '3-2 곱셈 (3챕터)' },
     { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
     { id: '3-2-3', label: '3-2 원 (4챕터)' },
     { id: '3-2-4', label: '3-2 분수 (5챕터)' },

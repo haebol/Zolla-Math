@@ -114,7 +114,6 @@ export interface UiTranslations {
   navGallery: string;
   navVideos: string;
   navVacation: string;
-  navFavorites: string;
   navPlay: string;
   navPlayShort: string;
   navTeacher: string;
@@ -147,12 +146,6 @@ export interface UiTranslations {
   nextCardAria: string;
   bgmMuteAria: string;
   bgmUnmuteAria: string;
-  favoritesTitle: string;
-  favoriteAddAria: string;
-  favoriteRemoveAria: string;
-  favoritesEmptyTitle: string;
-  favoritesEmptyDesc: string;
-  backToGallery: string;
   pwModalTitle: string;
   pwClose: string;
   pwPrompt: string;
@@ -177,7 +170,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navGallery: '도감',
     navVideos: '영상',
     navVacation: '방학',
-    navFavorites: '찜',
     navPlay: '분수실험실',
     navPlayShort: '실험실',
     navTeacher: '해볼쌤전용',
@@ -216,12 +208,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     nextCardAria: '다음 카드',
     bgmMuteAria: '배경음 끄기',
     bgmUnmuteAria: '배경음 켜기',
-    favoritesTitle: '찜한 포카',
-    favoriteAddAria: '찜하기',
-    favoriteRemoveAria: '찜 해제',
-    favoritesEmptyTitle: '아직 찜한 포카가 없어요',
-    favoritesEmptyDesc: '카드 오른쪽 위 하트를 눌러 나만의 수학 포카를 모아 보세요.',
-    backToGallery: '도감으로 돌아가기',
     pwModalTitle: '해볼쌤 전용 입장',
     pwClose: '닫기',
     pwPrompt: '비밀번호를 입력하세요',
@@ -294,7 +280,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navGallery: 'Collection',
     navVideos: 'Videos',
     navVacation: 'Break',
-    navFavorites: 'Favorites',
     navPlay: 'Fraction Lab',
     navPlayShort: 'Lab',
     navTeacher: 'Teacher',
@@ -343,12 +328,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     nextCardAria: 'Next card',
     bgmMuteAria: 'Mute background music',
     bgmUnmuteAria: 'Play background music',
-    favoritesTitle: 'Favorites',
-    favoriteAddAria: 'Add to favorites',
-    favoriteRemoveAria: 'Remove from favorites',
-    favoritesEmptyTitle: 'No favorite cards yet',
-    favoritesEmptyDesc: 'Tap the heart at the top-right of any card to save it here.',
-    backToGallery: 'Back to Collection',
     pwModalTitle: 'Teacher Mode',
     pwClose: 'Close',
     pwPrompt: 'Enter password',
@@ -421,7 +400,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navGallery: 'Bộ sưu tập',
     navVideos: 'Video',
     navVacation: 'Ôn tập',
-    navFavorites: 'Yêu thích',
     navPlay: 'Thí nghiệm Phân số',
     navPlayShort: 'Lab',
     navTeacher: 'Giáo viên',
@@ -460,12 +438,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     nextCardAria: 'Thẻ tiếp theo',
     bgmMuteAria: 'Tắt nhạc nền',
     bgmUnmuteAria: 'Bật nhạc nền',
-    favoritesTitle: 'Thẻ yêu thích',
-    favoriteAddAria: 'Thêm vào yêu thích',
-    favoriteRemoveAria: 'Bỏ yêu thích',
-    favoritesEmptyTitle: 'Chưa có thẻ yêu thích nào',
-    favoritesEmptyDesc: 'Nhấn vào biểu tượng trái tim ở góc trên bên phải thẻ để lưu lại.',
-    backToGallery: 'Quay lại Bộ sưu tập',
     pwModalTitle: 'Chế độ Giáo viên',
     pwClose: 'Đóng',
     pwPrompt: 'Nhập mật khẩu',
@@ -538,7 +510,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     navGallery: 'সংগ্রহ',
     navVideos: 'ভিডিও',
     navVacation: 'ছুটি',
-    navFavorites: 'পছন্দ',
     navPlay: 'ভগ্নাংশ ল্যাব',
     navPlayShort: 'ল্যাব',
     navTeacher: 'শিক্ষক',
@@ -603,12 +574,6 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     nextCardAria: 'পরের কার্ড',
     bgmMuteAria: 'ব্যাকগ্রাউন্ড মিউজিক বন্ধ করুন',
     bgmUnmuteAria: 'ব্যাকগ্রাউন্ড মিউজিক চালু করুন',
-    favoritesTitle: 'পছন্দের কার্ড',
-    favoriteAddAria: 'পছন্দে যোগ করুন',
-    favoriteRemoveAria: 'পছন্দ থেকে সরান',
-    favoritesEmptyTitle: 'এখনও কোনো পছন্দের কার্ড নেই',
-    favoritesEmptyDesc: 'সংরক্ষণ করতে যেকোনো কার্ডের উপরের ডান কোণার হার্ট আইকনে ট্যাপ করুন।',
-    backToGallery: 'সংগ্রহে ফিরে যান',
     pwModalTitle: 'শিক্ষক মোড',
     pwClose: 'বন্ধ করুন',
     pwPrompt: 'পাসওয়ার্ড লিখুন',

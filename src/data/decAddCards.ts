@@ -10,20 +10,20 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     title: '소수의 덧셈과 뺄셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'decadd_guide',
-    denominator: 10,
-    numerator: 1,
-    whole: 0,
+    denominator: 15,
+    numerator: 15,
+    whole: 1,
     tipText:
-      '설명서 1장 + 소수 자릿값·크기 비교 선수학습 3장 + 소수점 줄맞춤·받아올림·자연수에서 빼기 함정·보스·칭찬 14장 = 총 18장!',
+      '설명서 1장 + 점 줄맞춤·올림·끝 0 삭제·0 채움·자연수−소수·보스·칭찬 = 총 15장!',
     easyTipText:
-      '18장 다 모으면 소수 덧뺄셈 마스터! 곱셈이랑 헷갈리지 않는 소수점 줄맞춤 비밀까지 끝내자!',
+      '15장 다 모으면 소수 덧셈·뺄셈 마스터! 곱셈과 정반대인 소수점 줄맞춤 비밀까지 끝내자!',
   },
   {
     id: 'decadd-04',
-    cardCode: '4-2-3-04',
+    cardCode: '4-2-3-01',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '덧뺄셈 절대 1원칙!',
+    memeStat: '영상 연동 · 1.4+0.25',
     title: '소수 덧·뺄셈 1원칙: 소수점 세로 줄맞춤!',
     themeColor: 'gold',
     sceneType: 'decadd_align_dot_rule',
@@ -31,16 +31,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 65,
     whole: 1,
     tipText:
-      '1.4 + 0.25를 세로로 쓸 땐 {{소수점을 위아래 일렬로}} 딱 맞추는 게 1원칙! 같은 자리끼리 더해야 하니까 빈칸엔 0을 채워 계산해!',
+      '1.4 + 0.25 세로셈은 {{소수점을 일렬로}} 맞추는 게 1원칙! 빈칸엔 0을 채워 같은 자리끼리 더해!',
     easyTipText:
       '덧셈·뺄셈은 무조건 소수점끼리 줄을 맞춰! 점이 삐뚤어지면 자리가 섞여서 땡!',
   },
   {
     id: 'decadd-05',
-    cardCode: '4-2-3-05',
+    cardCode: '4-2-3-02',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '오른쪽 끝 맞추면 대참사!',
+    memeStat: '영상 연동 · 1.4+0.25 ❌',
     title: '곱셈이랑 반대! 오른쪽 끝 맞추면 땡!!',
     themeColor: 'hazard',
     sceneType: 'decadd_right_align_trap',
@@ -48,13 +48,13 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 65,
     whole: 1,
     tipText:
-      '1.4 + 0.25를 곱셈처럼 오른쪽 끝에 맞춰 0.39로 쓰면 땡! 4는 첫째 자리(0.4), 5는 둘째 자리(0.05)라 소수점을 맞춰야 {{1.65}}!',
+      '1.4 + 0.25를 오른쪽 끝에 맞춰 0.39로 쓰면 땡! 4는 첫째, 5는 둘째 자리라 점 맞춰 {{1.65}}!',
     easyTipText:
       '곱셈은 오른쪽 끝 맞춤, 덧셈·뺄셈은 소수점 줄맞춤! 둘이 정반대니 꼭 구별해!',
   },
   {
     id: 'decadd-06',
-    cardCode: '4-2-3-06',
+    cardCode: '4-2-3-03',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '같은 자리끼리 쓱싹!',
@@ -65,16 +65,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 59,
     whole: 0,
     tipText:
-      '0.24 + 0.35! 0.01이 24개 + 35개 = 59개 → {{0.59}}! 같은 자리끼리 자연수처럼 더하고 소수점만 제자리에 콕 내려 찍어!',
+      '0.24 + 0.35는 0.01이 24+35=59개 → {{0.59}}! 같은 자리끼리 더하고 소수점만 그대로 내려!',
     easyTipText:
       '소수점 줄만 맞추면 자연수 덧셈이랑 완전 똑같아! 마지막에 소수점만 그대로 내려!',
   },
   {
     id: 'decadd-07',
-    cardCode: '4-2-3-07',
+    cardCode: '4-2-3-04',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '0.1이 10개 모이면 1!',
+    memeStat: '영상 연동 · 0.7+0.8',
     title: '소수점 넘어서 받아올림! (0.7 + 0.8 = 1.5)',
     themeColor: 'emerald',
     sceneType: 'decadd_add_carry_point',
@@ -82,16 +82,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 15,
     whole: 1,
     tipText:
-      '0.7 + 0.8! 소수 첫째 자리 7+8=15에서 0.1이 10개 모이면 {{자연수 1로 변신}}해 일의 자리로 받아올림! 그래서 {{1.5}}!',
+      '0.7 + 0.8! 7+8=15에서 0.1이 10개 모이면 {{1로 받아올림}}! 남은 0.5와 합쳐 {{1.5}}!',
     easyTipText:
-      '소수 자리에서 10이 넘으면 똑같이 윗자리로 1 올려줘! 0.1이 15개면 1.5!',
+      '소수 자리에서 10이 넘으면 똑같이 윗자리로 1 받아올림해! 0.1이 15개면 1.5!',
   },
   {
     id: 'decadd-08',
-    cardCode: '4-2-3-08',
+    cardCode: '4-2-3-05',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '끝자리 0 쓱싹 삭제!',
+    memeStat: '영상 연동 · 1.35+0.65',
     title: '더한 뒤 소수 끝자리 0은 생략하기!',
     themeColor: 'emerald',
     sceneType: 'decadd_trailing_zero_drop',
@@ -99,16 +99,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 200,
     whole: 2,
     tipText:
-      '1.35 + 0.65 = 2.00! 계산이 끝나면 소수 맨 끝자리의 0은 모두 지워 {{2}}로 정리해! 0.48 + 0.12 = 0.60 → {{0.6}}!',
+      '1.35 + 0.65 = 2.00! 답을 쓸 땐 소수 맨 끝 0을 지워 {{2}}! 0.60 → {{0.6}}!',
     easyTipText:
       '2.00은 2, 0.60은 0.6! 답 적을 땐 맨 끝에 남는 0을 지워 깔끔하게 써!',
   },
   {
     id: 'decadd-09',
-    cardCode: '4-2-3-09',
+    cardCode: '4-2-3-06',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '빈칸엔 투명 0 소환!',
+    memeStat: '영상 연동 · 2.4+1.37',
     title: '자릿수 다른 소수 덧셈 (2.4 + 1.37)',
     themeColor: 'emerald',
     sceneType: 'decadd_diff_places_add',
@@ -116,16 +116,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 77,
     whole: 3,
     tipText:
-      '소수 한 자리 2.4와 두 자리 1.37을 더할 땐, 2.4 뒤에 숨은 {{0}}을 써서 {{2.40 + 1.37}}로 맞추면 100% 안 틀려 → {{3.77}}!',
+      '2.4 + 1.37은 소수 자릿수가 다르니 2.4 뒤에 {{0}}을 써 {{2.40 + 1.37}}로 계산 → {{3.77}}!',
     easyTipText:
       '소수 칸수가 다를 땐 짧은 쪽 뒤에 연하게 0을 채워 길이를 똑같이 맞추고 더해!',
   },
   {
     id: 'decadd-10',
-    cardCode: '4-2-3-10',
+    cardCode: '4-2-3-07',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '1 빌려오면 0.1이 10개!',
+    memeStat: '영상 연동 · 1.5-0.8',
     title: '소수의 뺄셈과 받아내림 (1.5 - 0.8)',
     themeColor: 'blue',
     sceneType: 'decadd_sub_basic',
@@ -133,16 +133,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 7,
     whole: 0,
     tipText:
-      '1.5 - 0.8! 5에서 8을 못 빼면 일의 자리 1을 빌려와! 1 = 0.1이 10개이므로 {{15 - 8 = 7}} → {{0.7}}! (소수점 위 0 꼭 쓰기!)',
+      '1.5 − 0.8! 5에서 8 못 빼니 1을 받아내림! {{15 − 8 = 7}} → {{0.7}}! (앞자리 0 꼭 써!)',
     easyTipText:
-      '윗자리에서 1 빌려오면 아래 자리는 +10! 마지막에 소수점 앞이 비면 0. 꼭 써!',
+      '윗자리에서 1 받아내림하면 아래 자리는 +10! 마지막에 소수점 앞이 비면 0. 꼭 써!',
   },
   {
     id: 'decadd-11',
-    cardCode: '4-2-3-11',
+    cardCode: '4-2-3-08',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '0 채우고 받아내림!',
+    memeStat: '영상 연동 · 3.2-1.45',
     title: '자릿수 다른 소수 뺄셈 (3.2 - 1.45)',
     themeColor: 'emerald',
     sceneType: 'decadd_diff_places_sub',
@@ -150,16 +150,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 75,
     whole: 1,
     tipText:
-      '3.2 - 1.45! ① 소수점 줄 맞추고 3.2 뒤에 {{0}} 채워 {{3.20}} 만들기! ② 0에서 5 못 빼니 빌려와 10-5=5, 11-4=7, 2-1=1 → {{1.75}}!',
+      '3.2 − 1.45! ① 뒤에 {{0}} 써 {{3.20}} 만들고 ② 연쇄 받아내림! 10−5=5, 11−4=7, 2−1=1 → {{1.75}}!',
     easyTipText:
-      '뺄셈에서 뒤에 아무것도 없으면 무조건 0을 써 넣어야 해! 3.20 - 1.45 = 1.75!',
+      '뺄셈에서 뒤에 아무것도 없으면 무조건 0을 써 넣어야 해! 3.20 − 1.45 = 1.75!',
   },
   {
     id: 'decadd-12',
-    cardCode: '4-2-3-12',
+    cardCode: '4-2-3-09',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '5를 그냥 내리면 대참사!',
+    memeStat: '영상 연동 · 3.2-1.45 ❌',
     title: '3.2 - 1.45에서 5를 그냥 내리면 땡!!',
     themeColor: 'hazard',
     sceneType: 'decadd_drop_digit_trap',
@@ -167,16 +167,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 75,
     whole: 1,
     tipText:
-      '덧셈은 0+5=5라 그대로 내리지만, 뺄셈은 {{0 - 5}}라서 그냥 5를 내리면 대참사! 꼭 윗자리에서 빌려 10-5=5 해야 {{1.75}}가 돼!',
+      '3.2 − 1.45에서 5를 그냥 내리면 땡! 뺄셈은 {{0 − 5}}이므로 꼭 받아내림해 10−5=5 → {{1.75}}!',
     easyTipText:
-      '3.2 - 1.45를 1.85나 2.25로 쓰면 땡! 덧셈이 아니라 뺄셈이니까 0에서 5 못 빼, 빌려와!',
+      '3.2 − 1.45를 1.85나 2.25로 쓰면 땡! 0에서 5를 못 빼니까 꼭 윗자리에서 받아내림해!',
   },
   {
     id: 'decadd-13',
-    cardCode: '4-2-3-13',
+    cardCode: '4-2-3-10',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '자연수 뒤엔 .00이 숨어있어!',
+    memeStat: '영상 연동 · 3-1.45',
     title: '(자연수) - (소수) 필살기! (3 - 1.45)',
     themeColor: 'gold',
     sceneType: 'decadd_whole_minus_dec',
@@ -184,16 +184,16 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 55,
     whole: 1,
     tipText:
-      '자연수 3 뒤엔 .00이 숨어 있어! {{3.00 - 1.45}}로 적고, 3에서 1을 빌려 {{2, 9, 10}}으로 받아내림하면 10-5=5, 9-4=5, 2-1=1 → {{1.55}}!',
+      '자연수 3 뒤엔 .00이 숨어 있어! {{3.00 − 1.45}}에서 {{2·9·10}}으로 받아내림하면 {{1.55}}!',
     easyTipText:
-      '자연수에서 소수를 뺄 땐 자연수 뒤에 점 찍고 .00을 붙여! 3.00 - 1.45 = 1.55!',
+      '자연수에서 소수를 뺄 땐 자연수 뒤에 점 찍고 .00을 붙여! 3.00 − 1.45 = 1.55!',
   },
   {
     id: 'decadd-14',
-    cardCode: '4-2-3-14',
+    cardCode: '4-2-3-11',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '3 - 1.45 = 2.45 땡!!',
+    memeStat: '영상 연동 · 3-1.45 ❌',
     title: '자연수 - 소수 함정! 소수 그대로 붙이지 마!',
     themeColor: 'hazard',
     sceneType: 'decadd_whole_sub_trap',
@@ -201,13 +201,13 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 55,
     whole: 1,
     tipText:
-      '3 - 1.45를 3-1=2 하고 .45를 그대로 붙여 2.45(또는 2.55) 쓰면 대참사! 자연수 1도 {{0.45만큼 깎여야}} 하니 정답은 {{1.55}}!',
+      '3 − 1.45를 3−1=2에 .45 붙여 2.45 쓰면 대참사! 1에서도 {{0.45를 빼야}} 하니 {{1.55}}!',
     easyTipText:
-      '소수 부분 0.45도 꼭 1.00에서 빼야 해! 3-1.45는 2.45가 아니라 1.55!',
+      '소수 부분 0.45도 꼭 1.00에서 빼야 해! 3 − 1.45는 2.45가 아니라 1.55!',
   },
   {
     id: 'decadd-15',
-    cardCode: '4-2-3-15',
+    cardCode: '4-2-3-12',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '거꾸로 연산 퍼즐!',
@@ -218,13 +218,13 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 75,
     whole: 2,
     tipText:
-      '① □ + 1.35 = 4.1 → 거꾸로 빼면 □ = 4.10 - 1.35 = {{2.75}}! ② 5 - □ = 2.64 → 큰 수에서 빼면 □ = 5.00 - 2.64 = {{2.36}}!',
+      '① □+1.35=4.1 → 4.10−1.35={{2.75}}! ② 5−□=2.64 → 5.00−2.64={{2.36}}!',
     easyTipText:
-      '□+A=B는 B-A! A-□=B는 A-B! 헷갈릴 땐 2+□=5, 5-□=2 쉬운 자연수로 바꿔 생각해 봐!',
+      '□+A=B는 B−A, A−□=B는 A−B! 헷갈리면 2+□=5, 5−□=2로 생각해 봐!',
   },
   {
     id: 'decadd-16',
-    cardCode: '4-2-3-16',
+    cardCode: '4-2-3-13',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
@@ -235,25 +235,25 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     numerator: 55,
     whole: 1,
     tipText:
-      '보스전 3관문! ① 2.4 + 1.37 = ? ② 3 - 1.45 = ? ③ 0.9 ○ 0.12 (부등호 비교!)',
+      '보스전 3관문! ① 2.4 + 1.37 = ? ② 3 − 1.45 = ? ③ 0.9 ○ 0.12 (크기 비교!)',
     easyTipText:
-      '정답 공개! ① 2.40+1.37 = 3.77 ② 3.00-1.45 = 1.55 ③ 0.90 > 0.12 (0.9가 더 큼!)',
+      '정답 공개! ① 2.40+1.37 = 3.77 ② 3.00−1.45 = 1.55 ③ 0.90 > 0.12 (0.9가 더 큼!)',
   },
   {
     id: 'decadd-17',
-    cardCode: '4-2-3-17',
+    cardCode: '4-2-3-14',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
     title: '4-2 소수의 덧셈과 뺄셈 완주 축하 포카!',
     themeColor: 'boss',
     sceneType: 'decadd_praise',
-    denominator: 10,
-    numerator: 10,
+    denominator: 15,
+    numerator: 15,
     whole: 1,
     tipText:
-      '소수점 줄맞춤, 빈칸 0 채우기, 끝 0 생략, 자연수-소수 받아내림까지 18장 올 클리어! 초등 소수 사칙연산 3종 세트 완전 정복!',
+      '소수점 줄맞춤, 빈칸 0, 끝 0 생략, 받아내림까지 15장 올 클리어! 소수의 덧셈과 뺄셈 완전 정복!',
     easyTipText:
-      '와! 4-2 소수의 덧셈과 뺄셈 18장 전부 모았다! 너는 공식 소수 사칙연산 챔피언!',
+      '와! 4-2 소수의 덧셈과 뺄셈 15장 전부 모았다! 너는 공식 소수 덧셈·뺄셈 챔피언!',
   },
 ];

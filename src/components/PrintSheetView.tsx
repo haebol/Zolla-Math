@@ -24,6 +24,7 @@ import {
 } from '../types/card';
 import { BINDER_PRESETS } from '../data/fractionCards';
 import { UNIT_METADATA } from '../data/gugudanCards';
+import { getUnitPublishedBlogUrl } from '../data/curriculumChecklist';
 import { ConceptPhotocard } from './ConceptPhotocard';
 import {
   A4Concept6SheetCanvas,
@@ -1346,7 +1347,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             풀컬러 3×3 포카 · 중철 1/2 소책자 · 단원 전체 PDF 합본은 블로그에서 확인하세요.
           </p>
           <a
-            href="https://blog.naver.com/do_mandu/224501769349"
+            href={getUnitPublishedBlogUrl(activeUnit)}
             target="_blank"
             rel="noopener noreferrer"
             className="h-7 px-2.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors"
@@ -1426,7 +1427,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
             수학개념카드 합본과 수업 활용 방안은 블로그에서 확인하세요.
           </p>
           <a
-            href="https://blog.naver.com/do_mandu/224501769349"
+            href={getUnitPublishedBlogUrl(activeUnit)}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"

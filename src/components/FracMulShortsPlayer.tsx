@@ -1,0 +1,2150 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Gauge, Play, Volume2, VolumeX } from 'lucide-react';
+import { cartoonAudio } from '../utils/cartoonAudioEngine';
+import { FracMulLessonId, getFracMulLessonConfig } from '../data/fracMulLessonConfigs';
+import { ShortsCompactControlBar } from './ShortsCompactControlBar';
+
+interface FracMulShortsPlayerProps {
+  lessonId: FracMulLessonId;
+  onClose: () => void;
+  closeLabel?: string;
+  isModal?: boolean;
+}
+
+interface LessonStepMeta {
+  step: number;
+  tipBar: string;
+}
+
+const INK = '#141B29';
+const BLUE_P = '#2563EB';
+const EMERALD = '#059669';
+const RED_WARN = '#DC2626';
+const ORANGE = '#EA580C';
+const VIOLET = '#7C3AED';
+const GOLD_SUM = '#FACC15';
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
+
+const easeInOutCubic = (t: number) => {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+
+function renderJollaman(
+  x: number,
+  y: number,
+  rotate: number,
+  scaleX: number,
+  scaleY: number,
+  isChampion: boolean,
+  isPanic = false,
+  isStrain = false,
+  armLeft?: [number, number],
+  armRight?: [number, number],
+  legLeft?: [number, number],
+  legRight?: [number, number],
+  isHappy = false
+) {
+  const alX = armLeft?.[0] ?? (isChampion ? -16 : isPanic ? -17 : isStrain ? -18 : -14);
+  const alY = armLeft?.[1] ?? (isChampion ? 10 : isPanic ? 2 : isStrain ? 8 : 28);
+  const arX = armRight?.[0] ?? (isChampion ? 18 : isPanic ? 17 : isStrain ? 18 : 15);
+  const arY = armRight?.[1] ?? (isChampion ? 4 : isPanic ? 2 : isStrain ? 8 : 15);
+  const llX = legLeft?.[0] ?? -9;
+  const llY = legLeft?.[1] ?? 56;
+  const rlX = legRight?.[0] ?? 9;
+  const rlY = legRight?.[1] ?? 56;
+  const headStroke = isChampion ? GOLD_SUM : INK;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scaleX}, ${scaleY})`}>
+      {isChampion && (
+        <path d="M -14 22 Q 0 13 14 22 L 20 38 L -20 38 Z" fill="#EF4444" stroke={INK} strokeWidth="2" />
+      )}
+      {!isChampion && (
+        <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -1" stroke="#EA580C" strokeWidth="2.8" strokeLinecap="round" />
+      )}
+      <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={headStroke} strokeWidth="2.8" />
+      <path
+        d="M 0 -14 C -2 -23, 8 -23, 5 -14"
+        fill="none"
+        stroke={headStroke}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {!isChampion && <rect x="-13" y="-6.5" width="26" height="4.2" rx="1" fill="#EA580C" />}
+      {isChampion ? (
+        <>
+          <rect x="-10" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
+          <rect x="1.5" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
+          <line x1="-1.5" y1="-1.5" x2="1.5" y2="-1.5" stroke={INK} strokeWidth="1.6" />
+          <path d="M -5 5 Q 0 10 5 5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      ) : isPanic ? (
+        <>
+          <circle cx="-4.5" cy="-1" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
+          <circle cx="-4.5" cy="-1" r="1" fill={INK} />
+          <circle cx="4.5" cy="-1" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
+          <circle cx="4.5" cy="-1" r="1" fill={INK} />
+          <ellipse cx="0" cy="6.5" rx="3.2" ry="4" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+        </>
+      ) : isStrain ? (
+        <>
+          <polyline points="-8,-4 -3,-1 -8,2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <polyline points="8,-4 3,-1 8,2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M -4 6 Q 0 3 4 6" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M 15 -9 Q 18 -5 16 -1 Q 13 -2 15 -9 Z" fill="#38BDF8" stroke={INK} strokeWidth="1.2" />
+        </>
+      ) : isHappy ? (
+        <>
+          <path d="M -7 -1.5 Q -4.5 -5 -2 -1.5" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M 2 -1.5 Q 4.5 -5 7 -1.5" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M -5 4.5 Q 0 10 5 4.5 Z" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+        </>
+      ) : (
+        <>
+          <circle cx="-4.5" cy="0" r="1.9" fill={INK} />
+          <circle cx="4.5" cy="0" r="1.9" fill={INK} />
+          <path d="M -4 5.5 Q 0 9 4 5.5" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      )}
+      <line x1="0" y1="14" x2="0" y2="38" stroke={headStroke} strokeWidth="4" strokeLinecap="round" />
+      <line x1="0" y1="21" x2={alX} y2={alY} stroke={headStroke} strokeWidth="3" strokeLinecap="round" />
+      <line x1="0" y1="21" x2={arX} y2={arY} stroke={headStroke} strokeWidth="3" strokeLinecap="round" />
+      <circle cx={alX} cy={alY} r="3.2" fill="#FFFFFF" stroke={headStroke} strokeWidth="1.6" />
+      <circle cx={arX} cy={arY} r="3.2" fill="#FFFFFF" stroke={headStroke} strokeWidth="1.6" />
+      <line x1="0" y1="38" x2={llX} y2={llY} stroke={headStroke} strokeWidth="3.5" strokeLinecap="round" />
+      <line x1="0" y1="38" x2={rlX} y2={rlY} stroke={headStroke} strokeWidth="3.5" strokeLinecap="round" />
+      <ellipse cx={llX - 2} cy={llY + 2} rx="6" ry="3.2" fill="#EA580C" stroke={headStroke} strokeWidth="1.4" />
+      <ellipse cx={rlX + 2} cy={rlY + 2} rx="6" ry="3.2" fill="#EA580C" stroke={headStroke} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+function renderShatterShards(cx: number, cy: number, p: number, startP: number, endP: number) {
+  if (p < startP || p > endP) return null;
+  const t = clamp01((p - startP) / (endP - startP));
+  const offsets = [
+    { vx: -48, vy: -52, rot: -180 },
+    { vx: 22, vy: -68, rot: 210 },
+    { vx: 50, vy: -40, rot: -200 },
+    { vx: -26, vy: 28, rot: 170 },
+  ];
+  return (
+    <g>
+      {offsets.map((o, i) => (
+        <polygon
+          key={`fm-sh-${i}`}
+          points="-6,-4 5,-6 7,4 -4,6"
+          fill={RED_WARN}
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          opacity={clamp01(1 - t * 1.08)}
+          transform={`translate(${cx + o.vx * t}, ${cy + o.vy * t + 72 * t * t}) rotate(${o.rot * t})`}
+        />
+      ))}
+    </g>
+  );
+}
+
+function renderBonkFist(
+  fromX: number,
+  fromY: number,
+  targetX: number,
+  targetY: number,
+  p: number,
+  startP: number,
+  endP: number
+) {
+  if (p < startP || p > endP) return null;
+  const localT = clamp01((p - startP) / (endP - startP));
+  const punchCurve = Math.sin(localT * Math.PI);
+  const fistX = lerp(fromX, targetX, Math.min(1, punchCurve * 1.25));
+  const fistY = lerp(fromY, targetY, Math.min(1, punchCurve * 1.25));
+  const impactScale =
+    localT >= 0.35 && localT <= 0.85 ? 0.82 + Math.sin(((localT - 0.35) / 0.5) * Math.PI) * 0.5 : 0;
+
+  return (
+    <g pointerEvents="none">
+      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke="#FFFFFF" strokeWidth="7.5" strokeLinecap="round" />
+      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+      <g transform={`translate(${fistX}, ${fistY})`}>
+        <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
+        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
+          퍽!
+        </text>
+      </g>
+      {impactScale > 0 && (
+        <g transform={`translate(${targetX}, ${targetY}) scale(${impactScale})`}>
+          <polygon
+            points="0,-20 6,-7 20,-10 10,1 18,14 4,9 -2,20 -8,7 -20,10 -10,-2 -18,-14 -5,-8"
+            fill="#FDE047"
+            stroke={RED_WARN}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+            꿀밤!
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function renderFrac(
+  x: number,
+  y: number,
+  num: string | number,
+  den: string | number,
+  opts?: {
+    whole?: string | number;
+    scale?: number;
+    barWidth?: number;
+    numColor?: string;
+    denColor?: string;
+    wholeColor?: string;
+    isChampion?: boolean;
+    crossNumColor?: string;
+    crossDenColor?: string;
+  }
+) {
+  const scale = opts?.scale ?? 1;
+  const barWidth = opts?.barWidth ?? 34;
+  const isChamp = opts?.isChampion ?? false;
+  const strokeHalo = isChamp ? INK : '#FFFFFF';
+  const numColor = opts?.numColor ?? (isChamp ? GOLD_SUM : ORANGE);
+  const denColor = opts?.denColor ?? (isChamp ? '#7DD3FC' : BLUE_P);
+  const wholeColor = opts?.wholeColor ?? (isChamp ? '#86EFAC' : EMERALD);
+  const barColor = isChamp ? GOLD_SUM : INK;
+
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      {opts?.whole !== undefined && opts.whole !== '' && (
+        <text
+          x={-barWidth / 2 - 14}
+          y="9"
+          textAnchor="middle"
+          className="font-mono-num font-bold"
+          fontSize="30"
+          fill={wholeColor}
+          stroke={strokeHalo}
+          strokeWidth="4.6"
+          paintOrder="stroke"
+        >
+          {opts.whole}
+        </text>
+      )}
+      <text
+        x="0"
+        y="-9"
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="26"
+        fill={numColor}
+        stroke={strokeHalo}
+        strokeWidth="4.4"
+        paintOrder="stroke"
+      >
+        {num}
+      </text>
+      {opts?.crossNumColor && (
+        <line
+          x1={-barWidth * 0.36}
+          y1="-27"
+          x2={barWidth * 0.36}
+          y2="-7"
+          stroke={opts.crossNumColor}
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+      )}
+      <line
+        x1={-barWidth / 2}
+        y1="0"
+        x2={barWidth / 2}
+        y2="0"
+        stroke={strokeHalo}
+        strokeWidth="6.4"
+        strokeLinecap="round"
+      />
+      <line
+        x1={-barWidth / 2}
+        y1="0"
+        x2={barWidth / 2}
+        y2="0"
+        stroke={barColor}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <text
+        x="0"
+        y="25"
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="26"
+        fill={denColor}
+        stroke={strokeHalo}
+        strokeWidth="4.4"
+        paintOrder="stroke"
+      >
+        {den}
+      </text>
+      {opts?.crossDenColor && (
+        <line
+          x1={-barWidth * 0.36}
+          y1="7"
+          x2={barWidth * 0.36}
+          y2="27"
+          stroke={opts.crossDenColor}
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+      )}
+    </g>
+  );
+}
+
+function renderCancelBadge(
+  x: number,
+  y: number,
+  val: string | number,
+  color: string,
+  fillBg: string,
+  scale = 1
+) {
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <circle cx="0" cy="0" r="14" fill={fillBg} stroke={color} strokeWidth="2.4" />
+      <text x="0" y="5.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={color}>
+        {val}
+      </text>
+    </g>
+  );
+}
+
+function renderLaserLine(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  color: string,
+  prog: number
+) {
+  const t = easeOutCubic(prog);
+  if (t <= 0.01) return null;
+  const cx = lerp(x1, x2, t);
+  const cy = lerp(y1, y2, t);
+  return (
+    <g>
+      <line x1={x1} y1={y1} x2={cx} y2={cy} stroke="#FFFFFF" strokeWidth="6.8" strokeLinecap="round" opacity="0.88" />
+      <line x1={x1} y1={y1} x2={cx} y2={cy} stroke={color} strokeWidth="3.4" strokeLinecap="round" />
+      {t < 0.96 && <circle cx={cx} cy={cy} r="5.5" fill="#FEF08A" stroke={color} strokeWidth="2" />}
+    </g>
+  );
+}
+
+export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
+  lessonId,
+  onClose,
+  closeLabel = '목록',
+  isModal = false,
+}) => {
+  const config = getFracMulLessonConfig(lessonId);
+
+  const [step, setStep] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [slowMode, setSlowMode] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [blinkOn, setBlinkOn] = useState<boolean>(true);
+  const [animProgress, setAnimProgress] = useState<number>(0);
+
+  const animAudioCueRef = useRef<Set<string>>(new Set());
+  const animProgressRef = useRef<number>(0);
+  const pendingSeekProgressRef = useRef<number | null>(null);
+  const lastAnimStepKeyRef = useRef<string>('');
+
+  useEffect(() => {
+    pendingSeekProgressRef.current = 0;
+    animProgressRef.current = 0;
+    lastAnimStepKeyRef.current = '';
+    setStep(0);
+    setAnimProgress(0);
+    setIsPlaying(true);
+  }, [lessonId]);
+
+  const stepsMeta = useMemo<LessonStepMeta[]>(() => {
+    switch (lessonId) {
+      case 'fracmul_why_cancel':
+        return [
+          { step: 0, tipBar: '0단계 · 5/12 × 8/15! 곱하기 전에 약분을 안 하면?' },
+          { step: 1, tipBar: '1단계 · 그냥 곱하면 40/180 거대 돌덩이! 너무 무거워!' },
+          { step: 2, tipBar: '2단계 · 곱하기 전 X 약분! 5↔15(1,3), 8↔12(2,3)!' },
+          { step: 3, tipBar: '3단계 · 남은 수 (1×2)/(3×3) = 2/9! 깃털 1초 컷!' },
+          { step: 4, tipBar: '4단계 · 검산: 5/12 × 8/15 = 2/9 ✓ 미리 약분 대성공!' },
+        ];
+      case 'fracmul_frac_x_whole':
+        return [
+          { step: 0, tipBar: '0단계 · 3/4 × 2! 진분수에 자연수를 어떻게 곱할까?' },
+          { step: 1, tipBar: '1단계 · 분모 4 잠금! 자연수 2가 분자 위로 점프 → (3×2)/4!' },
+          { step: 2, tipBar: '2단계 · 2↔4 미리 약분 → 3/2 = 1과 1/2 완성!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/4 + 3/4 = 6/4 = 1과 1/2 ✓!' },
+        ];
+      case 'fracmul_whole_denom_trap':
+        return [
+          { step: 0, tipBar: '0단계 · 3/4 × 2! 혹시 자연수 2를 분모에 곱하면?' },
+          { step: 1, tipBar: '1단계(경보) · 6/8·3/8 ❌ 쓰면 삐용+꿀밤! 통분 아니야!' },
+          { step: 2, tipBar: '2단계 · 분모 출입금지! 2는 분자 위로 → 6/4 = 1과 1/2!' },
+          { step: 3, tipBar: '3단계 · 검산: 분모 4 잠그고 분자만 곱해 1과 1/2 ✓!' },
+        ];
+      case 'fracmul_whole_x_frac':
+        return [
+          { step: 0, tipBar: '0단계 · 6 × 2/3! ‘6의 2/3만큼’은 사과 몇 개일까?' },
+          { step: 1, tipBar: '1단계 · 6을 3묶음 나눈 것 중 2묶음! 6이 분자 위로 쏙!' },
+          { step: 2, tipBar: '2단계 · 6과 분모 3을 약분(÷3 → 2, 1)! 2×2 = 4 완성!' },
+          { step: 3, tipBar: '3단계 · 검산: 2/3 × 6 = 4 ✓ 순서 바꿔도 똑같이 4!' },
+        ];
+      case 'fracmul_area_model':
+        return [
+          { step: 0, tipBar: '0단계 · 2/3 × 3/4! 겹친 밭 넓이로 분수 곱셈 원리 찾기!' },
+          { step: 1, tipBar: '1단계 · 세로 2/3 + 가로 3/4! 겹친 초록 6칸(전체 12칸)!' },
+          { step: 2, tipBar: '2단계 · 분모×분모(3×4), 분자×분자(2×3) = 6/12 → 1/2!' },
+          { step: 3, tipBar: '3단계 · 검산: 전체 12칸 중 겹친 6칸 = 1/2 ✓ 넓이 원리!' },
+        ];
+      case 'fracmul_cross_cancel':
+        return [
+          { step: 0, tipBar: '0단계 · 4/9 × 3/8! 위·아래 대각선 X 레이저 약분 준비!' },
+          { step: 1, tipBar: '1단계 · X 레이저 ①! 4↔8 (÷4 → 1, 2)! (옆줄 금지!)' },
+          { step: 2, tipBar: '2단계 · X 레이저 ②! 3↔9 (÷3 → 1, 3) 한 방에 쏙!' },
+          { step: 3, tipBar: '3단계 · 남은 수끼리 (1×1)/(3×2) = 1/6! 한 방 클리어!' },
+          { step: 4, tipBar: '4단계 · 검산: 4/9 × 3/8 = 12/72 = 1/6 ✓ X 레이저 정복!' },
+        ];
+      case 'fracmul_mixed_split_trap':
+        return [
+          { step: 0, tipBar: '0단계 · 1과 1/2 × 2과 1/3! 따로 쪼개 곱하면 될까?' },
+          { step: 1, tipBar: '1단계(경보) · 1×2 + 1/6 = 2와 1/6 ❌ 쓰면 삐용+꿀밤!' },
+          { step: 2, tipBar: '2단계 · 무조건 가분수 변신! 3/2 × 7/3 → 3과 1/2!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/2 × 7/3 = 21/6 = 3과 1/2 ✓ 함정 탈출!' },
+        ];
+      case 'fracmul_mixed_steps':
+        return [
+          { step: 0, tipBar: '0단계 · 2과 1/4 × 1과 1/3! 대분수 곱셈 3단계 필살 공식!' },
+          { step: 1, tipBar: '1단계 ① 변신 · 2과 1/4 → 9/4, 1과 1/3 → 4/3 변신!' },
+          { step: 2, tipBar: '2단계 ② X약분 · 4↔4 (1, 1), 9↔3 (3, 1) 레이저 팡팡!' },
+          { step: 3, tipBar: '3단계 ③ 곱셈 · 남은 수 (3×1)/(1×1) = 3! 정답 완성!' },
+          { step: 4, tipBar: '4단계 · 검산: 9/4 × 4/3 = 36/12 = 3 ✓ 3단계 마스터!' },
+        ];
+      case 'fracmul_three_fracs':
+        return [
+          { step: 0, tipBar: '0단계 · 3/4 × 8/9 × 3/5! 한 줄에 세워 도미노 약분!' },
+          { step: 1, tipBar: '1단계 · 도미노 ①·②! 4↔8 (1, 2), 3↔9 (1, 3) 약분!' },
+          { step: 2, tipBar: '2단계 · 도미노 ③! 남은 3과 오른쪽 위 3도 약분 (1, 1)!' },
+          { step: 3, tipBar: '3단계 · 남은 수 (1×2×1)/(1×1×5) = 2/5! 한 방 컷!' },
+          { step: 4, tipBar: '4단계 · 검산: 3/4 × 8/9 × 3/5 = 72/180 = 2/5 ✓!' },
+        ];
+    }
+  }, [lessonId]);
+
+  const maxStep = stepsMeta.length - 1;
+  const activeMeta = stepsMeta[Math.min(step, maxStep)] ?? stepsMeta[0];
+  const isChampion = step === maxStep;
+
+  const isTrapWarningStep = useMemo(() => {
+    if (lessonId === 'fracmul_whole_denom_trap' || lessonId === 'fracmul_mixed_split_trap') {
+      return step === 1;
+    }
+    return false;
+  }, [lessonId, step]);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setBlinkOn((b) => !b), 220);
+    return () => window.clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    if (!isModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isModal, onClose]);
+
+  const getStepDurationMs = (s: number) => {
+    const factor = slowMode ? 1.85 : 1;
+    if (s === 0) return 2200 * factor;
+    if (s === maxStep) return 3800 * factor;
+    if ((lessonId === 'fracmul_whole_denom_trap' || lessonId === 'fracmul_mixed_split_trap') && s === 1) {
+      return 3900 * factor;
+    }
+    return 3300 * factor;
+  };
+
+  useEffect(() => {
+    const stepKey = `${lessonId}-${step}`;
+    if (lastAnimStepKeyRef.current !== stepKey) {
+      lastAnimStepKeyRef.current = stepKey;
+      animAudioCueRef.current.clear();
+      const seekVal = pendingSeekProgressRef.current;
+      if (seekVal !== null) {
+        animProgressRef.current = seekVal;
+        setAnimProgress(seekVal);
+        pendingSeekProgressRef.current = null;
+      } else {
+        animProgressRef.current = 0;
+        setAnimProgress(0);
+      }
+    }
+
+    if (!isPlaying) return;
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    const duration = getStepDurationMs(step);
+
+    const tick = (now: number) => {
+      const dt = now - lastTs;
+      lastTs = now;
+      const next = animProgressRef.current + dt / duration;
+
+      if (soundEnabled) {
+        if (isTrapWarningStep && next >= 0.06 && !animAudioCueRef.current.has('siren')) {
+          animAudioCueRef.current.add('siren');
+          cartoonAudio.playSfx('siren');
+        }
+        if (isTrapWarningStep && next >= 0.36 && !animAudioCueRef.current.has('bonk')) {
+          animAudioCueRef.current.add('bonk');
+          cartoonAudio.playSfx('bonk');
+        }
+        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
+          animAudioCueRef.current.add('shatter');
+          cartoonAudio.playSfx('shatter');
+        }
+        if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.1 && !animAudioCueRef.current.has('step')) {
+          animAudioCueRef.current.add('step');
+          cartoonAudio.playSfx('jump');
+        }
+        if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.58 && !animAudioCueRef.current.has('stamp')) {
+          animAudioCueRef.current.add('stamp');
+          cartoonAudio.playSfx('pop');
+        }
+        if (step === maxStep && next >= 0.14 && !animAudioCueRef.current.has('fanfare')) {
+          animAudioCueRef.current.add('fanfare');
+          cartoonAudio.playSfx('fanfare');
+        }
+      }
+
+      if (next >= 1) {
+        animProgressRef.current = 1;
+        setAnimProgress(1);
+        if (step < maxStep) {
+          setStep((s) => Math.min(maxStep, s + 1));
+        } else {
+          setStep(0);
+        }
+        return;
+      }
+
+      animProgressRef.current = next;
+      setAnimProgress(next);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, step, slowMode, soundEnabled, lessonId, maxStep]);
+
+  const totalStepsCount = maxStep + 1;
+  const globalProgress01 = clamp01((step + animProgress) / totalStepsCount);
+
+  const handleSeekGlobal01 = (pos01: number) => {
+    const scaled = clamp01(pos01) * totalStepsCount;
+    const targetStep = Math.min(maxStep, Math.floor(scaled));
+    const within = targetStep === step ? clamp01(scaled - targetStep) : 0;
+    pendingSeekProgressRef.current = within;
+    animProgressRef.current = within;
+    setAnimProgress(within);
+    setStep(targetStep);
+  };
+
+  const handleToggleStagePlay = () => {
+    if (soundEnabled) cartoonAudio.unlock();
+    setIsPlaying((prev) => !prev);
+  };
+
+  const p = animProgress;
+  const showRedSirenNow = isTrapWarningStep && p < 0.56;
+
+  const verifyEquationText = useMemo(() => {
+    switch (lessonId) {
+      case 'fracmul_why_cancel':
+        return '5/12 × 8/15 = (1×2)/(3×3) = 2/9 ✓';
+      case 'fracmul_frac_x_whole':
+        return '3/4 + 3/4 = 6/4 = 1과 1/2 ✓';
+      case 'fracmul_whole_denom_trap':
+        return '분모 고정! 위(분자)만 ×2 → 1과 1/2 ✓';
+      case 'fracmul_whole_x_frac':
+        return '6의 2/3 = 2/3 × 6 = 4 ✓';
+      case 'fracmul_area_model':
+        return '전체 12칸 중 겹친 6칸 = 1/2 ✓';
+      case 'fracmul_cross_cancel':
+        return '4/9 × 3/8 = 12/72 = 1/6 ✓';
+      case 'fracmul_mixed_split_trap':
+        return '가분수 3/2 × 7/3 = 7/2 = 3과 1/2 ✓';
+      case 'fracmul_mixed_steps':
+        return '9/4 × 4/3 = 36/12 = 3 ✓';
+      case 'fracmul_three_fracs':
+        return '3/4 × 8/9 × 3/5 = 72/180 = 2/5 ✓';
+    }
+  }, [lessonId]);
+
+  const renderTopHeaderChip = (label: string, color: string) => (
+    <g transform="translate(180, 62)">
+      <rect
+        x="-132"
+        y="-15"
+        width="264"
+        height="30"
+        rx="15"
+        fill={isChampion ? '#1E293B' : '#FFFFFF'}
+        stroke={isChampion ? GOLD_SUM : color}
+        strokeWidth="2.4"
+      />
+      <text
+        x="0"
+        y="5.5"
+        textAnchor="middle"
+        className="font-game"
+        fontSize="13.2"
+        fill={isChampion ? GOLD_SUM : color}
+      >
+        {label}
+      </text>
+    </g>
+  );
+
+  const renderLessonStage = () => {
+    let jX = 294;
+    let jY = 344;
+
+    if (lessonId === 'fracmul_why_cancel') {
+      const boulderMode = step === 1;
+      const cancelActive = step >= 2;
+      const showFeatherAns = step >= 3;
+      const boulderDrop = step === 1 ? easeOutCubic(p * 1.4) : 0;
+      const slash1 = step === 2 ? clamp01(p * 2.2) : step > 2 ? 1 : 0;
+      const slash2 = step === 2 ? clamp01((p - 0.35) * 2.2) : step > 2 ? 1 : 0;
+      let jLegs: [number, number] | undefined;
+      if (step === 0) {
+        jX = 294;
+        jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+      } else if (boulderMode) {
+        jX = 248;
+        jY = 214 + boulderDrop * 12;
+      } else if (step === 2) {
+        const hopT = easeInOutCubic(p);
+        jX = lerp(78, 228, hopT);
+        jY = 344 - Math.sin(hopT * Math.PI) * 105;
+        if (hopT > 0.1 && hopT < 0.9) jLegs = [-12, 48];
+      } else if (step === 3) {
+        jX = 292;
+        jY = 344 - Math.sin(p * Math.PI) * 58;
+        if (p > 0.1 && p < 0.9) jLegs = [-11, 48];
+      } else {
+        jX = 302;
+        jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+      }
+
+      return (
+        <g>
+          {renderTopHeaderChip(
+            boulderMode ? '그냥 곱하면 40/180 돌덩이!' : '곱하기 전 미리 X 약분!',
+            boulderMode ? RED_WARN : EMERALD
+          )}
+
+          {/* Main equation row */}
+          <g transform="translate(0, 154)">
+            {renderFrac(78, 0, 5, 12, {
+              scale: 1.05,
+              barWidth: 42,
+              isChampion,
+              crossNumColor: cancelActive ? RED_WARN : undefined,
+              crossDenColor: cancelActive ? BLUE_P : undefined,
+            })}
+            <text
+              x="126"
+              y="9"
+              textAnchor="middle"
+              className="font-game"
+              fontSize="26"
+              fill={isChampion ? GOLD_SUM : INK}
+            >
+              ×
+            </text>
+            {renderFrac(174, 0, 8, 15, {
+              scale: 1.05,
+              barWidth: 42,
+              isChampion,
+              crossNumColor: cancelActive ? BLUE_P : undefined,
+              crossDenColor: cancelActive ? RED_WARN : undefined,
+            })}
+
+            {cancelActive && (
+              <>
+                {renderLaserLine(64, -22, 188, 22, RED_WARN, slash1)}
+                {slash1 > 0.65 && (
+                  <>
+                    {renderCancelBadge(54, -44, 1, RED_WARN, '#FEF2F2', easeOutCubic((slash1 - 0.65) * 3))}
+                    {renderCancelBadge(198, 44, 3, RED_WARN, '#FEF2F2', easeOutCubic((slash1 - 0.65) * 3))}
+                  </>
+                )}
+                {renderLaserLine(188, -22, 64, 22, BLUE_P, slash2)}
+                {slash2 > 0.65 && (
+                  <>
+                    {renderCancelBadge(198, -44, 2, BLUE_P, '#EFF6FF', easeOutCubic((slash2 - 0.65) * 3))}
+                    {renderCancelBadge(54, 44, 3, BLUE_P, '#EFF6FF', easeOutCubic((slash2 - 0.65) * 3))}
+                  </>
+                )}
+              </>
+            )}
+
+            <text
+              x="228"
+              y="9"
+              textAnchor="middle"
+              className="font-game"
+              fontSize="26"
+              fill={isChampion ? GOLD_SUM : INK}
+            >
+              =
+            </text>
+
+            {showFeatherAns ? (
+              <g transform={`translate(284, 0) scale(${step === 3 ? 0.6 + easeOutCubic(p * 1.8) * 0.4 : 1})`}>
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="42"
+                  fill={isChampion ? '#1E293B' : '#D1FAE5'}
+                  stroke={isChampion ? GOLD_SUM : EMERALD}
+                  strokeWidth="3"
+                />
+                {renderFrac(0, 0, 2, 9, {
+                  scale: 1.15,
+                  numColor: isChampion ? GOLD_SUM : EMERALD,
+                  denColor: isChampion ? '#7DD3FC' : EMERALD,
+                  isChampion,
+                })}
+              </g>
+            ) : (
+              <g transform="translate(274, 0)">
+                <rect x="-26" y="-26" width="52" height="52" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" strokeDasharray="4 3" />
+                <text x="0" y="9" textAnchor="middle" className="font-game" fontSize="24" fill="#64748B">
+                  ?
+                </text>
+              </g>
+            )}
+          </g>
+
+          {/* Heavy Boulder Comparison in Step 1 */}
+          {boulderMode && (
+            <g transform={`translate(132, ${258 + boulderDrop * 12})`}>
+              <ellipse cx="0" cy="0" rx="64" ry="44" fill="#94A3B8" stroke={INK} strokeWidth="3" />
+              <ellipse cx="-16" cy="-12" rx="18" ry="8" fill="#CBD5E1" opacity="0.7" />
+              {renderFrac(0, 2, 40, 180, {
+                scale: 1.05,
+                barWidth: 52,
+                numColor: '#FFFFFF',
+                denColor: '#FEF2F2',
+              })}
+              <text x="0" y="64" textAnchor="middle" className="font-game" fontSize="13.5" fill={RED_WARN}>
+                숫자 폭탄! 너무 커서 약분 지옥ㅠ
+              </text>
+            </g>
+          )}
+
+          {/* Feather summary card in Step 3 / 4 */}
+          {showFeatherAns && (
+            <g transform="translate(150, 274)">
+              <rect
+                x="-112"
+                y="-28"
+                width="224"
+                height="56"
+                rx="10"
+                fill={isChampion ? '#1E293B' : '#ECFDF5'}
+                stroke={isChampion ? GOLD_SUM : EMERALD}
+                strokeWidth="2.4"
+              />
+              <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="14.5" fill={isChampion ? GOLD_SUM : EMERALD}>
+                (1 × 2) / (3 × 3) = 2/9
+              </text>
+              <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#E2E8F0' : '#065F46'}>
+                미리 약분하면 깃털처럼 가벼워!
+              </text>
+            </g>
+          )}
+
+          {renderJollaman(
+            jX,
+            jY,
+            0,
+            0.7,
+            0.7,
+            isChampion,
+            false,
+            boulderMode,
+            undefined,
+            undefined,
+            jLegs,
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            step === 3
+          )}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_frac_x_whole') {
+      const jumpT = step === 1 ? easeOutCubic(clamp01(p * 1.45)) : step > 1 ? 1 : 0;
+      const showMiddle = step >= 1;
+      const showAns = step >= 2;
+      const cancel24 = step === 2 ? clamp01((p - 0.15) * 1.8) : step > 2 ? 1 : 0;
+
+      return (
+        <g>
+          {renderTopHeaderChip('자연수 2는 분자(위)로 쏙!', BLUE_P)}
+
+          {/* Left Expression: 3/4 × 2 */}
+          <g transform="translate(0, 152)">
+            {renderFrac(62, 0, 3, 4, { scale: 1.18, isChampion })}
+            {/* Blue Lock on denominator 4 */}
+            {step >= 1 && (
+              <g transform="translate(62, 48)">
+                <rect x="-28" y="-11" width="56" height="22" rx="6" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="1.8" />
+                <text x="0" y="4" textAnchor="middle" className="font-game" fontSize="10.5" fill={BLUE_P}>
+                  분모 고정
+                </text>
+              </g>
+            )}
+
+            <text x="102" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+
+            {/* Whole number 2 with jump trail */}
+            <text
+              x="128"
+              y="12"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="36"
+              fill={ORANGE}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="4.6"
+              paintOrder="stroke"
+              opacity={step === 0 ? 1 : 0.45}
+            >
+              2
+            </text>
+
+            {step >= 1 && (
+              <path
+                d="M 128 -22 Q 162 -64 196 -28"
+                fill="none"
+                stroke={ORANGE}
+                strokeWidth="3"
+                strokeDasharray="5 3"
+                opacity={jumpT}
+              />
+            )}
+
+            <text x="156" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+              =
+            </text>
+
+            {/* Middle (3 × 2) / 4 */}
+            {showMiddle && (
+              <g transform="translate(210, 0)" opacity={step === 1 ? jumpT : 1}>
+                {renderFrac(0, 0, '3×2', 4, {
+                  scale: 1.05,
+                  barWidth: 58,
+                  isChampion,
+                  crossNumColor: cancel24 > 0.4 ? RED_WARN : undefined,
+                  crossDenColor: cancel24 > 0.4 ? RED_WARN : undefined,
+                })}
+                {cancel24 > 0.6 && (
+                  <>
+                    {renderCancelBadge(22, -38, 1, RED_WARN, '#FEF2F2', easeOutCubic((cancel24 - 0.6) * 2.5))}
+                    {renderCancelBadge(20, 40, 2, RED_WARN, '#FEF2F2', easeOutCubic((cancel24 - 0.6) * 2.5))}
+                  </>
+                )}
+              </g>
+            )}
+
+            {/* Answer: 1과 1/2 */}
+            {showAns && (
+              <g transform={`translate(298, 0) scale(${step === 2 ? 0.6 + easeOutCubic(p * 1.5) * 0.4 : 1})`}>
+                <text x="-44" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                {renderFrac(10, 0, 1, 2, {
+                  whole: 1,
+                  scale: 1.08,
+                  barWidth: 30,
+                  numColor: isChampion ? GOLD_SUM : EMERALD,
+                  denColor: isChampion ? '#7DD3FC' : EMERALD,
+                  isChampion,
+                })}
+              </g>
+            )}
+          </g>
+
+          {/* Bottom Addition Intuition Box */}
+          <g transform="translate(150, 278)">
+            <rect
+              x="-118"
+              y="-36"
+              width="236"
+              height="72"
+              rx="10"
+              fill={isChampion ? '#1E293B' : '#FFFFFF'}
+              stroke={isChampion ? GOLD_SUM : BLUE_P}
+              strokeWidth="2.4"
+            />
+            <text x="0" y="-12" textAnchor="middle" className="font-game" fontSize="13.5" fill={isChampion ? GOLD_SUM : BLUE_P}>
+              3/4 × 2 = 3/4을 2번 더한 것!
+            </text>
+            <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={isChampion ? '#F8FAFC' : INK}>
+              3/4 + 3/4 = 6/4 = 1과 1/2
+            </text>
+          </g>
+
+          {(() => {
+            let fLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 298;
+              jY = 346 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(128, 210, hopT);
+              jY = 346 - Math.sin(hopT * Math.PI) * 124;
+              if (hopT > 0.1 && hopT < 0.9) fLegs = [-12, 48];
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(210, 298, hopT);
+              jY = 346 - Math.sin(hopT * Math.PI) * 86;
+              if (hopT > 0.1 && hopT < 0.9) fLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return renderJollaman(
+              jX,
+              jY,
+              0,
+              0.7,
+              0.7,
+              isChampion,
+              false,
+              step === 1 && p < 0.75,
+              undefined,
+              step === 1 ? [0, -16] : undefined,
+              fLegs,
+              fLegs ? [-fLegs[0], fLegs[1]] : undefined,
+              step === 2
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_whole_denom_trap') {
+      const trapVisible = step === 1 && p < 0.58;
+      const bonkProgress = step === 1 ? p : 0;
+      const showCorrect = step >= 2;
+
+      return (
+        <g>
+          {renderTopHeaderChip(
+            step === 1 ? '경보! 분모 출입 금지!!' : '자연수는 위(분자)에만 곱하기!',
+            step === 1 ? RED_WARN : EMERALD
+          )}
+
+          {/* Equation 3/4 × 2 */}
+          <g transform="translate(0, 148)">
+            {renderFrac(68, 0, 3, 4, { scale: 1.18, isChampion })}
+            <text x="108" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+            <text
+              x="136"
+              y="12"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="36"
+              fill={ORANGE}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="4.6"
+              paintOrder="stroke"
+            >
+              2
+            </text>
+
+            {/* Trap wrong answers getting bonked! */}
+            {trapVisible && (
+              <g transform="translate(238, 0)">
+                <rect x="-66" y="-44" width="132" height="88" rx="12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="3" />
+                <text x="0" y="-22" textAnchor="middle" className="font-game" fontSize="12" fill={RED_WARN}>
+                  분모에 곱하면 땡!
+                </text>
+                <text x="-30" y="18" textAnchor="middle" className="font-mono-num font-bold" fontSize="24" fill={RED_WARN}>
+                  6/8
+                </text>
+                <text x="32" y="18" textAnchor="middle" className="font-mono-num font-bold" fontSize="24" fill={RED_WARN}>
+                  3/8
+                </text>
+                <line x1="-54" y1="-10" x2="54" y2="34" stroke={RED_WARN} strokeWidth="3.5" />
+                <line x1="54" y1="-10" x2="-54" y2="34" stroke={RED_WARN} strokeWidth="3.5" />
+              </g>
+            )}
+
+            {step === 1 && renderShatterShards(238, 0, p, 0.56, 0.96)}
+
+            {showCorrect && (
+              <g transform={`translate(242, 0) scale(${step === 2 ? 0.6 + easeOutCubic(p * 1.6) * 0.4 : 1})`}>
+                <text x="-66" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                {renderFrac(-18, 0, 6, 4, { scale: 1.04, isChampion })}
+                <text x="20" y="9" textAnchor="middle" className="font-game" fontSize="22" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                {renderFrac(66, 0, 1, 2, {
+                  whole: 1,
+                  scale: 1.06,
+                  barWidth: 28,
+                  numColor: isChampion ? GOLD_SUM : EMERALD,
+                  denColor: isChampion ? '#7DD3FC' : EMERALD,
+                  isChampion,
+                })}
+              </g>
+            )}
+          </g>
+
+          {/* Shield card */}
+          <g transform="translate(150, 276)">
+            <rect
+              x="-118"
+              y="-34"
+              width="236"
+              height="68"
+              rx="10"
+              fill={step === 1 ? '#FEE2E2' : isChampion ? '#1E293B' : '#ECFDF5'}
+              stroke={step === 1 ? RED_WARN : isChampion ? GOLD_SUM : EMERALD}
+              strokeWidth="2.4"
+            />
+            <text
+              x="0"
+              y="-8"
+              textAnchor="middle"
+              className="font-game"
+              fontSize="13.5"
+              fill={step === 1 ? RED_WARN : isChampion ? GOLD_SUM : EMERALD}
+            >
+              {step === 1 ? '통분이 아니야! 분모 4는 절대 잠금!' : '분모 4 그대로! (3×2)/4 = 6/4 = 1과 1/2 ⭕'}
+            </text>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#F8FAFC' : '#334155'}>
+              자연수 곱셈은 무조건 위(분자)에만!
+            </text>
+          </g>
+
+          {(() => {
+            let dLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 298;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              if (p < 0.16) {
+                jX = 298;
+                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
+              } else if (p < 0.34) {
+                const leapT = easeOutCubic((p - 0.16) / 0.18);
+                jX = 298;
+                jY = lerp(344, 158, leapT);
+                dLegs = [-12, 48];
+              } else if (p < 0.68) {
+                jX = 298;
+                jY = 158;
+                dLegs = [-12, 48];
+              } else {
+                const landT = easeOutCubic((p - 0.68) / 0.28);
+                jX = 298;
+                jY = lerp(158, 344, landT);
+                if (landT < 0.9) dLegs = [-11, 48];
+              }
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(136, 298, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 116;
+              if (hopT > 0.1 && hopT < 0.9) dLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return (
+              <>
+                {renderJollaman(
+                  jX,
+                  jY,
+                  0,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  step === 1 && p < 0.32,
+                  step === 1 && p >= 0.32 && p < 0.68,
+                  undefined,
+                  undefined,
+                  dLegs,
+                  dLegs ? [-dLegs[0], dLegs[1]] : undefined,
+                  step === 2 || (step === 1 && p >= 0.68)
+                )}
+                {step === 1 && renderBonkFist(286, 162, 238, 154, bonkProgress, 0.34, 0.68)}
+              </>
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_whole_x_frac') {
+      const basketsLit = step >= 1 ? 2 : 0;
+      const moveUpT = step === 1 ? easeOutCubic(clamp01(p * 1.5)) : step > 1 ? 1 : 0;
+      const slash63 = step === 2 ? clamp01(p * 1.9) : step > 2 ? 1 : 0;
+      const showFinal4 = step >= 2 && (step > 2 || p > 0.55);
+
+      return (
+        <g>
+          {renderTopHeaderChip('‘6의 2/3’ = 3묶음 중 2묶음!', BLUE_P)}
+
+          {/* 3 Baskets representing 6 divided into 3 groups */}
+          <g transform="translate(46, 94)">
+            {[0, 1, 2].map((g) => {
+              const gx = g * 92;
+              const taken = g < basketsLit;
+              return (
+                <g key={g}>
+                  <rect
+                    x={gx}
+                    y="0"
+                    width="80"
+                    height="56"
+                    rx="10"
+                    fill={taken ? (isChampion ? '#1E3A8A' : '#DBEAFE') : isChampion ? '#1E293B' : '#FFFFFF'}
+                    stroke={taken ? (isChampion ? GOLD_SUM : BLUE_P) : '#94A3B8'}
+                    strokeWidth={taken ? 2.8 : 1.8}
+                    strokeDasharray={taken ? 'none' : '4 3'}
+                  />
+                  <circle cx={gx + 26} cy="24" r="10" fill={taken ? '#FB923C' : '#CBD5E1'} stroke={INK} strokeWidth="1.8" />
+                  <circle cx={gx + 54} cy="24" r="10" fill={taken ? '#FB923C' : '#CBD5E1'} stroke={INK} strokeWidth="1.8" />
+                  <text
+                    x={gx + 40}
+                    y="49"
+                    textAnchor="middle"
+                    className="font-game"
+                    fontSize="10.5"
+                    fill={taken ? (isChampion ? GOLD_SUM : BLUE_P) : '#64748B'}
+                  >
+                    {taken ? `${g + 1}묶음 GET!` : '나머지 1묶음'}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* Main fraction equation */}
+          <g transform="translate(0, 232)">
+            <text
+              x="58"
+              y="12"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="36"
+              fill={ORANGE}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="4.6"
+              paintOrder="stroke"
+            >
+              6
+            </text>
+            <text x="90" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+            {renderFrac(126, 0, 2, 3, { scale: 1.15, isChampion })}
+
+            {step >= 1 && (
+              <>
+                <text x="164" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                <g transform="translate(216, 0)" opacity={moveUpT}>
+                  {renderFrac(0, 0, '6×2', 3, {
+                    scale: 1.08,
+                    barWidth: 56,
+                    isChampion,
+                    crossNumColor: slash63 > 0.35 ? RED_WARN : undefined,
+                    crossDenColor: slash63 > 0.35 ? RED_WARN : undefined,
+                  })}
+                  {renderLaserLine(-18, -22, 14, 24, RED_WARN, slash63)}
+                  {slash63 > 0.65 && (
+                    <>
+                      {renderCancelBadge(-22, -42, 2, RED_WARN, '#FEF2F2', easeOutCubic((slash63 - 0.65) * 3))}
+                      {renderCancelBadge(22, 40, 1, RED_WARN, '#FEF2F2', easeOutCubic((slash63 - 0.65) * 3))}
+                    </>
+                  )}
+                </g>
+              </>
+            )}
+
+            {showFinal4 && (
+              <g transform="translate(284, 0)">
+                <text x="-22" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                <circle cx="14" cy="0" r="27" fill={isChampion ? '#FEF08A' : '#D1FAE5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="3" />
+                <text x="14" y="11" textAnchor="middle" className="font-mono-num font-bold" fontSize="34" fill={isChampion ? '#92400E' : EMERALD}>
+                  4
+                </text>
+              </g>
+            )}
+          </g>
+
+          {(() => {
+            let wLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 296;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(70, 178, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) wLegs = [-12, 48];
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(216, 296, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 92;
+              if (hopT > 0.1 && hopT < 0.9) wLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return renderJollaman(
+              jX,
+              jY,
+              0,
+              0.7,
+              0.7,
+              isChampion,
+              false,
+              step === 1,
+              undefined,
+              undefined,
+              wLegs,
+              wLegs ? [-wLegs[0], wLegs[1]] : undefined,
+              step === 2
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_area_model') {
+      const show23 = step >= 1;
+      const show34 = step >= 1 && (step > 1 || p > 0.38);
+      const showEq = step >= 2;
+      const showCancel = step >= 2 && (step > 2 || p > 0.45);
+
+      return (
+        <g>
+          {renderTopHeaderChip('2/3 × 3/4 = 겹친 밭 넓이 원리!', EMERALD)}
+
+          {/* 3 rows x 4 cols Interactive Field Grid */}
+          <g transform="translate(88, 122)">
+            {Array.from({ length: 3 }).map((_, r) =>
+              Array.from({ length: 4 }).map((__, c) => {
+                const in23 = show23 && r < 2;
+                const in34 = show34 && c < 3;
+                const fill =
+                  in23 && in34
+                    ? '#10B981'
+                    : in23
+                    ? '#93C5FD'
+                    : in34
+                    ? '#FED7AA'
+                    : '#FFFFFF';
+                return (
+                  <rect
+                    key={`fm-grid-${r}-${c}`}
+                    x={c * 46}
+                    y={r * 36}
+                    width="46"
+                    height="36"
+                    fill={fill}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                  />
+                );
+              })
+            )}
+
+            {/* Left 2/3 bracket */}
+            <path d="M -8 2 L -14 2 L -14 70 L -8 70" fill="none" stroke={isChampion ? '#7DD3FC' : BLUE_P} strokeWidth="2.6" />
+            {renderFrac(-34, 36, 2, 3, { scale: 0.78, barWidth: 22, numColor: BLUE_P, denColor: BLUE_P, isChampion })}
+
+            {/* Top 3/4 bracket */}
+            {show34 && (
+              <>
+                <path d="M 2 -8 L 2 -14 L 136 -14 L 136 -8" fill="none" stroke={ORANGE} strokeWidth="2.6" />
+                <text x="69" y="-20" textAnchor="middle" className="font-game" fontSize="13.5" fill={isChampion ? GOLD_SUM : ORANGE}>
+                  가로 3/4 (겹친 6칸!)
+                </text>
+              </>
+            )}
+          </g>
+
+          {/* Bottom Multiplication Formula */}
+          {showEq && (
+            <g transform="translate(0, 294)">
+              {renderFrac(54, 0, 2, 3, { scale: 0.94, barWidth: 28, isChampion })}
+              <text x="80" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+                ×
+              </text>
+              {renderFrac(106, 0, 3, 4, { scale: 0.94, barWidth: 28, isChampion })}
+              <text x="134" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+                =
+              </text>
+              {renderFrac(180, 0, '2×3', '3×4', { scale: 0.92, barWidth: 48, isChampion })}
+              {showCancel && (
+                <>
+                  <text x="220" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+                    =
+                  </text>
+                  {renderFrac(248, 0, 1, 2, {
+                    scale: 1.04,
+                    barWidth: 30,
+                    numColor: isChampion ? GOLD_SUM : EMERALD,
+                    denColor: isChampion ? '#7DD3FC' : EMERALD,
+                    isChampion,
+                  })}
+                </>
+              )}
+            </g>
+          )}
+
+          {(() => {
+            let aLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 306;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(88, 250, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) aLegs = [-12, 48];
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(54, 304, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 72;
+              if (hopT > 0.1 && hopT < 0.9) aLegs = [-11, 48];
+            } else {
+              jX = 306;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return renderJollaman(
+              jX,
+              jY,
+              0,
+              0.7,
+              0.7,
+              isChampion,
+              false,
+              step === 1,
+              undefined,
+              undefined,
+              aLegs,
+              aLegs ? [-aLegs[0], aLegs[1]] : undefined,
+              step === 2
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_cross_cancel') {
+      const s1 = step === 1 ? clamp01(p * 1.8) : step > 1 ? 1 : 0;
+      const s2 = step === 2 ? clamp01(p * 1.8) : step > 2 ? 1 : 0;
+      const showAns = step >= 3;
+
+      return (
+        <g>
+          {renderTopHeaderChip('위↔아래 대각선 X 레이저 약분!', EMERALD)}
+
+          <g transform="translate(0, 178)">
+            {renderFrac(88, 0, 4, 9, {
+              scale: 1.38,
+              barWidth: 40,
+              isChampion,
+              crossNumColor: s1 > 0.35 ? RED_WARN : undefined,
+              crossDenColor: s2 > 0.35 ? BLUE_P : undefined,
+            })}
+            <text x="142" y="9" textAnchor="middle" className="font-game" fontSize="28" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+            {renderFrac(196, 0, 3, 8, {
+              scale: 1.38,
+              barWidth: 40,
+              isChampion,
+              crossNumColor: s2 > 0.35 ? BLUE_P : undefined,
+              crossDenColor: s1 > 0.35 ? RED_WARN : undefined,
+            })}
+
+            {/* Laser 1: 4 <-> 8 */}
+            {s1 > 0 && renderLaserLine(72, -26, 212, 28, RED_WARN, s1)}
+            {s1 > 0.6 && (
+              <>
+                {renderCancelBadge(62, -56, 1, RED_WARN, '#FEF2F2', easeOutCubic((s1 - 0.6) * 2.5))}
+                {renderCancelBadge(220, 56, 2, RED_WARN, '#FEF2F2', easeOutCubic((s1 - 0.6) * 2.5))}
+              </>
+            )}
+
+            {/* Laser 2: 3 <-> 9 */}
+            {s2 > 0 && renderLaserLine(212, -26, 72, 28, BLUE_P, s2)}
+            {s2 > 0.6 && (
+              <>
+                {renderCancelBadge(220, -56, 1, BLUE_P, '#EFF6FF', easeOutCubic((s2 - 0.6) * 2.5))}
+                {renderCancelBadge(62, 56, 3, BLUE_P, '#EFF6FF', easeOutCubic((s2 - 0.6) * 2.5))}
+              </>
+            )}
+
+            {showAns && (
+              <g transform={`translate(284, 0) scale(${step === 3 ? 0.6 + easeOutCubic(p * 1.6) * 0.4 : 1})`}>
+                <text x="-44" y="9" textAnchor="middle" className="font-game" fontSize="26" fill={isChampion ? GOLD_SUM : INK}>
+                  =
+                </text>
+                <circle cx="8" cy="0" r="40" fill={isChampion ? '#1E293B' : '#D1FAE5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="3" />
+                {renderFrac(8, 0, 1, 6, {
+                  scale: 1.2,
+                  numColor: isChampion ? GOLD_SUM : EMERALD,
+                  denColor: isChampion ? '#7DD3FC' : EMERALD,
+                  isChampion,
+                })}
+              </g>
+            )}
+          </g>
+
+          {/* Bottom Rule Reminder */}
+          <g transform="translate(150, 294)">
+            <rect
+              x="-118"
+              y="-26"
+              width="236"
+              height="52"
+              rx="10"
+              fill={isChampion ? '#1E293B' : '#FEF2F2'}
+              stroke={isChampion ? GOLD_SUM : RED_WARN}
+              strokeWidth="2.2"
+            />
+            <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="12.5" fill={isChampion ? GOLD_SUM : RED_WARN}>
+              옆줄(분자끼리 · 분모끼리) 약분은 절대 땡!
+            </text>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#F8FAFC' : INK}>
+              위(분자) ↔ 아래(분모) 대각선만 X 레이저 OK!
+            </text>
+          </g>
+
+          {(() => {
+            let cLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 298;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(60, 148, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) cLegs = [-12, 48];
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(148, 224, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) cLegs = [-12, 48];
+            } else if (step === 3) {
+              jX = 298;
+              jY = 344 - Math.sin(p * Math.PI) * 64;
+              if (p > 0.1 && p < 0.9) cLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return renderJollaman(
+              jX,
+              jY,
+              0,
+              0.7,
+              0.7,
+              isChampion,
+              false,
+              step === 1 || step === 2,
+              undefined,
+              undefined,
+              cLegs,
+              cLegs ? [-cLegs[0], cLegs[1]] : undefined,
+              step === 3
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_mixed_split_trap') {
+      const trapVisible = step === 1 && p < 0.58;
+      const showConvert = step >= 2;
+      const cancel3 = step >= 2 && (step > 2 || p > 0.35);
+      const showAns = step >= 2 && (step > 2 || p > 0.65);
+
+      return (
+        <g>
+          {renderTopHeaderChip(
+            step === 1 ? '경보! 대분수 쪼개 곱하면 땡!!' : '무조건 가분수 변신부터!',
+            step === 1 ? RED_WARN : EMERALD
+          )}
+
+          {/* Top Problem: 1 1/2 × 2 1/3 */}
+          <g transform="translate(0, 134)">
+            {renderFrac(84, 0, 1, 2, { whole: 1, scale: 1.05, barWidth: 30, isChampion })}
+            <text x="132" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+            {renderFrac(200, 0, 1, 3, { whole: 2, scale: 1.05, barWidth: 30, isChampion })}
+          </g>
+
+          {/* Trap Box: 2와 1/6 ❌ getting bonked */}
+          {trapVisible && (
+            <g transform="translate(152, 242)">
+              <rect x="-112" y="-46" width="224" height="92" rx="12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="3" />
+              <text x="0" y="-22" textAnchor="middle" className="font-game" fontSize="12.5" fill={RED_WARN}>
+                1×2=2, 1/2×1/3=1/6 따로 곱하기?!
+              </text>
+              <text x="0" y="16" textAnchor="middle" className="font-mono-num font-bold" fontSize="28" fill={RED_WARN}>
+                2와 1/6 ❌
+              </text>
+              <line x1="-88" y1="-8" x2="88" y2="30" stroke={RED_WARN} strokeWidth="3.2" />
+              <line x1="88" y1="-8" x2="-88" y2="30" stroke={RED_WARN} strokeWidth="3.2" />
+            </g>
+          )}
+
+          {step === 1 && renderShatterShards(152, 242, p, 0.56, 0.96)}
+
+          {/* Correct Transform: 3/2 × 7/3 = 7/2 = 3과 1/2 */}
+          {showConvert && (
+            <g transform="translate(0, 250)">
+              <rect
+                x="24"
+                y="-54"
+                width="246"
+                height="108"
+                rx="12"
+                fill={isChampion ? '#1E293B' : '#ECFDF5'}
+                stroke={isChampion ? GOLD_SUM : EMERALD}
+                strokeWidth="2.6"
+              />
+              {renderFrac(72, 2, 3, 2, {
+                scale: 1.05,
+                barWidth: 32,
+                isChampion,
+                crossNumColor: cancel3 ? RED_WARN : undefined,
+              })}
+              <text x="104" y="10" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+                ×
+              </text>
+              {renderFrac(136, 2, 7, 3, {
+                scale: 1.05,
+                barWidth: 32,
+                isChampion,
+                crossDenColor: cancel3 ? RED_WARN : undefined,
+              })}
+              {cancel3 && (
+                <>
+                  {renderLaserLine(62, -16, 146, 20, RED_WARN, step > 2 ? 1 : clamp01((p - 0.35) * 3))}
+                  {renderCancelBadge(54, -36, 1, RED_WARN, '#FEF2F2', 0.85)}
+                  {renderCancelBadge(152, 36, 1, RED_WARN, '#FEF2F2', 0.85)}
+                </>
+              )}
+              {showAns && (
+                <g transform="translate(216, 2)">
+                  <text x="-44" y="8" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+                    =
+                  </text>
+                  {renderFrac(6, 0, 1, 2, {
+                    whole: 3,
+                    scale: 1.05,
+                    barWidth: 28,
+                    numColor: isChampion ? GOLD_SUM : EMERALD,
+                    denColor: isChampion ? '#7DD3FC' : EMERALD,
+                    isChampion,
+                  })}
+                </g>
+              )}
+            </g>
+          )}
+
+          {(() => {
+            let mLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 298;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              if (p < 0.16) {
+                jX = 298;
+                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
+              } else if (p < 0.34) {
+                const leapT = easeOutCubic((p - 0.16) / 0.18);
+                jX = 298;
+                jY = lerp(344, 236, leapT);
+                mLegs = [-12, 48];
+              } else if (p < 0.68) {
+                jX = 298;
+                jY = 236;
+                mLegs = [-12, 48];
+              } else {
+                const landT = easeOutCubic((p - 0.68) / 0.28);
+                jX = 298;
+                jY = lerp(236, 344, landT);
+                if (landT < 0.9) mLegs = [-11, 48];
+              }
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(72, 298, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 90;
+              if (hopT > 0.1 && hopT < 0.9) mLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return (
+              <>
+                {renderJollaman(
+                  jX,
+                  jY,
+                  0,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  step === 1 && p < 0.32,
+                  step === 1 && p >= 0.32 && p < 0.68,
+                  undefined,
+                  undefined,
+                  mLegs,
+                  mLegs ? [-mLegs[0], mLegs[1]] : undefined,
+                  step === 2 || (step === 1 && p >= 0.68)
+                )}
+                {step === 1 && renderBonkFist(284, 240, 152, 242, p, 0.34, 0.68)}
+              </>
+            );
+          })()}
+        </g>
+      );
+    }
+
+    if (lessonId === 'fracmul_mixed_steps') {
+      const showImproper = step >= 1;
+      const cancel4 = step === 2 ? clamp01(p * 2.1) : step > 2 ? 1 : 0;
+      const cancel93 = step === 2 ? clamp01((p - 0.32) * 2.1) : step > 2 ? 1 : 0;
+      const showFinal = step >= 3;
+
+      return (
+        <g>
+          {renderTopHeaderChip('대분수 곱셈 3단계 필살 공식!', EMERALD)}
+
+          {/* Step 1 Original Mixed: 2 1/4 × 1 1/3 */}
+          <g transform="translate(0, 128)">
+            <rect x="22" y="-20" width="66" height="28" rx="7" fill="#FFEDD5" stroke={ORANGE} strokeWidth="2" />
+            <text x="55" y="-1" textAnchor="middle" className="font-game" fontSize="11.5" fill={ORANGE}>
+              ① 변신!
+            </text>
+            {renderFrac(148, 0, 1, 4, { whole: 2, scale: 1.0, barWidth: 28, isChampion })}
+            <text x="192" y="8" textAnchor="middle" className="font-game" fontSize="22" fill={isChampion ? GOLD_SUM : INK}>
+              ×
+            </text>
+            {renderFrac(246, 0, 1, 3, { whole: 1, scale: 1.0, barWidth: 28, isChampion })}
+          </g>
+
+          {/* Step 2 Improper & X-Cancel */}
+          {showImproper && (
+            <g transform="translate(0, 222)" opacity={step === 1 ? easeOutCubic(p * 1.5) : 1}>
+              <rect x="22" y="-18" width="66" height="28" rx="7" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="2" />
+              <text x="55" y="1" textAnchor="middle" className="font-game" fontSize="11.5" fill={BLUE_P}>
+                ② X약분!
+              </text>
+
+              {renderFrac(146, 0, 9, 4, {
+                scale: 1.18,
+                barWidth: 36,
+                isChampion,
+                crossNumColor: cancel93 > 0.35 ? RED_WARN : undefined,
+                crossDenColor: cancel4 > 0.35 ? BLUE_P : undefined,
+              })}
+              <text x="192" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                ×
+              </text>
+              {renderFrac(238, 0, 4, 3, {
+                scale: 1.18,
+                barWidth: 36,
+                isChampion,
+                crossNumColor: cancel4 > 0.35 ? BLUE_P : undefined,
+                crossDenColor: cancel93 > 0.35 ? RED_WARN : undefined,
+              })}
+
+              {cancel4 > 0 && renderLaserLine(134, 24, 248, -24, BLUE_P, cancel4)}
+              {cancel4 > 0.6 && (
+                <>
+                  {renderCancelBadge(126, 46, 1, BLUE_P, '#EFF6FF', 0.85)}
+                  {renderCancelBadge(256, -46, 1, BLUE_P, '#EFF6FF', 0.85)}
+                </>
+              )}
+
+              {cancel93 > 0 && renderLaserLine(134, -24, 248, 24, RED_WARN, cancel93)}
+              {cancel93 > 0.6 && (
+                <>
+                  {renderCancelBadge(126, -46, 3, RED_WARN, '#FEF2F2', 0.85)}
+                  {renderCancelBadge(256, 46, 1, RED_WARN, '#FEF2F2', 0.85)}
+                </>
+              )}
+            </g>
+          )}
+
+          {/* Step 3 Final: = 3 */}
+          {showFinal && (
+            <g transform="translate(0, 314)" opacity={step === 3 ? easeOutCubic(p * 1.6) : 1}>
+              <rect x="22" y="-16" width="66" height="28" rx="7" fill="#D1FAE5" stroke={EMERALD} strokeWidth="2" />
+              <text x="55" y="3" textAnchor="middle" className="font-game" fontSize="11.5" fill={EMERALD}>
+                ③ 곱셈!
+              </text>
+              {renderFrac(146, 0, '3×1', '1×1', {
+                scale: 0.96,
+                barWidth: 44,
+                numColor: isChampion ? GOLD_SUM : EMERALD,
+                denColor: isChampion ? '#7DD3FC' : EMERALD,
+                isChampion,
+              })}
+              <text x="192" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                =
+              </text>
+              <circle cx="236" cy="0" r="28" fill={isChampion ? '#FEF08A' : '#D1FAE5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="3" />
+              <text x="236" y="11" textAnchor="middle" className="font-mono-num font-bold" fontSize="34" fill={isChampion ? '#92400E' : EMERALD}>
+                3
+              </text>
+            </g>
+          )}
+
+          {(() => {
+            let sLegs: [number, number] | undefined;
+            if (step === 0) {
+              jX = 298;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            } else if (step === 1) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(148, 250, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) sLegs = [-12, 48];
+            } else if (step === 2) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(146, 246, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 96;
+              if (hopT > 0.1 && hopT < 0.9) sLegs = [-12, 48];
+            } else if (step === 3) {
+              const hopT = easeInOutCubic(p);
+              jX = lerp(236, 298, hopT);
+              jY = 344 - Math.sin(hopT * Math.PI) * 68;
+              if (hopT > 0.1 && hopT < 0.9) sLegs = [-11, 48];
+            } else {
+              jX = 304;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            }
+            return renderJollaman(
+              jX,
+              jY,
+              0,
+              0.7,
+              0.7,
+              isChampion,
+              false,
+              step === 1 || step === 2,
+              undefined,
+              undefined,
+              sLegs,
+              sLegs ? [-sLegs[0], sLegs[1]] : undefined,
+              step === 3
+            );
+          })()}
+        </g>
+      );
+    }
+
+    // Lesson 9: fracmul_three_fracs (3/4 × 8/9 × 3/5 = 2/5)
+    const d1 = step === 1 ? clamp01(p * 2.2) : step > 1 ? 1 : 0; // 4 <-> 8
+    const d2 = step === 1 ? clamp01((p - 0.35) * 2.2) : step > 1 ? 1 : 0; // 3 <-> 9
+    const d3 = step === 2 ? clamp01(p * 1.9) : step > 2 ? 1 : 0; // remaining 3 <-> 3
+    const showFinalAns = step >= 3;
+
+    return (
+      <g>
+        {renderTopHeaderChip('세 분수 한 줄 도미노 약분 쇼!', VIOLET)}
+
+        <g transform="translate(0, 174)">
+          {renderFrac(62, 0, 3, 4, {
+            scale: 1.24,
+            barWidth: 36,
+            isChampion,
+            crossNumColor: d2 > 0.35 ? RED_WARN : undefined,
+            crossDenColor: d1 > 0.35 ? BLUE_P : undefined,
+          })}
+          <text x="102" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+            ×
+          </text>
+          {renderFrac(142, 0, 8, 9, {
+            scale: 1.24,
+            barWidth: 36,
+            isChampion,
+            crossNumColor: d1 > 0.35 ? BLUE_P : undefined,
+            crossDenColor: d2 > 0.35 ? RED_WARN : undefined,
+          })}
+          <text x="182" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+            ×
+          </text>
+          {renderFrac(222, 0, 3, 5, {
+            scale: 1.24,
+            barWidth: 36,
+            isChampion,
+            crossNumColor: d3 > 0.35 ? EMERALD : undefined,
+          })}
+
+          {/* Domino 1: 4 <-> 8 */}
+          {d1 > 0 && renderLaserLine(52, 22, 152, -24, BLUE_P, d1)}
+          {d1 > 0.6 && (
+            <>
+              {renderCancelBadge(44, 46, 1, BLUE_P, '#EFF6FF', 0.86)}
+              {renderCancelBadge(152, -48, 2, BLUE_P, '#EFF6FF', 0.86)}
+            </>
+          )}
+
+          {/* Domino 2: 3 <-> 9 */}
+          {d2 > 0 && renderLaserLine(52, -24, 152, 24, RED_WARN, d2)}
+          {d2 > 0.6 && (
+            <>
+              {renderCancelBadge(44, -48, 1, RED_WARN, '#FEF2F2', 0.86)}
+              {renderCancelBadge(152, 48, 3, RED_WARN, '#FEF2F2', 0.86)}
+            </>
+          )}
+
+          {/* Domino 3: remaining 3 (badge) <-> top-right 3 */}
+          {d3 > 0 && renderLaserLine(158, 46, 230, -24, EMERALD, d3)}
+          {d3 > 0.6 && (
+            <>
+              {renderCancelBadge(178, 66, 1, EMERALD, '#ECFDF5', 0.82)}
+              {renderCancelBadge(234, -48, 1, EMERALD, '#ECFDF5', 0.86)}
+            </>
+          )}
+
+          {/* Final Answer 2/5 */}
+          {showFinalAns && (
+            <g transform={`translate(296, 0) scale(${step === 3 ? 0.6 + easeOutCubic(p * 1.6) * 0.4 : 1})`}>
+              <text x="-44" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                =
+              </text>
+              <circle cx="4" cy="0" r="36" fill={isChampion ? '#1E293B' : '#EDE9FE'} stroke={isChampion ? GOLD_SUM : VIOLET} strokeWidth="3" />
+              {renderFrac(4, 0, 2, 5, {
+                scale: 1.15,
+                numColor: isChampion ? GOLD_SUM : VIOLET,
+                denColor: isChampion ? '#7DD3FC' : VIOLET,
+                isChampion,
+              })}
+            </g>
+          )}
+        </g>
+
+        {/* Bottom Domino Summary */}
+        {showFinalAns && (
+          <g transform="translate(150, 294)">
+            <rect
+              x="-118"
+              y="-26"
+              width="236"
+              height="52"
+              rx="10"
+              fill={isChampion ? '#1E293B' : '#F5F3FF'}
+              stroke={isChampion ? GOLD_SUM : VIOLET}
+              strokeWidth="2.4"
+            />
+            <text x="0" y="-3" textAnchor="middle" className="font-game" fontSize="13.5" fill={isChampion ? GOLD_SUM : VIOLET}>
+              남은 수: (1×2×1) / (1×1×5) = 2/5!
+            </text>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#E2E8F0' : '#4C1D95'}>
+              한 줄로 세워 위·아래 도미노 약분 끝!
+            </text>
+          </g>
+        )}
+
+        {(() => {
+          let tLegs: [number, number] | undefined;
+          if (step === 0) {
+            jX = 298;
+            jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+          } else if (step === 1) {
+            const hopT = easeInOutCubic(p);
+            jX = lerp(62, 152, hopT);
+            jY = 344 - Math.sin(hopT * Math.PI) * 96;
+            if (hopT > 0.1 && hopT < 0.9) tLegs = [-12, 48];
+          } else if (step === 2) {
+            const hopT = easeInOutCubic(p);
+            jX = lerp(152, 234, hopT);
+            jY = 344 - Math.sin(hopT * Math.PI) * 96;
+            if (hopT > 0.1 && hopT < 0.9) tLegs = [-12, 48];
+          } else if (step === 3) {
+            const hopT = easeInOutCubic(p);
+            jX = lerp(234, 298, hopT);
+            jY = 344 - Math.sin(hopT * Math.PI) * 68;
+            if (hopT > 0.1 && hopT < 0.9) tLegs = [-11, 48];
+          } else {
+            jX = 304;
+            jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+          }
+          return renderJollaman(
+            jX,
+            jY,
+            0,
+            0.7,
+            0.7,
+            isChampion,
+            false,
+            step === 1 || step === 2,
+            undefined,
+            undefined,
+            tLegs,
+            tLegs ? [-tLegs[0], tLegs[1]] : undefined,
+            step === 3
+          );
+        })()}
+      </g>
+    );
+  };
+
+  return (
+    <div
+      onPointerDown={() => {
+        if (soundEnabled) cartoonAudio.unlock();
+      }}
+      className={
+        isModal
+          ? 'w-full flex flex-col items-center'
+          : 'max-w-[440px] mx-auto px-3 py-4 space-y-3'
+      }
+    >
+      {!isModal && (
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-900">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-8 px-2.5 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{closeLabel}</span>
+            </button>
+            <h1 className="font-game text-sm sm:text-base text-slate-900 truncate">
+              {config.title}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSlowMode((s) => !s)}
+              className={`h-8 px-2 border-2 border-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                slowMode ? 'bg-amber-300 text-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800'
+              }`}
+            >
+              <Gauge className="w-3.5 h-3.5" />
+              <span>{slowMode ? '0.5×' : '1×'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) {
+                  cartoonAudio.unlock();
+                  cartoonAudio.playSfx('pop');
+                }
+              }}
+              aria-label={soundEnabled ? '효과음 끄기' : '효과음 켜기'}
+              className={`h-8 px-2 border-2 border-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                soundEnabled ? 'bg-violet-600 text-white' : 'bg-white hover:bg-slate-100 text-slate-800'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={isModal ? 'w-full flex flex-col items-center gap-1.5' : 'flex flex-col items-center gap-2.5'}
+        style={
+          isModal
+            ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
+            : undefined
+        }
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={isPlaying ? '화면 눌러 일시정지' : '화면 눌러 재생'}
+          onClick={handleToggleStagePlay}
+          onKeyDown={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              handleToggleStagePlay();
+            }
+          }}
+          className="relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none"
+        >
+          {!isPlaying && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
+              <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
+                <Play className="w-6 h-6 fill-current ml-0.5" />
+              </div>
+            </div>
+          )}
+
+          <svg
+            viewBox="0 0 360 480"
+            className="w-full h-full block select-none"
+            role="img"
+            aria-label={`${config.problemLabel} 3:4 제이맨 5-2 분수의 곱셈 쇼츠`}
+          >
+            <defs>
+              <linearGradient id="jfracmul-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#38BDF8" />
+                <stop offset="72%" stopColor="#BAE6FD" />
+                <stop offset="100%" stopColor="#E0F2FE" />
+              </linearGradient>
+              <linearGradient id="jfracmul-night" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0F172A" />
+                <stop offset="100%" stopColor="#1E293B" />
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="360" height="480" fill={isChampion ? 'url(#jfracmul-night)' : 'url(#jfracmul-sky)'} />
+
+            {isChampion && (
+              <g opacity="0.35">
+                <polygon points="180,220 0,0 70,0" fill="#332C14" />
+                <polygon points="180,220 135,0 225,0" fill="#332C14" />
+                <polygon points="180,220 290,0 360,0" fill="#332C14" />
+                <polygon points="180,220 360,110 360,210" fill="#332C14" />
+                <polygon points="180,220 0,110 0,210" fill="#332C14" />
+              </g>
+            )}
+
+            {!isChampion && (
+              <g fill="#FFFFFF" opacity="0.72">
+                <ellipse cx="64" cy="48" rx="28" ry="12" />
+                <ellipse cx="86" cy="43" rx="18" ry="10" />
+                <ellipse cx="294" cy="52" rx="30" ry="13" />
+                <ellipse cx="316" cy="57" rx="18" ry="9" />
+              </g>
+            )}
+
+            <text
+              x="332"
+              y="24"
+              textAnchor="end"
+              className="font-mono-num font-bold"
+              fontSize="10.5"
+              fill={isChampion ? '#94A3B8' : '#0369A1'}
+            >
+              haebolclass
+            </text>
+            <g transform="translate(343, 19) scale(0.3)">
+              <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+              <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+              <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+            </g>
+
+            {/* Rolling Hills */}
+            <path d="M 0 398 Q 100 384 200 395 T 360 388 L 360 480 L 0 480 Z" fill={isChampion ? '#1E293B' : '#4ADE80'} />
+            <path d="M 0 412 Q 150 402 360 410 L 360 480 L 0 480 Z" fill={isChampion ? '#0F172A' : '#22C55E'} />
+
+            {/* Red Rotating Siren on Trap Alarm Step (compact & clear of header & numbers) */}
+            {showRedSirenNow && (() => {
+              const spinRad = p * Math.PI * 10;
+              const sweepX = Math.sin(spinRad) * 24;
+              const sweepUp = -14 - Math.abs(Math.cos(spinRad)) * 14;
+              return (
+                <g transform="translate(28, 122) scale(0.76)">
+                  <g opacity={blinkOn ? 0.92 : 0.45}>
+                    <polygon points={`0,-6 ${sweepX - 10},${sweepUp} ${sweepX + 10},${sweepUp}`} fill="#EF4444" opacity="0.48" />
+                    <polygon points={`0,-6 ${-sweepX - 8},${sweepUp + 4} ${-sweepX + 8},${sweepUp + 4}`} fill="#FCA5A5" opacity="0.35" />
+                    <line x1={sweepX * 0.7} y1="-15" x2={sweepX * 1.15} y2={sweepUp - 4} stroke="#EF4444" strokeWidth="2.6" strokeLinecap="round" />
+                    <line x1="0" y1="-24" x2="0" y2="-35" stroke="#EF4444" strokeWidth="2.4" strokeLinecap="round" />
+                  </g>
+                  <path d="M -13 6 L -11 -12 A 11 11 0 0 1 11 -12 L 13 6 Z" fill={blinkOn ? '#EF4444' : '#B91C1C'} stroke={INK} strokeWidth="2.4" />
+                  <ellipse cx={Math.sin(spinRad) * 5} cy="-10" rx="3.2" ry="5.2" fill="#FEF08A" opacity={0.9} />
+                  <rect x="-17" y="5" width="34" height="8" rx="2.5" fill="#1E293B" stroke={INK} strokeWidth="2" />
+                </g>
+              );
+            })()}
+
+            {renderLessonStage()}
+
+            {/* Gold Verification Badge on Champion Step */}
+            {isChampion && p >= 0.2 && (
+              <g transform="translate(20, 344)" opacity={clamp01((p - 0.2) / 0.25)}>
+                <rect x="0" y="0" width="242" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
+                <text x="121" y="23" textAnchor="middle" className="font-game" fontSize="12.5" fill="#92400E">
+                  검산: {verifyEquationText}
+                </text>
+              </g>
+            )}
+
+            {/* Bottom TIP Bar */}
+            {(() => {
+              const tipLen = activeMeta.tipBar.length;
+              const tipFontSize = tipLen > 35 ? 8.8 : tipLen > 31 ? 9.4 : 10.2;
+              return (
+                <g transform="translate(12, 438)">
+                  <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
+                  <text x="168" y="20" textAnchor="middle" className="font-game" fontSize={tipFontSize} fill={GOLD_SUM}>
+                    {activeMeta.tipBar}
+                  </text>
+                </g>
+              );
+            })()}
+          </svg>
+        </div>
+
+        <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
+          <ShortsCompactControlBar
+            progress01={globalProgress01}
+            onSeek01={handleSeekGlobal01}
+            isPlaying={isPlaying}
+            onTogglePlay={handleToggleStagePlay}
+            onBack={onClose}
+            accentColor="violet"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

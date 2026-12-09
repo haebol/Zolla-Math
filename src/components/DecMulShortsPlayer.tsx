@@ -40,6 +40,8 @@ const easeInOutCubic = (t: number) => {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
 
+type DecJollaPose = 'normal' | 'panic' | 'strain' | 'happy' | 'champion';
+
 function renderJollaman(
   x: number,
   y: number,
@@ -47,8 +49,23 @@ function renderJollaman(
   scaleX: number,
   scaleY: number,
   isChampion: boolean,
-  armsUp: boolean
+  armsUp: boolean,
+  opts?: {
+    pose?: DecJollaPose;
+    hideLeftArm?: boolean;
+    hideRightArm?: boolean;
+    armLeftXY?: [number, number];
+    armRightXY?: [number, number];
+    sweat?: boolean;
+  }
 ) {
+  const pose: DecJollaPose = isChampion ? 'champion' : (opts?.pose ?? 'normal');
+  const armLX = opts?.armLeftXY?.[0] ?? (armsUp ? -18 : isChampion ? -16 : -14);
+  const armLY = opts?.armLeftXY?.[1] ?? (armsUp ? 4 : isChampion ? 10 : 28);
+  const armRX = opts?.armRightXY?.[0] ?? (armsUp ? 18 : isChampion ? 18 : 15);
+  const armRY = opts?.armRightXY?.[1] ?? (armsUp ? 4 : isChampion ? 4 : 15);
+  const showSweat = opts?.sweat || pose === 'panic' || pose === 'strain';
+
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scaleX}, ${scaleY})`}>
       {isChampion && (
@@ -66,12 +83,35 @@ function renderJollaman(
         strokeLinecap="round"
       />
       {!isChampion && <rect x="-13" y="-6.5" width="26" height="4.2" rx="1" fill="#7C3AED" />}
-      {isChampion ? (
+      {showSweat && !isChampion && (
+        <path d="M 15 -10 Q 19 -5 16 0 Q 13 -1 15 -10 Z" fill="#38BDF8" stroke={INK} strokeWidth="1.2" />
+      )}
+      {pose === 'champion' ? (
         <>
           <rect x="-10" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
           <rect x="1.5" y="-4" width="8.5" height="5" rx="1.2" fill={INK} />
           <line x1="-1.5" y1="-1.5" x2="1.5" y2="-1.5" stroke={INK} strokeWidth="1.6" />
           <path d="M -5 5 Q 0 10 5 5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      ) : pose === 'panic' ? (
+        <>
+          <circle cx="-4.8" cy="-1.5" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
+          <circle cx="-4.8" cy="-1.5" r="1" fill={INK} />
+          <circle cx="4.8" cy="-1.5" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
+          <circle cx="4.8" cy="-1.5" r="1" fill={INK} />
+          <ellipse cx="0" cy="6.4" rx="3.2" ry="3.8" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
+        </>
+      ) : pose === 'strain' ? (
+        <>
+          <polyline points="-8,-4 -3,-1 -8,2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="8,-4 3,-1 8,2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M -4 6.5 Q 0 3.5 4 6.5" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+        </>
+      ) : pose === 'happy' ? (
+        <>
+          <path d="M -7.5 -2 Q -4.8 -5.5 -2 -2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M 2 -2 Q 4.8 -5.5 7.5 -2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M -5 4.5 Q 0 10 5 4.5 Z" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
         </>
       ) : (
         <>
@@ -81,44 +121,53 @@ function renderJollaman(
         </>
       )}
       <line x1="0" y1="14" x2="0" y2="38" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="4" strokeLinecap="round" />
-      <line
-        x1="0"
-        y1="21"
-        x2={armsUp ? -18 : isChampion ? -16 : -14}
-        y2={armsUp ? 4 : isChampion ? 10 : 28}
-        stroke={isChampion ? GOLD_SUM : INK}
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <line
-        x1="0"
-        y1="21"
-        x2={armsUp ? 18 : isChampion ? 18 : 15}
-        y2={armsUp ? 4 : isChampion ? 4 : 15}
-        stroke={isChampion ? GOLD_SUM : INK}
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <circle
-        cx={armsUp ? -18 : isChampion ? -16 : -14}
-        cy={armsUp ? 4 : isChampion ? 10 : 28}
-        r="3.2"
-        fill="#FFFFFF"
-        stroke={isChampion ? GOLD_SUM : INK}
-        strokeWidth="1.6"
-      />
-      <circle
-        cx={armsUp ? 18 : isChampion ? 18 : 15}
-        cy={armsUp ? 4 : isChampion ? 4 : 15}
-        r="3.2"
-        fill="#FFFFFF"
-        stroke={isChampion ? GOLD_SUM : INK}
-        strokeWidth="1.6"
-      />
+      {!opts?.hideLeftArm && (
+        <>
+          <line x1="0" y1="21" x2={armLX} y2={armLY} stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3" strokeLinecap="round" />
+          <circle cx={armLX} cy={armLY} r="3.2" fill="#FFFFFF" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.6" />
+        </>
+      )}
+      {!opts?.hideRightArm && (
+        <>
+          <line x1="0" y1="21" x2={armRX} y2={armRY} stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3" strokeLinecap="round" />
+          <circle cx={armRX} cy={armRY} r="3.2" fill="#FFFFFF" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.6" />
+        </>
+      )}
       <line x1="0" y1="38" x2="-9" y2="56" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3.5" strokeLinecap="round" />
       <line x1="0" y1="38" x2="9" y2="56" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3.5" strokeLinecap="round" />
       <ellipse cx="-11" cy="58" rx="6" ry="3.2" fill="#7C3AED" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.4" />
       <ellipse cx="11" cy="58" rx="6" ry="3.2" fill="#7C3AED" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+function renderBonkFist(
+  originX: number,
+  originY: number,
+  tx: number,
+  ty: number,
+  p: number,
+  startP: number,
+  endP: number
+) {
+  if (p < startP || p > endP) return null;
+  const localT = clamp01((p - startP) / (endP - startP));
+  const ext = Math.sin(localT * Math.PI);
+  const fistX = lerp(originX, tx, ext);
+  const fistY = lerp(originY, ty, ext);
+  const hitImpact = localT >= 0.35 && localT <= 0.72;
+  return (
+    <g>
+      <line x1={originX} y1={originY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
+      <circle cx={fistX} cy={fistY} r={hitImpact ? 10.5 : 8} fill="#FACC15" stroke={INK} strokeWidth="2.4" />
+      {hitImpact && (
+        <g transform={`translate(${tx}, ${ty - 20})`}>
+          <polygon points="-14,-4 -4,-6 0,-16 4,-6 14,-4 6,3 9,13 0,7 -9,13 -6,3" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
+          <text x="0" y="-17" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3.5" paintOrder="stroke">
+            꿀밤!
+          </text>
+        </g>
+      )}
     </g>
   );
 }
@@ -413,8 +462,10 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
           if (prog >= 0.03) fireOnce('dm_idle', 'boing', 0.03);
         } else if (isTrapStep) {
           if (prog >= 0.03) fireOnce('dm_siren', 'siren', 0.03);
+          if (prog >= 0.14) fireOnce('dm_bonk', 'bonk', 0.14);
           if (prog >= 0.24) fireOnce('dm_shat', 'shatter', 0.24);
-          if (prog >= 0.62) fireOnce('dm_fix', 'ding', 0.62);
+          if (prog >= 0.52) fireOnce('dm_whoosh', 'whoosh', 0.52);
+          if (prog >= 0.72) fireOnce('dm_fix', 'ding', 0.72);
         } else if (isWarnStep) {
           if (prog >= 0.08) fireOnce('dm_wpop', 'pop', 0.08);
           if (prog >= 0.6) fireOnce('dm_woops', 'boing', 0.6);
@@ -422,7 +473,8 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
           if (prog >= 0.04) fireOnce(`dm_j_${step}`, 'jump', 0.04);
           if (prog >= 0.2) fireOnce(`dm_b_${step}`, 'bonk', 0.2);
           if (prog >= 0.42) fireOnce(`dm_p_${step}`, 'pop', 0.42);
-          if (prog >= 0.72) fireOnce(`dm_d_${step}`, 'ding', 0.72);
+          if (prog >= 0.64) fireOnce(`dm_w_${step}`, 'whoosh', 0.64);
+          if (prog >= 0.76) fireOnce(`dm_d_${step}`, 'ding', 0.76);
           if (isFinalStep && prog >= 0.75) fireOnce('dm_win', 'fanfare', 0.75);
         }
       }
@@ -497,31 +549,85 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
   // SCENE RENDERING BY LESSON
   // =========================================================================
   const renderSceneSvg = () => {
-    // Shared jump pose for Jollaman on standard calculation steps
-    const jumpY = step >= 1 && step < maxStep && p < 0.35 ? lerp(332, 232, Math.sin((p / 0.35) * Math.PI)) : 332;
-    const jxBase = 314;
-
+    // -----------------------------------------------------------------------
+    // 1) 0.4 × 3 = 1.2
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_04_x_3') {
       const showProd = step >= 1 && (step > 1 || p >= 0.38);
       const prodY = step === 1 && p < 0.75 ? lerp(170, 286, easeOutCubic((p - 0.38) / 0.37)) : 286;
-      const showDot = step >= 2 && (step > 2 || p >= 0.55);
-      const hopP = step === 2 ? clamp01((p - 0.15) / 0.6) : step >= 3 ? 1 : 0;
+      const showDot = step >= 2 && (step > 2 || p >= 0.62);
+      const hopP = step === 2 ? clamp01((p - 0.14) / 0.56) : step >= 3 ? 1 : 0;
+
+      let jx: number = 310;
+      let jy: number = 332;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+
+      if (step === 0) {
+        jy = 336;
+      } else if (step === 1) {
+        if (p < 0.25) {
+          const t = easeOutCubic(p / 0.25);
+          jx = lerp(310, COL_X[4] + 10, t);
+          jy = lerp(332, 184, t);
+          jrot = -10 * t;
+          armL = [-20, -10];
+        } else if (p < 0.58) {
+          const t = easeInOutCubic((p - 0.25) / 0.33);
+          jx = lerp(COL_X[4] + 10, 306, t);
+          jy = lerp(184, 332, t);
+          jrot = lerp(-10, 0, t);
+        } else {
+          jx = 306;
+          jy = 332;
+          jpose = 'happy';
+        }
+      } else if (step === 2) {
+        // J-man physically hops 1 column left carrying the decimal dot!
+        if (p < 0.14) {
+          jx = lerp(306, COL_X[4] + 18, easeOutCubic(p / 0.14));
+          jy = lerp(332, 294, easeOutCubic(p / 0.14));
+          armL = [-18, -4];
+        } else if (p < 0.7) {
+          const t = easeInOutCubic((p - 0.14) / 0.56);
+          jx = lerp(COL_X[4] + 18, (COL_X[3] + COL_X[4]) / 2 + 12, t);
+          jy = 294 - Math.sin(t * Math.PI) * 34;
+          jrot = -12 * Math.sin(t * Math.PI);
+          armL = [-16, -6];
+          jpose = 'strain';
+        } else {
+          const t = easeInOutCubic((p - 0.7) / 0.3);
+          jx = lerp((COL_X[3] + COL_X[4]) / 2 + 12, 310, t);
+          jy = lerp(294, 332, t);
+          jpose = 'happy';
+        }
+      } else {
+        jx = 310;
+        jy = 330 - Math.abs(Math.sin(p * Math.PI * 2)) * 10;
+      }
+
+      const carriedDotX =
+        step === 2 && p >= 0.14 && p < 0.62
+          ? lerp(COL_X[4] + 22, (COL_X[3] + COL_X[4]) / 2, easeInOutCubic((p - 0.14) / 0.48))
+          : (COL_X[3] + COL_X[4]) / 2;
+      const carriedDotY =
+        step === 2 && p >= 0.14 && p < 0.62
+          ? 284 - Math.sin(clamp01((p - 0.14) / 0.48) * Math.PI) * 28
+          : 284;
 
       return (
         <g>
-          {/* Top 0.4 */}
           <text x={COL_X[3]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">0</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="140" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">.</text>
           <text x={COL_X[4]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">4</text>
 
-          {/* × 3 */}
           <text x={COL_X[1]} y="202" textAnchor="middle" className="font-mono-num font-bold" fontSize="28" fill={INK} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">×</text>
           <text x={COL_X[4]} y="204" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">3</text>
 
           <line x1="60" y1="220" x2="306" y2="220" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
           <line x1="60" y1="220" x2="306" y2="220" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
 
-          {/* Badge showing 1 decimal place */}
           <g transform="translate(216, 62)">
             <rect x="0" y="0" width="76" height="26" rx="5" fill="#DBEAFE" stroke={BLUE_1F} strokeWidth="2" />
             <text x="38" y="17" textAnchor="middle" className="font-game" fontSize="11.5" fill={BLUE_1F}>
@@ -538,27 +644,115 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {hopP > 0 && renderDecimalHopArcs(4, 1, hopP, 294, isChampion)}
 
-          {showDot && (
-            <circle cx={(COL_X[3] + COL_X[4]) / 2} cy="284" r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
+          {(showDot || (step === 2 && p >= 0.14)) && (
+            <circle cx={carriedDotX} cy={carriedDotY} r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
           )}
 
-          {renderJollaman(jxBase, step === 1 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 2)}
+          {renderJollaman(jx, jy, jrot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 2) 2.4 × 3 = 7.2 — 3-2 Bible Carry Bonk + 1-space Dot Hop!
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_24_x_3') {
-      const showOnes = step >= 1 && (step > 1 || p >= 0.4);
-      const showCarry = step >= 1 && (step > 1 || p >= 0.42);
-      const carryUsed = (step === 3 && p >= 0.45) || step >= 4;
-      const showRawSix = step === 2 && p >= 0.4 || (step === 3 && p < 0.45);
-      const showSeven = (step === 3 && p >= 0.45) || step >= 4;
-      const hopP = step === 4 ? clamp01((p - 0.12) / 0.52) : 0;
-      const showDot = step === 4 && p >= 0.45;
+      const showOnes = step >= 1 && (step > 1 || p >= 0.36);
+      const showCarry = (step === 1 && p >= 0.36) || step >= 2;
+      const carryUsed = (step === 3 && p >= 0.56) || step >= 4;
+      const showRawSix = (step === 2 && p >= 0.38) || (step === 3 && p < 0.56);
+      const showSeven = (step === 3 && p >= 0.56) || step >= 4;
+      const hopP = step === 4 ? clamp01((p - 0.14) / 0.5) : 0;
+      const showDot = step === 4 && p >= 0.14;
+      const carriedDotX =
+        step === 4 && p < 0.64
+          ? lerp(COL_X[4] + 22, (COL_X[3] + COL_X[4]) / 2, easeInOutCubic((p - 0.14) / 0.5))
+          : (COL_X[3] + COL_X[4]) / 2;
+      const carriedDotY =
+        step === 4 && p >= 0.14 && p < 0.64
+          ? 284 - Math.sin(clamp01((p - 0.14) / 0.5) * Math.PI) * 26
+          : 284;
+
+      let jx: number = 308;
+      let jy: number = 332;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+      let hideL = false;
+
+      if (step === 0) {
+        jy = 336;
+      } else if (step === 1) {
+        if (p < 0.24) {
+          const t = easeOutCubic(p / 0.24);
+          jx = lerp(308, COL_X[4] + 8, t);
+          jy = lerp(332, 184, t);
+          jrot = -10 * t;
+          armL = [-18, -10];
+        } else if (p < 0.62) {
+          const t = easeInOutCubic((p - 0.24) / 0.38);
+          jx = lerp(COL_X[4] + 8, 304, t);
+          jy = lerp(184, 332, t);
+        } else {
+          jx = 304;
+        }
+      } else if (step === 2) {
+        if (p < 0.24) {
+          const t = easeOutCubic(p / 0.24);
+          jx = lerp(304, COL_X[3] + 18, t);
+          jy = lerp(332, 184, t);
+          jrot = -12 * t;
+          armL = [-18, -10];
+        } else if (p < 0.62) {
+          const t = easeInOutCubic((p - 0.24) / 0.38);
+          jx = lerp(COL_X[3] + 18, 294, t);
+          jy = lerp(184, 332, t);
+        } else {
+          jx = 294;
+        }
+      } else if (step === 3) {
+        jx = 294;
+        jy = 332;
+        if (p < 0.36) {
+          hideL = true;
+          jpose = 'strain';
+          jrot = -6 * Math.sin((p / 0.36) * Math.PI);
+        } else if (p < 0.56) {
+          // Reach up to grab carry '1' and pull down!
+          const t = clamp01((p - 0.36) / 0.2);
+          armL = [lerp(-18, -46, t), lerp(8, -80, Math.sin(t * Math.PI))];
+          jpose = 'strain';
+        } else {
+          jpose = 'happy';
+        }
+      } else {
+        if (p >= 0.14 && p < 0.64) {
+          const t = easeInOutCubic((p - 0.14) / 0.5);
+          jx = lerp(294, (COL_X[3] + COL_X[4]) / 2 + 18, t);
+          jy = 324 - Math.sin(t * Math.PI) * 38;
+          armL = [-18, -6];
+          jpose = 'strain';
+        } else {
+          jx = 308;
+          jy = isChampion ? 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10 : 332;
+        }
+      }
+
+      const pullOneY = step === 3 && p >= 0.38 && p < 0.58 ? lerp(76, 268, easeInOutCubic((p - 0.38) / 0.2)) : null;
 
       return (
         <g>
-          {showCarry && renderSlashCarry(COL_X[3], 76, 1, carryUsed, step === 3 ? clamp01((p - 0.45) / 0.2) : 1)}
+          {showCarry && renderSlashCarry(COL_X[3], 76, 1, carryUsed, step === 3 ? clamp01((p - 0.56) / 0.18) : 1)}
+
+          {pullOneY !== null && (
+            <g transform={`translate(${COL_X[3]}, ${pullOneY})`}>
+              <circle cx="0" cy="0" r="12" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="2.2" />
+              <text x="0" y="4.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="13" fill="#FFFFFF">+1</text>
+            </g>
+          )}
 
           <text x={COL_X[3]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">2</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="140" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">.</text>
@@ -580,27 +774,95 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             <text x={COL_X[3]} y="286" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '42' : '38'} fill={isChampion ? GOLD_SUM : BLUE_1F} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">7</text>
           )}
 
+          {step === 3 && renderBonkFist(jx - 6, jy + 10, COL_X[3], 274, p, 0.08, 0.34)}
           {hopP > 0 && renderDecimalHopArcs(4, 1, hopP, 294, isChampion)}
           {showDot && (
-            <circle cx={(COL_X[3] + COL_X[4]) / 2} cy="284" r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
+            <circle cx={carriedDotX} cy={carriedDotY} r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
           )}
 
-          {renderJollaman(jxBase, step === 1 || step === 2 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 3)}
+          {renderJollaman(jx, jy, jrot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            hideLeftArm: hideL,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 3) 2.5 × 3 = 7.5 (Alignment Trap — Stretchy Bonk + Push 3 Right!)
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_align_trap') {
       const isWrongPos = step === 1 || (step === 2 && p < 0.35);
-      const slideT = step === 2 && p >= 0.35 ? easeInOutCubic((p - 0.35) / 0.4) : step >= 3 ? 1 : 0;
+      const slideT = step === 2 && p >= 0.35 ? easeInOutCubic((p - 0.35) / 0.42) : step >= 3 ? 1 : 0;
       const mult3X = isWrongPos ? COL_X[3] : lerp(COL_X[3], COL_X[4], slideT);
       const showAns = step >= 3 && (step > 3 || p >= 0.35);
-      const hopP = step === 4 ? clamp01((p - 0.1) / 0.55) : 0;
-      const showDot = step === 4 && p >= 0.45;
+      const hopP = step === 4 ? clamp01((p - 0.12) / 0.52) : 0;
+      const showDot = step === 4 && p >= 0.12;
+      const carriedDotX =
+        step === 4 && p < 0.64
+          ? lerp(COL_X[4] + 22, (COL_X[3] + COL_X[4]) / 2, easeInOutCubic((p - 0.12) / 0.52))
+          : (COL_X[3] + COL_X[4]) / 2;
+      const carriedDotY =
+        step === 4 && p >= 0.12 && p < 0.64
+          ? 284 - Math.sin(clamp01((p - 0.12) / 0.52) * Math.PI) * 26
+          : 284;
+
+      let jx: number = 310;
+      let jy: number = 332;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+      let hideL = false;
+
+      if (step === 1) {
+        jpose = 'panic';
+        jx = 308;
+        jy = 332;
+      } else if (step === 2) {
+        if (p < 0.34) {
+          hideL = true;
+          jpose = 'strain';
+          jx = 308;
+        } else if (p < 0.78) {
+          // Leap up to shove '3' from COL_X[3] into COL_X[4]!
+          const t = easeInOutCubic((p - 0.34) / 0.44);
+          jx = lerp(COL_X[3] - 32, COL_X[4] - 32, t);
+          jy = lerp(218, 198, Math.sin(t * Math.PI));
+          jrot = 14;
+          armL = [18, 8];
+          jpose = 'strain';
+        } else {
+          const t = easeOutCubic((p - 0.78) / 0.22);
+          jx = lerp(COL_X[4] - 32, 310, t);
+          jy = lerp(218, 332, t);
+          jpose = 'happy';
+        }
+      } else if (step === 3) {
+        if (p < 0.3) {
+          const t = easeOutCubic(p / 0.3);
+          jx = lerp(310, COL_X[4] + 10, t);
+          jy = lerp(332, 188, t);
+          armL = [-18, -8];
+        } else {
+          const t = clamp01((p - 0.3) / 0.35);
+          jx = lerp(COL_X[4] + 10, 310, t);
+          jy = lerp(188, 332, t);
+        }
+      } else if (step === 4) {
+        if (p >= 0.12 && p < 0.64) {
+          const t = easeInOutCubic((p - 0.12) / 0.52);
+          jx = lerp(310, (COL_X[3] + COL_X[4]) / 2 + 16, t);
+          jy = 324 - Math.sin(t * Math.PI) * 34;
+          jpose = 'strain';
+        } else {
+          jx = 310;
+          jy = isChampion ? 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10 : 332;
+        }
+      }
 
       return (
         <g>
-          {/* Right edge green alignment guide once fixed */}
           {step >= 2 && p >= 0.55 && (
             <rect x={COL_X[4] - 24} y="98" width="48" height="205" rx="6" fill="rgba(16,185,129,0.12)" stroke={EMERALD} strokeWidth="2.4" strokeDasharray="5 3" />
           )}
@@ -631,7 +893,8 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </g>
           )}
 
-          {step === 2 && renderShatterShards(COL_X[3], 204, p, 0.22, 0.65)}
+          {step === 2 && renderBonkFist(jx - 6, jy + 10, COL_X[3], 194, p, 0.06, 0.34)}
+          {step === 2 && renderShatterShards(COL_X[3], 204, p, 0.2, 0.56)}
 
           <line x1="60" y1="220" x2="306" y2="220" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
           <line x1="60" y1="220" x2="306" y2="220" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
@@ -645,19 +908,73 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {hopP > 0 && renderDecimalHopArcs(4, 1, hopP, 294, isChampion)}
           {showDot && (
-            <circle cx={(COL_X[3] + COL_X[4]) / 2} cy="284" r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
+            <circle cx={carriedDotX} cy={carriedDotY} r="5.5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
           )}
 
-          {renderJollaman(jxBase, step === 3 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 2)}
+          {renderJollaman(jx, jy, jrot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            hideLeftArm: hideL,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 4) 6 × 0.5 = 3 (Dot 1 hop → J-man slashes trailing 0!)
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_6_x_05') {
       const showProd = step >= 1 && (step > 1 || p >= 0.38);
       const showDot = step >= 2;
-      const cutZero = step === 3 && p >= 0.25;
-      const slashZeroT = step === 3 ? clamp01((p - 0.25) / 0.25) : 0;
+      const cutZero = step === 3 && p >= 0.32;
+      const slashZeroT = step === 3 ? clamp01((p - 0.32) / 0.24) : 0;
+
+      let jx: number = 310;
+      let jy: number = 332;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+
+      if (step === 1) {
+        if (p < 0.28) {
+          const t = easeOutCubic(p / 0.28);
+          jx = lerp(310, COL_X[4] + 10, t);
+          jy = lerp(332, 186, t);
+          armL = [-18, -10];
+        } else {
+          const t = clamp01((p - 0.28) / 0.36);
+          jx = lerp(COL_X[4] + 10, 310, t);
+          jy = lerp(186, 332, t);
+        }
+      } else if (step === 2) {
+        if (p >= 0.1 && p < 0.65) {
+          const t = easeInOutCubic((p - 0.1) / 0.55);
+          jx = lerp(310, (COL_X[3] + COL_X[4]) / 2 + 18, t);
+          jy = 324 - Math.sin(t * Math.PI) * 32;
+          jpose = 'strain';
+        } else {
+          jx = 310;
+          jy = 332;
+        }
+      } else if (step === 3) {
+        if (p < 0.34) {
+          // Leap onto trailing 0 to chop it!
+          const t = easeOutCubic(p / 0.34);
+          jx = lerp(310, COL_X[4] + 18, t);
+          jy = lerp(332, 246, t);
+          jrot = -14 * t;
+          armL = [-24, 16];
+          jpose = 'strain';
+        } else if (p < 0.64) {
+          const t = easeInOutCubic((p - 0.34) / 0.3);
+          jx = lerp(COL_X[4] + 18, 310, t);
+          jy = lerp(246, 332, t);
+          jpose = 'happy';
+        } else {
+          jx = 310;
+          jy = 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10;
+        }
+      }
 
       return (
         <g>
@@ -724,22 +1041,98 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </g>
           )}
 
-          {renderJollaman(jxBase, step === 1 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 3)}
+          {renderJollaman(jx, jy, jrot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 5) 2.4 × 1.3 = 3.12 (2-Floor + Brick 0 Carry + 2 Dot Hops!)
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_24_x_13') {
       const show1F = step >= 1 && (step > 1 || p >= 0.35);
       const showBrick0 = step >= 2 && (step > 2 || p >= 0.45);
       const show2F = step >= 3 && (step > 3 || p >= 0.35);
       const showSum = step >= 4 && (step > 4 || p >= 0.35);
-      const hopP = step === 5 ? clamp01((p - 0.15) / 0.55) : 0;
-      const showDot = step === 5 && p >= 0.55;
+      const hopP = step === 5 ? clamp01((p - 0.12) / 0.58) : 0;
+      const showDot = step === 5 && p >= 0.12;
+      const carriedDotX =
+        step === 5 && p < 0.7
+          ? lerp(COL_X[4] + 22, (COL_X[2] + COL_X[3]) / 2, easeInOutCubic((p - 0.12) / 0.58))
+          : (COL_X[2] + COL_X[3]) / 2;
+      const carriedDotY =
+        step === 5 && p >= 0.12 && p < 0.7
+          ? 314 - Math.abs(Math.sin(clamp01((p - 0.12) / 0.58) * Math.PI * 2)) * 28
+          : 314;
+
+      let jx: number = 312;
+      let jy: number = 336;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+
+      if (step === 1) {
+        if (p < 0.32) {
+          const t = easeOutCubic(p / 0.32);
+          jx = lerp(312, COL_X[4] + 10, t);
+          jy = lerp(336, 174, t);
+          armL = [-18, -8];
+        } else {
+          const t = clamp01((p - 0.32) / 0.35);
+          jx = lerp(COL_X[4] + 10, 312, t);
+          jy = lerp(174, 336, t);
+        }
+      } else if (step === 2) {
+        // Carry the red '0' brick into COL_X[4], 254!
+        if (p < 0.48) {
+          const t = easeOutCubic(p / 0.48);
+          jx = lerp(312, COL_X[4] + 26, t);
+          jy = lerp(336, 250, t);
+          armL = [-20, -6];
+          jpose = 'strain';
+        } else {
+          const t = clamp01((p - 0.48) / 0.35);
+          jx = lerp(COL_X[4] + 26, 312, t);
+          jy = lerp(250, 336, t);
+          jpose = 'happy';
+        }
+      } else if (step === 3) {
+        if (p < 0.32) {
+          const t = easeOutCubic(p / 0.32);
+          jx = lerp(312, COL_X[3] + 12, t);
+          jy = lerp(336, 174, t);
+          jrot = -10 * t;
+        } else {
+          const t = clamp01((p - 0.32) / 0.36);
+          jx = lerp(COL_X[3] + 12, 312, t);
+          jy = lerp(174, 336, t);
+        }
+      } else if (step === 4) {
+        if (p < 0.32) {
+          jy = 336 - Math.sin((p / 0.32) * Math.PI) * 76;
+          jx = lerp(312, COL_X[2] + 36, Math.sin((p / 0.32) * Math.PI));
+        }
+        jpose = 'happy';
+      } else if (step === 5) {
+        if (p >= 0.12 && p < 0.7) {
+          const t = easeInOutCubic((p - 0.12) / 0.58);
+          jx = lerp(312, (COL_X[2] + COL_X[3]) / 2 + 18, t);
+          jy = 336 - Math.abs(Math.sin(t * Math.PI * 2)) * 34;
+          jpose = 'strain';
+        } else {
+          jx = 312;
+          jy = isChampion ? 328 - Math.abs(Math.sin(p * Math.PI * 2)) * 10 : 336;
+        }
+      }
+
+      const brick0Y = step === 2 && p < 0.45 ? lerp(320, 254, easeOutCubic(p / 0.45)) : 254;
+      const brick0X = step === 2 && p < 0.45 ? lerp(312, COL_X[4], easeOutCubic(p / 0.45)) : COL_X[4];
 
       return (
         <g>
-          {/* Decimal count badges top */}
           <g transform="translate(152, 54)">
             <rect x="0" y="0" width="136" height="24" rx="5" fill={step === 5 ? '#FEF08A' : '#DBEAFE'} stroke={step === 5 ? '#D97706' : BLUE_1F} strokeWidth="2" />
             <text x="68" y="16" textAnchor="middle" className="font-game" fontSize="11" fill={step === 5 ? '#92400E' : BLUE_1F}>
@@ -749,12 +1142,10 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {step >= 1 && renderSlashCarry(COL_X[3], 82, 1, step >= 2 || (step === 1 && p >= 0.75), 1)}
 
-          {/* Top 2.4 */}
           <text x={COL_X[3]} y="128" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={INK} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">2</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="130" textAnchor="middle" className="font-mono-num font-bold" fontSize="34" fill={RED_2F} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">.</text>
           <text x={COL_X[4]} y="128" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={INK} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">4</text>
 
-          {/* × 1.3 */}
           <text x={COL_X[1]} y="172" textAnchor="middle" className="font-mono-num font-bold" fontSize="24" fill={INK} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">×</text>
           <text x={COL_X[3]} y="174" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">1</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="176" textAnchor="middle" className="font-mono-num font-bold" fontSize="34" fill={RED_2F} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">.</text>
@@ -763,7 +1154,6 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
           <line x1="60" y1="188" x2="306" y2="188" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
           <line x1="60" y1="188" x2="306" y2="188" stroke={INK} strokeWidth="3" strokeLinecap="round" />
 
-          {/* 1F: 72 */}
           {show1F && (
             <g>
               <text x={COL_X[3]} y="226" textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">7</text>
@@ -771,9 +1161,8 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </g>
           )}
 
-          {/* 2F: 240 with red 0 brick */}
-          {showBrick0 && (
-            <g transform={`translate(${COL_X[4]}, 254)`}>
+          {(showBrick0 || (step === 2 && p >= 0.08)) && (
+            <g transform={`translate(${brick0X}, ${brick0Y})`}>
               <rect x="-18" y="-14" width="36" height="28" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2.4" />
               <text x="0" y="7" textAnchor="middle" className="font-mono-num font-bold" fontSize="22" fill={RED_2F}>0</text>
             </g>
@@ -793,7 +1182,6 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </>
           )}
 
-          {/* Sum: 312 -> 3.12 */}
           {showSum && (
             <g>
               <text x={COL_X[2]} y="316" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '38' : '34'} fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
@@ -804,23 +1192,75 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {hopP > 0 && renderDecimalHopArcs(4, 2, hopP, 326, isChampion)}
           {showDot && (
-            <circle cx={(COL_X[2] + COL_X[3]) / 2} cy="314" r="5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
+            <circle cx={carriedDotX} cy={carriedDotY} r="5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.8" />
           )}
 
-          {renderJollaman(jxBase, step === 1 || step === 3 ? jumpY : 336, 0, 0.72, 0.72, isChampion, isChampion || step === 5)}
+          {renderJollaman(jx, jy, jrot, 0.72, step === 0 ? 0.62 : 0.72, isChampion, isChampion, {
+            pose: jpose,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 6) 1.2 × 0.04 = 0.048 (3 Hops Left + Carrying Orange 0 Brick!)
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_12_x_004') {
       const show48 = step >= 1 && (step > 1 || p >= 0.38);
       const hopP = step === 2 ? clamp01((p - 0.1) / 0.75) : step >= 3 ? 1 : 0;
-      const showZeroBrick = step >= 3 && (step > 3 || p >= 0.25);
+      const showZeroBrick = step >= 3 && (step > 3 || p >= 0.15);
       const showLeadZero = step >= 3 && (step > 3 || p >= 0.6);
+      const brickY = step === 3 && p < 0.45 ? lerp(218, 274, easeOutCubic((p - 0.15) / 0.3)) : 274;
+
+      let jx: number = 310;
+      let jy: number = 332;
+      let jrot = 0;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+
+      if (step === 1) {
+        if (p < 0.28) {
+          const t = easeOutCubic(p / 0.28);
+          jx = lerp(310, COL_X[4] + 10, t);
+          jy = lerp(332, 186, t);
+          armL = [-18, -10];
+        } else {
+          const t = clamp01((p - 0.28) / 0.35);
+          jx = lerp(COL_X[4] + 10, 310, t);
+          jy = lerp(186, 332, t);
+        }
+      } else if (step === 2) {
+        // J-man physically jumps 3 columns left (`48` -> empty spot!)
+        if (p >= 0.1 && p < 0.85) {
+          const t = easeInOutCubic((p - 0.1) / 0.75);
+          jx = lerp(COL_X[4] + 18, COL_X[1] + 16, t);
+          jy = 326 - Math.abs(Math.sin(t * Math.PI * 3)) * 38;
+          jpose = p > 0.68 ? 'panic' : 'strain';
+        } else {
+          jx = p >= 0.85 ? COL_X[1] + 16 : 310;
+          jpose = p >= 0.85 ? 'panic' : 'normal';
+        }
+      } else if (step === 3) {
+        if (p < 0.45) {
+          const t = easeOutCubic(p / 0.45);
+          jx = lerp(COL_X[1] + 16, COL_X[2] + 18, t);
+          jy = lerp(326, 286, Math.sin(t * Math.PI));
+          armL = [-16, -6];
+          jpose = 'strain';
+        } else {
+          const t = clamp01((p - 0.45) / 0.35);
+          jx = lerp(COL_X[2] + 18, 310, t);
+          jy = lerp(326, 332, t);
+          jpose = 'happy';
+        }
+      } else if (step === 4) {
+        jx = 310;
+        jy = 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10;
+      }
 
       return (
         <g>
-          {/* Badges */}
           <g transform="translate(86, 56)">
             <rect x="0" y="0" width="58" height="24" rx="5" fill="#DBEAFE" stroke={BLUE_1F} strokeWidth="1.8" />
             <text x="29" y="16" textAnchor="middle" className="font-game" fontSize="11" fill={BLUE_1F}>1칸</text>
@@ -830,12 +1270,10 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             <text x="166" y="17" textAnchor="middle" className="font-game" fontSize="12" fill={EMERALD}>= 3칸!</text>
           </g>
 
-          {/* 1.2 */}
           <text x={COL_X[3]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={INK} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">1</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="140" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={RED_2F} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">.</text>
           <text x={COL_X[4]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={INK} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">2</text>
 
-          {/* × 0.04 */}
           <text x={COL_X[0]} y="202" textAnchor="middle" className="font-mono-num font-bold" fontSize="26" fill={INK} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">×</text>
           <text x={COL_X[2]} y="204" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">0</text>
           <text x={(COL_X[2] + COL_X[3]) / 2} y="206" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={RED_2F} stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">.</text>
@@ -852,8 +1290,12 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </g>
           )}
 
+          {step === 2 && hopP > 0.72 && (
+            <text x={COL_X[2]} y="282" textAnchor="middle" className="font-game" fontSize="22" fill={RED_2F}>?</text>
+          )}
+
           {showZeroBrick && (
-            <g transform={`translate(${COL_X[2]}, 274)`}>
+            <g transform={`translate(${COL_X[2]}, ${brickY})`}>
               {isChampion ? (
                 <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={GOLD_SUM} stroke={INK} strokeWidth="5.5" paintOrder="stroke">0</text>
               ) : (
@@ -874,20 +1316,54 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {hopP > 0 && renderDecimalHopArcs(4, 3, hopP, 294, isChampion)}
 
-          {renderJollaman(jxBase, step === 1 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 3)}
+          {renderJollaman(jx, jy, jrot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
+    // -----------------------------------------------------------------------
+    // 7) 0.2 × 0.3 = 0.06 (Bonk 0.6 + Shatter + Hop 2 Left + Orange 0 Brick!)
+    // -----------------------------------------------------------------------
     if (lessonId === 'decmul_leading_zero_trap') {
       const showWrong = step === 1 || (step === 2 && p < 0.3);
       const showSix = step >= 3 || (step === 2 && p >= 0.55);
       const hopP = step === 3 ? clamp01((p - 0.1) / 0.55) : step >= 4 ? 1 : 0;
       const showZeroBrick = (step === 3 && p >= 0.45) || step >= 4;
+      const brickY = step === 3 && p >= 0.45 && p < 0.75 ? lerp(218, 274, easeOutCubic((p - 0.45) / 0.3)) : 274;
+
+      let jx: number = 310;
+      let jy: number = 332;
+      let jpose: DecJollaPose = 'normal';
+      let armL: [number, number] | undefined;
+      let hideL = false;
+
+      if (step === 1) {
+        jpose = 'panic';
+      } else if (step === 2) {
+        hideL = p < 0.35;
+        jpose = p < 0.35 ? 'strain' : 'happy';
+      } else if (step === 3) {
+        if (p < 0.65) {
+          const t = easeInOutCubic(p / 0.65);
+          jx = lerp(310, COL_X[2] + 18, t);
+          jy = 326 - Math.abs(Math.sin(t * Math.PI * 2)) * 34;
+          jpose = 'strain';
+          armL = [-18, -6];
+        } else {
+          const t = clamp01((p - 0.65) / 0.35);
+          jx = lerp(COL_X[2] + 18, 310, t);
+          jy = 332;
+          jpose = 'happy';
+        }
+      } else if (step === 4) {
+        jy = 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10;
+      }
 
       return (
         <g>
-          {/* 0.2 × 0.3 */}
           <text x={COL_X[3]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">0</text>
           <text x={(COL_X[3] + COL_X[4]) / 2} y="140" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">.</text>
           <text x={COL_X[4]} y="138" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">2</text>
@@ -914,6 +1390,7 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             </g>
           )}
 
+          {step === 2 && renderBonkFist(jx - 6, jy + 10, COL_X[4], 274, p, 0.08, 0.35)}
           {step === 2 && renderShatterShards(COL_X[4], 274, p, 0.24, 0.65)}
 
           {showSix && (
@@ -924,7 +1401,7 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             <g>
               <text x={COL_X[2]} y="286" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '42' : '38'} fill={isChampion ? GOLD_SUM : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">0</text>
               <circle cx={(COL_X[2] + COL_X[3]) / 2} cy="284" r="5" fill={isChampion ? GOLD_SUM : RED_2F} stroke={INK} strokeWidth="1.6" />
-              <g transform={`translate(${COL_X[3]}, 274)`}>
+              <g transform={`translate(${COL_X[3]}, ${brickY})`}>
                 {isChampion ? (
                   <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={GOLD_SUM} stroke={INK} strokeWidth="5.5" paintOrder="stroke">0</text>
                 ) : (
@@ -939,18 +1416,71 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
 
           {hopP > 0 && renderDecimalHopArcs(4, 2, hopP, 294, isChampion)}
 
-          {renderJollaman(jxBase, 332, 0, 0.74, 0.74, isChampion, isChampion || step === 3)}
+          {renderJollaman(jx, jy, 0, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+            pose: jpose,
+            hideLeftArm: hideL,
+            armLeftXY: armL,
+          })}
         </g>
       );
     }
 
-    // decmul_trailing_zero_trap: 2.5 × 0.4 = 1
-    const show100 = step === 1 || (step === 3 && p >= 0.45) || step >= 4;
+    // -----------------------------------------------------------------------
+    // 8) 2.5 × 0.4 = 1 (Bonk 0.01 + Hop 2 for 1.00 + Slash both trailing 0s!)
+    // -----------------------------------------------------------------------
+    const show100 = step === 1 || (step === 3 && p >= 0.42) || step >= 4;
     const showWrong001 = step === 2 || (step === 3 && p < 0.3);
-    const hopP = step === 3 && p >= 0.5 ? clamp01((p - 0.5) / 0.42) : step >= 4 ? 1 : 0;
+    const hopP = step === 3 && p >= 0.48 ? clamp01((p - 0.48) / 0.42) : step >= 4 ? 1 : 0;
     const showDot100 = (step === 3 && p >= 0.78) || step >= 4;
     const cutTrailingZeros = step === 4 && p >= 0.25;
     const slashZ = step === 4 ? clamp01((p - 0.25) / 0.28) : 0;
+
+    let tzJx: number = 310;
+    let tzJy: number = 332;
+    let tzRot = 0;
+    let tzPose: DecJollaPose = 'normal';
+    let tzArmL: [number, number] | undefined;
+    let tzHideL = false;
+
+    if (step === 1) {
+      if (p < 0.3) {
+        const t = easeOutCubic(p / 0.3);
+        tzJx = lerp(310, COL_X[4] + 10, t);
+        tzJy = lerp(332, 184, t);
+        tzArmL = [-18, -10];
+      } else {
+        const t = clamp01((p - 0.3) / 0.35);
+        tzJx = lerp(COL_X[4] + 10, 310, t);
+        tzJy = lerp(184, 332, t);
+      }
+    } else if (step === 2) {
+      tzPose = 'panic';
+    } else if (step === 3) {
+      if (p < 0.32) {
+        tzHideL = true;
+        tzPose = 'strain';
+      } else if (p >= 0.48 && p < 0.9) {
+        const t = easeInOutCubic((p - 0.48) / 0.42);
+        tzJx = lerp(310, (COL_X[2] + COL_X[3]) / 2 + 18, t);
+        tzJy = 326 - Math.abs(Math.sin(t * Math.PI * 2)) * 30;
+        tzPose = 'strain';
+      } else {
+        tzJx = 310;
+        tzPose = 'happy';
+      }
+    } else if (step === 4) {
+      if (p < 0.5) {
+        const t = easeInOutCubic(p / 0.5);
+        tzJx = lerp(310, COL_X[3] + 22, t);
+        tzJy = 326 - Math.sin(t * Math.PI) * 58;
+        tzRot = -12 * Math.sin(t * Math.PI);
+        tzArmL = [-24, 14];
+        tzPose = 'strain';
+      } else {
+        tzJx = 310;
+        tzJy = isChampion ? 326 - Math.abs(Math.sin(p * Math.PI * 2)) * 10 : 332;
+      }
+    }
 
     return (
       <g>
@@ -981,6 +1511,7 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
           </g>
         )}
 
+        {step === 3 && renderBonkFist(tzJx - 6, tzJy + 10, COL_X[3], 274, p, 0.06, 0.3)}
         {step === 3 && renderShatterShards(COL_X[3], 274, p, 0.2, 0.52)}
 
         {show100 && (
@@ -1019,7 +1550,11 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
           </g>
         )}
 
-        {renderJollaman(jxBase, step === 1 ? jumpY : 332, 0, 0.74, 0.74, isChampion, isChampion || step === 4)}
+        {renderJollaman(tzJx, tzJy, tzRot, 0.74, step === 0 ? 0.64 : 0.74, isChampion, isChampion, {
+          pose: tzPose,
+          hideLeftArm: tzHideL,
+          armLeftXY: tzArmL,
+        })}
       </g>
     );
   };
@@ -1210,7 +1745,14 @@ export const DecMulShortsPlayer: React.FC<DecMulShortsPlayerProps> = ({
             {/* Bottom TIP Bar */}
             <g transform="translate(12, 438)">
               <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
-              <text x="168" y="20" textAnchor="middle" className="font-game" fontSize="10.2" fill={GOLD_SUM}>
+              <text
+                x="168"
+                y="20"
+                textAnchor="middle"
+                className="font-game"
+                fontSize={activeMeta.tipBar.length > 35 ? '9.2' : '10.2'}
+                fill={GOLD_SUM}
+              >
                 {activeMeta.tipBar}
               </text>
             </g>

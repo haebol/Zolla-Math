@@ -900,46 +900,48 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
             ×10은 오른쪽! ×0.1은 왼쪽 점프!
           </text>
 
-          {/* Top: ×10 -> Right jump (bigger) */}
-          <rect x="14" y="34" width="212" height="76" rx="3" fill="#FFFFFF" stroke="#EA580C" strokeWidth="2.2" />
-          <text x="120" y="53" textAnchor="middle" className="font-game" fontSize="12" fill="#EA580C">
+          {/* Top: ×10 -> J-man happily kicks dot right */}
+          <rect x="14" y="32" width="212" height="78" rx="3" fill="#FFFFFF" stroke="#EA580C" strokeWidth="2.2" />
+          <text x="120" y="50" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
             ① ×10, ×100 (커짐 → 오른쪽!)
           </text>
-          <text x="64" y="84" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
+          <Stickman x={34} y={66} scale={0.44} pose="happy" armL={[-12, 6]} armR={[18, 12]} legL={[-8, 48]} legR={[14, 34]} rotate={10} />
+          <text x="72" y="82" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
             3<tspan fill="#EF4444">.</tspan>4
           </text>
-          <text x="114" y="82" textAnchor="middle" className="font-game" fontSize="14" fill="#EA580C">
+          <text x="122" y="80" textAnchor="middle" className="font-game" fontSize="13.5" fill="#EA580C">
             ×10 →
           </text>
-          <text x="174" y="84" textAnchor="middle" className="font-game" fontSize="22" fill="#059669">
+          <text x="182" y="82" textAnchor="middle" className="font-game" fontSize="22" fill="#059669">
             34
           </text>
-          <path d="M 63 90 Q 75 103 86 90" fill="none" stroke="#EF4444" strokeWidth="2" />
-          <text x="174" y="102" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill="#64748B">
+          <path d="M 70 88 Q 82 101 94 88" fill="none" stroke="#EF4444" strokeWidth="2" />
+          <text x="182" y="100" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill="#64748B">
             ×100이면 340!
           </text>
 
-          {/* Bottom: ×0.1 -> Left jump (smaller) */}
-          <rect x="14" y="120" width="212" height="76" rx="3" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.2" />
-          <text x="120" y="139" textAnchor="middle" className="font-game" fontSize="12" fill="#2563EB">
+          {/* Bottom: ×0.1 -> J-man strains pulling dot left */}
+          <rect x="14" y="118" width="212" height="78" rx="3" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.2" />
+          <text x="120" y="136" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
             ② ×0.1, ×0.01 (작아짐 ← 왼쪽!)
           </text>
-          <text x="64" y="170" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
+          <text x="62" y="168" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
             3<tspan fill="#EF4444">.</tspan>4
           </text>
-          <text x="116" y="168" textAnchor="middle" className="font-game" fontSize="13.5" fill="#2563EB">
+          <path d="M 60 174 Q 48 187 37 174" fill="none" stroke="#2563EB" strokeWidth="2" />
+          <text x="114" y="166" textAnchor="middle" className="font-game" fontSize="13.5" fill="#2563EB">
             ×0.1 →
           </text>
-          <text x="178" y="170" textAnchor="middle" className="font-game" fontSize="22" fill="#2563EB">
+          <text x="166" y="168" textAnchor="middle" className="font-game" fontSize="21" fill="#2563EB">
             0.34
           </text>
-          <path d="M 63 176 Q 50 189 40 176" fill="none" stroke="#2563EB" strokeWidth="2" />
-          <text x="178" y="188" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill="#64748B">
+          <Stickman x={206} y={152} scale={0.44} pose="strain" armL={[-18, 12]} armR={[12, 18]} legL={[-12, 48]} legR={[10, 48]} rotate={-10} sweat />
+          <text x="166" y="187" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill="#64748B">
             ×0.01이면 0.034!
           </text>
 
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            0.1 곱하면 숫자가 1/10로 작아져 왼쪽 이동!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.2" fill="#92400E">
+            0.1 곱하면 수가 1/10로 작아져 왼쪽 이동!
           </text>
         </svg>
       );
@@ -1031,44 +1033,46 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
             곱한다고 다 커질까? NO!!
           </text>
 
-          {/* Row 1: >1 bigger */}
-          <rect x="14" y="34" width="212" height="44" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="26" y="54" className="font-game" fontSize="10.5" fill="#059669">
+          {/* Row 1: >1 bigger — giant flexing J-man! */}
+          <rect x="14" y="32" width="212" height="46" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <text x="24" y="51" className="font-game" fontSize="10.2" fill="#059669">
             1보다 큰 수
           </text>
-          <text x="26" y="69" className="font-game" fontSize="12" fill={INK}>
+          <text x="24" y="68" className="font-game" fontSize="12.5" fill={INK}>
             5 × 1.2 = <tspan fill="#059669">6</tspan>
           </text>
-          <text x="166" y="61" textAnchor="middle" className="font-game" fontSize="13.5" fill="#059669">
+          <text x="146" y="60" textAnchor="middle" className="font-game" fontSize="13" fill="#059669">
             5보다 커짐 ↑
           </text>
+          <Stickman x={206} y={47} scale={0.48} pose="hero" armL={[-16, -2]} armR={[16, -4]} />
 
           {/* Row 2: =1 same */}
           <rect x="14" y="84" width="212" height="44" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="2" />
-          <text x="26" y="104" className="font-game" fontSize="10.5" fill="#475569">
+          <text x="24" y="103" className="font-game" fontSize="10.2" fill="#475569">
             딱 1 곱하기
           </text>
-          <text x="26" y="119" className="font-game" fontSize="12" fill={INK}>
+          <text x="24" y="119" className="font-game" fontSize="12.5" fill={INK}>
             5 × 1 = 5
           </text>
-          <text x="166" y="111" textAnchor="middle" className="font-game" fontSize="13.5" fill="#475569">
+          <text x="146" y="111" textAnchor="middle" className="font-game" fontSize="13" fill="#475569">
             그대로! (=)
           </text>
+          <Stickman x={206} y={96} scale={0.4} pose="sunglasses" armL={[-10, 20]} armR={[10, 20]} />
 
-          {/* Row 3: <1 smaller */}
-          <rect x="14" y="134" width="212" height="44" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" />
-          <text x="26" y="154" className="font-game" fontSize="10.5" fill="#DC2626">
+          {/* Row 3: <1 smaller — mini panicked J-man! */}
+          <rect x="14" y="134" width="212" height="46" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" />
+          <text x="24" y="153" className="font-game" fontSize="10.2" fill="#DC2626">
             1보다 작은 소수
           </text>
-          <text x="26" y="169" className="font-game" fontSize="12" fill={INK}>
+          <text x="24" y="170" className="font-game" fontSize="12.5" fill={INK}>
             5 × 0.8 = <tspan fill="#DC2626">4</tspan>
           </text>
-          <text x="166" y="161" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626">
+          <text x="146" y="161" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
             5보다 작아짐 ↓
           </text>
+          <Stickman x={206} y={154} scale={0.32} pose="panic" armL={[-16, -6]} armR={[16, -6]} sweat />
 
-          <Stickman x={34} y={188} scale={0.5} pose="happy" armL={[-12, 10]} armR={[14, 2]} />
-          <text x="140" y="208" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+          <text x="120" y="208" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
             0.몇 곱하면 원래보다 작아지는 마법!
           </text>
         </svg>
@@ -1086,46 +1090,43 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
           </text>
 
           {/* 10x10 area grid */}
-          <g transform="translate(20, 38)">
-            {/* Horizontal 0.3 highlight (3 rows = 30px) */}
+          <g transform="translate(26, 36)">
             <rect x="0" y="0" width="100" height="30" fill={isLightPrint ? '#F1F5F9' : '#DBEAFE'} />
-            {/* Vertical 0.4 highlight (4 cols = 40px) */}
             <rect x="0" y="0" width="40" height="100" fill={isLightPrint ? '#E2E8F0' : '#FEF3C7'} opacity="0.8" />
-            {/* Overlap 4x3 = 12 squares */}
             <rect x="0" y="0" width="40" height="30" fill={isLightPrint ? '#94A3B8' : '#34D399'} />
-            {/* Grid lines */}
             {Array.from({ length: 11 }, (_, i) => (
               <g key={i}>
                 <line x1={i * 10} y1="0" x2={i * 10} y2="100" stroke={INK} strokeWidth={i === 0 || i === 10 ? 2 : 0.7} />
                 <line x1="0" y1={i * 10} x2="100" y2={i * 10} stroke={INK} strokeWidth={i === 0 || i === 10 ? 2 : 0.7} />
               </g>
             ))}
-            <text x="20" y="114" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
+            <text x="20" y="114" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
               가로 0.4
             </text>
-            <text x="-8" y="19" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
+            <text x="-12" y="19" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
               0.3
             </text>
           </g>
 
-          {/* Right explanation */}
-          <rect x="132" y="42" width="96" height="108" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="180" y="63" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+          {/* Right explanation + J-man pointing at 12/100 */}
+          <rect x="136" y="38" width="92" height="106" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <text x="182" y="58" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
             겹친 칸 수!
           </text>
-          <text x="180" y="84" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+          <text x="182" y="78" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
             4 × 3 = 12칸
           </text>
-          <Frac x={180} y={114} num={12} den={100} scale={0.78} barWidth={28} />
-          <text x="180" y="142" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">
+          <Frac x={182} y={107} num={12} den={100} scale={0.76} barWidth={28} />
+          <text x="182" y="135" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">
             = 0.12!
           </text>
 
-          <text x="120" y="192" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
-            10등분 × 10등분 = 전체 100칸 중 12칸!
+          <Stickman x={34} y={178} scale={0.56} pose="happy" armL={[-12, 8]} armR={[18, -14]} rotate={6} />
+          <text x="142" y="192" textAnchor="middle" className="font-game" fontSize="11" fill="#065F46">
+            10등분 × 10등분 = 100칸 중 12칸!
           </text>
-          <text x="120" y="212" textAnchor="middle" className="font-body font-bold" fontSize="10" fill={INK}>
-            그래서 소수 한 자리 × 한 자리 = 소수 두 자리!
+          <text x="142" y="211" textAnchor="middle" className="font-body font-bold" fontSize="9.8" fill={INK}>
+            소수 한 자리 × 한 자리 = 소수 두 자리!
           </text>
         </svg>
       );
@@ -1250,8 +1251,8 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
             = 0.048
           </text>
 
-          <Stickman x={34} y={182} scale={0.5} pose="sunglasses" armL={[-12, 10]} armR={[14, 2]} />
-          <text x="140" y="208" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
+          <Stickman x={34} y={178} scale={0.54} pose="sunglasses" armL={[-12, 10]} armR={[20, -14]} rotate={5} />
+          <text x="142" y="206" textAnchor="middle" className="font-game" fontSize="11.2" fill="#065F46">
             480 틀에 소수점 칸수만 세면 계산 끝!
           </text>
         </svg>
@@ -1268,46 +1269,47 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
             어림하기로 소수점 위치 검산!!
           </text>
 
-          <rect x="14" y="34" width="212" height="72" rx="3" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.2" />
-          <text x="120" y="58" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <rect x="14" y="32" width="212" height="72" rx="3" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.2" />
+          <text x="120" y="56" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             3.98 × 5.1 = ?
           </text>
-          <text x="80" y="82" textAnchor="middle" className="font-game" fontSize="12" fill="#7C3AED">
+          <text x="80" y="80" textAnchor="middle" className="font-game" fontSize="12" fill="#7C3AED">
             ↓ 약 4
           </text>
-          <text x="150" y="82" textAnchor="middle" className="font-game" fontSize="12" fill="#7C3AED">
+          <text x="150" y="80" textAnchor="middle" className="font-game" fontSize="12" fill="#7C3AED">
             ↓ 약 5
           </text>
-          <text x="120" y="99" textAnchor="middle" className="font-game" fontSize="13" fill="#059669">
+          <text x="120" y="97" textAnchor="middle" className="font-game" fontSize="13" fill="#059669">
             어림: 4 × 5 = 20 근처!
           </text>
 
-          <rect x="14" y="118" width="64" height="58" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="1.8" />
-          <text x="46" y="144" textAnchor="middle" className="font-game" fontSize="12" fill="#94A3B8">
+          <rect x="14" y="116" width="64" height="58" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="1.8" />
+          <text x="46" y="142" textAnchor="middle" className="font-game" fontSize="12" fill="#94A3B8">
             2.0298
           </text>
-          <text x="46" y="164" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+          <text x="46" y="162" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
             ❌ 너무 작아
           </text>
 
-          <rect x="86" y="114" width="68" height="64" rx="3" fill="#FEF08A" stroke="#059669" strokeWidth="2.4" />
-          <text x="120" y="143" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
+          <rect x="86" y="112" width="68" height="64" rx="3" fill="#FEF08A" stroke="#059669" strokeWidth="2.4" />
+          <text x="120" y="141" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
             20.298
           </text>
-          <text x="120" y="165" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
+          <text x="120" y="163" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">
             ⭕ 20 근처!
           </text>
 
-          <rect x="162" y="118" width="64" height="58" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="1.8" />
-          <text x="194" y="144" textAnchor="middle" className="font-game" fontSize="12" fill="#94A3B8">
+          <rect x="162" y="116" width="64" height="58" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="1.8" />
+          <text x="194" y="142" textAnchor="middle" className="font-game" fontSize="12" fill="#94A3B8">
             202.98
           </text>
-          <text x="194" y="164" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+          <text x="194" y="162" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
             ❌ 너무 커
           </text>
 
-          <text x="120" y="206" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
-            자연수로 대충 곱해보면 점 실수 0%!
+          <Stickman x={34} y={182} scale={0.5} pose="happy" armL={[-12, 10]} armR={[18, -10]} />
+          <text x="142" y="209" textAnchor="middle" className="font-game" fontSize="11" fill="#5B21B6">
+            자연수로 대충 곱하면 소수점 실수 0%!
           </text>
         </svg>
       );
@@ -1323,30 +1325,29 @@ export const DecMulComicScene: React.FC<DecMulComicSceneProps> = ({
             곱해서 1 되는 꿀짝꿍 먼저 묶기!!
           </text>
 
-          <rect x="14" y="34" width="212" height="92" rx="3" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.2" />
-          <text x="120" y="64" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <rect x="14" y="32" width="212" height="90" rx="3" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.2" />
+          <text x="120" y="61" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             <tspan fill="#EA580C">0.5</tspan> × 3.7 × <tspan fill="#EA580C">2</tspan>
           </text>
-          {/* Bracket connecting 0.5 and 2 */}
-          <path d="M 60 72 L 60 84 L 180 84 L 180 72" fill="none" stroke="#EA580C" strokeWidth="2.4" />
-          <text x="120" y="102" textAnchor="middle" className="font-game" fontSize="13" fill="#EA580C">
+          <path d="M 60 69 L 60 81 L 180 81 L 180 69" fill="none" stroke="#EA580C" strokeWidth="2.4" />
+          <text x="120" y="99" textAnchor="middle" className="font-game" fontSize="13" fill="#EA580C">
             0.5 × 2 = 1 !!
           </text>
-          <text x="120" y="118" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">
+          <text x="120" y="115" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">
             1 × 3.7 = 3.7 (1초 암산!)
           </text>
 
-          {/* 3 cheat pairs box */}
-          <rect x="14" y="138" width="212" height="52" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
-          <text x="120" y="157" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+          <rect x="14" y="132" width="212" height="50" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+          <text x="120" y="151" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
             필수 암기! 1 만드는 소수 꿀짝꿍
           </text>
-          <text x="120" y="177" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+          <text x="120" y="170" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
             0.5×2=1 · 0.25×4=1 · 0.125×8=1
           </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
-            순서 바꿔 짝꿍 먼저 곱하면 계산이 사라져!
+          <Stickman x={30} y={182} scale={0.48} pose="headband" armL={[-12, 8]} armR={[18, -10]} />
+          <text x="138" y="211" textAnchor="middle" className="font-game" fontSize="11" fill="#5B21B6">
+            짝꿍 먼저 묶으면 계산이 싹 사라져!
           </text>
         </svg>
       );

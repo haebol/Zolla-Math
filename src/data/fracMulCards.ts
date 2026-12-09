@@ -6,24 +6,24 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     cardCode: '5-2-2-00',
     rarityLabel: 'GUIDE',
     badgeLabel: '도감',
-    memeStat: '선수학습 포함 19종',
+    memeStat: '영상 연동 9종 · 총 13장',
     title: '분수의 곱셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'fracmul_guide',
-    denominator: 4,
-    numerator: 3,
-    whole: 0,
+    denominator: 13,
+    numerator: 13,
+    whole: 1,
     tipText:
-      '설명서 1장 + 약분·통분 선수학습 7장 + 분수의 곱셈·보스·칭찬 11장 = 총 19장! 기초부터 마스터까지 풀코스!',
+      '설명서 1장 + 핵심·기본·필살·함정·도전 10장 + 보스·칭찬 2장 = 총 13장! 미리 약분부터 세 분수 곱셈까지 정복!',
     easyTipText:
-      '19장 풀세트! 약분·통분 복습부터 세 분수의 곱셈까지 한 번에 끝내자!',
+      '13장 풀세트! (진분수)×(자연수)부터 세 분수 도미노 약분까지 한 번에 끝내자!',
   },
   {
     id: 'fracmul-07',
-    cardCode: '5-2-2-07',
+    cardCode: '5-2-2-01',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '미리 약분 = 깃털 무게!',
+    memeStat: '영상 연동 · 미리 약분',
     title: '[핵심] 분수의 곱셈에서 약분이 필요한 이유!',
     themeColor: 'gold',
     sceneType: 'fracmul_why_cancel_mul',
@@ -31,16 +31,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 2,
     whole: 0,
     tipText:
-      '[[5/12]]×[[8/15]]를 그냥 곱하면 [[40/180]] 거대한 돌덩이! 곱하기 전에 미리 위·아래를 약분하면 [[1/3]]×[[2/3]]=[[2/9]] 깃털처럼 1초 컷!',
+      '[[5/12]]×[[8/15]]를 그냥 곱하면 [[40/180]] 돌덩이! 곱하기 전에 미리 약분하면 [[1/3]]×[[2/3]]=[[2/9]] 1초 컷!',
     easyTipText:
       '다 곱하고 나중에 약분하면 숫자가 너무 커져! 곱하기 전에 미리 약분하면 깃털 무게!',
   },
   {
     id: 'fracmul-08',
-    cardCode: '5-2-2-08',
+    cardCode: '5-2-2-02',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '자연수는 위로 쏙!',
+    memeStat: '영상 연동 · 분자 점프',
     title: '(진분수) × (자연수) 계산법',
     themeColor: 'blue',
     sceneType: 'fracmul_frac_times_whole',
@@ -54,10 +54,10 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
   },
   {
     id: 'fracmul-09',
-    cardCode: '5-2-2-09',
+    cardCode: '5-2-2-03',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '아래(분모) 출입금지!',
+    memeStat: '영상 연동 · 분모 출입금지',
     title: '자연수를 분모에 곱하면 절대 땡!',
     themeColor: 'hazard',
     sceneType: 'fracmul_whole_denom_trap',
@@ -65,16 +65,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 3,
     whole: 2,
     tipText:
-      '[[3/4]] × 2에서 2를 분모에도 곱해 [[6/8]] 만들거나 분모에만 곱해 [[3/8]] 쓰면 땡! 통분이 아니라 곱셈이니까 위(분자)에만 곱해!',
+      '[[3/4]] × 2에서 2를 분모에 곱해 [[6/8]]이나 [[3/8]] 쓰면 땡! 통분이 아니라 곱셈이니 위(분자)에만 곱해!',
     easyTipText:
       '분수의 곱셈은 통분이 아냐! 자연수 2는 분모 출입 금지, 무조건 위(분자)에만 곱하기!',
   },
   {
     id: 'fracmul-10',
-    cardCode: '5-2-2-10',
+    cardCode: '5-2-2-04',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '‘~의 몇 분의 몇’!',
+    memeStat: '영상 연동 · ~의 몇 분의 몇',
     title: '(자연수) × (진분수) 뜻과 계산',
     themeColor: 'blue',
     sceneType: 'fracmul_whole_times_frac',
@@ -82,13 +82,13 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 2,
     whole: 6,
     tipText:
-      '6 × [[2/3]]는 “6의 [[2/3]]만큼”! 6을 3묶음으로 나눈 것 중 2묶음 = 4! 계산은 [[2/3]]×6과 똑같이 자연수를 분자에 곱해!',
+      '6 × [[2/3]]는 “6의 [[2/3]]”! 6을 3묶음 나눈 것 중 2묶음 = 4! 자연수 6을 분자 위에 곱해 계산!',
     easyTipText:
       '6×[[2/3]] = 6을 3등분한 것 중 2조각! 계산법은 순서 바꿔도 똑같이 분자에 쏙!',
   },
   {
     id: 'fracmul-11',
-    cardCode: '5-2-2-11',
+    cardCode: '5-2-2-05',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '커질까? 작아질까?',
@@ -99,16 +99,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 6,
     tipText:
-      '1보다 큰 수([[3/2]])를 곱하면 원래 수(6)보다 {{커지고}}(9), 1을 곱하면 {{그대로}}(6), 1보다 작은 진분수([[1/2]])를 곱하면 {{작아져}}(3)!',
+      '1보다 큰 수([[3/2]])를 곱하면 {{커지고}}, 1을 곱하면 {{그대로}}, 1보다 작은 수([[1/2]])를 곱하면 {{작아져}}!',
     easyTipText:
       '곱한다고 무조건 커지는 게 아냐! 1보다 작은 진분수 곱하면 오히려 작아져!',
   },
   {
     id: 'fracmul-12',
-    cardCode: '5-2-2-12',
+    cardCode: '5-2-2-06',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '겹친 밭 넓이 원리!',
+    memeStat: '영상 연동 · 겹친 밭 넓이',
     title: '(진분수) × (진분수) 넓이 그림 원리',
     themeColor: 'emerald',
     sceneType: 'fracmul_area_model',
@@ -116,16 +116,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 6,
     whole: 0,
     tipText:
-      '[[2/3]] × [[3/4]]! 가로 3칸·세로 4칸 총 12칸 중 겹쳐 색칠된 칸은 2×3 = 6칸! 그래서 {{분모는 분모끼리, 분자는 분자끼리}} 곱해!',
+      '[[2/3]] × [[3/4]]! 세로 3칸·가로 4칸 총 12칸 중 겹친 칸은 2×3=6칸! {{분모는 분모끼리, 분자는 분자끼리}}!',
     easyTipText:
       '전체 칸 수(3×4=12)가 분모, 겹친 색칠 칸(2×3=6)이 분자! 아래×아래, 위×위!',
   },
   {
     id: 'fracmul-13',
-    cardCode: '5-2-2-13',
+    cardCode: '5-2-2-07',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '대각선 X 레이저!',
+    memeStat: '영상 연동 · 대각선 X약분',
     title: '위·아래 대각선 약분 치트키!',
     themeColor: 'emerald',
     sceneType: 'fracmul_cross_cancel',
@@ -133,16 +133,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText:
-      '[[4/9]] × [[3/8]]! 위(분자)와 아래(분모)에 있는 수끼리는 자기 줄이든 대각선이든 미리 약분 가능! 4↔8(1,2), 3↔9(1,3) → [[1/6]]!',
+      '[[4/9]] × [[3/8]]! 위(분자)와 아래(분모)끼리는 대각선도 미리 약분 OK! 4↔8(1,2), 3↔9(1,3) → [[1/6]]!',
     easyTipText:
       '위랑 아래면 대각선도 약분 OK! 단, 옆줄(분자끼리·분모끼리) 약분은 절대 금지!',
   },
   {
     id: 'fracmul-14',
-    cardCode: '5-2-2-14',
+    cardCode: '5-2-2-08',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '대분수 쪼개기 땡!',
+    memeStat: '영상 연동 · 대분수 쪼개기',
     title: '대분수 곱셈 함정! 따로 곱하면 땡!',
     themeColor: 'hazard',
     sceneType: 'fracmul_mixed_split_trap',
@@ -150,16 +150,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 7,
     whole: 0,
     tipText:
-      '[[1|1/2]] × [[2|1/3]]을 자연수끼리(1×2), 분수끼리([[1/2]]×[[1/3]]) 따로 곱해 [[2|1/6]] 쓰면 땡! 대분수는 무조건 {{가분수}}로 바꿔 곱해야 해!',
+      '[[1|1/2]] × [[2|1/3]]을 따로 곱해 [[2|1/6]] 쓰면 땡! 대분수는 무조건 {{가분수}}로 바꿔 곱해야 해!',
     easyTipText:
       '대분수를 자연수·분수 따로 곱하면 큰일 나! 무조건 가분수 [[3/2]]×[[7/3]]로 변신!',
   },
   {
     id: 'fracmul-15',
-    cardCode: '5-2-2-15',
+    cardCode: '5-2-2-09',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '변신→약분→곱셈!',
+    memeStat: '영상 연동 · 대분수 3단계',
     title: '대분수의 곱셈 3단계 마스터!',
     themeColor: 'emerald',
     sceneType: 'fracmul_mixed_steps',
@@ -167,16 +167,16 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 3,
     whole: 3,
     tipText:
-      '[[2|1/4]] × [[1|1/3]]! ① 가분수 변신([[9/4]]×[[4/3]]) ② X약분(4↔4, 9↔3) ③ 분모·분자 각각 곱하면 깔끔한 정답 3!',
+      '[[2|1/4]] × [[1|1/3]]! ① 가분수([[9/4]]×[[4/3]]) ② X약분(4↔4, 9↔3) ③ 위·아래 곱하면 정답 3!',
     easyTipText:
       '1단계 가분수 변신 → 2단계 대각선 약분 → 3단계 위×위, 아래×아래! 순서만 지켜!',
   },
   {
     id: 'fracmul-16',
-    cardCode: '5-2-2-16',
+    cardCode: '5-2-2-10',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
-    memeStat: '도미노 약분 쇼!',
+    memeStat: '영상 연동 · 도미노 약분',
     title: '세 분수의 곱셈 (한 줄 약분 파티!)',
     themeColor: 'violet',
     sceneType: 'fracmul_three_fractions',
@@ -184,13 +184,13 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 2,
     whole: 0,
     tipText:
-      '[[3/4]] × [[8/9]] × [[3/5]]! 세 분수를 한 줄에 쭉 적고 위·아래 약분되는 짝을 도미노처럼 연속으로 지우면 [[2/5]] 한 방!',
+      '[[3/4]] × [[8/9]] × [[3/5]]! 세 분수를 한 줄로 세워 위·아래 도미노 X약분하면 [[2/5]] 한 방!',
     easyTipText:
       '세 분수도 겁먹지 마! 위·아래 짝끼리 팡팡 지우고 남은 수만 곱하면 끝!',
   },
   {
     id: 'fracmul-17',
-    cardCode: '5-2-2-17',
+    cardCode: '5-2-2-11',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
@@ -207,7 +207,7 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
   },
   {
     id: 'fracmul-18',
-    cardCode: '5-2-2-18',
+    cardCode: '5-2-2-12',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
@@ -218,8 +218,8 @@ export const INITIAL_FRACMUL_CARDS: ConceptCard[] = [
     numerator: 100,
     whole: 5,
     tipText:
-      '약분·통분 선수학습부터 진분수·대분수·세 분수의 곱셈과 어림까지 19장 올 클리어! 넌 5학년 분수 마스터!',
+      '미리 약분 치트키부터 진분수·대분수·세 분수의 곱셈과 어림까지 13장 올 클리어! 넌 5학년 분수 마스터!',
     easyTipText:
-      '와! 5-2 분수의 곱셈 19장 전부 모았다! 미리 약분 치트키 달인 등극!',
+      '와! 5-2 분수의 곱셈 13장 전부 모았다! 미리 약분 치트키 달인 등극!',
   },
 ];

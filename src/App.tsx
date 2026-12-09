@@ -14,12 +14,12 @@ import {
   LayoutGrid,
   Volume2,
   VolumeX,
-  Heart,
   ExternalLink,
   Gamepad2,
   FileText,
   ClipboardCheck,
   Play,
+  CalendarDays,
 } from 'lucide-react';
 import {
   BinderSizeId,
@@ -94,6 +94,7 @@ import { DivBibleJollamanStudio } from './components/DivBibleJollamanStudio';
 import { MulLessonShortsPlayer } from './components/MulLessonShortsPlayer';
 import { DivLessonShortsPlayer } from './components/DivLessonShortsPlayer';
 import { ActiveCardVideoModal, CardVideoShortsModal } from './components/CardVideoShortsModal';
+import { CardHoverVideoPreview } from './components/CardHoverVideoPreview';
 import { VideoGalleryView } from './components/VideoGalleryView';
 import { MUL_CURRICULUM_LESSONS, MulLessonId } from './data/mulLessonConfigs';
 import { DIV_CURRICULUM_LESSONS, DivLessonId } from './data/divLessonConfigs';
@@ -139,6 +140,7 @@ import {
 } from './data/vacation62Cards';
 import { UnitSummarySheetView } from './components/UnitSummarySheetView';
 import { UnitChecklistView } from './components/UnitChecklistView';
+import { getUnitPublishedBlogUrl } from './data/curriculumChecklist';
 import { LanguageSelector } from './components/LanguageSelector';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
@@ -170,15 +172,15 @@ import {
   SheetMode,
 } from './components/PrintSheetView';
 
-type ActiveView = 'gallery' | 'vacation' | 'print' | 'haebol';
+type ActiveView = 'gallery' | 'print' | 'haebol';
 type TeacherSubTab =
   | 'admin_manager'
+  | 'vacation'
   | 'checklist'
   | 'full_print'
   | 'lab_worksheet'
   | 'blog'
-  | 'youtube'
-  | 'handwriting';
+  | 'youtube';
 type AdminLabTool =
   | 'hub'
   | 'video_gallery'
@@ -192,7 +194,8 @@ type AdminLabTool =
   | 'division_worksheet'
   | 'circle_worksheet'
   | 'vacation_packet_32'
-  | 'summary_sheet';
+  | 'summary_sheet'
+  | 'handwriting';
 type DeckFilter = 'ALL' | 'BASIC' | 'SKILL' | 'SPECIAL_BOSS';
 type GradeFilter = 'ALL' | '1' | '2' | '3' | '4' | '5' | '6';
 type DomainPhase = 'init' | 'measure' | 'shape' | 'all' | 'calc' | 'other';
@@ -547,6 +550,16 @@ export default function App() {
       return null;
     }
   });
+  const [hoveredPreviewCardId, setHoveredPreviewCardId] = useState<string | null>(null);
+  const hoverPreviewTimerRef = useRef<number | null>(null);
+
+  const clearHoverPreview = () => {
+    if (hoverPreviewTimerRef.current !== null) {
+      window.clearTimeout(hoverPreviewTimerRef.current);
+      hoverPreviewTimerRef.current = null;
+    }
+    setHoveredPreviewCardId(null);
+  };
 
   const handleOpenCardVideoFromQr = (cardId: string, qrUrl: string) => {
     const link = getVideoLinkForCard(cardId);
@@ -602,23 +615,15 @@ export default function App() {
     }
     return {};
   });
-  const [favoriteCardIds, setFavoriteCardIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('haebol-math-favorites-v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          return Array.from(
-            new Set(parsed.filter((item): item is string => typeof item === 'string'))
-          );
-        }
+  useEffect(() => {
+    clearHoverPreview();
+    return () => {
+      if (hoverPreviewTimerRef.current !== null) {
+        window.clearTimeout(hoverPreviewTimerRef.current);
+        hoverPreviewTimerRef.current = null;
       }
-    } catch {
-      // Ignore storage error
-    }
-    return [];
-  });
-  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
+    };
+  }, [activeUnit, activeView, learnerVideoModal, zoomedCard, deckFilter]);
   const [isBgmMuted, setIsBgmMuted] = useState<boolean>(() => {
     try {
       return localStorage.getItem('haebol-card-bgm-muted-v1') === '1';
@@ -642,21 +647,33 @@ export default function App() {
       const saved = sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY);
       if (
         saved === 'admin_manager' ||
+        saved === 'vacation' ||
         saved === 'checklist' ||
         saved === 'full_print' ||
         saved === 'lab_worksheet' ||
         saved === 'blog' ||
-        saved === 'youtube' ||
-        saved === 'handwriting'
+        saved === 'youtube'
       ) {
         return saved;
+      }
+      if (saved === 'handwriting') {
+        return 'lab_worksheet';
       }
     } catch {
       // Ignore storage error
     }
     return 'admin_manager';
   });
-  const [adminLabTool, setAdminLabTool] = useState<AdminLabTool>('hub');
+  const [adminLabTool, setAdminLabTool] = useState<AdminLabTool>(() => {
+    try {
+      if (sessionStorage.getItem(ADMIN_LAST_SUBTAB_STORAGE_KEY) === 'handwriting') {
+        return 'handwriting';
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return 'hub';
+  });
   const [showPasswordModal, setShowPasswordModal] = useState<boolean>(false);
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [passwordError, setPasswordError] = useState<string>('');
@@ -1100,49 +1117,6 @@ export default function App() {
     worksheetDuplexMode
   );
 
-  const favoriteIdSet = useMemo(() => new Set(favoriteCardIds), [favoriteCardIds]);
-
-  const toggleFavoriteCard = (cardId: string) => {
-    setFavoriteCardIds((prev) => {
-      const exists = prev.includes(cardId);
-      const next = exists ? prev.filter((id) => id !== cardId) : [...prev, cardId];
-      try {
-        localStorage.setItem('haebol-math-favorites-v1', JSON.stringify(next));
-      } catch {
-        // Ignore storage error
-      }
-      return next;
-    });
-  };
-
-  const favoriteCardsPool = useMemo(() => {
-    const result: ConceptCard[] = [];
-    const seen = new Set<string>();
-    for (const uid of unitOrder) {
-      if (!PUBLIC_UNIT_SET.has(uid)) continue;
-      for (const card of decks[uid]) {
-        if (favoriteIdSet.has(card.id) && !seen.has(card.id)) {
-          seen.add(card.id);
-          result.push(card);
-        }
-      }
-    }
-    for (const card of [
-      ...VACATION_12_CARDS,
-      ...VACATION_22_CARDS,
-      ...VACATION_32_CARDS,
-      ...VACATION_42_CARDS,
-      ...VACATION_52_CARDS,
-      ...VACATION_62_CARDS,
-    ]) {
-      if (favoriteIdSet.has(card.id) && !seen.has(card.id)) {
-        seen.add(card.id);
-        result.push(card);
-      }
-    }
-    return result;
-  }, [unitOrder, decks, favoriteIdSet]);
-
   const activeVacationUnits =
     vacationSemester === '1-2'
       ? VACATION_12_UNITS
@@ -1190,7 +1164,7 @@ export default function App() {
     [vacationUnitFilter, activeVacationCards, activeVacationEntries]
   );
 
-  const baseGalleryCards = showFavoritesOnly ? favoriteCardsPool : cards;
+  const baseGalleryCards = cards;
 
   const basicCount = baseGalleryCards.filter((c) => c.badgeLabel === '기본').length;
   const skillCount = baseGalleryCards.filter((c) => c.badgeLabel === '필살').length;
@@ -1209,8 +1183,9 @@ export default function App() {
     return true;
   });
 
-  const visibleCards =
-    activeView === 'vacation' ? vacationVisibleCards : galleryFilteredCards;
+  const isAdminVacationView =
+    activeView === 'haebol' && isTeacherUnlocked && teacherSubTab === 'vacation';
+  const visibleCards = isAdminVacationView ? vacationVisibleCards : galleryFilteredCards;
 
   const zoomedCardIndex = zoomedCard
     ? visibleCards.findIndex((c) => c.id === zoomedCard.id)
@@ -1493,60 +1468,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setShowFavoritesOnly(false);
                     setDeckFilter('ALL');
                     setActiveView('gallery');
                   }}
                   className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
-                    activeView === 'gallery' && !showFavoritesOnly
+                    activeView === 'gallery'
                       ? 'text-violet-700 border-violet-600'
                       : 'text-slate-600 border-transparent hover:text-slate-900'
                   }`}
                 >
                   {t.navGallery}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowFavoritesOnly(false);
-                    setActiveView('vacation');
-                  }}
-                  className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
-                    activeView === 'vacation'
-                      ? 'text-[#133158] border-[#133158]'
-                      : 'text-slate-600 border-transparent hover:text-slate-900'
-                  }`}
-                >
-                  {t.navVacation}
-                </button>
-
-                <button
-                  type="button"
-                  aria-label={t.navFavorites}
-                  title={t.navFavorites}
-                  onClick={() => {
-                    setShowFavoritesOnly(true);
-                    setDeckFilter('ALL');
-                    setActiveView('gallery');
-                  }}
-                  className={`px-1 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 inline-flex items-center justify-center cursor-pointer ${
-                    activeView === 'gallery' && showFavoritesOnly
-                      ? 'text-violet-700 border-violet-600'
-                      : 'text-slate-600 border-transparent hover:text-slate-900'
-                  }`}
-                >
-                  {uiLang === 'ko' ? (
-                    <span>{t.navFavorites}</span>
-                  ) : (
-                    <Heart
-                      className={`w-4 h-4 ${
-                        activeView === 'gallery' && showFavoritesOnly
-                          ? 'fill-rose-500 text-rose-500'
-                          : 'text-slate-600'
-                      }`}
-                    />
-                  )}
                 </button>
 
               </nav>
@@ -1598,8 +1529,8 @@ export default function App() {
       >
         {activeView === 'gallery' && (
           <div className="max-w-[1200px] mx-auto px-3 sm:px-6 pt-4">
-            {/* Grade Bar + Unit Selector (hidden in Favorites view) */}
-            {!showFavoritesOnly && (
+            {/* Grade Bar + Unit Selector */}
+            {true && (
               <div className="pb-4 border-b border-slate-200 space-y-3">
                 <div className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible">
                   {/* Mobile domain toggle (same style & leftmost position as old 전체 button) */}
@@ -1752,18 +1683,13 @@ export default function App() {
             )}
 
             {/* Unit Heading + 모아보기 + Filter Strip */}
-            {(showFavoritesOnly ||
-              (filteredGalleryUnits.length > 0 && PUBLIC_UNIT_SET.has(activeUnit))) && (
+            {filteredGalleryUnits.length > 0 && PUBLIC_UNIT_SET.has(activeUnit) && (
               <>
-                <div
-                  className={`${
-                    showFavoritesOnly ? 'pt-0' : 'pt-4'
-                  } pb-3 border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5`}
-                >
+                <div className="pt-4 pb-3 border-b-2 border-slate-900 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
                   <div className="flex flex-wrap items-center justify-between md:justify-start gap-x-4 gap-y-2">
                     <div className="flex items-baseline gap-1.5 shrink-0">
                       <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight">
-                        {showFavoritesOnly ? t.favoritesTitle : t.unitLabels[activeUnit]}
+                        {t.unitLabels[activeUnit]}
                       </h1>
                       <span className="font-game text-base sm:text-lg text-violet-700 tabular-nums">
                         ({baseGalleryCards.length})
@@ -1837,7 +1763,6 @@ export default function App() {
                       })}
                     </div>
 
-                    {!showFavoritesOnly && (
                       <div
                         role="group"
                         aria-label={t.unitNavGroupAria}
@@ -1872,68 +1797,77 @@ export default function App() {
                           <ChevronRight className="w-4 h-4" />
                         </button>
                       </div>
-                    )}
                   </div>
                 </div>
 
-                {/* Clean Collectible Grid or Empty Favorites State */}
-                {showFavoritesOnly && visibleCards.length === 0 ? (
-                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-6 py-10 text-center space-y-3">
-                    <div className="inline-flex w-11 h-11 border-2 border-slate-900 bg-white items-center justify-center text-rose-500">
-                      <Heart className="w-5 h-5" />
-                    </div>
-                    <p className="font-game text-lg text-slate-900">
-                      {t.favoritesEmptyTitle}
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      {t.favoritesEmptyDesc}
-                    </p>
-                    {baseGalleryCards.length === 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowFavoritesOnly(false);
-                          setDeckFilter('ALL');
-                        }}
-                        className="mt-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold border-2 border-slate-900 cursor-pointer transition-colors"
-                      >
-                        {t.backToGallery}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className={`mt-6 grid justify-items-center ${
-                      galleryColMode === 4
-                        ? 'grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-5'
-                        : galleryColMode === 2
-                        ? 'grid-cols-2 gap-2 sm:gap-5'
-                        : galleryColMode === 3
-                        ? 'grid-cols-3 gap-1.5 sm:gap-5'
-                        : 'grid-cols-1 gap-4 sm:gap-5'
-                    }`}
-                  >
-                    {visibleCards.map((card) => {
-                      const canZoom =
-                        galleryColMode === 2 ||
-                        galleryColMode === 3 ||
-                        galleryColMode === 4;
-                      const isFav = favoriteIdSet.has(card.id);
-                      const videoLink = getVideoLinkForCard(card.id);
+                {/* Clean Collectible Grid */}
+                <div
+                  className={`mt-6 grid justify-items-center ${
+                    galleryColMode === 4
+                      ? 'grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-5'
+                      : galleryColMode === 2
+                      ? 'grid-cols-2 gap-2 sm:gap-5'
+                      : galleryColMode === 3
+                      ? 'grid-cols-3 gap-1.5 sm:gap-5'
+                      : 'grid-cols-1 gap-4 sm:gap-5'
+                  }`}
+                >
+                  {visibleCards.map((card) => {
+                    const canZoom =
+                      galleryColMode === 2 ||
+                      galleryColMode === 3 ||
+                      galleryColMode === 4;
+                    const videoLink = getVideoLinkForCard(card.id);
+                      const supportsHoverPreview =
+                        videoLink?.unitId === '3-1-4';
+                      const isHoverPreviewVisible =
+                        supportsHoverPreview &&
+                        hoveredPreviewCardId === card.id &&
+                        Boolean(videoLink) &&
+                        !learnerVideoModal &&
+                        !zoomedCard;
                       const handleCardClick = videoLink
-                        ? () =>
+                        ? () => {
+                            clearHoverPreview();
                             setLearnerVideoModal({
                               target: videoLink.target,
                               title: videoLink.title,
                               bridgeNote: videoLink.bridgeNote,
-                            })
+                            });
+                          }
                         : canZoom
-                        ? () => openZoomCard(card)
+                        ? () => {
+                            clearHoverPreview();
+                            openZoomCard(card);
+                          }
                         : undefined;
                       return (
                         <div
                           key={card.id}
                           onClick={handleCardClick}
+                          onPointerEnter={
+                            supportsHoverPreview
+                              ? (e) => {
+                                  if (e.pointerType !== 'mouse') return;
+                                  if (learnerVideoModal || zoomedCard) return;
+                                  if (hoverPreviewTimerRef.current !== null) {
+                                    window.clearTimeout(hoverPreviewTimerRef.current);
+                                  }
+                                  hoverPreviewTimerRef.current = window.setTimeout(() => {
+                                    hoverPreviewTimerRef.current = null;
+                                    setHoveredPreviewCardId(card.id);
+                                  }, 260);
+                                }
+                              : undefined
+                          }
+                          onPointerLeave={
+                            supportsHoverPreview
+                              ? (e) => {
+                                  if (e.pointerType !== 'mouse') return;
+                                  clearHoverPreview();
+                                }
+                              : undefined
+                          }
                           className={`relative group ${handleCardClick ? 'cursor-pointer' : ''}`}
                         >
                           <ConceptPhotocard
@@ -1941,40 +1875,23 @@ export default function App() {
                             widthPx={galleryCardWidth}
                             onVideoButtonClick={
                               videoLink
-                                ? () =>
+                                ? () => {
+                                    clearHoverPreview();
                                     setLearnerVideoModal({
                                       target: videoLink.target,
                                       title: videoLink.title,
                                       bridgeNote: videoLink.bridgeNote,
-                                    })
+                                    });
+                                  }
                                 : undefined
                             }
                           />
-                          <button
-                            type="button"
-                            aria-label={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
-                            aria-pressed={isFav}
-                            title={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavoriteCard(card.id);
-                            }}
-                            className={`absolute ${
-                              videoLink ? 'bottom-8 sm:bottom-11 right-2' : 'bottom-1.5 right-1.5'
-                            } w-6 h-6 sm:w-7 sm:h-7 border border-slate-300 bg-white/60 hover:bg-white/80 items-center justify-center cursor-pointer transition-colors z-10 ${
-                              galleryColMode === 3 ? 'hidden md:inline-flex' : 'inline-flex'
-                            } ${
-                              isFav
-                                ? 'text-rose-500'
-                                : 'text-slate-400 hover:text-rose-500'
-                            }`}
-                          >
-                            <Heart
-                              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                                isFav ? 'fill-current' : ''
-                              }`}
+                          {isHoverPreviewVisible && videoLink && (
+                            <CardHoverVideoPreview
+                              target={videoLink.target}
+                              title={videoLink.title}
                             />
-                          </button>
+                          )}
                           {isTeacherUnlocked && card.customHandwriting && (
                             <button
                               type="button"
@@ -1992,12 +1909,10 @@ export default function App() {
                         </div>
                       );
                     })}
-                  </div>
-                )}
+                </div>
 
                 {/* Decoupled Bottom Promo Banner to math.haebol.com + Blog Bundle Button */}
-                {!showFavoritesOnly && (
-                  <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="mt-8 border-2 border-slate-900 bg-slate-50 px-4 py-4 sm:px-6 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <p className="font-game text-base sm:text-lg text-slate-900">
                         {t.haebolMathPromoTitle}
@@ -2008,7 +1923,7 @@ export default function App() {
                     </div>
                     <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
                       <a
-                        href="https://blog.naver.com/do_mandu/224501769349"
+                        href={getUnitPublishedBlogUrl(activeUnit)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex-1 sm:flex-initial min-w-0 px-2 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-900 text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-colors"
@@ -2026,36 +1941,10 @@ export default function App() {
                         <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                       </a>
                     </div>
-                  </div>
-                )}
+                </div>
               </>
             )}
           </div>
-        )}
-
-        {activeView === 'vacation' && (
-          <VacationGalleryView
-            semester={vacationSemester}
-            onChangeSemester={(next) => {
-              setVacationSemester(next);
-              setVacationUnitFilter('ALL');
-            }}
-            units={activeVacationUnits}
-            cards={vacationVisibleCards}
-            unitFilter={vacationUnitFilter}
-            onChangeUnitFilter={setVacationUnitFilter}
-            colMode={galleryColMode}
-            onChangeColMode={(mode) => {
-              hasManualColModeRef.current = true;
-              setGalleryColMode(mode);
-              if (mode === 'auto') setZoomedCard(null);
-            }}
-            cardWidthPx={galleryCardWidth}
-            favoriteIdSet={favoriteIdSet}
-            onToggleFavorite={toggleFavoriteCard}
-            onOpenCard={openZoomCard}
-            t={t}
-          />
         )}
 
         {activeView === 'print' && PUBLIC_PRINT_ENABLED && (
@@ -2158,13 +2047,13 @@ export default function App() {
                     >
                       {(
                         [
-                          { id: 'admin_manager', label: '단원 무대', shortLabel: '단원', Icon: LayoutGrid },
-                          { id: 'checklist', label: '체크리스트', shortLabel: '체크', Icon: ClipboardCheck },
-                          { id: 'full_print', label: '인쇄·학습지', shortLabel: '인쇄', Icon: Printer },
-                          { id: 'lab_worksheet', label: '실험·KSL학습', shortLabel: '실험·KSL', Icon: Gamepad2 },
+                          { id: 'admin_manager', label: '도감', shortLabel: '도감', Icon: LayoutGrid },
+                          { id: 'vacation', label: '방학', shortLabel: '방학', Icon: CalendarDays },
+                          { id: 'checklist', label: '현황표', shortLabel: '현황표', Icon: ClipboardCheck },
+                          { id: 'full_print', label: '인쇄', shortLabel: '인쇄', Icon: Printer },
+                          { id: 'lab_worksheet', label: '실험', shortLabel: '실험', Icon: Gamepad2 },
                           { id: 'blog', label: '블로그', shortLabel: '블로그', Icon: BookOpen },
                           { id: 'youtube', label: '유튜브', shortLabel: '유튜브', Icon: Youtube },
-                          { id: 'handwriting', label: '손글씨', shortLabel: '손글씨', Icon: ImagePlus },
                         ] as const
                       ).map(({ id, label, shortLabel, Icon }) => {
                         const active = teacherSubTab === id;
@@ -2224,6 +2113,31 @@ export default function App() {
                 activeUnit={adminUnit}
                 onSelectUnit={switchAdminUnit}
               />
+            )}
+
+            {teacherSubTab === 'vacation' && (
+              <div className="bg-white min-h-[calc(100vh-5rem)]">
+                <VacationGalleryView
+                  semester={vacationSemester}
+                  onChangeSemester={(next) => {
+                    setVacationSemester(next);
+                    setVacationUnitFilter('ALL');
+                  }}
+                  units={activeVacationUnits}
+                  cards={vacationVisibleCards}
+                  unitFilter={vacationUnitFilter}
+                  onChangeUnitFilter={setVacationUnitFilter}
+                  colMode={galleryColMode}
+                  onChangeColMode={(mode) => {
+                    hasManualColModeRef.current = true;
+                    setGalleryColMode(mode);
+                    if (mode === 'auto') setZoomedCard(null);
+                  }}
+                  cardWidthPx={galleryCardWidth}
+                  onOpenCard={openZoomCard}
+                  t={t}
+                />
+              </div>
             )}
 
             {teacherSubTab === 'checklist' && (
@@ -2431,9 +2345,9 @@ export default function App() {
                           </button>
                         </div>
 
-                        <div className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col justify-between gap-3 md:col-span-2">
+                        <div className="border-2 border-slate-900 bg-slate-50 p-4 flex flex-col justify-between gap-3">
                           <div className="space-y-1.5 break-keep">
-                            <span className="inline-block px-2.5 py-0.5 bg-slate-900 text-white text-[11px] font-bold">
+                            <span className="inline-block px-2.5 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-slate-900">
                               총정리실 · 개념카드 규격 핵심 총정리 (8장)
                             </span>
                             <h3 className="font-game text-lg text-slate-900">
@@ -2450,6 +2364,28 @@ export default function App() {
                           >
                             <FileText className="w-4 h-4" />
                             <span>총정리실 열기 →</span>
+                          </button>
+                        </div>
+
+                        <div className="border-2 border-slate-900 bg-rose-50 p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5 break-keep">
+                            <span className="inline-block px-2.5 py-0.5 bg-white border border-slate-900 text-[11px] font-bold text-rose-900">
+                              손글씨 · 직접 그린 포카 제작
+                            </span>
+                            <h3 className="font-game text-lg text-slate-900">
+                              손글씨 포카 스튜디오
+                            </h3>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              종이에 직접 쓴 글씨나 그림 사진을 올려 흰 배경을 자동 제거하고, 원하는 단원의 나만의 개념 포카로 추가·저장합니다.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAdminLabTool('handwriting')}
+                            className="h-10 px-4 border-2 border-slate-900 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <ImagePlus className="w-4 h-4" />
+                            <span>손글씨 스튜디오 열기 →</span>
                           </button>
                         </div>
                       </div>
@@ -2593,6 +2529,41 @@ export default function App() {
                 {adminLabTool === 'summary_sheet' && (
                   <UnitSummarySheetView onBack={() => setAdminLabTool('hub')} />
                 )}
+
+                {adminLabTool === 'handwriting' && (
+                  <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAdminLabTool('hub')}
+                        className="h-8 px-2.5 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>목록으로</span>
+                      </button>
+                      <span className="text-[11px] font-bold text-slate-500">
+                        실험 하위 · 손글씨 포카 제작 스튜디오
+                      </span>
+                    </div>
+                    <HandwritingCardCreator
+                      activeUnit={adminUnit}
+                      decks={decks}
+                      customCardsByUnit={customCardsByUnit}
+                      onAddCustomCard={handleAddCustomCard}
+                      onDeleteCustomCard={handleDeleteCustomCard}
+                      onSelectUnit={switchAdminUnit}
+                      onOpenGalleryForUnit={(uid) => {
+                        switchUnit(uid);
+                        setGradeFilter('ALL');
+                        setActiveView('gallery');
+                      }}
+                      onOpenPrintForUnit={(uid) => {
+                        switchAdminUnit(uid);
+                        selectTeacherSubTab('full_print');
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -2652,28 +2623,6 @@ export default function App() {
             {teacherSubTab === 'youtube' && (
               <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3">
                 <YouTubeStudioView fractionCards={decks['3-2-4']} />
-              </div>
-            )}
-
-            {teacherSubTab === 'handwriting' && (
-              <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3">
-                <HandwritingCardCreator
-                  activeUnit={adminUnit}
-                  decks={decks}
-                  customCardsByUnit={customCardsByUnit}
-                  onAddCustomCard={handleAddCustomCard}
-                  onDeleteCustomCard={handleDeleteCustomCard}
-                  onSelectUnit={switchAdminUnit}
-                  onOpenGalleryForUnit={(uid) => {
-                    switchUnit(uid);
-                    setGradeFilter('ALL');
-                    setActiveView('gallery');
-                  }}
-                  onOpenPrintForUnit={(uid) => {
-                    switchAdminUnit(uid);
-                    selectTeacherSubTab('full_print');
-                  }}
-                />
               </div>
             )}
           </div>
@@ -2753,32 +2702,6 @@ export default function App() {
                     {zoomTipMode === 'detail' ? '상세설명' : '쉬운말'}
                   </button>
                 )}
-                <button
-                  type="button"
-                  aria-label={
-                    favoriteIdSet.has(zoomedCard.id)
-                      ? t.favoriteRemoveAria
-                      : t.favoriteAddAria
-                  }
-                  aria-pressed={favoriteIdSet.has(zoomedCard.id)}
-                  title={
-                    favoriteIdSet.has(zoomedCard.id)
-                      ? t.favoriteRemoveAria
-                      : t.favoriteAddAria
-                  }
-                  onClick={() => toggleFavoriteCard(zoomedCard.id)}
-                  className={`w-8 h-8 border-2 border-slate-900 inline-flex items-center justify-center shadow-md cursor-pointer transition-colors ${
-                    favoriteIdSet.has(zoomedCard.id)
-                      ? 'bg-rose-50 hover:bg-rose-100 text-rose-500'
-                      : 'bg-white hover:bg-slate-100 text-slate-400 hover:text-rose-500'
-                  }`}
-                >
-                  <Heart
-                    className={`w-4 h-4 ${
-                      favoriteIdSet.has(zoomedCard.id) ? 'fill-current' : ''
-                    }`}
-                  />
-                </button>
                 <button
                   type="button"
                   aria-label={isBgmMuted ? t.bgmUnmuteAria : t.bgmMuteAria}
@@ -2895,7 +2818,7 @@ export default function App() {
             ? learnerVideoModal.qrLanding.fromAppClick
               ? '인쇄 화면으로 돌아가기'
               : '개념포카 보러가기'
-            : activeView === 'vacation'
+            : isAdminVacationView
             ? '방학 카드로 돌아가기'
             : '카드로 돌아가기'
         }

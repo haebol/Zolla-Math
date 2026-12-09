@@ -1,4 +1,10 @@
 import { UnitId } from '../types/card';
+import { VACATION_12_UNITS } from './vacation12Cards';
+import { VACATION_22_UNITS } from './vacation22Cards';
+import { VACATION_32_UNITS } from './vacation32Cards';
+import { VACATION_42_UNITS } from './vacation42Cards';
+import { VACATION_52_UNITS } from './vacation52Cards';
+import { VACATION_62_UNITS } from './vacation62Cards';
 
 export interface CurriculumUnitSlot {
   code: string;
@@ -112,17 +118,28 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
 ];
 
 export const DEFAULT_VACATION_UNIT_CODES: ReadonlySet<string> = new Set([
-  '3-2-1',
-  '3-2-2',
-  '3-2-3',
-  '3-2-4',
-  '3-2-5',
-]);
+  ...VACATION_12_UNITS,
+  ...VACATION_22_UNITS,
+  ...VACATION_32_UNITS,
+  ...VACATION_42_UNITS,
+  ...VACATION_52_UNITS,
+  ...VACATION_62_UNITS,
+].map((u) => u.unitId));
 
 export const DEFAULT_ENGLISH_PARTIAL_CODES: ReadonlySet<string> = new Set([
   '3-2-4', // 유튜브 영어 쇼츠 19편 대본 보유 (전면 영어판 카드는 아직 미제작)
 ]);
 
+export const DEFAULT_BLOG_HOME_URL = 'https://blog.naver.com/do_mandu';
+
 export const DEFAULT_PUBLISHED_BLOG_URLS: Readonly<Record<string, string>> = {
   '3-2-4': 'https://blog.naver.com/do_mandu/224501769349',
+  '2-2-2': 'https://blog.naver.com/do_mandu/224510252174',
 };
+
+export function getUnitPublishedBlogUrl(unitId?: string | null): string {
+  if (unitId && DEFAULT_PUBLISHED_BLOG_URLS[unitId]) {
+    return DEFAULT_PUBLISHED_BLOG_URLS[unitId];
+  }
+  return DEFAULT_BLOG_HOME_URL;
+}

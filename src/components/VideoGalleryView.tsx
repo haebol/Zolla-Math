@@ -3,7 +3,7 @@ import { Play } from 'lucide-react';
 import { VIDEO_CATALOG, VideoCatalogItem } from '../data/videoCardLinks';
 import { ActiveCardVideoModal } from './CardVideoShortsModal';
 
-type VideoUnitFilter = 'ALL' | '3-2-1' | '3-2-2' | '3-1' | '5-2-4';
+type VideoUnitFilter = 'ALL' | '3-2-1' | '3-2-2' | '3-1' | '4-2-3' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-2-2';
 type VideoCategoryFilter = 'ALL' | 'lesson' | 'bible' | 'card';
 export type GalleryColMode = 'auto' | 2 | 3 | 4;
 
@@ -19,7 +19,12 @@ const UNIT_LABELS: Record<VideoUnitFilter, string> = {
   '3-2-1': '3-2 곱셈',
   '3-2-2': '3-2 나눗셈',
   '3-1': '3-1 기초',
+  '4-2-3': '4-2 소수덧뺄',
+  '5-2-2': '5-2 분수곱',
   '5-2-4': '5-2 소수곱',
+  '6-1-1': '6-1 분수나눗',
+  '6-1-3': '6-1 소수나눗',
+  '6-2-2': '6-2 소수나눗',
 };
 
 const CARD_BASE_W = 275;
@@ -82,6 +87,46 @@ function getCardPalette(item: VideoCatalogItem): VideoCardPalette {
       hillBack: '#4ADE80',
       hillFront: '#16A34A',
       playBg: '#059669',
+    };
+  }
+  if (item.opType === 'add') {
+    return {
+      outerBg: '#DBEAFE',
+      outerPattern:
+        'repeating-linear-gradient(45deg, rgba(37,99,235,0.14) 0px, rgba(37,99,235,0.14) 4px, transparent 4px, transparent 10px)',
+      headerBg: '#1D4ED8',
+      headerText: '#FFFFFF',
+      badgeBg: '#FEF08A',
+      badgeText: '#141B29',
+      tagBg: '#2563EB',
+      tagText: '#FFFFFF',
+      unitText: '#1E3A8A',
+      eqColor: '#1E3A8A',
+      skyTop: '#BAE6FD',
+      skyBot: '#EFF6FF',
+      hillBack: '#4ADE80',
+      hillFront: '#16A34A',
+      playBg: '#2563EB',
+    };
+  }
+  if (item.opType === 'sub') {
+    return {
+      outerBg: '#FFEDD5',
+      outerPattern:
+        'repeating-linear-gradient(-45deg, rgba(234,88,12,0.15) 0px, rgba(234,88,12,0.15) 4px, transparent 4px, transparent 10px)',
+      headerBg: '#C2410C',
+      headerText: '#FFFFFF',
+      badgeBg: '#FEF08A',
+      badgeText: '#141B29',
+      tagBg: '#EA580C',
+      tagText: '#FFFFFF',
+      unitText: '#9A3412',
+      eqColor: '#7C2D12',
+      skyTop: '#BAE6FD',
+      skyBot: '#FFF7ED',
+      hillBack: '#4ADE80',
+      hillFront: '#16A34A',
+      playBg: '#EA580C',
     };
   }
   return {
@@ -153,7 +198,13 @@ const VideoPosterCard: React.FC<{
             [{categoryName}]
           </span>
           <span className="font-mono-num font-bold text-[8.8px] tracking-tight text-slate-900">
-            {item.opType === 'mul' ? '× 세로셈' : '÷ 세로셈'}
+            {item.opType === 'mul'
+              ? '× 세로셈'
+              : item.opType === 'div'
+              ? '÷ 세로셈'
+              : item.opType === 'add'
+              ? '+ 세로셈'
+              : '− 세로셈'}
           </span>
         </div>
 
@@ -226,7 +277,15 @@ const VideoPosterCard: React.FC<{
               y="108"
               textAnchor="middle"
               fill={pal.eqColor}
-              fontSize={item.equation.length >= 7 ? '28' : '32'}
+              fontSize={
+                item.equation.length >= 13
+                  ? '19'
+                  : item.equation.length >= 10
+                  ? '23'
+                  : item.equation.length >= 7
+                  ? '28'
+                  : '32'
+              }
               fontWeight="900"
               className="font-mono-num"
             >
@@ -340,7 +399,7 @@ export const VideoGalleryView: React.FC<VideoGalleryViewProps> = ({
       {/* Unit Filter Strip matching 도감 Grade Bar */}
       <div className="pb-4 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm font-bold tracking-tight">
-          {(['ALL', '3-2-1', '3-2-2', '3-1', '5-2-4'] as const).map((uf) => {
+          {(['ALL', '3-2-1', '3-2-2', '3-1', '4-2-3', '5-2-2', '5-2-4', '6-1-1', '6-1-3', '6-2-2'] as const).map((uf) => {
             const active = unitFilter === uf;
             return (
               <button

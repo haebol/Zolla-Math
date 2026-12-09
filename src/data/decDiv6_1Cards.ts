@@ -10,20 +10,20 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     title: '6-1 소수의 나눗셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'decdiv6_1_guide',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
-      '설명서 1장 + 분수·자연수 변환 + 세로셈 소수점 올리기 + 0.몫 / 가운데0 / 끝0 내리기 함정 4종 + 자연수÷자연수 + 보스·칭찬 = 총 18장!',
+      '설명서 1장 + 분수·자연수 변환 + 세로셈 점 올리기 + 0 함정 4종 + 자연수÷자연수 + 보스·칭찬 = 총 17장!',
     easyTipText:
-      '18장 다 모으면 소수 ÷ 자연수 완전 정복! ‘소수점 위로 그대로 올리고, 못 나누면 0 쓰기’만 기억하면 백점!',
+      '17장 다 모으면 소수 ÷ 자연수 완전 정복! ‘소수점 위로 그대로 올리고, 못 나누면 0 쓰기’만 기억하자!',
   },
   {
     id: 'decdiv6_1-02',
-    cardCode: '6-1-3-02',
+    cardCode: '6-1-3-01',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '분모 10·100 분수로 쪼개서 ÷!',
+    memeStat: '분모 10·100 분수로 ÷!',
     title: '분수의 나눗셈으로 소수 ÷ 자연수 풀기 (6.8 ÷ 2)',
     themeColor: 'blue',
     sceneType: 'decdiv6_1_frac_method',
@@ -31,13 +31,13 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 34,
     whole: 1,
     tipText:
-      '6.8 ÷ 2 = 68/10 ÷ 2 = {{(68 ÷ 2)/10}} = 34/10 = {{3.4}}! 분자끼리 바로 안 나눠지면 분모·분자에 10을 곱해 /100으로 만들면 돼!',
+      '6.8 ÷ 2 = [[68/10]] ÷ 2 = [[34/10]] = {{3.4}}! 분자가 안 나눠떨어지면 분모가 {{100}}인 분수로 바꿔 나누자!',
     easyTipText:
-      '소수를 /10이나 /100 분수로 고친 뒤 분자만 자연수로 나누고 다시 소수로 돌리면 원리 이해 끝!',
+      '소수를 분모가 10, 100인 분수로 고친 뒤 분자만 자연수로 나누고 다시 소수로 돌리면 원리 끝!',
   },
   {
     id: 'decdiv6_1-03',
-    cardCode: '6-1-3-03',
+    cardCode: '6-1-3-02',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '나누어지는 수 1/10 → 몫도 1/10!',
@@ -48,16 +48,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 122,
     whole: 1,
     tipText:
-      '366 ÷ 3 = 122라면! ① 36.6 ÷ 3 (1/10배) = {{12.2}} ② 3.66 ÷ 3 (1/100배) = {{1.22}}! 나누는 수가 같으면 몫의 소수점도 똑같이 움직여!',
+      '366 ÷ 3 = 122라면 [[1/10]]배 36.6 ÷ 3 = {{12.2}}, [[1/100]]배 3.66 ÷ 3 = {{1.22}}! 몫의 점도 똑같이 이동!',
     easyTipText:
-      '자연수 나눗셈 몫을 먼저 구한 뒤, 나누어지는 수의 소수점 칸 수만큼 몫도 왼쪽으로 당기면 끝!',
+      '자연수 몫 122를 먼저 구한 뒤, 나누어지는 수의 소수점 칸 수만큼 왼쪽으로 옮기면 끝!',
   },
   {
     id: 'decdiv6_1-04',
-    cardCode: '6-1-3-04',
+    cardCode: '6-1-3-03',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '소수점은 그대로 위로 쏘옥!!',
+    memeStat: '영상 연동 · 25.2÷4',
     title: '세로셈 기본! 소수점 그대로 몫 위에 올려 찍기 (25.2 ÷ 4)',
     themeColor: 'gold',
     sceneType: 'decdiv6_1_vertical_dot_up',
@@ -65,16 +65,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 252,
     whole: 6,
     tipText:
-      '25.2 ÷ 4: 자연수 나눗셈처럼 252 ÷ 4 = 63을 구한 뒤, 나누어지는 수의 소수점(.)을 {{그대로 수직 위로 쏙}} 올려 찍으면 {{6.3}} 완성!',
+      '25.2 ÷ 4: 자연수처럼 252 ÷ 4 = 63을 구한 뒤, 나누어지는 수의 점(.)을 {{그대로 위로}} 올리면 {{6.3}}!',
     easyTipText:
-      '세로셈 시작하자마자 몫 자리 바로 위에 소수점(.)부터 콕 찍어 두고 시작하면 실수할 일이 없어!',
+      '세로셈 시작할 때 몫 자리 바로 위에 소수점(.)부터 콕 찍어 두면 실수할 일이 없어!',
   },
   {
     id: 'decdiv6_1-05',
-    cardCode: '6-1-3-05',
+    cardCode: '6-1-3-04',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '소수점 안 찍어 10배 뻥튀기 ❌!',
+    memeStat: '영상 연동 · 25.2÷4 ❌',
     title: '[함정] 세로셈 끝내고 소수점 안 찍어 25.2 ÷ 4 = 63 ❌!',
     themeColor: 'hazard',
     sceneType: 'decdiv6_1_dot_drop_trap',
@@ -82,16 +82,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 63,
     whole: 1,
     tipText:
-      '25.2를 4명에게 나누는데 한 명이 63을 가져가?! 말도 안 돼! 세로셈 계산에 빠지다 보면 {{소수점 찍는 걸 깜빡}}하니 시작 전 몫 위에 점부터 찍자!',
+      '25.2를 4명에게 나누는데 63이라니?! 세로셈하다 {{소수점 찍기}}를 깜빡한 거야! 몫 위에 점부터 찍자!',
     easyTipText:
       '계산 다 해놓고 점 안 찍으면 10배, 100배로 틀려! 몫 위에 소수점 찍기를 1번 습관으로!',
   },
   {
     id: 'decdiv6_1-06',
-    cardCode: '6-1-3-06',
+    cardCode: '6-1-3-05',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '자연수 부분 못 나누면 0. 으로 출발!',
+    memeStat: '영상 연동 · 1.32÷4',
     title: '몫이 1보다 작은 소수 ÷ 자연수 (1.32 ÷ 4 = 0.33)',
     themeColor: 'emerald',
     sceneType: 'decdiv6_1_lt1_quotient',
@@ -99,16 +99,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 132,
     whole: 0,
     tipText:
-      '1.32 ÷ 4: 자연수 부분 {{1 < 4}}라서 못 나누지? 그럼 일의 자리에 {{0}}을 쓰고 소수점(.)을 찍은 뒤 {{13 ÷ 4 = 3}}부터 진행 → {{0.33}}!',
+      '1.32 ÷ 4: 자연수 {{1 < 4}}라 못 나누지? 일의 자리에 {{0}}과 소수점(.)을 찍고 13 ÷ 4 = 3 → {{0.33}}!',
     easyTipText:
-      '앞 자연수가 나누는 수보다 작으면 몫은 무조건 0.○○! 0과 소수점부터 꼭 쓰고 시작해!',
+      '앞 자연수가 나누는 수보다 작으면 몫은 0.33처럼 0으로 시작! 0과 소수점부터 꼭 쓰고 시작해!',
   },
   {
     id: 'decdiv6_1-07',
-    cardCode: '6-1-3-07',
+    cardCode: '6-1-3-06',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '앞 0. 빼먹고 3.3 으로 쓰는 실수 ❌!',
+    memeStat: '영상 연동 · 1.32÷4 ❌',
     title: '[함정] 1.32 ÷ 4 에서 일의 자리 ‘0’ 빼먹고 3.3 ❌!',
     themeColor: 'hazard',
     sceneType: 'decdiv6_1_zero_front_trap',
@@ -116,16 +116,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 33,
     whole: 0,
     tipText:
-      '1 ÷ 4가 안 된다고 일의 자리를 비워둔 채 13 위에 3을 쓰면 {{3.3 ❌}}이 돼! 1.32를 나누는데 3.3이 될 순 없지! 빈 일의 자리엔 반드시 {{0}}!',
+      '1 ÷ 4가 안 된다고 일의 자리를 비워 13 위에 3을 쓰면 {{3.3 ❌}}! 빈 일의 자리에 반드시 {{0}}을 쓰자!',
     easyTipText:
       '나누어지는 수보다 몫이 커졌다면 소수점 앞 ‘0’을 빼먹은 거야! 0.33처럼 0을 지켜!',
   },
   {
     id: 'decdiv6_1-08',
-    cardCode: '6-1-3-08',
+    cardCode: '6-1-3-07',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '중간 숫자 못 나누면 ‘0’으로 자리 지키기!',
+    memeStat: '영상 연동 · 6.24÷3',
     title: '몫의 소수 아래에 0이 들어가는 나눗셈 (6.24 ÷ 3 = 2.08)',
     themeColor: 'gold',
     sceneType: 'decdiv6_1_middle_zero',
@@ -133,16 +133,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 624,
     whole: 2,
     tipText:
-      '6.24 ÷ 3: ① 6 ÷ 3 = 2 ② 2가 내려왔는데 {{2 < 3}} 못 나눠! 소수 첫째 자리 몫에 {{0}}을 쓰고 ③ 4까지 내려 {{24 ÷ 3 = 8}} → {{2.08}}!',
+      '6.24 ÷ 3: ① 6÷3=2 ② 내린 2는 {{2 < 3}} 못 나눔! 몫에 {{0}} 쓰고 ③ 24÷3=8 → {{2.08}}!',
     easyTipText:
       '한 자리 내렸는데 나누는 수보다 작으면, 그 자리 위에 ‘0’을 먼저 쓰고 다음 숫자를 내리자!',
   },
   {
     id: 'decdiv6_1-09',
-    cardCode: '6-1-3-09',
+    cardCode: '6-1-3-08',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '2.08 을 2.8 로 쓰는 전국 오답 1위!!',
+    memeStat: '영상 연동 · 6.24÷3 ❌',
     title: '[전국 오답 1위] 6.24 ÷ 3 = 2.8 ❌!! 가운데 0 실종 사건!',
     themeColor: 'hazard',
     sceneType: 'decdiv6_1_middle_zero_trap',
@@ -150,16 +150,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 28,
     whole: 2,
     tipText:
-      '2와 4를 한꺼번에 내리고 8을 쓰다 보면 {{2.8 ❌}}로 써서 100명 중 40명이 틀려! 2 위에 {{0}} 자리를 꼭 채워야 {{2.08 ⭕}}! (3 × 2.8 = 8.4 ≠ 6.24!)',
+      '2와 4를 한꺼번에 내려 {{2.8 ❌}}로 쓰면 오답! 못 나눈 2 위에 {{0}}을 꼭 채워야 {{2.08 ⭕}}! (3×2.8=8.4)',
     easyTipText:
       '한 줄에 숫자 하나만 내린다고 생각해! 2 내리고 못 나누면 몫에 0 쓰고, 그다음 4 내리기!',
   },
   {
     id: 'decdiv6_1-10',
-    cardCode: '6-1-3-10',
+    cardCode: '6-1-3-09',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '나머지 생기면 0을 쏙 내려서 계속 ÷!',
+    memeStat: '영상 연동 · 8.6÷4',
     title: '나누어떨어지지 않을 때 뒤에 ‘0’ 내려 끝까지 나누기 (8.6 ÷ 4)',
     themeColor: 'emerald',
     sceneType: 'decdiv6_1_append_zero',
@@ -167,16 +167,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 86,
     whole: 2,
     tipText:
-      '8.6 = 8.60! 8.6 ÷ 4에서 6 ÷ 4 = 1 후 {{2}}가 남았니? 소수 끝엔 0이 숨어 있으니 {{0을 내려 20 ÷ 4 = 5}} → {{2.15}}로 딱 떨어진다!',
+      '8.6 ÷ 4에서 6÷4=1 후 {{2}}가 남았니? 소수 끝 숨은 {{0}}을 내려 20 ÷ 4 = 5 → {{2.15}} 완성!',
     easyTipText:
-      '소수 오른쪽 끝엔 0을 몇 개든 붙일 수 있어! 나머지가 0 될 때까지 0을 하나씩 내려 나누자!',
+      '소수 오른쪽 끝엔 0을 붙일 수 있어! 나머지가 0이 될 때까지 0을 하나씩 내려 나누자!',
   },
   {
     id: 'decdiv6_1-11',
-    cardCode: '6-1-3-11',
+    cardCode: '6-1-3-10',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '2.1...2 로 멈추면 안 돼!!',
+    memeStat: '영상 연동 · 8.6÷4 ❌',
     title: '[함정] 소수 나눗셈인데 나머지 2 남기고 2.1...2 로 끝냄 ❌!',
     themeColor: 'hazard',
     sceneType: 'decdiv6_1_append_zero_trap',
@@ -184,16 +184,16 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 21,
     whole: 2,
     tipText:
-      '‘몫을 소수로 나타내시오’ 문제에서 8.6 ÷ 4 = 2.1...2 ❌ 하고 멈추면 오답! 소수 뒤 숨은 {{0}}을 내려 {{2.15 ⭕}}까지 끝장을 봐야 해!',
+      '‘몫을 소수로’ 구할 때 8.6 ÷ 4 = 2.1…2 ❌ 하고 멈추면 오답! 숨은 {{0}}을 내려 {{2.15 ⭕}}까지 끝내자!',
     easyTipText:
       '소수 나눗셈은 나머지를 남기지 않고 0을 계속 내려 나누어떨어질 때까지 가는 게 기본이야!',
   },
   {
     id: 'decdiv6_1-12',
-    cardCode: '6-1-3-12',
+    cardCode: '6-1-3-11',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
-    memeStat: '자연수 ÷ 자연수도 소수점 찍고 0 내려!',
+    memeStat: '영상 연동 · 3÷4',
     title: '(자연수) ÷ (자연수)의 몫을 소수로 나타내기 (3 ÷ 4 = 0.75)',
     themeColor: 'gold',
     sceneType: 'decdiv6_1_nat_div_nat',
@@ -201,13 +201,13 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 3,
     whole: 0,
     tipText:
-      '3 ÷ 4 = 3/4 = 75/100 = {{0.75}}! 세로셈에선 3 뒤에 숨은 소수점 {{3.00}}을 찍고 0을 내려 30 ÷ 4 = 7, 20 ÷ 4 = 5 → {{0.75}}! (5 ÷ 2 = {{2.5}})',
+      '3 ÷ 4 = [[3/4]] = [[75/100]] = {{0.75}}! 세로셈에선 {{3.00}}으로 점과 0을 꺼내 30÷4=7, 20÷4=5 → {{0.75}}!',
     easyTipText:
       '자연수 뒤에도 소수점과 0이 숨어 있어! 3을 3.00으로 보고 나누면 어떤 자연수 나눗셈도 소수로 변신!',
   },
   {
     id: 'decdiv6_1-13',
-    cardCode: '6-1-3-13',
+    cardCode: '6-1-3-12',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '어림 1초 컷으로 소수점 오답 막기!',
@@ -218,13 +218,13 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 156,
     whole: 5,
     tipText:
-      '15.6 ÷ 3 은 대략 {{15 ÷ 3 = 5}} 근처여야 해! 보기 중 52 ❌, 0.52 ❌ 모두 탈락! 5 근처인 {{5.2 ⭕}}만 정답! 계산 후 1초 어림 습관을 들이자!',
+      '15.6 ÷ 3은 {{15 ÷ 3 = 5}} 근처! 52 ❌, 0.52 ❌ 모두 탈락, 5 근처 {{5.2 ⭕}}만 정답! 1초 어림 습관!',
     easyTipText:
       '자연수 부분만 슬쩍 나누어 보면 소수점이 몇째 자리에 찍혀야 하는지 1초 만에 딱 보여!',
   },
   {
     id: 'decdiv6_1-14',
-    cardCode: '6-1-3-14',
+    cardCode: '6-1-3-13',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '같은 수를 더 큰 수로 나누면 몫은 작아져!',
@@ -235,13 +235,13 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 126,
     whole: 4,
     tipText:
-      '12.6 ÷ 2 (={{6.3}}) vs 12.6 ÷ 3 (={{4.2}})! 똑같은 피자 12.6판을 {{더 많은 사람(3)}}에게 나누면 한 사람 몫은 더 작아진다!',
+      '12.6 ÷ 2 (={{6.3}}) vs 12.6 ÷ 3 (={{4.2}})! 같은 양을 {{더 큰 수(3)}}로 나누면 몫은 더 작아진다!',
     easyTipText:
       '나누어지는 수가 같을 때, 나누는 수가 클수록 몫은 작아지고 나누는 수가 작을수록 몫은 커져!',
   },
   {
     id: 'decdiv6_1-15',
-    cardCode: '6-1-3-15',
+    cardCode: '6-1-3-14',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '1m·1분·1명당 값 = 기준 수로 ÷!',
@@ -252,13 +252,13 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 75,
     whole: 1,
     tipText:
-      '“끈 7.5m를 6명에게 똑같이 나눌 때 1명이 갖는 길이” → {{7.5 ÷ 6}} = {{1.25m}}! 문제에서 ‘1개당·1명당·1분당’이 나오면 무조건 뒤의 수로 나눈다!',
+      '“끈 7.5m를 6명이 똑같이 나눌 때 1명 몫” → {{7.5 ÷ 6}} = {{1.25m}}! ‘1명·1m당’ 앞 숫자가 나누는 수!',
     easyTipText:
       '구하려는 단위(1명당, 1m당)의 숫자가 ‘나누는 수(÷ 뒤)’로 들어간다는 것만 기억하면 문장제 끝!',
   },
   {
     id: 'decdiv6_1-16',
-    cardCode: '6-1-3-16',
+    cardCode: '6-1-3-15',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '잘못 계산한 □ 역산 최종 보스!!',
@@ -269,25 +269,25 @@ export const INITIAL_DECDIV6_1_CARDS: ConceptCard[] = [
     numerator: 135,
     whole: 5,
     tipText:
-      '① □ ÷ 4 = 1.35 → 어떤 수 □ = 1.35 × 4 = {{5.4}}! ② 여기서 멈추면 함정! 원래 해야 할 계산인 바른 답 = 5.4 × 4 = {{21.6}} 🏆!',
+      '① □ ÷ 4 = 1.35 → 어떤 수 □ = 1.35 × 4 = {{5.4}}! ② 거기서 멈추면 함정! 원래 식 5.4 × 4 = {{21.6}}!',
     easyTipText:
       '① 거꾸로 ×4 해서 □=5.4 찾고 ② 문제에 나온 원래 계산 ×4를 한 번 더 해서 21.6 구하기!',
   },
   {
     id: 'decdiv6_1-17',
-    cardCode: '6-1-3-17',
+    cardCode: '6-1-3-16',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 6-1 소수의 나눗셈 18장 완주 인증!',
+    title: '축하해! 6-1 소수의 나눗셈 17장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'decdiv6_1_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
-      '소수점 올리기, 0.몫, 가운데 0 함정, 끝 0 내려 나누기, 자연수÷자연수, 어림 검산과 역산 보스까지 모두 통과! 6-2 소수÷소수도 식은 죽 먹기!',
+      '점 올리기, 0.몫, 가운데 0, 끝 0 내리기, 자연수÷자연수, 어림과 역산 보스까지 완주! 6-2도 식은 죽 먹기!',
     easyTipText:
-      '6-1 소수의 나눗셈 18장 완주! 소수점 위치와 가운데 0만 챙기면 6학년 소수 연산 백점!',
+      '6-1 소수의 나눗셈 17장 완주! 소수점 위치와 가운데 0만 챙기면 6학년 소수 연산 백점!',
   },
 ];

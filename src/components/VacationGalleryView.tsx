@@ -1,5 +1,4 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
 import { ConceptCard } from '../types/card';
 import { VacationUnitGroup } from '../data/vacation32Cards';
 import { ConceptPhotocard } from './ConceptPhotocard';
@@ -18,8 +17,6 @@ interface VacationGalleryViewProps {
   colMode: GalleryColMode;
   onChangeColMode: (mode: GalleryColMode) => void;
   cardWidthPx: number;
-  favoriteIdSet: Set<string>;
-  onToggleFavorite: (cardId: string) => void;
   onOpenCard: (card: ConceptCard) => void;
   t: UiTranslations;
 }
@@ -34,8 +31,6 @@ export const VacationGalleryView: React.FC<VacationGalleryViewProps> = ({
   colMode,
   onChangeColMode,
   cardWidthPx,
-  favoriteIdSet,
-  onToggleFavorite,
   onOpenCard,
   t,
 }) => {
@@ -162,41 +157,15 @@ export const VacationGalleryView: React.FC<VacationGalleryViewProps> = ({
             : 'grid-cols-1 gap-4 sm:gap-5'
         }`}
       >
-        {cards.map((card) => {
-          const isFav = favoriteIdSet.has(card.id);
-          return (
-            <div
-              key={card.id}
-              onClick={canZoom ? () => onOpenCard(card) : undefined}
-              className={`relative group ${canZoom ? 'cursor-pointer' : ''}`}
-            >
-              <ConceptPhotocard card={card} widthPx={cardWidthPx} />
-              <button
-                type="button"
-                aria-label={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
-                aria-pressed={isFav}
-                title={isFav ? t.favoriteRemoveAria : t.favoriteAddAria}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite(card.id);
-                }}
-                className={`absolute bottom-1.5 right-1.5 w-6 h-6 sm:w-7 sm:h-7 border border-slate-300 bg-white/60 hover:bg-white/80 items-center justify-center cursor-pointer transition-colors z-10 ${
-                  colMode === 3 ? 'hidden md:inline-flex' : 'inline-flex'
-                } ${
-                  isFav
-                    ? 'text-rose-500'
-                    : 'text-slate-400 hover:text-rose-500'
-                }`}
-              >
-                <Heart
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                    isFav ? 'fill-current' : ''
-                  }`}
-                />
-              </button>
-            </div>
-          );
-        })}
+        {cards.map((card) => (
+          <div
+            key={card.id}
+            onClick={canZoom ? () => onOpenCard(card) : undefined}
+            className={`relative group ${canZoom ? 'cursor-pointer' : ''}`}
+          >
+            <ConceptPhotocard card={card} widthPx={cardWidthPx} />
+          </div>
+        ))}
       </div>
     </div>
   );

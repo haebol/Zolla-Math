@@ -16,6 +16,8 @@ interface MulLessonShortsPlayerProps {
   onClose: () => void;
   closeLabel?: string;
   isModal?: boolean;
+  previewMode?: boolean;
+  previewPaused?: boolean;
 }
 
 interface LessonStepMeta {
@@ -45,6 +47,8 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
   onClose,
   closeLabel = '목록',
   isModal = false,
+  previewMode = false,
+  previewPaused = false,
 }) => {
   const config = getMulLessonConfig(lessonId);
 
@@ -58,6 +62,8 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
         onClose={onClose}
         closeLabel={closeLabel}
         isModal={isModal}
+        previewMode={previewMode}
+        previewPaused={previewPaused}
       />
     );
   }
@@ -68,6 +74,8 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
       onClose={onClose}
       closeLabel={closeLabel}
       isModal={isModal}
+      previewMode={previewMode}
+      previewPaused={previewPaused}
     />
   );
 };
@@ -77,15 +85,20 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
   onClose,
   closeLabel = '목록',
   isModal = false,
+  previewMode = false,
+  previewPaused = false,
 }) => {
   const config = getMulLessonConfig(lessonId);
 
-  const [step, setStep] = useState<number>(0);
+  const [step, setStep] = useState<number>(previewMode ? 1 : 0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [slowMode, setSlowMode] = useState<boolean>(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(!previewMode);
   const [blinkOn, setBlinkOn] = useState<boolean>(true);
   const [animProgress, setAnimProgress] = useState<number>(0);
+
+  const effectiveSound = soundEnabled && !previewMode;
+  const effectivePlaying = isPlaying && !previewPaused;
 
   const animAudioCueRef = useRef<Set<string>>(new Set());
   const animProgressRef = useRef<number>(0);
@@ -97,10 +110,10 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     pendingSeekProgressRef.current = 0;
     animProgressRef.current = 0;
     lastAnimStepKeyRef.current = '';
-    setStep(0);
+    setStep(previewMode ? 1 : 0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [lessonId]);
+  }, [lessonId, previewMode]);
 
   const stepsMeta = useMemo<LessonStepMeta[]>(() => {
     switch (lessonId) {
@@ -207,7 +220,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
 
   // Unlock audio on interaction
   useEffect(() => {
-    if (!soundEnabled) return;
+    if (!effectiveSound) return;
     const unlockHandler = () => cartoonAudio.unlock();
     window.addEventListener('pointerdown', unlockHandler, { once: true, passive: true });
     window.addEventListener('keydown', unlockHandler, { once: true, passive: true });
@@ -215,7 +228,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       window.removeEventListener('pointerdown', unlockHandler);
       window.removeEventListener('keydown', unlockHandler);
     };
-  }, [soundEnabled]);
+  }, [effectiveSound]);
 
   // Unified continuous rAF + auto-advance loop supporting true pause/resume & full-video scrubbing
   useEffect(() => {
@@ -237,7 +250,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     animProgressRef.current = startProg;
     setAnimProgress(startProg);
 
-    if (!isPlaying) return;
+    if (!effectivePlaying) return;
 
     const is2by1CarryTrap =
       lessonId === 'mul_2by1_carry_ones' || lessonId === 'mul_2by1_double_carry';
@@ -278,17 +291,22 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         : isFinalStep
         ? 3800
         : 3200;
-    const durationMs = slowMode ? baseMs * 1.8 : baseMs;
-    const holdMs =
-      step === 0
-        ? 200
-        : isFinalStep
-        ? slowMode
-          ? 1400
-          : 800
-        : slowMode
-        ? 900
-        : 450;
+    const durationMs = previewMode
+      ? baseMs * 0.72
+      : slowMode
+      ? baseMs * 1.8
+      : baseMs;
+    const holdMs = previewMode
+      ? 120
+      : step === 0
+      ? 200
+      : isFinalStep
+      ? slowMode
+        ? 1400
+        : 800
+      : slowMode
+      ? 900
+      : 450;
 
     let rafId = 0;
     let holdTimer: number | null = null;
@@ -329,7 +347,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       animProgressRef.current = prog;
       setAnimProgress(prog);
 
-      if (soundEnabled) {
+      if (effectiveSound) {
         if (step === 0) {
           if (prog >= 0.02) fireOnce('m_idle_boing', 'boing', 0.02);
         } else if (lessonId === 'mul_tens_x_tens') {
@@ -539,7 +557,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (holdTimer !== null) window.clearTimeout(holdTimer);
     };
-  }, [step, isPlaying, slowMode, soundEnabled, lessonId, maxStep]);
+  }, [step, effectivePlaying, previewMode, slowMode, effectiveSound, lessonId, maxStep]);
 
   const is2by1CarryTrapLesson =
     lessonId === 'mul_2by1_carry_ones' || lessonId === 'mul_2by1_double_carry';
@@ -565,13 +583,13 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
   }, [hasSirenOrHaloThisStep]);
 
   useEffect(() => {
-    if (!isModal) return;
+    if (!isModal || previewMode) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isModal, onClose]);
+  }, [isModal, previewMode, onClose]);
 
   const totalStepsCount = Math.max(1, stepsMeta.length);
   const globalProgress01 = clamp01((step + animProgress) / totalStepsCount);
@@ -662,16 +680,18 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
   return (
     <div
       onPointerDown={() => {
-        if (soundEnabled) cartoonAudio.unlock();
+        if (effectiveSound) cartoonAudio.unlock();
       }}
       className={
-        isModal
+        previewMode
+          ? 'w-full h-full flex items-center justify-center'
+          : isModal
           ? 'w-full flex flex-col items-center'
           : 'max-w-[440px] mx-auto px-3 py-4 space-y-3'
       }
     >
       {/* Top Header (standalone editor only) */}
-      {!isModal && (
+      {!isModal && !previewMode && (
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-900">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -725,27 +745,47 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
 
       {/* Single-Column 3:4 Lesson Shorts Stage — Tap anywhere to toggle Play/Pause */}
       <div
-        className={isModal ? 'w-full flex flex-col items-center gap-1.5' : 'flex flex-col items-center gap-2.5'}
+        className={
+          previewMode
+            ? 'w-full h-full flex items-center justify-center'
+            : isModal
+            ? 'w-full flex flex-col items-center gap-1.5'
+            : 'flex flex-col items-center gap-2.5'
+        }
         style={
-          isModal
+          isModal && !previewMode
             ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
             : undefined
         }
       >
         <div
-          role="button"
-          tabIndex={0}
-          aria-label={isPlaying ? '화면 눌러 일시정지' : '화면 눌러 재생'}
-          onClick={handleToggleStagePlay}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              handleToggleStagePlay();
-            }
-          }}
-          className="relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none"
+          role={previewMode ? undefined : 'button'}
+          tabIndex={previewMode ? undefined : 0}
+          aria-label={
+            previewMode
+              ? undefined
+              : isPlaying
+              ? '화면 눌러 일시정지'
+              : '화면 눌러 재생'
+          }
+          onClick={previewMode ? undefined : handleToggleStagePlay}
+          onKeyDown={
+            previewMode
+              ? undefined
+              : (e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    handleToggleStagePlay();
+                  }
+                }
+          }
+          className={
+            previewMode
+              ? 'relative w-full max-h-full aspect-[3/4] overflow-hidden bg-sky-300'
+              : 'relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none'
+          }
         >
-          {!isPlaying && (
+          {!isPlaying && !previewMode && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
               <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
@@ -899,16 +939,18 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         </div>
 
         {/* Single-row Compact Control Bar only (no step tiles below) */}
-        <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
-          <ShortsCompactControlBar
-            progress01={globalProgress01}
-            onSeek01={handleSeekGlobal01}
-            isPlaying={isPlaying}
-            onTogglePlay={handleToggleStagePlay}
-            onBack={onClose}
-            accentColor="violet"
-          />
-        </div>
+        {!previewMode && (
+          <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
+            <ShortsCompactControlBar
+              progress01={globalProgress01}
+              onSeek01={handleSeekGlobal01}
+              isPlaying={isPlaying}
+              onTogglePlay={handleToggleStagePlay}
+              onBack={onClose}
+              accentColor="violet"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 import { EpisodeSceneType, PrintInkMode } from '../types/card';
+import { HeroJMan, HeroJManVariant } from './HeroJManVariants';
 
 interface DecDiv6_1ComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -7,6 +8,9 @@ interface DecDiv6_1ComicSceneProps {
 }
 
 const INK = '#141B29';
+const GOLD_SUM = '#FACC15';
+const RED_WARN = '#DC2626';
+const ORANGE = '#EA580C';
 
 const LoopHair: React.FC<{ x?: number; y?: number; color?: string }> = ({
   x = 0,
@@ -28,30 +32,42 @@ type StickPose =
   | 'headband'
   | 'hero'
   | 'panic'
-  | 'crying';
+  | 'crying'
+  | 'strain'
+  | 'thinking'
+  | 'smug'
+  | 'dizzy';
 
 const Stickman: React.FC<{
   x: number;
   y: number;
   scale?: number;
+  rotate?: number;
   pose?: StickPose;
+  sweat?: boolean;
   armL?: [number, number];
   armR?: [number, number];
+  legL?: [number, number];
+  legR?: [number, number];
 }> = ({
   x,
   y,
   scale = 1,
+  rotate = 0,
   pose = 'sunglasses',
+  sweat = false,
   armL = [-14, 24],
   armR = [14, 10],
+  legL = [-8, 51],
+  legR = [8, 51],
 }) => {
   const headR = 13.5;
   const isHero = pose === 'hero';
-  const hasHeadband = pose === 'headband' || isHero;
+  const hasHeadband = pose === 'headband' || isHero || pose === 'strain';
   const shoeColor = isHero ? '#FACC15' : '#7C3AED';
 
   return (
-    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
       {isHero && (
         <polygon
           points="-2,16 -22,34 -13,44 -1,31"
@@ -105,6 +121,38 @@ const Stickman: React.FC<{
           <path d="M -4 6 L 4 6" stroke={INK} strokeWidth="2" strokeLinecap="round" />
         </g>
       )}
+      {pose === 'strain' && (
+        <g>
+          <path d="M -8 -2 L -3 0 L -8 2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M 8 -2 L 3 0 L 8 2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <rect x="-5" y="4.5" width="10" height="4" rx="1" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
+          <line x1="-1.8" y1="4.5" x2="-1.8" y2="8.5" stroke={INK} strokeWidth="1.2" />
+          <line x1="1.8" y1="4.5" x2="1.8" y2="8.5" stroke={INK} strokeWidth="1.2" />
+        </g>
+      )}
+      {pose === 'thinking' && (
+        <g>
+          <path d="M -7 -4 L -2 -3" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 2 -5 Q 5 -7 7 -4" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="-4.5" cy="0" r="1.7" fill={INK} />
+          <circle cx="4.5" cy="-1" r="1.7" fill={INK} />
+          <path d="M -3 6 Q 1 5 4 7" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      )}
+      {pose === 'smug' && (
+        <g>
+          <path d="M -7 -3 Q -4.5 -5 -2 -3" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M 2 -3 Q 4.5 -5 7 -3" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <path d="M -5 5 Q 1 9 6 3" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+      {pose === 'dizzy' && (
+        <g>
+          <path d="M -7 -4 L -3 0 M -3 -4 L -7 0" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 3 -4 L 7 0 M 7 -4 L 3 0" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M -5 6 Q -2 4 0 6 Q 2 8 5 6" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+      )}
       {pose === 'panic' && (
         <g>
           <circle cx="-5" cy="-2" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
@@ -123,16 +171,531 @@ const Stickman: React.FC<{
           <path d="M -4 7 Q 0 4 4 7" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
         </g>
       )}
+      {sweat && (
+        <path
+          d="M 15 -9 Q 19.5 -3.5 15 1 Q 10.5 -3.5 15 -9 Z"
+          fill="#38BDF8"
+          stroke={INK}
+          strokeWidth="1.3"
+        />
+      )}
       <line x1="0" y1={headR} x2="0" y2="33" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       <line x1="0" y1="19" x2={armL[0]} y2={armL[1]} stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
       <line x1="0" y1="19" x2={armR[0]} y2={armR[1]} stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
       <circle cx={armL[0]} cy={armL[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
       <circle cx={armR[0]} cy={armR[1]} r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
-      <line x1="0" y1="33" x2="-8" y2="51" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-      <line x1="0" y1="33" x2="8" y2="51" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="-10" cy="52" rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
-      <ellipse cx="10" cy="52" rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
+      <line x1="0" y1="33" x2={legL[0]} y2={legL[1]} stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <line x1="0" y1="33" x2={legR[0]} y2={legR[1]} stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx={legL[0] - 1.5} cy={legL[1] + 1.5} rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
+      <ellipse cx={legR[0] + 1.5} cy={legR[1] + 1.5} rx="5.2" ry="3" fill={shoeColor} stroke={INK} strokeWidth="1.4" />
     </g>
+  );
+};
+
+const Frac: React.FC<{
+  x: number;
+  y: number;
+  num: string;
+  den: string;
+  color?: string;
+  denColor?: string;
+  size?: number;
+  barWidth?: number;
+}> = ({
+  x,
+  y,
+  num,
+  den,
+  color = INK,
+  denColor = color,
+  size = 13,
+  barWidth = 22,
+}) => (
+  <g transform={`translate(${x}, ${y})`}>
+    <text x="0" y={-size * 0.34} textAnchor="middle" className="font-mono-num font-bold" fontSize={size} fill={color}>
+      {num}
+    </text>
+    <line x1={-barWidth / 2} y1="0" x2={barWidth / 2} y2="0" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+    <text x="0" y={size * 0.96} textAnchor="middle" className="font-mono-num font-bold" fontSize={size} fill={denColor}>
+      {den}
+    </text>
+  </g>
+);
+
+// ============================================================================
+// [영상] 연동 6-1-3 소수의 나눗셈 카드 전용 — 종료 직전 세로셈 스튜디오 캡처
+// ============================================================================
+type DecDivStageTone = 'blue' | 'emerald' | 'gold' | 'hazard';
+
+interface DecDivRoundRow {
+  leftColIdx: 0 | 1 | 2 | 3;
+  rightColIdx: 0 | 1 | 2 | 3;
+  bringDigit?: string;
+  bringIsOrangeBrick?: boolean;
+  prodDigits: string[];
+  remDigit?: string;
+  remColIdx?: 0 | 1 | 2 | 3;
+}
+
+interface DecDivJollaSpec {
+  variant?: HeroJManVariant;
+  pose?: StickPose;
+  sweat?: boolean;
+  flip?: boolean;
+  armL?: [number, number];
+  armR?: [number, number];
+}
+
+const DECDIV_COL_X = [60, 94, 128, 162] as const;
+const DECDIV_COL_STEP = 34;
+const DECDIV_DOT_X = (DECDIV_COL_X[1] + DECDIV_COL_X[2]) / 2; // 111
+
+const DECDIV_STAGE_PALETTE: Record<
+  DecDivStageTone,
+  {
+    skyBg: string;
+    rayFill: string;
+    hillBack: string;
+    hillFront: string;
+    railStroke: string;
+    activeFill: string;
+    barStroke: string;
+    barText: string;
+  }
+> = {
+  blue: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    activeFill: '#2563EB',
+    barStroke: '#2563EB',
+    barText: '#1E40AF',
+  },
+  emerald: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    activeFill: '#059669',
+    barStroke: '#059669',
+    barText: '#065F46',
+  },
+  gold: {
+    skyBg: '#BAE6FD',
+    rayFill: '#E0F2FE',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    activeFill: '#D97706',
+    barStroke: '#D97706',
+    barText: '#92400E',
+  },
+  hazard: {
+    skyBg: '#FED7AA',
+    rayFill: '#FFEDD5',
+    hillBack: '#86EFAC',
+    hillFront: '#4ADE80',
+    railStroke: 'rgba(255, 255, 255, 0.72)',
+    activeFill: '#DC2626',
+    barStroke: '#EA580C',
+    barText: '#9A3412',
+  },
+};
+
+const DecDivVideoFinalCapture: React.FC<{
+  inkMode: PrintInkMode;
+  tone: DecDivStageTone;
+  hasTensCol?: boolean;
+  divisor: number;
+  dividendCols: (string | null)[]; // [십(0), 일(1), .1(2), .01(3)]
+  hiddenDividendZeroCols?: number[];
+  quotientCols: (string | null)[];
+  highlightZeroQCol?: { colIdx: number; color: 'orange' | 'red' };
+  rounds: DecDivRoundRow[];
+  trapBanner?: string;
+  jollaman: DecDivJollaSpec;
+  tipBar: string;
+}> = ({
+  inkMode,
+  tone,
+  hasTensCol = false,
+  divisor,
+  dividendCols,
+  hiddenDividendZeroCols = [],
+  quotientCols,
+  highlightZeroQCol,
+  rounds,
+  trapBanner,
+  jollaman,
+  tipBar,
+}) => {
+  const lightMode = inkMode !== 'full';
+  const bwMode = inkMode === 'bw_worksheet';
+  const palette = DECDIV_STAGE_PALETTE[tone];
+  const isThreeSteps = rounds.length >= 3;
+
+  const qY = isThreeSteps ? 33 : 40;
+  const roofY = isThreeSteps ? 38 : 45;
+  const divY = isThreeSteps ? 54 : 64;
+  const slots = isThreeSteps
+    ? [
+        { prodY: 73, lineY: 77, remY: 95 },
+        { prodY: 112, lineY: 116, remY: 134 },
+        { prodY: 151, lineY: 155, remY: 174 },
+      ]
+    : [
+        { prodY: 88, lineY: 94, remY: 118 },
+        { prodY: 142, lineY: 148, remY: 173 },
+      ];
+
+  const divX = hasTensCol ? 28 : 56;
+  const bracketLeftX = hasTensCol ? 44 : 74;
+  const bracketRightX = 176;
+  const activeFill = bwMode ? INK : palette.activeFill;
+  const hillTop = 186;
+
+  return (
+    <svg viewBox="0 0 240 230" className="w-full h-full">
+      <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : palette.skyBg} />
+
+      <g opacity={lightMode ? '0.5' : '0.68'}>
+        <polygon points="120,104 0,0 44,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 88,0 144,0" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 190,0 240,0 240,34" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 240,68 240,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+        <polygon points="120,104 0,68 0,122" fill={lightMode ? '#F8FAFC' : palette.rayFill} />
+      </g>
+
+      <path
+        d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#F1F5F9' : palette.hillBack}
+      />
+      <path
+        d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+        fill={lightMode ? '#E2E8F0' : palette.hillFront}
+      />
+
+      {/* Place-Value Rails (십, 일, .1, .01) */}
+      {(['십', '일', '.1', '.01'] as const).map((label, idx) => {
+        if (idx === 0 && !hasTensCol) return null;
+        return (
+          <g key={`ddv-rail-${label}`}>
+            <line
+              x1={DECDIV_COL_X[idx]}
+              y1="20"
+              x2={DECDIV_COL_X[idx]}
+              y2={hillTop + 8}
+              stroke={lightMode ? '#CBD5E1' : palette.railStroke}
+              strokeWidth="1.05"
+              strokeDasharray="3 3"
+            />
+            <text
+              x={DECDIV_COL_X[idx]}
+              y={isThreeSteps ? 13 : 15}
+              textAnchor="middle"
+              className="font-game"
+              fontSize="8"
+              fill={bwMode ? INK : '#334155'}
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Vertical Decimal Dot Align Rail */}
+      <line
+        x1={DECDIV_DOT_X}
+        y1={qY + 2}
+        x2={DECDIV_DOT_X}
+        y2={divY + 2}
+        stroke={bwMode ? INK : RED_WARN}
+        strokeWidth="1.4"
+        strokeDasharray="2.5 2"
+      />
+      <circle cx={DECDIV_DOT_X} cy={divY - 1.5} r="2.6" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="0.9" />
+      <circle cx={DECDIV_DOT_X} cy={qY - 1.5} r="2.7" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="0.9" />
+
+      {/* Optional Trap Alert Chip (clear sky right of roof & above J-man) */}
+      {trapBanner && (
+        <g transform="translate(172, 48)">
+          <rect
+            x="0"
+            y="0"
+            width="64"
+            height="24"
+            rx="4"
+            fill={bwMode ? '#FFFFFF' : '#FEE2E2'}
+            stroke={bwMode ? INK : RED_WARN}
+            strokeWidth="1.6"
+          />
+          <text x="32" y="15" textAnchor="middle" className="font-game" fontSize="7.4" fill={bwMode ? INK : RED_WARN}>
+            {trapBanner}
+          </text>
+        </g>
+      )}
+
+      {/* Division Bracket ')' & Roof */}
+      <path
+        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="4.6"
+        strokeLinecap="round"
+      />
+      <path
+        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        fill="none"
+        stroke={INK}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+
+      {/* Divisor + '단' */}
+      <text
+        x={divX}
+        y={divY}
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize={isThreeSteps ? 19 : 21}
+        fill={activeFill}
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+        paintOrder="stroke"
+      >
+        {divisor}
+      </text>
+      <text
+        x={divX + 9}
+        y={divY}
+        textAnchor="start"
+        className="font-game"
+        fontSize="6.8"
+        fill={bwMode ? INK : '#334155'}
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
+        paintOrder="stroke"
+      >
+        단
+      </text>
+
+      {/* Dividend Digits (including optional glowing orange hidden 0 bricks) */}
+      {dividendCols.map((d, idx) => {
+        if (d === null) return null;
+        if (hiddenDividendZeroCols.includes(idx)) {
+          return (
+            <g key={`ddv-dd-${idx}`} transform={`translate(${DECDIV_COL_X[idx]}, ${divY - 6.5})`}>
+              <rect
+                x="-8.5"
+                y="-8.5"
+                width="17"
+                height="17"
+                rx="3"
+                fill={bwMode ? '#FFFFFF' : '#FFEDD5'}
+                stroke={bwMode ? INK : ORANGE}
+                strokeWidth="1.6"
+              />
+              <text x="0" y="5.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="14.5" fill={bwMode ? INK : ORANGE}>
+                {d}
+              </text>
+            </g>
+          );
+        }
+        return (
+          <text
+            key={`ddv-dd-${idx}`}
+            x={DECDIV_COL_X[idx]}
+            y={divY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize={isThreeSteps ? 19 : 21}
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.2"
+            paintOrder="stroke"
+          >
+            {d}
+          </text>
+        );
+      })}
+
+      {/* Completed Quotient Digits */}
+      {quotientCols.map((d, idx) => {
+        if (d === null) return null;
+        if (highlightZeroQCol && highlightZeroQCol.colIdx === idx) {
+          const isRed = highlightZeroQCol.color === 'red';
+          const boxFill = bwMode ? '#FFFFFF' : isRed ? '#FEE2E2' : '#FFEDD5';
+          const boxStroke = bwMode ? INK : isRed ? RED_WARN : ORANGE;
+          return (
+            <g key={`ddv-q-${idx}`} transform={`translate(${DECDIV_COL_X[idx]}, ${qY - 6.5})`}>
+              <rect x="-9" y="-9" width="18" height="18" rx="3" fill={boxFill} stroke={boxStroke} strokeWidth="1.7" />
+              <text x="0" y="6" textAnchor="middle" className="font-mono-num font-bold" fontSize="15.5" fill={boxStroke}>
+                {d}
+              </text>
+            </g>
+          );
+        }
+        const isLastQ = idx === quotientCols.length - 1 || quotientCols[idx + 1] === null;
+        return (
+          <text
+            key={`ddv-q-${idx}`}
+            x={DECDIV_COL_X[idx]}
+            y={qY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize={isThreeSteps ? 19 : 21}
+            fill={isLastQ ? activeFill : INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.2"
+            paintOrder="stroke"
+          >
+            {d}
+          </text>
+        );
+      })}
+
+      {/* Subtraction Rounds + Yellow Minus Circles + Final 0 */}
+      {rounds.map((r, rIdx) => {
+        const isLast = rIdx === rounds.length - 1;
+        const slot = slots[Math.min(slots.length - 1, rIdx)];
+        const prevSlot = rIdx > 0 ? slots[rIdx - 1] : null;
+        const minusX = DECDIV_COL_X[r.leftColIdx] - 18;
+        const barLeft = minusX - 10;
+        const barRight = bracketRightX;
+        const roundFill = isLast ? activeFill : INK;
+
+        return (
+          <g key={`ddv-round-${rIdx}`}>
+            {rIdx > 0 && prevSlot && r.bringDigit !== undefined && (
+              <text
+                x={DECDIV_COL_X[r.rightColIdx]}
+                y={prevSlot.remY}
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize={isThreeSteps ? 17 : 18.5}
+                fill={r.bringIsOrangeBrick && !bwMode ? ORANGE : roundFill}
+                stroke="#FFFFFF"
+                strokeWidth="3"
+                paintOrder="stroke"
+              >
+                {r.bringDigit}
+              </text>
+            )}
+
+            <circle
+              cx={minusX - 3}
+              cy={slot.prodY - 5.5}
+              r="7"
+              fill={bwMode ? '#FFFFFF' : 'rgba(250, 204, 21, 0.34)'}
+              stroke={bwMode ? INK : GOLD_SUM}
+              strokeWidth="1.4"
+            />
+            <text
+              x={minusX}
+              y={slot.prodY - 1}
+              textAnchor="end"
+              className="font-mono-num font-bold"
+              fontSize="14"
+              fill={bwMode ? INK : '#FDE047'}
+              stroke={INK}
+              strokeWidth="2.1"
+              paintOrder="stroke"
+            >
+              −
+            </text>
+
+            {r.prodDigits.map((ch, pIdx) => {
+              const offsetCols = r.prodDigits.length - 1 - pIdx;
+              return (
+                <text
+                  key={`ddv-p-${rIdx}-${pIdx}`}
+                  x={DECDIV_COL_X[r.rightColIdx] - offsetCols * DECDIV_COL_STEP}
+                  y={slot.prodY}
+                  textAnchor="middle"
+                  className="font-mono-num font-bold"
+                  fontSize={isThreeSteps ? 17 : 18.5}
+                  fill={roundFill}
+                  stroke="#FFFFFF"
+                  strokeWidth="3"
+                  paintOrder="stroke"
+                >
+                  {ch}
+                </text>
+              );
+            })}
+
+            <line x1={barLeft} y1={slot.lineY} x2={barRight} y2={slot.lineY} stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+            <line x1={barLeft} y1={slot.lineY} x2={barRight} y2={slot.lineY} stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+
+            {r.remDigit !== undefined && (
+              <text
+                x={DECDIV_COL_X[r.remColIdx ?? r.rightColIdx]}
+                y={slot.remY}
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize={isThreeSteps ? 17 : 18.5}
+                fill={isLast ? activeFill : INK}
+                stroke="#FFFFFF"
+                strokeWidth="3"
+                paintOrder="stroke"
+              >
+                {r.remDigit}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Right-Side J-man / HeroJMan */}
+      {jollaman.variant ? (
+        <HeroJMan
+          variant={jollaman.variant}
+          x={208}
+          y={136}
+          scale={0.62}
+          flip={jollaman.flip}
+          bwMode={bwMode}
+        />
+      ) : (
+        <Stickman
+          x={208}
+          y={136}
+          scale={0.66}
+          pose={jollaman.pose ?? 'sunglasses'}
+          sweat={jollaman.sweat}
+          armL={jollaman.armL}
+          armR={jollaman.armR}
+        />
+      )}
+
+      {/* Bottom Summary Bar */}
+      <g transform="translate(10, 198)">
+        <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+        <rect
+          x="0"
+          y="0"
+          width="220"
+          height="23"
+          rx="4"
+          fill="#FFFFFF"
+          stroke={bwMode ? INK : palette.barStroke}
+          strokeWidth="2"
+        />
+        <text
+          x="110"
+          y="15.5"
+          textAnchor="middle"
+          className="font-game"
+          fontSize="9.2"
+          fill={bwMode ? INK : palette.barText}
+        >
+          {tipBar}
+        </text>
+      </g>
+    </svg>
   );
 };
 
@@ -153,25 +716,25 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "자연수몫나눗셈 (2장)"
+          desc: "분수나눗셈변환 (1장)"
         },
         {
           color: "#059669",
           tag: "필살",
           rank: "★★ R",
-          desc: "소수점위로·0내림 (4장)"
+          desc: "1/10·0.몫·끝0·어림 (4장)"
         },
         {
           color: "#D97706",
           tag: "핵심",
           rank: "★★★ SR",
-          desc: "가운데0·어림몫 (3장)"
+          desc: "점올림·중간0·자÷자 (3장)"
         },
         {
           color: "#EA580C",
           tag: "함정·도전",
           rank: "★★★ SR",
-          desc: "0자리실수·역산 (6장)"
+          desc: "0함정4종·크기·문장제 (6장)"
         },
         {
           color: "#0F172A",
@@ -218,7 +781,7 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 16장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -253,21 +816,23 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
             소수 = 분모가 10, 100인 분수!
           </text>
 
-          <rect x="14" y="46" width="212" height="84" rx="2" fill={INK} />
-          <rect x="11" y="43" width="212" height="84" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="117" y="72" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
-            6.<tspan fill="#EA580C">8</tspan> = 68 / <tspan fill="#1D4ED8">10</tspan>
+          <rect x="14" y="44" width="212" height="90" rx="2" fill={INK} />
+          <rect x="11" y="41" width="212" height="90" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="72" y="70" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
+            6.<tspan fill="#EA580C">8</tspan> =
           </text>
-          <text x="117" y="106" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
-            3.<tspan fill="#EA580C">66</tspan> = 366 / <tspan fill="#1D4ED8">100</tspan>
+          <Frac x={126} y={66} num="68" den="10" color="#EA580C" denColor="#1D4ED8" size={14} barWidth={26} />
+          <text x="72" y="114" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
+            3.<tspan fill="#EA580C">66</tspan> =
           </text>
+          <Frac x={126} y={110} num="366" den="100" color="#EA580C" denColor="#1D4ED8" size={14} barWidth={34} />
 
-          <Stickman x={50} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="88" y="141" width="140" height="42" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <text x="158" y="158" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
-            소수점 아래 자릿수 = 0 개수!
+          <Stickman x={190} y={76} scale={0.78} pose="thinking" armL={[-20, 14]} armR={[14, 18]} />
+          <rect x="20" y="144" width="200" height="38" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
+          <text x="120" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
+            소수점 아래 자릿수 = 분모 0 개수!
           </text>
-          <text x="158" y="175" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
+          <text x="120" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
             분자로 고치면 자연수 나눗셈!
           </text>
 
@@ -291,26 +856,51 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
             분수로 변신해 분자만 나누기! (6.8 ÷ 2)
           </text>
 
-          <rect x="14" y="44" width="212" height="92" rx="2" fill={INK} />
-          <rect x="11" y="41" width="212" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <rect x="14" y="42" width="212" height="94" rx="2" fill={INK} />
+          <rect x="11" y="39" width="212" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
 
-          <text x="117" y="66" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
-            6.8 ÷ 2 = <tspan fill="#1D4ED8">68/10</tspan> ÷ 2
+          <text x="50" y="68" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
+            6.8 ÷ 2 =
           </text>
-          <text x="117" y="92" textAnchor="middle" className="font-game" fontSize="15.5" fill="#EA580C">
-            = (68 ÷ 2) / 10 = 34/10
-          </text>
-          <text x="117" y="121" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
-            = 3.4 완성!!
+          <Frac x={100} y={64} num="68" den="10" color="#1D4ED8" denColor="#1D4ED8" size={13} barWidth={26} />
+          <text x="129" y="68" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
+            ÷ 2
           </text>
 
-          <Stickman x={48} y={145} scale={0.86} pose="happy" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            분자가 안 나눠떨어지면?
+          <text x="34" y="112" textAnchor="middle" className="font-game" fontSize="14" fill="#EA580C">
+            =
           </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            ×10 해서 /100 으로 키우기!
+          <Frac x={68} y={108} num="68÷2" den="10" color="#EA580C" denColor="#1D4ED8" size={12} barWidth={38} />
+          <text x="99" y="112" textAnchor="middle" className="font-game" fontSize="14" fill="#047857">
+            =
+          </text>
+          <Frac x={125} y={108} num="34" den="10" color="#047857" denColor="#1D4ED8" size={13} barWidth={24} />
+          <text x="169" y="113" textAnchor="middle" className="font-game" fontSize="16.5" fill="#047857">
+            = 3.4!
+          </text>
+
+          {/* Active J-man karate-chopping the numerator 68÷2! */}
+          <Stickman
+            x={204}
+            y={82}
+            scale={0.72}
+            rotate={-8}
+            pose="headband"
+            armL={[-24, 6]}
+            armR={[12, 14]}
+            legL={[-10, 48]}
+            legR={[8, 48]}
+          />
+          <text x="178" y="55" textAnchor="middle" className="font-game" fontSize="9.5" fill="#EA580C">
+            분자만 싹뚝!
+          </text>
+
+          <rect x="20" y="144" width="200" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="120" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+            분자가 2로 바로 안 나눠떨어지면?
+          </text>
+          <text x="120" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            분모·분자 ×10 해서 분모 100으로 키우기!
           </text>
 
           <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
@@ -333,26 +923,44 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
             나누어지는 수 1/10 → 몫도 1/10!
           </text>
 
-          <rect x="14" y="44" width="212" height="94" rx="2" fill={INK} />
-          <rect x="11" y="41" width="212" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <rect x="14" y="42" width="212" height="94" rx="2" fill={INK} />
+          <rect x="11" y="39" width="212" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
 
-          <text x="117" y="66" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <text x="104" y="64" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
             366 ÷ 3 = <tspan fill="#1D4ED8">122</tspan>
           </text>
-          <text x="117" y="94" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            36.<tspan fill="#DC2626">6</tspan> ÷ 3 = 12.<tspan fill="#DC2626">2</tspan> (1/10배)
+          <text x="104" y="92" textAnchor="middle" className="font-game" fontSize="15.5" fill="#047857">
+            36.<tspan fill="#DC2626">6</tspan> ÷ 3 = 12.<tspan fill="#DC2626">2</tspan>
           </text>
-          <text x="117" y="122" textAnchor="middle" className="font-game" fontSize="16" fill="#EA580C">
-            3.<tspan fill="#DC2626">66</tspan> ÷ 3 = 1.<tspan fill="#DC2626">22</tspan> (1/100배)
+          <text x="104" y="120" textAnchor="middle" className="font-game" fontSize="15.5" fill="#EA580C">
+            3.<tspan fill="#DC2626">66</tspan> ÷ 3 = 1.<tspan fill="#DC2626">22</tspan>
           </text>
+          <Frac x={182} y={88} num="1" den="10" color="#047857" size={10} barWidth={18} />
+          <Frac x={182} y={118} num="1" den="100" color="#EA580C" size={10} barWidth={24} />
 
-          <Stickman x={48} y={145} scale={0.86} pose="hero" armL={[-13, 18]} armR={[16, 10]} />
+          {/* J-man straining to pull the red decimal dot left! */}
+          <Stickman
+            x={42}
+            y={144}
+            scale={0.82}
+            rotate={-10}
+            pose="strain"
+            sweat
+            armL={[-16, 12]}
+            armR={[18, 6]}
+            legL={[-10, 48]}
+            legR={[10, 48]}
+          />
+          <circle cx="64" cy="148" r="5" fill="#DC2626" stroke={INK} strokeWidth="1.4" />
+          <path d="M 78 148 L 69 148" stroke="#DC2626" strokeWidth="2.2" markerEnd="none" />
+          <polygon points="69,144 63,148 69,152" fill="#DC2626" />
+
           <rect x="86" y="144" width="142" height="38" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
-            자연수 몫 122 구한 뒤
+          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#B45309">
+            점 왼쪽으로 1칸·2칸 영차!
           </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            소수점 칸 수만큼 왼쪽 이동!
+          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
+            몫의 소수점도 똑같이 당겨!
           </text>
 
           <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
@@ -362,495 +970,190 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
       );
     }
 
-    /* 04: 세로셈 점 위로 올리기 */
+    /* 03: 세로셈 점 위로 올리기 (25.2 ÷ 4 = 6.3) — 영상 종료직전 캡처 */
     case 'decdiv6_1_vertical_dot_up': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
-            세로셈 소수점은 그대로 위로 쏘옥!!
-          </text>
-
-          <rect x="18" y="45" width="122" height="136" rx="2" fill={INK} />
-          <rect x="15" y="42" width="122" height="136" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-
-          <text x="90" y="64" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            6 <tspan fill="#DC2626">.</tspan> 3
-          </text>
-          <path d="M 55 70 L 120 70 M 55 70 Q 50 86 55 102" fill="none" stroke={INK} strokeWidth="2" />
-          <text x="36" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            4
-          </text>
-          <text x="86" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            2 5 <tspan fill="#DC2626">.</tspan> 2
-          </text>
-          {/* Red vertical arrow lifting dot */}
-          <line x1="91" y1="78" x2="91" y2="66" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 2" />
-          <text x="80" y="109" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">
-            2 4
-          </text>
-          <line x1="58" y1="115" x2="115" y2="115" stroke={INK} strokeWidth="1.5" />
-          <text x="90" y="133" textAnchor="middle" className="font-game" fontSize="14" fill="#475569">
-            1 2
-          </text>
-          <text x="90" y="151" textAnchor="middle" className="font-game" fontSize="14" fill="#475569">
-            1 2
-          </text>
-          <line x1="58" y1="156" x2="115" y2="156" stroke={INK} strokeWidth="1.5" />
-          <text x="98" y="172" textAnchor="middle" className="font-game" fontSize="14" fill="#047857">
-            0
-          </text>
-
-          <Stickman x={184} y={76} scale={0.86} pose="hero" armL={[-15, 14]} armR={[14, 16]} />
-          <rect x="142" y="134" width="88" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="186" y="153" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            점 위치 그대로 ↑
-          </text>
-          <text x="186" y="170" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
-            정답: 6.3!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            계산 전 몫 자리에 소수점(.)부터 먼저 찍고 시작!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="gold"
+          hasTensCol
+          divisor={4}
+          dividendCols={['2', '5', '2', null]}
+          quotientCols={[null, '6', '3', null]}
+          rounds={[
+            { leftColIdx: 0, rightColIdx: 1, prodDigits: ['2', '4'], remDigit: '1', remColIdx: 1 },
+            { leftColIdx: 1, rightColIdx: 2, bringDigit: '2', prodDigits: ['1', '2'], remDigit: '0', remColIdx: 2 },
+          ]}
+          jollaman={{ variant: 'super_stand' }}
+          tipBar="소수점(.) 수직 위로 쏙! 25.2 ÷ 4 = 6.3!"
+        />
       );
     }
 
-    /* 05: 소수점 빼먹기 함정 */
+    /* 04: 소수점 빼먹기 함정 (25.2 ÷ 4 = 63 ❌ → 6.3 ⭕) — 영상 종료직전 캡처 */
     case 'decdiv6_1_dot_drop_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.8" fill="#DC2626">
-            [함정] 소수점 까먹어 25.2 ÷ 4 = 63 ❌!!
-          </text>
-
-          <rect x="12" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
-          <text x="63" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            점 실종 사고 ❌
-          </text>
-          <text x="63" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">
-            63 ❌
-          </text>
-          <text x="63" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#64748B">
-            (25.2보다 몫이 커?!)
-          </text>
-          <line x1="25" y1="70" x2="100" y2="115" stroke="#EF4444" strokeWidth="2.5" />
-
-          <rect x="126" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="177" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            소수점 올리기 ⭕
-          </text>
-          <text x="177" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
-            6.3 ⭕
-          </text>
-          <text x="177" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
-            (4 × 6.3 = 25.2!)
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="crying" armL={[-13, 18]} armR={[14, 14]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            자연수로 풀다 점 안 찍으면
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            10배 큰 엉뚱한 답이 나와!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            답 쓰고 난 뒤 ‘크기가 말이 되나?’ 꼭 체크하자!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="hazard"
+          hasTensCol
+          divisor={4}
+          dividendCols={['2', '5', '2', null]}
+          quotientCols={[null, '6', '3', null]}
+          rounds={[
+            { leftColIdx: 0, rightColIdx: 1, prodDigits: ['2', '4'], remDigit: '1', remColIdx: 1 },
+            { leftColIdx: 1, rightColIdx: 2, bringDigit: '2', prodDigits: ['1', '2'], remDigit: '0', remColIdx: 2 },
+          ]}
+          trapBanner="63 ❌→6.3"
+          jollaman={{ pose: 'hero', armL: [-22, -6], armR: [12, 8] }}
+          tipBar="점 까먹고 63 쓰면 경광등! 몫 위 소수점 사수!"
+        />
       );
     }
 
-    /* 06: 몫이 1보다 작은 경우 */
+    /* 05: 몫이 1보다 작은 경우 (1.32 ÷ 4 = 0.33) — 영상 종료직전 캡처 */
     case 'decdiv6_1_lt1_quotient': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
-            앞 자연수 &lt; 나누는 수 → 0. 으로 시작!
-          </text>
-
-          <rect x="18" y="45" width="122" height="136" rx="2" fill={INK} />
-          <rect x="15" y="42" width="122" height="136" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-
-          <text x="90" y="64" textAnchor="middle" className="font-game" fontSize="15.5" fill="#047857">
-            <tspan fill="#DC2626">0.</tspan>3 3
-          </text>
-          <path d="M 55 70 L 122 70 M 55 70 Q 50 86 55 102" fill="none" stroke={INK} strokeWidth="2" />
-          <text x="36" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            4
-          </text>
-          <text x="88" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            1 . 3 2
-          </text>
-          <text x="83" y="109" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">
-            1 2
-          </text>
-          <line x1="58" y1="115" x2="115" y2="115" stroke={INK} strokeWidth="1.5" />
-          <text x="92" y="133" textAnchor="middle" className="font-game" fontSize="14" fill="#475569">
-            1 2
-          </text>
-          <text x="92" y="151" textAnchor="middle" className="font-game" fontSize="14" fill="#475569">
-            1 2
-          </text>
-          <line x1="58" y1="156" x2="115" y2="156" stroke={INK} strokeWidth="1.5" />
-          <text x="100" y="172" textAnchor="middle" className="font-game" fontSize="14" fill="#047857">
-            0
-          </text>
-
-          <Stickman x={184} y={76} scale={0.86} pose="sunglasses" armL={[-14, 14]} armR={[14, 16]} />
-          <rect x="142" y="134" width="88" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="186" y="153" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            1 &lt; 4 못 나눔!
-          </text>
-          <text x="186" y="170" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
-            → 0. 쓰고 13÷4!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
-            일의 자리를 못 나누면 ‘0.’부터 꼭 쓰고 시작!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="emerald"
+          divisor={4}
+          dividendCols={[null, '1', '3', '2']}
+          quotientCols={[null, '0', '3', '3']}
+          highlightZeroQCol={{ colIdx: 1, color: 'orange' }}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 2, prodDigits: ['1', '2'], remDigit: '1', remColIdx: 2 },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '2', prodDigits: ['1', '2'], remDigit: '0', remColIdx: 3 },
+          ]}
+          jollaman={{ variant: 'strange_shield' }}
+          tipBar="1<4 못 나누니 0. 으로 출발 → 0.33 완성!"
+        />
       );
     }
 
-    /* 07: 앞 0. 실종 함정 */
+    /* 06: 앞 0. 실종 함정 (1.32 ÷ 4 = 3.3 ❌ → 0.33 ⭕) — 영상 종료직전 캡처 */
     case 'decdiv6_1_zero_front_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.8" fill="#DC2626">
-            [함정] 1.32 ÷ 4 가 왜 3.3 이 되니?!
-          </text>
-
-          <rect x="12" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
-          <text x="63" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            앞 0 빼먹음 ❌
-          </text>
-          <text x="63" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">
-            3.3 ❌
-          </text>
-          <text x="63" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#64748B">
-            (일의 자리 비움!)
-          </text>
-          <line x1="25" y1="70" x2="100" y2="115" stroke="#EF4444" strokeWidth="2.5" />
-
-          <rect x="126" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="177" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            일의 자리 0 사수 ⭕
-          </text>
-          <text x="177" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
-            0.33 ⭕
-          </text>
-          <text x="177" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
-            (0. 먼저 찍기!)
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="panic" armL={[-13, 18]} armR={[14, 14]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            1.32보다 작은 답이 나와야 정상!
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            0.33 처럼 0을 지켜 주자!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            앞 자리에 몫이 안 들어가면 무조건 ‘0.’을 쓰자!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="hazard"
+          divisor={4}
+          dividendCols={[null, '1', '3', '2']}
+          quotientCols={[null, '0', '3', '3']}
+          highlightZeroQCol={{ colIdx: 1, color: 'orange' }}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 2, prodDigits: ['1', '2'], remDigit: '1', remColIdx: 2 },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '2', prodDigits: ['1', '2'], remDigit: '0', remColIdx: 3 },
+          ]}
+          trapBanner="3.3 ❌→0.33"
+          jollaman={{ pose: 'panic', sweat: true, armL: [-22, -4], armR: [12, 16] }}
+          tipBar="일의 자리 비우면 3.3 ❌! 빈 자리에 0. 사수!"
+        />
       );
     }
 
-    /* 08: 가운데 0이 들어가는 나눗셈 */
+    /* 07: 가운데 0이 들어가는 나눗셈 (6.24 ÷ 3 = 2.08) — 영상 종료직전 캡처 */
     case 'decdiv6_1_middle_zero': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
-            내린 수 &lt; 나누는 수 → 몫에 ‘0’ 채우기!
-          </text>
-
-          <rect x="18" y="45" width="122" height="136" rx="2" fill={INK} />
-          <rect x="15" y="42" width="122" height="136" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-
-          <text x="90" y="64" textAnchor="middle" className="font-game" fontSize="15.5" fill="#047857">
-            2 . <tspan fill="#DC2626">0</tspan> 8
-          </text>
-          <path d="M 55 70 L 122 70 M 55 70 Q 50 86 55 102" fill="none" stroke={INK} strokeWidth="2" />
-          <text x="36" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            3
-          </text>
-          <text x="88" y="89" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            6 . 2 4
-          </text>
-          <text x="72" y="109" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">
-            6
-          </text>
-          <line x1="58" y1="115" x2="115" y2="115" stroke={INK} strokeWidth="1.5" />
-          <text x="97" y="133" textAnchor="middle" className="font-game" fontSize="14" fill="#EA580C">
-            2 4
-          </text>
-          <text x="97" y="151" textAnchor="middle" className="font-game" fontSize="14" fill="#475569">
-            2 4
-          </text>
-          <line x1="58" y1="156" x2="115" y2="156" stroke={INK} strokeWidth="1.5" />
-          <text x="103" y="172" textAnchor="middle" className="font-game" fontSize="14" fill="#047857">
-            0
-          </text>
-
-          <Stickman x={184} y={76} scale={0.86} pose="hero" armL={[-14, 14]} armR={[14, 16]} />
-          <rect x="142" y="134" width="88" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="186" y="153" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            2 &lt; 3 못 나눔!
-          </text>
-          <text x="186" y="170" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-            2 위에 ‘0’ 꼭 쓰기!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            한 자리 내렸는데 못 나누면 몫 자리에 0을 쓰고 다음 수!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="gold"
+          divisor={3}
+          dividendCols={[null, '6', '2', '4']}
+          quotientCols={[null, '2', '0', '8']}
+          highlightZeroQCol={{ colIdx: 2, color: 'red' }}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 1, prodDigits: ['6'] },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '4', prodDigits: ['2', '4'], remDigit: '0', remColIdx: 3 },
+          ]}
+          jollaman={{ variant: 'iron_fly' }}
+          tipBar="2<3 못 나눌 땐 소수 첫째 자리 0 → 2.08!"
+        />
       );
     }
 
-    /* 09: 가운데 0 실종 함정 */
+    /* 08: 가운데 0 실종 함정 (6.24 ÷ 3 = 2.8 ❌ → 2.08 ⭕) — 영상 종료직전 캡처 */
     case 'decdiv6_1_middle_zero_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
-            [전국 오답 1위] 6.24 ÷ 3 = 2.8 ❌!!
-          </text>
-
-          <rect x="12" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
-          <text x="63" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            가운데 0 실종 ❌
-          </text>
-          <text x="63" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">
-            2.8 ❌
-          </text>
-          <text x="63" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#64748B">
-            (3×2.8 = 8.4 땡!)
-          </text>
-          <line x1="25" y1="70" x2="100" y2="115" stroke="#EF4444" strokeWidth="2.5" />
-
-          <rect x="126" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="177" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            0 자리 지킴 ⭕
-          </text>
-          <text x="177" y="92" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
-            2.08 ⭕
-          </text>
-          <text x="177" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
-            (3×2.08 = 6.24!)
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="crying" armL={[-13, 18]} armR={[14, 14]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            숫자 2개 한꺼번에 내릴 때
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            앞 자리 몫 ‘0’ 절대 잊지 마!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            가운데 0 빠뜨리면 100% 감점! 꼭 검산해 보자!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="hazard"
+          divisor={3}
+          dividendCols={[null, '6', '2', '4']}
+          quotientCols={[null, '2', '0', '8']}
+          highlightZeroQCol={{ colIdx: 2, color: 'red' }}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 1, prodDigits: ['6'] },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '4', prodDigits: ['2', '4'], remDigit: '0', remColIdx: 3 },
+          ]}
+          trapBanner="오답1위 2.8❌"
+          jollaman={{ pose: 'crying', sweat: true, armL: [-20, -6], armR: [10, 14] }}
+          tipBar="2·4 함께 내릴 때 2.8 ❌ 주의! 0 써서 2.08!"
+        />
       );
     }
 
-    /* 10: 뒤에 0 내려 끝까지 나누기 */
+    /* 09: 뒤에 0 내려 끝까지 나누기 (8.6 ÷ 4 = 2.15) — 영상 종료직전 캡처 */
     case 'decdiv6_1_append_zero': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#D1FAE5')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
-            남으면 뒤에 ‘0’ 내려 끝까지!! (8.6 ÷ 4)
-          </text>
-
-          <rect x="18" y="45" width="126" height="138" rx="2" fill={INK} />
-          <rect x="15" y="42" width="126" height="138" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-
-          <text x="94" y="62" textAnchor="middle" className="font-game" fontSize="14.5" fill="#047857">
-            2 . 1 <tspan fill="#DC2626">5</tspan>
-          </text>
-          <path d="M 55 67 L 128 67 M 55 67 Q 50 83 55 99" fill="none" stroke={INK} strokeWidth="2" />
-          <text x="36" y="85" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            4
-          </text>
-          <text x="93" y="85" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
-            8 . 6 <tspan fill="#DC2626">0</tspan>
-          </text>
-          <text x="72" y="102" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            8
-          </text>
-          <line x1="58" y1="106" x2="122" y2="106" stroke={INK} strokeWidth="1.3" />
-          <text x="89" y="120" textAnchor="middle" className="font-game" fontSize="12.5" fill="#475569">
-            6
-          </text>
-          <text x="89" y="135" textAnchor="middle" className="font-game" fontSize="12.5" fill="#475569">
-            4
-          </text>
-          <line x1="58" y1="139" x2="122" y2="139" stroke={INK} strokeWidth="1.3" />
-          <text x="98" y="153" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
-            2 0
-          </text>
-          <text x="98" y="168" textAnchor="middle" className="font-game" fontSize="12.5" fill="#047857">
-            2 0 → 0
-          </text>
-
-          <Stickman x={186} y={76} scale={0.85} pose="happy" armL={[-14, 14]} armR={[14, 16]} />
-          <rect x="145" y="134" width="84" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="187" y="153" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            8.6 = 8.60!
-          </text>
-          <text x="187" y="170" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
-            0 내려 2.15!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
-            소수 끝 숨은 0을 내려 0이 될 때까지 나누자!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="emerald"
+          divisor={4}
+          dividendCols={[null, '8', '6', '0']}
+          hiddenDividendZeroCols={[3]}
+          quotientCols={[null, '2', '1', '5']}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 1, prodDigits: ['8'] },
+            { leftColIdx: 2, rightColIdx: 2, bringDigit: '6', prodDigits: ['4'], remDigit: '2', remColIdx: 2 },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '0', bringIsOrangeBrick: true, prodDigits: ['2', '0'], remDigit: '0', remColIdx: 3 },
+          ]}
+          jollaman={{ variant: 'super_fly', flip: true }}
+          tipBar="8.6 = 8.60! 끝 0 내려 20÷4=5 → 2.15!"
+        />
       );
     }
 
-    /* 11: 나머지 2 남기고 멈춤 함정 */
+    /* 10: 나머지 2 남기고 멈춤 함정 (8.6 ÷ 4 = 2.1…2 ❌ → 2.15 ⭕) — 영상 종료직전 캡처 */
     case 'decdiv6_1_append_zero_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
-            [함정] 8.6 ÷ 4 = 2.1...2 로 멈추면 ❌!!
-          </text>
-
-          <rect x="12" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
-          <text x="63" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            중도 포기 ❌
-          </text>
-          <text x="63" y="92" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
-            2.1 … 2 ❌
-          </text>
-          <text x="63" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#64748B">
-            (끝까지 안 나눔!)
-          </text>
-          <line x1="25" y1="70" x2="100" y2="115" stroke="#EF4444" strokeWidth="2.5" />
-
-          <rect x="126" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
-          <text x="177" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            0 내려 끝까지 ⭕
-          </text>
-          <text x="177" y="92" textAnchor="middle" className="font-game" fontSize="20" fill="#047857">
-            2.15 ⭕
-          </text>
-          <text x="177" y="118" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
-            (20 ÷ 4 = 5!)
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="panic" armL={[-13, 18]} armR={[14, 14]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            ‘소수로 나타내시오’에선
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            0 붙여서 0 될 때까지 계속 ÷!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#991B1B">
-            중간에 나머지 남기고 멈추지 말고 0을 내려!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="hazard"
+          divisor={4}
+          dividendCols={[null, '8', '6', '0']}
+          hiddenDividendZeroCols={[3]}
+          quotientCols={[null, '2', '1', '5']}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 1, prodDigits: ['8'] },
+            { leftColIdx: 2, rightColIdx: 2, bringDigit: '6', prodDigits: ['4'], remDigit: '2', remColIdx: 2 },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '0', bringIsOrangeBrick: true, prodDigits: ['2', '0'], remDigit: '0', remColIdx: 3 },
+          ]}
+          trapBanner="2.1…2 ❌!"
+          jollaman={{ pose: 'panic', sweat: true, armL: [-22, -2], armR: [12, 16] }}
+          tipBar="나머지 2 남기면 땡! 숨은 0 내려 2.15 끝장!"
+        />
       );
     }
 
-    /* 12: 자연수 ÷ 자연수 소수 몫 */
+    /* 11: 자연수 ÷ 자연수 소수 몫 (3 ÷ 4 = 0.75) — 영상 종료직전 캡처 */
     case 'decdiv6_1_nat_div_nat': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#B45309">
-            자연수 ÷ 자연수를 소수로!! (3 ÷ 4)
-          </text>
-
-          <rect x="13" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="64" y="64" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
-            방법 ① 분수 → 소수
-          </text>
-          <text x="64" y="86" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            3 ÷ 4 = 3/4
-          </text>
-          <text x="64" y="112" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
-            = 75/100 = 0.75
-          </text>
-
-          <rect x="125" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#EA580C" strokeWidth="2.2" />
-          <text x="176" y="64" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
-            방법 ② 세로셈 .00
-          </text>
-          <text x="176" y="86" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
-            3.00 ÷ 4
-          </text>
-          <text x="176" y="112" textAnchor="middle" className="font-game" fontSize="14.5" fill="#047857">
-            = 0.75!
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="11" fill="#B45309">
-            단골 짝꿍 외워 두자!
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
-            1/2=0.5 · 1/4=0.25 · 3/4=0.75
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            자연수 뒤에 소수점(.)과 0이 숨어 있다는 걸 기억해!
-          </text>
-        </svg>
+        <DecDivVideoFinalCapture
+          inkMode={inkMode}
+          tone="gold"
+          divisor={4}
+          dividendCols={[null, '3', '0', '0']}
+          hiddenDividendZeroCols={[2, 3]}
+          quotientCols={[null, '0', '7', '5']}
+          highlightZeroQCol={{ colIdx: 1, color: 'orange' }}
+          rounds={[
+            { leftColIdx: 1, rightColIdx: 2, prodDigits: ['2', '8'], remDigit: '2', remColIdx: 2 },
+            { leftColIdx: 2, rightColIdx: 3, bringDigit: '0', bringIsOrangeBrick: true, prodDigits: ['2', '0'], remDigit: '0', remColIdx: 3 },
+          ]}
+          jollaman={{ variant: 'strange_dual' }}
+          tipBar="3 = 3.00 변신! 30÷4=7, 20÷4=5 → 0.75!"
+        />
       );
     }
 
@@ -867,32 +1170,44 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
             [필살] 어림 1초 컷으로 소수점 검산!
           </text>
 
-          <rect x="14" y="44" width="212" height="94" rx="2" fill={INK} />
-          <rect x="11" y="41" width="212" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <rect x="14" y="42" width="212" height="94" rx="2" fill={INK} />
+          <rect x="11" y="39" width="212" height="94" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
 
-          <text x="117" y="64" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <text x="117" y="62" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
             15.6 ÷ 3 ≈ <tspan fill="#1D4ED8">15 ÷ 3 = 5</tspan> 근처!
           </text>
-          <text x="52" y="96" textAnchor="middle" className="font-game" fontSize="14.5" fill="#DC2626">
+          <text x="48" y="96" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626" transform="rotate(-14 48 96)">
             0.52 ❌
           </text>
-          <text x="117" y="96" textAnchor="middle" className="font-game" fontSize="17" fill="#047857">
+          <rect x="86" y="75" width="62" height="30" rx="4" fill={softBg('#FEF9C3')} stroke="#059669" strokeWidth="2" />
+          <text x="117" y="96" textAnchor="middle" className="font-game" fontSize="16.5" fill="#047857">
             5.2 🏆
           </text>
-          <text x="184" y="96" textAnchor="middle" className="font-game" fontSize="14.5" fill="#DC2626">
+          <text x="186" y="96" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626" transform="rotate(14 186 96)">
             52 ❌
           </text>
-          <text x="117" y="124" textAnchor="middle" className="font-game" fontSize="11.5" fill="#047857">
-            5와 제일 가까운 5.2 만 진짜 정답!
+          <text x="117" y="124" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+            어림값 5와 가장 가까운 5.2 만 진짜 정답!
           </text>
 
-          <Stickman x={48} y={145} scale={0.86} pose="hero" armL={[-13, 18]} armR={[16, 10]} />
+          {/* Hero J-man kicking wrong 0.52 / pointing to 5.2 🏆 */}
+          <Stickman
+            x={48}
+            y={146}
+            scale={0.82}
+            rotate={6}
+            pose="hero"
+            armL={[-16, 4]}
+            armR={[20, -6]}
+            legL={[-14, 42]}
+            legR={[10, 50]}
+          />
           <rect x="86" y="144" width="142" height="38" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
           <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
-            156 ÷ 3 = 52 구한 뒤
+            0.52 · 52 오답 발로 뻥!
           </text>
           <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#047857">
-            어림값 5로 점 위치 확정!
+            어림값 5로 점 위치 1초 확정!
           </text>
 
           <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
@@ -915,39 +1230,32 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
             [도전] 계산 안 하고 몫 크기 비교하기!
           </text>
 
-          <rect x="12" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <rect x="12" y="45" width="102" height="136" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
           <text x="63" y="65" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
             12.6 ÷ <tspan fill="#1D4ED8">2</tspan>
           </text>
-          <text x="63" y="89" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            = 6.3
+          <text x="63" y="88" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
+            = 6.3 ↑
           </text>
-          <text x="63" y="116" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
-            적은 명수 → 많이!
+          <Stickman x={63} y={118} scale={0.78} pose="happy" armL={[-18, -4]} armR={[18, -4]} />
+          <text x="63" y="173" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
+            적게 나누니 많이!
           </text>
 
-          <rect x="126" y="45" width="102" height="88" rx="2" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
+          <rect x="126" y="45" width="102" height="136" rx="3" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
           <text x="177" y="65" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
             12.6 ÷ <tspan fill="#DC2626">3</tspan>
           </text>
-          <text x="177" y="89" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
-            = 4.2
+          <text x="177" y="88" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+            = 4.2 ↓
           </text>
-          <text x="177" y="116" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
-            많은 명수 → 적게!
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#5B21B6">
-            나누는 수 2 &lt; 3 이면
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-            몫은 반대! 6.3 &gt; 4.2!
+          <Stickman x={177} y={128} scale={0.56} pose="panic" sweat armL={[-12, 22]} armR={[12, 22]} />
+          <text x="177" y="173" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            많이 나누니 적게!
           </text>
 
           <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
-            더 많은 사람이 나눠 가질수록 한 사람 몫은 작아져!
+            나누는 수가 클수록 한 사람 몫은 작아져!
           </text>
         </svg>
       );
@@ -968,17 +1276,29 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
 
           <rect x="14" y="44" width="212" height="92" rx="2" fill={INK} />
           <rect x="11" y="41" width="212" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="117" y="62" textAnchor="middle" className="font-game" fontSize="11.5" fill="#475569">
-            “끈 7.5m 를 6명에게 똑같이 나누면?”
+          <text x="117" y="62" textAnchor="middle" className="font-game" fontSize="11.2" fill="#475569">
+            “끈 7.5m 를 <tspan fill="#DC2626" fontWeight="bold">6명</tspan>에게 똑같이 나누면?”
           </text>
           <text x="117" y="92" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
             7.5 ÷ <tspan fill="#DC2626">6</tspan> = <tspan fill="#047857">1.25 m</tspan>
           </text>
-          <text x="117" y="119" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
-            (끝에 0 내려 15→12, 30÷6=5!)
+          <text x="117" y="119" textAnchor="middle" className="font-game" fontSize="10.8" fill="#1D4ED8">
+            (6을 ÷ 뒤로 쏙! 1명당 1.25 m!)
           </text>
 
-          <Stickman x={48} y={145} scale={0.86} pose="happy" armL={[-13, 18]} armR={[16, 10]} />
+          {/* J-man holding a pair of scissors / dragging the divisor 6 */}
+          <Stickman
+            x={46}
+            y={145}
+            scale={0.82}
+            pose="headband"
+            armL={[-14, 18]}
+            armR={[22, -4]}
+          />
+          <circle cx="70" cy="142" r="9.5" fill={softBg('#FEE2E2')} stroke="#DC2626" strokeWidth="1.8" />
+          <text x="70" y="146" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            ÷6
+          </text>
           <rect x="86" y="144" width="142" height="38" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
           <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
             구하려는 ‘1명·1분·1m’

@@ -5,6 +5,11 @@ import { MulBibleJollamanStudio } from './MulBibleJollamanStudio';
 import { DivLessonShortsPlayer } from './DivLessonShortsPlayer';
 import { DivBibleJollamanStudio } from './DivBibleJollamanStudio';
 import { DecMulShortsPlayer } from './DecMulShortsPlayer';
+import { DecDivShortsPlayer } from './DecDivShortsPlayer';
+import { DecDiv6_2ShortsPlayer } from './DecDiv6_2ShortsPlayer';
+import { DecAddShortsPlayer } from './DecAddShortsPlayer';
+import { FracMulShortsPlayer } from './FracMulShortsPlayer';
+import { FracDiv6_1ShortsPlayer } from './FracDiv6_1ShortsPlayer';
 
 export interface ActiveCardVideoModal {
   target: CardVideoTarget;
@@ -114,6 +119,51 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
 
         {target.kind === 'dec_mul_lesson' && (
           <DecMulShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'dec_div_lesson' && (
+          <DecDivShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'dec_div6_2_lesson' && (
+          <DecDiv6_2ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'dec_add_lesson' && (
+          <DecAddShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'frac_mul_lesson' && (
+          <FracMulShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'frac_div6_1_lesson' && (
+          <FracDiv6_1ShortsPlayer
             isModal
             lessonId={target.lessonId}
             closeLabel={closeLabel}
