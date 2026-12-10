@@ -10,6 +10,7 @@ import { DecDiv6_2ShortsPlayer } from './DecDiv6_2ShortsPlayer';
 import { DecAddShortsPlayer } from './DecAddShortsPlayer';
 import { FracMulShortsPlayer } from './FracMulShortsPlayer';
 import { FracDiv6_1ShortsPlayer } from './FracDiv6_1ShortsPlayer';
+import { AddSubShortsPlayer } from './AddSubShortsPlayer';
 
 export interface ActiveCardVideoModal {
   target: CardVideoTarget;
@@ -164,6 +165,15 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
 
         {target.kind === 'frac_div6_1_lesson' && (
           <FracDiv6_1ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'add_sub_lesson' && (
+          <AddSubShortsPlayer
             isModal
             lessonId={target.lessonId}
             closeLabel={closeLabel}

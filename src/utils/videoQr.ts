@@ -82,6 +82,9 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'fracdiv6-1-11': 'fd10',
   'fracdiv6-1-12': 'fd11',
   'fracdiv6-1-13': 'fd12',
+  'addsub-05': 'as1',
+  'addsub-04': 'as2',
+  'addsub-08': 'as3',
 };
 
 export const PILOT_QR_CARD_IDS = new Set<string>(Object.keys(CARD_QR_SHORT_CODE_MAP));

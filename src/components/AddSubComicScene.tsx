@@ -550,154 +550,566 @@ export const AddSubComicScene: React.FC<AddSubComicSceneProps> = ({
       );
     }
 
-    /* 04. 10 만들어 더하기 ① 앞수 채우기 — 10칸 상자 빈칸 채우기! (8 + 5 = 13) */
+    /* 04. 10 만들어 더하기 ① 앞수 채우기 — 8+5=13 영상 속 캡쳐 화면 (05카드와 동일 톤) */
     case 'addsub_make10_front': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const ansFill = bwMode ? INK : '#047857';
+      const addFill = bwMode ? INK : '#2563EB';
+      const splitRed = bwMode ? INK : '#DC2626';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
+      const x8 = 74;
+      const xPlus = 104;
+      const x5 = 134;
+      const xEq = 165;
+      const xAns = 198;
+      const eqY = 62;
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
-            8 + 5 → 빈칸 2개 채워 10 상자 완성!
-          </text>
+          {/* Soft Pastel Studio Rays */}
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
 
-          {/* Left: 10-frame tray (2x5) with 8 blue balls + 2 empty dashed slots */}
-          <g transform="translate(18, 42)">
-            <rect x="0" y="0" width="110" height="46" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-            {Array.from({ length: 10 }).map((_, idx) => {
-              const col = idx % 5;
-              const row = Math.floor(idx / 5);
-              const cx = 13 + col * 21;
-              const cy = 13 + row * 20;
-              const isEmpty = idx >= 8;
-              return isEmpty ? (
-                <circle
-                  key={idx}
-                  cx={cx}
-                  cy={cy}
-                  r="7.5"
-                  fill="#FEF2F2"
-                  stroke="#DC2626"
-                  strokeWidth="1.8"
-                  strokeDasharray="2.5 2"
-                />
-              ) : (
-                <circle key={idx} cx={cx} cy={cy} r="7.5" fill="#3B82F6" stroke={INK} strokeWidth="1.5" />
+          {/* Soft Rolling Hill */}
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {/* Bottom-Left Grounded 10-Partner Mini Card (2 ↔ 8 highlighted, 5 ↔ 5 included) */}
+          <g transform="translate(12, 102)">
+            <rect x="1.5" y="1.5" width="54" height="76" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="54" height="76" rx="3" fill="#FFFFFF" stroke={barStroke} strokeWidth="1.8" />
+            <rect x="0" y="0" width="54" height="14" rx="2.5" fill={bwMode ? INK : '#7C3AED'} />
+            <text x="27" y="10.2" textAnchor="middle" className="font-game" fontSize="7.6" fill="#FFFFFF">
+              10 짝꿍수
+            </text>
+            {[
+              { a: 1, b: 9, hit: false },
+              { a: 2, b: 8, hit: true },
+              { a: 3, b: 7, hit: false },
+              { a: 4, b: 6, hit: false },
+              { a: 5, b: 5, hit: false },
+            ].map((row, rIdx) => {
+              const ry = 24 + rIdx * 10.5;
+              return (
+                <g key={row.a}>
+                  {row.hit && (
+                    <rect
+                      x="3.5"
+                      y={ry - 7.8}
+                      width="47"
+                      height="10"
+                      rx="2"
+                      fill={bwMode ? '#E2E8F0' : '#FEF08A'}
+                      stroke={bwMode ? INK : '#D97706'}
+                      strokeWidth="1"
+                    />
+                  )}
+                  <text
+                    x="27"
+                    y={ry}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize={row.hit ? '8.4' : '7.6'}
+                    fill={row.hit ? (bwMode ? INK : '#B45309') : '#64748B'}
+                  >
+                    {row.a} ↔ {row.b}
+                  </text>
+                </g>
               );
             })}
-            <text x="55" y="61" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
-              8개 (빈칸 2개!)
-            </text>
           </g>
 
-          {/* Right: 5 orange balls (2 rushing into empty slots + 3 left) */}
-          <g transform="translate(154, 46)">
-            <circle cx="14" cy="10" r="7.5" fill="#FB923C" stroke={INK} strokeWidth="1.5" />
-            <circle cx="34" cy="10" r="7.5" fill="#FB923C" stroke={INK} strokeWidth="1.5" />
-            <line x1="2" y1="22" x2="48" y2="22" stroke="#DC2626" strokeWidth="1.8" strokeDasharray="3 2" />
-            <circle cx="6" cy="34" r="7.5" fill="#FDBA74" stroke={INK} strokeWidth="1.5" />
-            <circle cx="24" cy="34" r="7.5" fill="#FDBA74" stroke={INK} strokeWidth="1.5" />
-            <circle cx="42" cy="34" r="7.5" fill="#FDBA74" stroke={INK} strokeWidth="1.5" />
-            <text x="24" y="57" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
-              5를 2 + 3으로!
-            </text>
+          {/* Red Grouping Loop Around 8 + Carried 2 Squares */}
+          <ellipse
+            cx={x8}
+            cy="63"
+            rx="18"
+            ry="25"
+            fill={bwMode ? 'none' : 'rgba(16, 185, 129, 0.12)'}
+            stroke={bwMode ? INK : '#EF4444'}
+            strokeWidth="2"
+          />
+
+          {/* Horizontal Equation: 8 + 5 = 13 */}
+          <text
+            x={x8}
+            y={eqY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="27"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.2"
+            paintOrder="stroke"
+          >
+            8
+          </text>
+          {/* Golden Padlock on 8 */}
+          <g transform="translate(57, 42) scale(0.58)">
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
           </g>
 
-          {/* Swooping red arrow from 2 orange balls into the 2 empty slots! */}
-          <path d="M 156 54 Q 134 32 114 70" fill="none" stroke="#DC2626" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 111 63 L 113 72 L 120 67" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="142" y="39" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
-            2 쏙!
+          <text
+            x={xPlus}
+            y={eqY - 1}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="20"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            +
+          </text>
+          <text
+            x={x5}
+            y={eqY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="27"
+            fill={addFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.2"
+            paintOrder="stroke"
+          >
+            5
+          </text>
+          <text
+            x={xEq}
+            y={eqY - 1}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="20"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            =
+          </text>
+          <text
+            x={xAns}
+            y={eqY}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="27"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.2"
+            paintOrder="stroke"
+          >
+            13
           </text>
 
-          {/* Bottom: Action Stickman pushing the 2 in + split math formula */}
-          <Stickman x={44} y={142} scale={0.72} pose="headband" armL={[-12, 16]} armR={[20, -4]} legL={[-10, 42]} legR={[10, 42]} />
-
-          <text x="144" y="142" textAnchor="middle" className="font-game" fontSize="22" fill={INK}>
-            <tspan fill="#2563EB">8</tspan> + <tspan fill="#EA580C">5</tspan> = <tspan fill="#059669">13</tspan>
-          </text>
-          {/* Split under 5 */}
-          <line x1="142" y1="149" x2="128" y2="167" stroke="#DC2626" strokeWidth="2.2" />
-          <line x1="148" y1="149" x2="162" y2="167" stroke="#EA580C" strokeWidth="2.2" />
-          <text x="124" y="182" textAnchor="middle" className="font-game" fontSize="14.5" fill="#DC2626">
+          {/* Gentler 'ㅅ' Split Under 5 -> 2 (near 8) & 3 */}
+          <line x1={x5 - 3} y1="70" x2="100" y2="87" stroke={splitRed} strokeWidth="2.1" strokeLinecap="round" />
+          <line x1={x5 + 3} y1="70" x2="165" y2="87" stroke={addFill} strokeWidth="2.1" strokeLinecap="round" />
+          <text
+            x="96"
+            y="104"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="16"
+            fill={splitRed}
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            paintOrder="stroke"
+          >
             2
           </text>
-          <text x="164" y="182" textAnchor="middle" className="font-game" fontSize="14.5" fill="#EA580C">
+          <text
+            x="169"
+            y="104"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="16"
+            fill={addFill}
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            paintOrder="stroke"
+          >
             3
           </text>
-          <path d="M 100 148 Q 100 184 116 178" fill="none" stroke="#2563EB" strokeWidth="2.2" />
-          <text x="86" y="184" textAnchor="middle" className="font-game" fontSize="11.5" fill="#2563EB">
-            10!
-          </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            <tspan fill="#2563EB">8</tspan> 상자 채우려 <tspan fill="#DC2626">2</tspan> 먼저 주고 남은 <tspan fill="#EA580C">3</tspan> 더하기!
-          </text>
+          {/* 2 Green Squares Carried Beside 8 */}
+          {[x8 - 5, x8 + 5].map((sqX, idx) => (
+            <rect
+              key={idx}
+              x={sqX - 4}
+              y={73}
+              width="8"
+              height="8"
+              rx="1.6"
+              fill={bwMode ? '#FFFFFF' : '#D1FAE5'}
+              stroke={bwMode ? INK : '#059669'}
+              strokeWidth="1.4"
+            />
+          ))}
+
+          {/* '10' Pill Under 8+2 Grouping Loop */}
+          <g transform={`translate(${x8}, 95)`}>
+            <rect
+              x="-12"
+              y="-7.5"
+              width="24"
+              height="15"
+              rx="6.5"
+              fill={bwMode ? '#FFFFFF' : '#FEF08A'}
+              stroke={bwMode ? INK : '#D97706'}
+              strokeWidth="1.5"
+            />
+            <text x="0" y="3.2" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" fill={bwMode ? INK : '#B45309'}>
+              10
+            </text>
+          </g>
+
+          {/* 3 Blue Squares Below '3' */}
+          {[159, 169, 179].map((sqX, idx) => (
+            <rect
+              key={idx}
+              x={sqX - 4}
+              y={113}
+              width="8"
+              height="8"
+              rx="1.6"
+              fill={bwMode ? '#FFFFFF' : '#DBEAFE'}
+              stroke={bwMode ? INK : '#2563EB'}
+              strokeWidth="1.4"
+            />
+          ))}
+
+          {/* J-man (matching 05 & 3-1-4-04 clean sunglasses pose) */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
+          </g>
+
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect
+              x="1.5"
+              y="1.5"
+              width="220"
+              height="23"
+              rx="4"
+              fill={lightMode ? '#CBD5E1' : INK}
+            />
+            <rect
+              x="0"
+              y="0"
+              width="220"
+              height="23"
+              rx="4"
+              fill="#FFFFFF"
+              stroke={barStroke}
+              strokeWidth="2"
+            />
+            <text
+              x="110"
+              y="15.5"
+              textAnchor="middle"
+              className="font-game"
+              fontSize="9.8"
+              fill={barText}
+            >
+              8 + 5 = 10 + 3 = 13
+            </text>
+          </g>
         </svg>
       );
     }
 
-    /* 05. 10 만들어 더하기 ② 뒷수 채우기 — 큰 형님 7에게 양보 패스! (4 + 7 = 11) */
+    /* 05. 10 만들어 더하기 ② 7+4=11 받아올림 (사진처럼 간결한 구성 + 3-1-4-04 계산완료 밝은 무대) */
     case 'addsub_make10_back': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(5, 150, 105, 0.18)';
+      const ansFill = bwMode ? INK : '#047857';
+      const addFill = bwMode ? INK : '#2563EB';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
-            4 + 7 → 큰 수 7한테 3 패스!
-          </text>
+          {/* Soft Pastel Studio Rays (matching 3-1-4-04) */}
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
 
-          {/* Left: Small 4 splitting 3 out to pass to Giant 7 */}
-          <circle cx="52" cy="86" r="18" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2.4" />
-          <text x="52" y="93" textAnchor="middle" className="font-game" fontSize="21" fill="#EA580C">
-            4
-          </text>
-          <text x="52" y="58" textAnchor="middle" className="font-game" fontSize="10" fill="#EA580C">
-            작은 수 4가
-          </text>
+          {/* Soft Rolling Hill */}
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
 
-          {/* Right: Giant Crowned 7 */}
-          <polygon points="168,46 172,36 178,42 184,34 190,42 196,36 200,46" fill="#FACC15" stroke={INK} strokeWidth="1.6" />
-          <circle cx="184" cy="82" r="28" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2.8" />
-          <text x="184" y="92" textAnchor="middle" className="font-game" fontSize="30" fill="#1D4ED8">
-            7
-          </text>
+          {/* Clean Place-Value Rails (십 · 일) */}
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
 
-          {/* Jollaman throwing "3" ball across to 7! */}
-          <Stickman x={86} y={118} scale={0.68} pose="sunglasses" armL={[-13, 18]} armR={[20, -8]} legL={[-9, 40]} legR={[9, 40]} />
-          <path d="M 70 76 Q 118 40 154 68" fill="none" stroke="#DC2626" strokeWidth="2.8" strokeDasharray="4 2" />
-          <path d="M 147 68 L 156 70 L 152 61" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="116" cy="54" r="12" fill="#FEF2F2" stroke="#DC2626" strokeWidth="2.2" />
-          <text x="116" y="59" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+          {/* Bottom-Left Grounded 10-Partner Mini Card */}
+          <g transform="translate(12, 102)">
+            <rect x="1.5" y="1.5" width="54" height="76" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="54" height="76" rx="3" fill="#FFFFFF" stroke={barStroke} strokeWidth="1.8" />
+            <rect x="0" y="0" width="54" height="14" rx="2.5" fill={bwMode ? INK : '#7C3AED'} />
+            <text x="27" y="10.2" textAnchor="middle" className="font-game" fontSize="7.6" fill="#FFFFFF">
+              10 짝꿍수
+            </text>
+            {[
+              { a: 1, b: 9, hit: false },
+              { a: 2, b: 8, hit: false },
+              { a: 3, b: 7, hit: true },
+              { a: 4, b: 6, hit: false },
+              { a: 5, b: 5, hit: false },
+            ].map((row, rIdx) => {
+              const ry = 24 + rIdx * 10.5;
+              return (
+                <g key={row.a}>
+                  {row.hit && (
+                    <rect
+                      x="3.5"
+                      y={ry - 7.8}
+                      width="47"
+                      height="10"
+                      rx="2"
+                      fill={bwMode ? '#E2E8F0' : '#FEF08A'}
+                      stroke={bwMode ? INK : '#D97706'}
+                      strokeWidth="1"
+                    />
+                  )}
+                  <text
+                    x="27"
+                    y={ry}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize={row.hit ? '8.4' : '7.6'}
+                    fill={row.hit ? (bwMode ? INK : '#B45309') : '#64748B'}
+                  >
+                    {row.a} ↔ {row.b}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* Clean Grouping Arc (7 + Top 3 Squares = 10) */}
+          <path
+            d="M 141 64 C 141 94, 184 94, 185 60"
+            fill="none"
+            stroke={bwMode ? INK : '#EF4444'}
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <text
+            x="189"
+            y="60"
+            textAnchor="start"
+            className="font-mono-num font-bold"
+            fontSize="10"
+            fill={bwMode ? INK : '#DC2626'}
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+            paintOrder="stroke"
+          >
             3
           </text>
-          <text x="116" y="80" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
-            “3 받아라!”
+
+          {/* Top Digit: 7 (aligned at 일 column) + Golden Padlock */}
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            7
+          </text>
+          <g transform="translate(135, 50) scale(0.62)">
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* + Operator & Intact Digit 4 */}
+          <text
+            x="104"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="21"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            +
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={addFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
           </text>
 
-          {/* Remaining 1 from 4 */}
-          <circle cx="38" cy="144" r="13" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2.2" />
-          <text x="38" y="150" textAnchor="middle" className="font-game" fontSize="15" fill="#EA580C">
+          {/* 4 Dot-Free Small Unit Squares Stacked Right Beside 7 & 4 */}
+          {[52, 64, 76, 105].map((sqY, idx) => (
+            <rect
+              key={idx}
+              x="171"
+              y={sqY - 4}
+              width="8.5"
+              height="8.5"
+              rx="1.8"
+              fill={idx < 3 ? (bwMode ? '#FFFFFF' : '#D1FAE5') : bwMode ? '#FFFFFF' : '#DBEAFE'}
+              stroke={idx < 3 ? (bwMode ? INK : '#059669') : bwMode ? INK : '#2563EB'}
+              strokeWidth="1.5"
+            />
+          ))}
+
+          {/* Horizontal Bar */}
+          <line x1="90" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="90" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Completed Answer: 11 (matching 3-1-4-04 clean answer row) */}
+          <text
+            x={railTensX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
             1
           </text>
-          <text x="38" y="169" textAnchor="middle" className="font-game" fontSize="9.5" fill="#EA580C">
-            남은 1!
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            1
           </text>
 
-          {/* 3 + 7 = 10 golden burst */}
-          <circle cx="184" cy="140" r="18" fill={hlBg('#FEF08A')} stroke="#059669" strokeWidth="2.4" />
-          <text x="184" y="146" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            10!
-          </text>
+          {/* J-man (matching 3-1-4-04 clean sunglasses pose) */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
+          </g>
 
-          {/* Final 1 + 10 = 11 */}
-          <path d="M 54 146 L 160 144" stroke="#059669" strokeWidth="2.2" strokeDasharray="3 3" />
-          <text x="120" y="186" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
-            1 + 10 = 11!
-          </text>
-
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            뒷수가 더 클 땐 <tspan fill="#2563EB">큰 수</tspan>를 먼저 <tspan fill="#059669">10</tspan> 만들면 1초 컷!
-          </text>
+          {/* Bottom Summary Bar (matching 3-1-4-04 exact frame) */}
+          <g transform="translate(10, 198)">
+            <rect
+              x="1.5"
+              y="1.5"
+              width="220"
+              height="23"
+              rx="4"
+              fill={lightMode ? '#CBD5E1' : INK}
+            />
+            <rect
+              x="0"
+              y="0"
+              width="220"
+              height="23"
+              rx="4"
+              fill="#FFFFFF"
+              stroke={barStroke}
+              strokeWidth="2"
+            />
+            <text
+              x="110"
+              y="15.5"
+              textAnchor="middle"
+              className="font-game"
+              fontSize="9.8"
+              fill={barText}
+            >
+              7 + 4 = 10 + 1 = 11
+            </text>
+          </g>
         </svg>
       );
     }

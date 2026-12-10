@@ -7,6 +7,7 @@ import { DEC_DIV6_2_CURRICULUM_LESSONS, DecDiv6_2LessonId } from './decDiv6_2Les
 import { DEC_ADD_CURRICULUM_LESSONS, DecAddLessonId } from './decAddLessonConfigs';
 import { FRAC_MUL_CURRICULUM_LESSONS, FracMulLessonId } from './fracMulLessonConfigs';
 import { FRAC_DIV6_1_CURRICULUM_LESSONS, FracDiv6_1LessonId } from './fracDiv6_1LessonConfigs';
+import { AddSubLessonId } from '../components/AddSubShortsPlayer';
 import { resolveCardIdFromVideoQuery } from '../utils/videoQr';
 
 export type CardVideoTarget =
@@ -19,6 +20,7 @@ export type CardVideoTarget =
   | { kind: 'dec_add_lesson'; lessonId: DecAddLessonId }
   | { kind: 'frac_mul_lesson'; lessonId: FracMulLessonId }
   | { kind: 'frac_div6_1_lesson'; lessonId: FracDiv6_1LessonId }
+  | { kind: 'add_sub_lesson'; lessonId: AddSubLessonId }
   | {
       kind: 'div_bible';
       dividend: number;
@@ -975,6 +977,34 @@ const LINKS_LIST: readonly CardVideoLink[] = [
     bridgeNote: '6/24에서 멈추면 감점 경광등! 마지막 기약분수 약분으로 1/4을 지켜요.',
     target: { kind: 'frac_div6_1_lesson', lessonId: 'fracdiv61_forget_reduce_trap' },
   },
+
+  // =========================================================================
+  // 1-2-6 덧셈과 뺄셈(3) 받아올림 쇼츠 (가로셈 · 세로셈)
+  // =========================================================================
+  {
+    cardId: 'addsub-04',
+    unitId: '1-2-6',
+    badgeText: '필살 영상',
+    title: '8 + 5 = 13 (받아올림 가로셈)',
+    bridgeNote: '큰 수 8을 자물쇠로 고정하고 작은 수 5를 가르기(ㅅ)로 2와 3으로 나눠 8+2=10 만들고, 남은 3을 더해 13 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'add1_8plus5_horiz' },
+  },
+  {
+    cardId: 'addsub-05',
+    unitId: '1-2-6',
+    badgeText: '필살 영상',
+    title: '7 + 4 = 11 (받아올림 세로셈)',
+    bridgeNote: '작은 4를 3과 1로 쪼개 10 만들고, 101 대참사 경광등을 망치 한 방으로 [10묶음 = 1] 변신시켜 11 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'add1_7plus4_carry' },
+  },
+  {
+    cardId: 'addsub-08',
+    unitId: '1-2-6',
+    badgeText: '필살 영상',
+    title: '13 - 5 = 8 (받아내림 세로셈)',
+    bridgeNote: '3에서 5를 못 빼면 십의 자리 1에서 10을 빌려오고, 10 짝꿍수(5↔5)로 10-5=5 만든 뒤 남은 3을 더해 8 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'sub1_13minus5_borrow' },
+  },
 ];
 
 const CARD_VIDEO_LINK_MAP = new Map<string, CardVideoLink>(
@@ -1095,7 +1125,7 @@ export function getUnitLessonShorts(unitId: UnitId): UnitLessonShortItem[] {
 
 export interface VideoCatalogItem {
   id: string;
-  unitTag: '3-2-1' | '3-2-2' | '3-1' | '4-2-3' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-2-2';
+  unitTag: '1-2-6' | '3-2-1' | '3-2-2' | '3-1' | '4-2-3' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-2-2';
   category: 'bible' | 'lesson' | 'card';
   opType: 'mul' | 'div' | 'add' | 'sub';
   badge: string;
@@ -1497,5 +1527,41 @@ export const VIDEO_CATALOG: readonly VideoCatalogItem[] = [
       target: { kind: 'frac_div6_1_lesson', lessonId: l.id },
     };
   }),
+  {
+    id: 'cat_addsub_8plus5',
+    unitTag: '1-2-6',
+    category: 'card',
+    opType: 'add',
+    badge: '1-2 ④',
+    equation: '8 + 5',
+    answerHint: '= 13',
+    title: '8 + 5 = 13 받아올림 가로셈',
+    summary: '큰 수 8을 고정하고 작은 5를 가르기(ㅅ)로 2와 3으로 나눠 10 먼저 만들고 13 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'add1_8plus5_horiz' },
+  },
+  {
+    id: 'cat_addsub_7plus4',
+    unitTag: '1-2-6',
+    category: 'card',
+    opType: 'add',
+    badge: '1-2 ⑤',
+    equation: '7 + 4',
+    answerHint: '= 11',
+    title: '7 + 4 = 11 받아올림 세로셈',
+    summary: '작은 4가 3과 1로 쪼개져 10을 만들고, 101 함정을 망치 한 방으로 고쳐 11 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'add1_7plus4_carry' },
+  },
+  {
+    id: 'cat_sub_13minus5',
+    unitTag: '1-2-6',
+    category: 'card',
+    opType: 'sub',
+    badge: '1-2 ⑧',
+    equation: '13 - 5',
+    answerHint: '= 8',
+    title: '13 - 5 = 8 받아내림 세로셈',
+    summary: '십의 자리에서 10을 빌려와 10 짝꿍수(5↔5)로 5를 먼저 빼고, 남은 3과 합쳐 8 완성!',
+    target: { kind: 'add_sub_lesson', lessonId: 'sub1_13minus5_borrow' },
+  },
 ];
 
