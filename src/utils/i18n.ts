@@ -156,6 +156,7 @@ export interface UiTranslations {
   haebolMathPromoTitle: string;
   haebolMathPromoDesc: string;
   haebolMathPromoBtn: string;
+  blogPdfBtn: string;
   fractionPlayTitle: string;
   fractionPlayDesc: string;
   fractionPlayBtn: string;
@@ -218,6 +219,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     haebolMathPromoTitle: '이 단원 연산 문제도 풀고 싶다면?',
     haebolMathPromoDesc: '선수학습부터 누적복습·오늘목표까지 해볼수학에서 무료 학습지를 바로 풀고 인쇄해 보세요.',
     haebolMathPromoBtn: '해볼수학 연산 인쇄용',
+    blogPdfBtn: '개념카드 PDF (블로그)',
     fractionPlayTitle: '3-2 분수 실험실 · 한국어 브릿지 학습지',
     fractionPlayDesc: '피자·레고·수직선 실험실로 직접 조작하고, 한국어 강사·중도입국 학생 가정용 인쇄 학습지도 활용해 보세요.',
     fractionPlayBtn: '분수 실험실',
@@ -342,6 +344,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     haebolMathPromoTitle: 'Want practice drills for this unit too?',
     haebolMathPromoDesc: 'Solve and print free cumulative & drill worksheets for this unit on Haebol Math.',
     haebolMathPromoBtn: 'Printable Haebol Math Drills',
+    blogPdfBtn: 'Concept Card PDF (Blog)',
     fractionPlayTitle: '3-2 Fractions Lab & KSL Bridge Workbook',
     fractionPlayDesc: 'Manipulate pie, lego & number-line models or print the Korean-math bridge workbook for teachers & families.',
     fractionPlayBtn: 'Open Lab',
@@ -456,6 +459,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     haebolMathPromoTitle: 'Bạn muốn làm thêm bài tập tính toán cho bài này?',
     haebolMathPromoDesc: 'Luyện tập và in phiếu bài tập miễn phí theo từng bài trên Haebol Math.',
     haebolMathPromoBtn: 'In bài tập Haebol Math',
+    blogPdfBtn: 'PDF Thẻ khái niệm (Blog)',
     fractionPlayTitle: 'Phòng thí nghiệm & Phiếu Phân số 3-2',
     fractionPlayDesc: 'Thực hành với bánh pizza, trục số và in phiếu học tập song ngữ cho giáo viên và gia đình.',
     fractionPlayBtn: 'Mở Thí nghiệm',
@@ -596,6 +600,7 @@ export const UI_TRANSLATIONS: Record<UiLang, UiTranslations> = {
     haebolMathPromoTitle: 'এই অধ্যায়ের অঙ্ক অনুশীলন করতে চান?',
     haebolMathPromoDesc: 'Haebol Math-এ এই অধ্যায়ের ফ্রি ওয়ার্কশিট সমাধান ও প্রিন্ট করুন।',
     haebolMathPromoBtn: 'Haebol Math অনুশীলনী প্রিন্ট',
+    blogPdfBtn: 'কনসেপ্ট কার্ড PDF (ব্লগ)',
     fractionPlayTitle: '৩-২ ভগ্নাংশ ল্যাব ও কোরিয়ান-গণিত ওয়ার্কবুক',
     fractionPlayDesc: 'পিজ্জা ও সংখ্যারেখা ল্যাব ব্যবহার করুন অথবা শিক্ষক ও পরিবারের জন্য প্রিন্টযোগ্য ওয়ার্কবুক খুলুন।',
     fractionPlayBtn: 'ল্যাব খুলুন',

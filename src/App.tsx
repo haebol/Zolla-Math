@@ -1944,7 +1944,7 @@ export default function App() {
                         rel="noopener noreferrer"
                         className="flex-1 sm:flex-initial min-w-0 px-2 sm:px-4 py-2 sm:py-2.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-900 text-[11px] sm:text-sm font-bold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                       >
-                        <span>개념카드 PDF (블로그)</span>
+                        <span>{t.blogPdfBtn}</span>
                         <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                       </a>
                       <a

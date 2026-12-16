@@ -518,6 +518,9 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
     '3-2-5-1': getDefaultHeroConfig('3-2-5', 1),
     '3-2-5-2': getDefaultHeroConfig('3-2-5', 2),
     '3-2-5-3': getDefaultHeroConfig('3-2-5', 3),
+    '4-1-3-0': getDefaultHeroConfig('4-1-3', 0),
+    '4-1-3-1': getDefaultHeroConfig('4-1-3', 1),
+    '4-1-3-2': getDefaultHeroConfig('4-1-3', 2),
     '6-2-4-0': getDefaultHeroConfig('6-2-4', 0),
     '6-2-4-1': getDefaultHeroConfig('6-2-4', 1),
     '6-2-4-2': getDefaultHeroConfig('6-2-4', 2),
@@ -598,6 +601,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       ...decks['3-2-3'],
       ...decks['3-2-4'],
       ...decks['3-2-5'],
+      ...decks['4-1-3'],
       ...decks['4-2-1'],
       ...decks['5-2-2'],
       ...decks['6-2-1'],
@@ -609,7 +613,10 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
   const bundle = BLOG_POST_BUNDLES[postKind];
   const isUnitEpisodeMode = postKind !== 'intro';
   const isPinpointHeroLayout =
-    postKind.startsWith('2-2-') || postKind.startsWith('3-1-') || postKind.startsWith('3-2-');
+    postKind.startsWith('2-2-') ||
+    postKind.startsWith('3-1-') ||
+    postKind.startsWith('3-2-') ||
+    postKind.startsWith('4-1-');
 
   // Customizable 1:1 Hero Banner configs per (postKind, chapterIndex) — persisted across tab/view navigation
   const [heroConfigs, setHeroConfigs] = useState<Record<string, HeroCustomConfig>>(
@@ -895,6 +902,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       ? '3-2원'
       : kind === '3-2-5'
       ? '3-2무게와들이'
+      : kind === '4-1-3'
+      ? '4-1곱셈과나눗셈'
       : kind === '6-2-4'
       ? '6-2비례식과비례배분'
       : '3-2분수';
@@ -1039,6 +1048,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     { id: '3-2-3', label: '3-2 원 (4챕터)' },
     { id: '3-2-4', label: '3-2 분수 (5챕터)' },
     { id: '3-2-5', label: '3-2 무게·들이 (4챕터)' },
+    { id: '4-1-3', label: '4-1 곱셈과 나눗셈 (3챕터)' },
     { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
   ];
 
