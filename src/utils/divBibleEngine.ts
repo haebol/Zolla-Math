@@ -40,6 +40,10 @@ export type DivStepKind =
   | 'leading_skip_trap'
   | 'leading_skip_move_trap'
   | 'skip_sub_trap'
+  | 'col_shift_hund_trap'
+  | 'col_shift_tens_trap'
+  | 'col_shift_ones_to_tens_trap'
+  | 'calm_solve'
   | 'round_first'
   | 'round_next'
   | 'bring_wait'
@@ -116,6 +120,16 @@ export interface AnalyzeDivBibleOptions {
     | 'leading_skip_move'
     | 'skip_subtract_bring';
   includeHorizontalSetup?: boolean;
+  conceptMode?: 'remainder_intro' | 'mid_zero_trap' | 'end_zero_trap' | 'tens_zero_rem_trap';
+  idleAtOnes?: boolean;
+  pinpointVariant?:
+    | 'col_shift_8'
+    | 'col_shift_tens'
+    | 'thought_carry_under_q'
+    | 'thought_carry_over_q'
+    | 'bonk_blast_under_q'
+    | 'tens_place_shift_two_digits'
+    | 'end_zero_dark_alert';
 }
 
 export function analyzeDivBible(
@@ -296,7 +310,9 @@ export function analyzeDivBible(
 
   const colName = (c: number) => (c === 0 ? '백' : c === 1 ? '십' : '일');
 
-  // Step 0: Idle or Horizontal-to-Vertical Setup
+  const clean413Tips = Boolean(options?.idleAtOnes);
+
+  // Step 0: Idle or Horizontal-to-Vertical Setup (05 skips idle and begins directly with thought bubble 21x3=63)
   if (options?.includeHorizontalSetup) {
     steps.push({
       step: stepCounter++,
@@ -306,12 +322,24 @@ export function analyzeDivBible(
       roundIdx: 0,
       completedRounds: 0,
     });
-  } else {
+  } else if (
+    options?.pinpointVariant !== 'thought_carry_under_q' &&
+    options?.pinpointVariant !== 'thought_carry_over_q'
+  ) {
+    const customIdleTip =
+      options?.pinpointVariant === 'col_shift_8' || options?.pinpointVariant === 'col_shift_tens'
+        ? '팁 · 몫을 어느 자리에 써야 할까요?'
+        : `0단계 · ${dividend} ÷ ${divisor} 시작! 나눗셈은 왼쪽 큰 자리부터!`;
     steps.push({
       step: stepCounter++,
       kind: 'idle',
       shortTitle: '문제 대기',
-      tipBar: `0단계 · ${dividend} ÷ ${divisor} 시작! 나눗셈은 왼쪽 큰 자리부터!`,
+      tipBar:
+        clean413Tips &&
+        options?.pinpointVariant !== 'col_shift_8' &&
+        options?.pinpointVariant !== 'col_shift_tens'
+          ? ''
+          : customIdleTip,
       roundIdx: 0,
       completedRounds: 0,
     });
@@ -319,6 +347,8 @@ export function analyzeDivBible(
 
   const digitSubjectParticle = (n: number) =>
     [0, 1, 3, 6, 7, 8].includes(n % 10) ? '은' : '는';
+  const digitSubjectParticleGa = (n: number) =>
+    [0, 1, 3, 6, 7, 8].includes(n % 10) ? '이' : '가';
 
   // Optional Entry Trap: starting from right (ones), skipped leading column, or skipping first subtraction
   if (options?.trapMode === 'order_right_first') {
@@ -369,11 +399,71 @@ export function analyzeDivBible(
     });
   }
 
-  for (let i = 0; i < rounds.length; i++) {
-    const r = rounds[i];
-    const isLast = i === rounds.length - 1;
+  if (options?.pinpointVariant === 'col_shift_8' && rounds.length === 1 && rounds[0]) {
+    const r0 = rounds[0];
+    steps.push({
+      step: stepCounter++,
+      kind: 'col_shift_hund_trap',
+      shortTitle: '백의 자리 실수!',
+      tipBar: `팁 · ${digitsDividend[0] ?? 2} < ${divisor}이므로 백의 자리는 비워요!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: r0.quotientDigit,
+    });
+    steps.push({
+      step: stepCounter++,
+      kind: 'col_shift_tens_trap',
+      shortTitle: `${Math.floor(dividend / 10)} < ${divisor} 경보!`,
+      tipBar: `팁 · ${Math.floor(dividend / 10)} < ${divisor}이므로 몫은 일의 자리에!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: r0.quotientDigit,
+    });
+    steps.push({
+      step: stepCounter++,
+      kind: 'calm_solve',
+      shortTitle: '차분히 계산',
+      tipBar: '',
+      roundIdx: 0,
+      completedRounds: 1,
+    });
+  } else if (options?.pinpointVariant === 'col_shift_tens' && rounds.length === 1 && rounds[0]) {
+    const r0 = rounds[0];
+    const tensPrefix = Math.floor(dividend / 10);
+    steps.push({
+      step: stepCounter++,
+      kind: 'col_shift_tens_trap',
+      shortTitle: `${tensPrefix} < ${divisor} 경보!`,
+      tipBar: `팁 · ${tensPrefix} < ${divisor}이므로 몫은 일의 자리에!`,
+      roundIdx: 0,
+      completedRounds: 0,
+      wrongQuotient: r0.quotientDigit,
+    });
+    steps.push({
+      step: stepCounter++,
+      kind: 'calm_solve',
+      shortTitle: '차분히 계산',
+      tipBar: '',
+      roundIdx: 0,
+      completedRounds: 1,
+    });
+  } else {
+    if (options?.pinpointVariant === 'tens_place_shift_two_digits' && rounds.length >= 2 && rounds[0]) {
+      steps.push({
+        step: stepCounter++,
+        kind: 'col_shift_ones_to_tens_trap',
+        shortTitle: '일의 자리 실수!',
+        tipBar: '',
+        roundIdx: 0,
+        completedRounds: 0,
+        wrongQuotient: rounds[0].quotientDigit,
+      });
+    }
+    for (let i = 0; i < rounds.length; i++) {
+      const r = rounds[i];
+      const isLast = i === rounds.length - 1;
 
-    if (i === 0) {
+    if (i === 0 && !(isLast && trapType === 'under_quotient')) {
       const isSkipSubFollowup =
         options?.trapMode === 'skip_subtract_bring' &&
         rounds.length >= 2 &&
@@ -384,7 +474,11 @@ export function analyzeDivBible(
         shortTitle: isSkipSubFollowup
           ? `${r.workingNumber}−${r.product}=${r.remainderAfter} 먼저!`
           : `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
-        tipBar: isSkipSubFollowup
+        tipBar: clean413Tips
+          ? r.includesSkippedLeading
+            ? '팁 · 앞 두 자리 < 나누는 수 → 몫은 일의 자리에!'
+            : ''
+          : isSkipSubFollowup
           ? `${stepCounter - 1}단계 · 먼저 ${r.workingNumber} − ${r.product} = ${r.remainderAfter}! 내림 뺄셈부터 꼭 하자!`
           : r.includesSkippedLeading
           ? `${stepCounter - 1}단계 · ${r.workingNumber}÷${divisor}=${r.quotientDigit}! ${divisor}×${r.quotientDigit}=${r.product} 빼고 나머지 ${r.remainderAfter}!`
@@ -401,7 +495,9 @@ export function analyzeDivBible(
         step: stepCounter++,
         kind: 'middle_zero_trap',
         shortTitle: '중간0 실수!',
-        tipBar: `${stepCounter - 1}단계 · ${r.workingNumber}<${divisor} 못 나누네? 0 안 적고 건너뛸래!`,
+        tipBar: clean413Tips
+          ? '팁 · 못 나눈다고 십의 자리를 비우면 안 돼요!'
+          : `${stepCounter - 1}단계 · ${r.workingNumber}<${divisor} 못 나누네? 0 안 적고 건너뛸래!`,
         roundIdx: i,
         completedRounds: i,
       });
@@ -409,7 +505,9 @@ export function analyzeDivBible(
         step: stepCounter++,
         kind: 'middle_zero_siren',
         shortTitle: '경보·0쿵!',
-        tipBar: `${stepCounter - 1}단계 · 중간 0 빠짐 경보!! 십의 자리에 0 벽돌 쿵!!`,
+        tipBar: clean413Tips
+          ? '팁 · 못 나누는 십의 자리엔 몫 0을 꼭 채워요!'
+          : `${stepCounter - 1}단계 · 중간 0 빠짐 경보!! 십의 자리에 0 벽돌 쿵!!`,
         roundIdx: i,
         completedRounds: i + 1,
       });
@@ -418,14 +516,28 @@ export function analyzeDivBible(
 
     // Ending zero handling (e.g. 60 ÷ 3 -> ones digit 0, or 641 ÷ 2 -> ones digit 1 < 2)
     if (r.isEndingZero && trapType === 'ending_zero') {
+      if (options?.pinpointVariant === 'end_zero_dark_alert') {
+        steps.push({
+          step: stepCounter++,
+          kind: 'bring_wait',
+          shortTitle: `${colName(r.colIdx)} 내림 ${r.workingNumber}`,
+          tipBar: '',
+          roundIdx: i,
+          completedRounds: i,
+        });
+        continue;
+      }
       steps.push({
         step: stepCounter++,
         kind: 'ending_zero_trap',
         shortTitle: '끝0 실수!',
-        tipBar:
-          r.topDigit > 0
-            ? `${stepCounter - 1}단계 · 끝의 ${r.topDigit}을 ${divisor}로 못 나누네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`
-            : `${stepCounter - 1}단계 · 끝이 0이네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`,
+        tipBar: clean413Tips
+          ? '팁 · 못 나눈다고 끝자리를 비우면 안 돼요!'
+          : r.topDigit > 0
+          ? `${stepCounter - 1}단계 · 끝의 ${r.topDigit}을 ${divisor}${
+              [0, 3, 6].includes(divisor % 10) ? '으로' : '로'
+            } 못 나누네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`
+          : `${stepCounter - 1}단계 · 끝이 0이네? ${Math.floor(quotient / 10)}만 적고 끝내 버릴래!`,
         roundIdx: i,
         completedRounds: i,
       });
@@ -433,35 +545,74 @@ export function analyzeDivBible(
         step: stepCounter++,
         kind: 'ending_zero_siren',
         shortTitle: '경보·0쿵!',
-        tipBar:
-          remainder > 0
-            ? `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!! 나머지 ${remainder}!`
-            : `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!!`,
+        tipBar: clean413Tips
+          ? '팁 · 못 나누는 일의 자리엔 몫 0을 꼭 채워요!'
+          : remainder > 0
+          ? `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!! 나머지 ${remainder}!`
+          : `${stepCounter - 1}단계 · 끝 0 빠짐 경보!! 일의 자리 0 벽돌 쿵!!`,
         roundIdx: i,
         completedRounds: i + 1,
       });
       continue;
     }
 
-    // Under-quotient trap on final round (e.g. 857 ÷ 3 -> 17 ÷ 3 tries 4 leaving 5 >= 3!)
+    // Under-quotient trap (or tens-zero remainder omission trap like 195 ÷ 30 -> 1 ❌ vs 15 ⭕)
     if (isLast && trapType === 'under_quotient') {
-      const wrongQ = r.quotientDigit - 1;
-      const wrongProd = wrongQ * divisor;
-      const wrongRem = r.workingNumber - wrongProd;
+      const isTensZeroRemTrap =
+        options?.conceptMode === 'tens_zero_rem_trap' &&
+        divisor % 10 === 0 &&
+        i === 0 &&
+        dividend % 10 > 0;
+      const isThoughtCarryUnderQ = options?.pinpointVariant === 'thought_carry_under_q';
+      const isThoughtCarryOverQ = options?.pinpointVariant === 'thought_carry_over_q';
+      const isThoughtCarryQ = isThoughtCarryUnderQ || isThoughtCarryOverQ;
+      const wrongQ = isThoughtCarryOverQ
+        ? r.quotientDigit + 1
+        : isTensZeroRemTrap
+        ? r.quotientDigit
+        : r.quotientDigit - 1;
+      const wrongProd = isTensZeroRemTrap
+        ? Math.floor(divisor / 10) * r.quotientDigit
+        : wrongQ * divisor;
+      const wrongRem = isThoughtCarryOverQ
+        ? undefined
+        : isTensZeroRemTrap
+        ? Math.floor(dividend / 10) - wrongProd
+        : r.workingNumber - wrongProd;
 
-      steps.push({
-        step: stepCounter++,
-        kind: 'bring_wait',
-        shortTitle: `${colName(r.colIdx)} 내림 ${r.workingNumber}`,
-        tipBar: `${stepCounter - 1}단계 · ${colName(r.colIdx)}의 ${r.topDigit}이 내려와 ${r.workingNumber}로 합체!`,
-        roundIdx: i,
-        completedRounds: i,
-      });
+      if (i > 0) {
+        steps.push({
+          step: stepCounter++,
+          kind: 'bring_wait',
+          shortTitle: `${colName(r.colIdx)} 내림 ${r.workingNumber}`,
+          tipBar: clean413Tips
+            ? ''
+            : `${stepCounter - 1}단계 · ${colName(r.colIdx)}의 ${r.topDigit}이 내려와 ${r.workingNumber}로 합체!`,
+          roundIdx: i,
+          completedRounds: i,
+        });
+      }
       steps.push({
         step: stepCounter++,
         kind: 'under_q_trap',
-        shortTitle: `실수 몫${wrongQ}?`,
-        tipBar: `${stepCounter - 1}단계 · 나머지 ${wrongRem}이 나누는 수 ${divisor}보다 크면 안 돼!`,
+        shortTitle: isTensZeroRemTrap
+          ? `나머지 ${wrongRem}?!`
+          : isThoughtCarryQ
+          ? `${divisor}×${wrongQ}=${wrongProd}?`
+          : `실수 몫${wrongQ}?`,
+        tipBar: clean413Tips
+          ? isTensZeroRemTrap
+            ? '팁 · 0을 지웠어도 실제 나머지는 원래 수에서 빼요!'
+            : isThoughtCarryOverQ
+            ? `팁 · ${wrongProd}이 ${r.workingNumber}보다 크면 몫을 -1 줄여요!`
+            : '팁 · 나머지는 항상 나누는 수보다 작아야 해요!'
+          : isTensZeroRemTrap
+          ? `${stepCounter - 1}단계 · 0을 지워 ${Math.floor(dividend / 10)}÷${Math.floor(divisor / 10)}=${wrongQ}…${wrongRem}로 풀고 나머지 ${wrongRem}만 쓰면 경보!!`
+          : isThoughtCarryOverQ
+          ? `팁 · ${wrongProd}이 ${r.workingNumber}보다 커서 뺄 수 없어요!`
+          : isThoughtCarryUnderQ
+          ? `팁 · 나머지는 항상 나누는 수(${divisor})보다 작아야 해요!`
+          : `${stepCounter - 1}단계 · 나머지 ${wrongRem}${digitSubjectParticleGa(wrongRem ?? 0)} 나누는 수 ${divisor}보다 작아야 해!`,
         roundIdx: i,
         completedRounds: i,
         wrongQuotient: wrongQ,
@@ -471,8 +622,24 @@ export function analyzeDivBible(
       steps.push({
         step: stepCounter++,
         kind: 'under_q_siren',
-        shortTitle: `경보 ${wrongRem}≥${divisor}!`,
-        tipBar: `${stepCounter - 1}단계 · ${divisor}이 ${wrongRem}·${wrongProd}을 날리고 졸라맨이 ${wrongQ} 위에 ${r.quotientDigit} 카드 덮기!`,
+        shortTitle: isTensZeroRemTrap
+          ? '0·5 부활!'
+          : isThoughtCarryOverQ
+          ? `경보 ${wrongProd}>${r.workingNumber}!`
+          : `경보 ${wrongRem}≥${divisor}!`,
+        tipBar: clean413Tips
+          ? isTensZeroRemTrap
+            ? `팁 · 0을 되살려 ${dividend} − ${r.product}을 계산해요!`
+            : isThoughtCarryOverQ
+            ? `팁 · 너무 큰 몫은 꿀밤으로 날리고 -1 작은 몫 ${r.quotientDigit} 카드를 덮어요!`
+            : '팁 · 나머지가 더 크면 몫을 +1 키워요!'
+          : isTensZeroRemTrap
+          ? `${stepCounter - 1}단계 · 경보+꿀밤! 지웠던 0을 되살려 ${divisor}×${r.quotientDigit}=${r.product}, 끝 ${dividend % 10}도 내려!`
+          : isThoughtCarryOverQ
+          ? `팁 · ${wrongProd}>${r.workingNumber}! ${wrongQ} 위에 1 작은 ${r.quotientDigit} 카드를 덮어요!`
+          : `${stepCounter - 1}단계 · ${divisor}${digitSubjectParticleGa(divisor)} ${wrongRem}·${wrongProd}${
+              [0, 1, 3, 6, 7, 8].includes(wrongProd % 10) ? '을' : '를'
+            } 날리고 졸라맨이 ${wrongQ} 위에 ${r.quotientDigit} 카드 덮기!`,
         roundIdx: i,
         completedRounds: i,
         wrongQuotient: wrongQ,
@@ -482,11 +649,14 @@ export function analyzeDivBible(
       steps.push({
         step: stepCounter++,
         kind: 'true_last_solve',
-        shortTitle: `바른 ${r.workingNumber}÷${divisor}`,
-        tipBar:
-          r.remainderAfter > 0
-            ? `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 빼고 나머지 ${r.remainderAfter} (< ${divisor}) 완성!`
-            : `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 나머지 0으로 나누어떨어짐!`,
+        shortTitle: isTensZeroRemTrap ? `진짜 나머지 ${r.remainderAfter}` : `바른 ${r.workingNumber}÷${divisor}`,
+        tipBar: clean413Tips
+          ? ''
+          : isTensZeroRemTrap
+          ? `${stepCounter - 1}단계 · ${dividend} − ${r.product} = 진짜 나머지 ${r.remainderAfter}! (1 ❌ → ${r.remainderAfter} ⭕)`
+          : r.remainderAfter > 0
+          ? `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 빼고 나머지 ${r.remainderAfter} (< ${divisor}) 완성!`
+          : `${stepCounter - 1}단계 · 바른 몫 ${r.quotientDigit}! 나머지 0으로 나누어떨어짐!`,
         roundIdx: i,
         completedRounds: i + 1,
       });
@@ -498,15 +668,17 @@ export function analyzeDivBible(
       step: stepCounter++,
       kind: 'round_next',
       shortTitle: `${colName(r.colIdx)} ${r.workingNumber}÷${divisor}`,
-      tipBar:
-        r.prevRemainder > 0
-          ? `${stepCounter - 1}단계 · ${r.topDigit} 내림→${r.workingNumber}! ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 ${r.remainderAfter}!`
-          : r.remainderAfter > 0
-          ? `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 나머지 ${r.remainderAfter}!`
-          : `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}! (${divisor}×${r.quotientDigit}=${r.product})`,
+      tipBar: clean413Tips
+        ? ''
+        : r.prevRemainder > 0
+        ? `${stepCounter - 1}단계 · ${r.topDigit} 내림→${r.workingNumber}! ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 ${r.remainderAfter}!`
+        : r.remainderAfter > 0
+        ? `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}, 빼고 나머지 ${r.remainderAfter}!`
+        : `${stepCounter - 1}단계 · ${r.topDigit} 내려와 ${r.workingNumber}÷${divisor}=${r.quotientDigit}! (${divisor}×${r.quotientDigit}=${r.product})`,
       roundIdx: i,
       completedRounds: i + 1,
     });
+    }
   }
 
   // Final Celebration Step (NO verification equation/ment; show exact message only when remainder is 0)
@@ -514,10 +686,11 @@ export function analyzeDivBible(
     step: stepCounter++,
     kind: 'verify_gold',
     shortTitle: remainder === 0 ? '나누어떨어짐!' : '계산 완성!',
-    tipBar:
-      remainder > 0
-        ? `최종 · ${dividend} ÷ ${divisor} = 몫 ${quotient} … 나머지 ${remainder} 완성! ✓`
-        : `최종 · 몫 ${quotient}! 나머지가 0, 나누어 떨어져요! ✓`,
+    tipBar: clean413Tips
+      ? ''
+      : remainder > 0
+      ? `최종 · ${dividend} ÷ ${divisor} = 몫 ${quotient} … 나머지 ${remainder} 완성! ✓`
+      : `최종 · 몫 ${quotient}! 나머지가 0, 나누어 떨어져요! ✓`,
     roundIdx: rounds.length - 1,
     completedRounds: rounds.length,
   });

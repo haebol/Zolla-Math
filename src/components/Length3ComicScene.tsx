@@ -586,7 +586,7 @@ export const Length3ComicScene: React.FC<Length3ComicSceneProps> = ({
               1000 · 100 · 10 계단만 외우면
             </text>
             <text x="152" y="201" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#7C3AED">
-              들이·무게 단위까지 한 번에 연결!
+              무게·들이 단위까지 한 번에 연결!
             </text>
           </SpeechBubble>
         </svg>

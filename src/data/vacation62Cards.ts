@@ -6,7 +6,7 @@ export const VACATION_62_UNITS: VacationUnitGroup[] = [
   { unitId: '6-2-2', orderNo: 2, label: '소수의 나눗셈', accentColor: '#133158' },
   { unitId: '6-2-3', orderNo: 3, label: '공간과 입체', accentColor: '#133158' },
   { unitId: '6-2-4', orderNo: 4, label: '비례식과 비례배분', accentColor: '#133158' },
-  { unitId: '6-2-5', orderNo: 5, label: '원의 둘레와 넓이', accentColor: '#133158' },
+  { unitId: '6-2-5', orderNo: 5, label: '원의 넓이', accentColor: '#133158' },
   { unitId: '6-2-6', orderNo: 6, label: '원기둥·원뿔·구', accentColor: '#133158' },
 ];
 
@@ -163,14 +163,14 @@ export const VACATION_62_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 5단원: 원의 둘레와 넓이 (2장)
+  // 5단원: 원의 넓이 (2장)
   {
     unitId: '6-2-5',
     card: {
       id: 'vac62-circle-1',
       cardCode: '6-2-방학-5-1',
       rarityLabel: '★★★ SR',
-      badgeLabel: '원둘레넓이',
+      badgeLabel: '원의넓이',
       memeStat: '지름 × 원주율!',
       title: '원주율(3.14) · 원주 & 반원 둘레 함정',
       themeColor: 'vacation',
@@ -188,7 +188,7 @@ export const VACATION_62_CARD_ENTRIES: VacationCardEntry[] = [
       id: 'vac62-circle-2',
       cardCode: '6-2-방학-5-2',
       rarityLabel: '★★★★ SSR',
-      badgeLabel: '원둘레넓이',
+      badgeLabel: '원의넓이',
       memeStat: '반×반×3.14!',
       title: '원의 넓이 공식 유도 (직사각형 변신!)',
       themeColor: 'vacation',

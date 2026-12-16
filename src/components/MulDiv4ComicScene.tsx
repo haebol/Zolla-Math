@@ -176,12 +176,13 @@ type LessonThemeTone = 'blue' | 'emerald' | 'gold' | 'hazard';
 interface VideoCarrySpec {
   colIdx: number;
   digit: number;
-  floor?: 1 | 2;
+  floor?: 1 | 2 | 'sum';
   dx?: number;
+  dy?: number;
 }
 
 interface JollamanPoseSpec {
-  pose: StickPose;
+  pose?: StickPose;
   variant?: HeroJManVariant;
   flip?: boolean;
   armL?: [number, number];
@@ -190,6 +191,10 @@ interface JollamanPoseSpec {
   legR?: [number, number];
   rotate?: number;
   sweat?: boolean;
+  x?: number;
+  y?: number;
+  scale?: number;
+  speech?: string;
 }
 
 const LESSON_THEME_PALETTE: Record<
@@ -255,18 +260,30 @@ const LESSON_THEME_PALETTE: Record<
 const LessonStageFrame: React.FC<{
   inkMode: PrintInkMode;
   tone: LessonThemeTone;
-  tipBar: string;
+  tipBar?: string;
   jollaman: JollamanPoseSpec;
   compactHill?: boolean;
   cols?: 4 | 5;
+  colShiftX?: number;
+  colLabelY?: number;
   children: React.ReactNode;
-}> = ({ inkMode, tone, tipBar, jollaman, compactHill = false, cols = 4, children }) => {
+}> = ({
+  inkMode,
+  tone,
+  tipBar,
+  jollaman,
+  compactHill = false,
+  cols = 4,
+  colShiftX = 0,
+  colLabelY = 19,
+  children,
+}) => {
   const lightMode = inkMode !== 'full';
   const bwMode = inkMode === 'bw_worksheet';
   const palette = LESSON_THEME_PALETTE[tone];
   const hillTop = compactHill ? 186 : 178;
   const colLabels = cols === 5 ? (['만', '천', '백', '십', '일'] as const) : (['천', '백', '십', '일'] as const);
-  const colXs = cols === 5 ? VIDEO_COL_X_5 : VIDEO_COL_X_4;
+  const colXs = (cols === 5 ? VIDEO_COL_X_5 : VIDEO_COL_X_4).map((x) => x + colShiftX);
 
   return (
     <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -296,7 +313,7 @@ const LessonStageFrame: React.FC<{
         <g key={label}>
           <line
             x1={colXs[idx]}
-            y1="26"
+            y1={colLabelY + 6}
             x2={colXs[idx]}
             y2={hillTop + 12}
             stroke={lightMode ? '#CBD5E1' : palette.railStroke}
@@ -305,7 +322,7 @@ const LessonStageFrame: React.FC<{
           />
           <text
             x={colXs[idx]}
-            y="19"
+            y={colLabelY}
             textAnchor="middle"
             className="font-game"
             fontSize="8.8"
@@ -319,54 +336,98 @@ const LessonStageFrame: React.FC<{
       {children}
 
       {/* Jollaman or Varied Hero J-man Variant */}
-      {jollaman.variant ? (
-        <HeroJMan
-          variant={jollaman.variant}
-          x={211}
-          y={140}
-          scale={0.63}
-          flip={jollaman.flip}
-          bwMode={bwMode}
-        />
-      ) : (
-        <Stickman
-          x={211}
-          y={140}
-          scale={0.66}
-          pose={jollaman.pose}
-          armL={jollaman.armL}
-          armR={jollaman.armR}
-          legL={jollaman.legL}
-          legR={jollaman.legR}
-          rotate={jollaman.rotate ?? 0}
-          sweat={jollaman.sweat ?? false}
-        />
-      )}
+      {(() => {
+        const jx = jollaman.x ?? 211;
+        const jy = jollaman.y ?? 140;
+        const speechCx = Math.min(204, Math.max(38, jx - 2));
+        const speechW = jollaman.speech ? Math.max(56, Math.min(82, jollaman.speech.length * 6.8 + 10)) : 56;
+        const speechHalfW = speechW / 2;
+        return (
+          <>
+            {jollaman.speech && (
+              <g transform={`translate(${speechCx}, ${jy - 28})`}>
+                <rect
+                  x={-speechHalfW}
+                  y="-10"
+                  width={speechW}
+                  height="16"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke={bwMode ? INK : palette.barStroke}
+                  strokeWidth="1.6"
+                />
+                <polygon
+                  points="0,6 5,11 8,6"
+                  fill="#FFFFFF"
+                  stroke={bwMode ? INK : palette.barStroke}
+                  strokeWidth="1.3"
+                />
+                <line x1="1" y1="6" x2="7.5" y2="6" stroke="#FFFFFF" strokeWidth="2.2" />
+                <text
+                  x="0"
+                  y="1.2"
+                  textAnchor="middle"
+                  className="font-game"
+                  fontSize="8.2"
+                  fill={bwMode ? INK : palette.barText}
+                >
+                  {jollaman.speech}
+                </text>
+              </g>
+            )}
+            {jollaman.variant ? (
+              <HeroJMan
+                variant={jollaman.variant}
+                x={jx}
+                y={jy}
+                scale={jollaman.scale ?? 0.63}
+                flip={jollaman.flip}
+                bwMode={bwMode}
+              />
+            ) : (
+              <Stickman
+                x={jx}
+                y={jy}
+                scale={jollaman.scale ?? 0.66}
+                pose={jollaman.pose ?? 'sunglasses'}
+                armL={jollaman.armL}
+                armR={jollaman.armR}
+                legL={jollaman.legL}
+                legR={jollaman.legR}
+                rotate={jollaman.rotate ?? 0}
+                sweat={jollaman.sweat ?? false}
+              />
+            )}
+          </>
+        );
+      })()}
 
       {/* Bottom Summary Bar */}
-      <g transform="translate(10, 198)">
-        <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
-        <rect
-          x="0"
-          y="0"
-          width="220"
-          height="23"
-          rx="4"
-          fill="#FFFFFF"
-          stroke={bwMode ? INK : palette.barStroke}
-          strokeWidth="2"
-        />
-        <text
-          x="110"
-          y="15.5"
-          textAnchor="middle"
-          className="font-game"
-          fontSize="9.6"
-          fill={bwMode ? INK : palette.barText}
-        >
-          {tipBar}
-        </text>
-      </g>
+      {tipBar && (
+        <g transform="translate(10, 198)">
+          <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+          <rect
+            x="0"
+            y="0"
+            width="220"
+            height="23"
+            rx="4"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : palette.barStroke}
+            strokeWidth="2"
+          />
+          <text
+            x="110"
+            y="15.5"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="9.6"
+            fill={bwMode ? INK : palette.barText}
+          >
+            {tipBar}
+          </text>
+        </g>
+      )}
     </svg>
   );
 };
@@ -379,9 +440,13 @@ const MulSingleFloorVideoFinal: React.FC<{
   multDigits: (string | null)[];
   answerDigits: (string | null)[];
   zeroBricksAt?: number[];
+  bonusZerosAt?: number[];
+  trapStamp?: { wrong: string; sub: string };
+  timesTenBadge?: { baseExpr: string; baseResult: string; shiftedExpr: string; shiftedResult: string };
+  zeroGroupLabels?: { bonusLabel: string; origLabel: string };
   carries?: VideoCarrySpec[];
   jollaman: JollamanPoseSpec;
-  tipBar: string;
+  tipBar?: string;
 }> = ({
   inkMode,
   tone,
@@ -390,6 +455,10 @@ const MulSingleFloorVideoFinal: React.FC<{
   multDigits,
   answerDigits,
   zeroBricksAt = [],
+  bonusZerosAt = [],
+  trapStamp,
+  timesTenBadge,
+  zeroGroupLabels,
   carries = [],
   jollaman,
   tipBar,
@@ -400,6 +469,7 @@ const MulSingleFloorVideoFinal: React.FC<{
   const ansFill = bwMode ? INK : palette.ansFill;
   const colXs = cols === 5 ? VIDEO_COL_X_5 : VIDEO_COL_X_4;
   const zeroBrickSet = new Set(zeroBricksAt);
+  const bonusZeroSet = new Set(bonusZerosAt);
   const digitFontSize = cols === 5 ? 25 : 27;
   const ansFontSize = cols === 5 ? 26 : 28;
   const barX1 = cols === 5 ? 14 : 16;
@@ -407,6 +477,74 @@ const MulSingleFloorVideoFinal: React.FC<{
 
   return (
     <LessonStageFrame inkMode={inkMode} tone={tone} cols={cols} tipBar={tipBar} jollaman={jollaman}>
+      {timesTenBadge && (
+        <g transform="translate(8, 29)">
+          <rect
+            x="0"
+            y="0"
+            width="72"
+            height="58"
+            rx="4"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : palette.barStroke}
+            strokeWidth="1.7"
+          />
+          <text x="36" y="14.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={INK}>
+            {timesTenBadge.baseExpr}={timesTenBadge.baseResult}
+          </text>
+          <rect
+            x="14"
+            y="21"
+            width="44"
+            height="14"
+            rx="3"
+            fill={bwMode ? '#FFFFFF' : '#DBEAFE'}
+            stroke={bwMode ? INK : BLUE_INK}
+            strokeWidth="1.2"
+          />
+          <text x="36" y="31" textAnchor="middle" className="font-game" fontSize="8.4" fill={bwMode ? INK : '#1D4ED8'}>
+            ↓ ×10배
+          </text>
+          <text x="36" y="49" textAnchor="middle" className="font-mono-num font-bold" fontSize="9" fill={bwMode ? INK : palette.ansFill}>
+            {timesTenBadge.shiftedExpr}=
+            <tspan fill={bwMode ? INK : RED_2F}>{timesTenBadge.shiftedResult}</tspan>
+          </text>
+        </g>
+      )}
+      {trapStamp && (
+        <g transform="translate(12, 34)">
+          <rect
+            x="0"
+            y="0"
+            width="74"
+            height="40"
+            rx="4"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : RED_2F}
+            strokeWidth="1.8"
+          />
+          <text
+            x="37"
+            y="17"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="10.5"
+            fill={bwMode ? INK : RED_2F}
+          >
+            {trapStamp.wrong}
+          </text>
+          <text
+            x="37"
+            y="32"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="8.8"
+            fill={bwMode ? INK : '#B45309'}
+          >
+            {trapStamp.sub}
+          </text>
+        </g>
+      )}
       {/* Clean Carry Circles */}
       {carries.map((c, idx) => (
         <g key={`vc-${c.colIdx}-${idx}`} transform={`translate(${colXs[c.colIdx] + (c.dx ?? 0)}, 42)`}>
@@ -510,6 +648,26 @@ const MulSingleFloorVideoFinal: React.FC<{
             </g>
           );
         }
+        if (bonusZeroSet.has(idx) && d === '0') {
+          return (
+            <g key={`va-bonus-${idx}`} transform={`translate(${colXs[idx]}, 154)`}>
+              <rect
+                x="-12"
+                y="-11"
+                width="24"
+                height="22"
+                rx="3.5"
+                fill={bwMode ? '#FFFFFF' : '#FEF3C7'}
+                stroke={bwMode ? INK : '#D97706'}
+                strokeWidth="1.9"
+                strokeDasharray="3 2"
+              />
+              <text x="0" y="6.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={bwMode ? INK : '#B45309'}>
+                0
+              </text>
+            </g>
+          );
+        }
         return (
           <text
             key={`va-${idx}`}
@@ -527,6 +685,53 @@ const MulSingleFloorVideoFinal: React.FC<{
           </text>
         );
       })}
+      {zeroGroupLabels && (
+        <g>
+          <path
+            d="M 35 169 L 35 173 L 120 173 L 120 169"
+            fill="none"
+            stroke={bwMode ? INK : '#D97706'}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="45.5"
+            y="176"
+            width="64"
+            height="15"
+            rx="3"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : '#D97706'}
+            strokeWidth="1.5"
+          />
+          <text x="77.5" y="186.5" textAnchor="middle" className="font-game" fontSize="8.2" fill={bwMode ? INK : '#B45309'}>
+            {zeroGroupLabels.bonusLabel}
+          </text>
+
+          <path
+            d="M 132 169 L 132 173 L 187 173 L 187 169"
+            fill="none"
+            stroke={bwMode ? INK : RED_2F}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="133.5"
+            y="176"
+            width="52"
+            height="16"
+            rx="3"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : RED_2F}
+            strokeWidth="1.5"
+          />
+          <text x="159.5" y="187" textAnchor="middle" className="font-game" fontSize="8.8" fill={bwMode ? INK : RED_2F}>
+            {zeroGroupLabels.origLabel}
+          </text>
+        </g>
+      )}
     </LessonStageFrame>
   );
 };
@@ -540,8 +745,11 @@ const MulTwoFloorVideoFinal: React.FC<{
   floor2Digits: (string | null)[];
   answerDigits: (string | null)[];
   carries?: VideoCarrySpec[];
+  midZeroCarryHighlight?: boolean;
+  twoRowCarries?: boolean;
+  partialTags?: { floor1: string; floor2: string };
   jollaman: JollamanPoseSpec;
-  tipBar: string;
+  tipBar?: string;
 }> = ({
   inkMode,
   tone,
@@ -551,6 +759,9 @@ const MulTwoFloorVideoFinal: React.FC<{
   floor2Digits,
   answerDigits,
   carries = [],
+  midZeroCarryHighlight = false,
+  twoRowCarries = false,
+  partialTags,
   jollaman,
   tipBar,
 }) => {
@@ -559,31 +770,119 @@ const MulTwoFloorVideoFinal: React.FC<{
   const f1Fill = bwMode ? INK : BLUE_INK;
   const f2Fill = bwMode ? INK : RED_2F;
   const ansFill = bwMode ? INK : palette.ansFill;
+  const colShiftX = partialTags ? -12 : 0;
+  const colXs = VIDEO_COL_X_4.map((x) => x + colShiftX);
+  const signX = 28 + colShiftX;
+  const barX1 = 18 + colShiftX;
+  const barX2 = 188 + colShiftX;
+
+  const topY = twoRowCarries ? 66 : 58;
+  const multSignY = twoRowCarries ? 89 : 83;
+  const multY = twoRowCarries ? 90 : 84;
+  const bar1Y = twoRowCarries ? 98 : 92;
+  const f1Y = twoRowCarries ? 119 : 114;
+  const plusY = twoRowCarries ? 142 : 139;
+  const f2BrickY = twoRowCarries ? 135 : 132;
+  const f2Y = twoRowCarries ? 143 : 140;
+  const tag1LineY = twoRowCarries ? 112 : 107;
+  const tag1RectY = twoRowCarries ? 103.5 : 98.5;
+  const tag1TextY = twoRowCarries ? 115.5 : 110.5;
+  const tag2LineY = twoRowCarries ? 135 : 132;
+  const tag2RectY = twoRowCarries ? 126.5 : 123.5;
+  const tag2TextY = twoRowCarries ? 138.5 : 135.5;
+  const bar2Y = twoRowCarries ? 153 : 150;
+  const sumCarryY = twoRowCarries ? 166 : 161;
+  const ansY = twoRowCarries ? 181 : 178;
 
   return (
-    <LessonStageFrame inkMode={inkMode} tone={tone} tipBar={tipBar} jollaman={jollaman} compactHill>
-      {/* Clean Carry Circles */}
+    <LessonStageFrame
+      inkMode={inkMode}
+      tone={tone}
+      tipBar={tipBar}
+      jollaman={jollaman}
+      compactHill
+      colShiftX={colShiftX}
+      colLabelY={twoRowCarries ? 11 : 19}
+    >
+      {midZeroCarryHighlight && (
+        <g>
+          {/* 1F tens survived carry */}
+          <rect
+            x={colXs[2] - 10}
+            y="97"
+            width="20"
+            height="19"
+            rx="3"
+            fill={bwMode ? 'none' : 'rgba(250, 204, 21, 0.24)'}
+            stroke={bwMode ? INK : '#D97706'}
+            strokeWidth="1.7"
+            strokeDasharray="3 2"
+          />
+          {/* 2F hundreds zero kept place */}
+          <rect
+            x={colXs[1] - 10}
+            y="123"
+            width="20"
+            height="19"
+            rx="3"
+            fill={bwMode ? 'none' : 'rgba(59, 130, 246, 0.14)'}
+            stroke={bwMode ? INK : BLUE_INK}
+            strokeWidth="1.7"
+            strokeDasharray="3 2"
+          />
+        </g>
+      )}
+      {/* Clean Carry Circles (1F blue, 2F red, addition sum gold) */}
       {carries.map((c, idx) => {
+        if (c.floor === 'sum') {
+          return (
+            <g
+              key={`vc2-sum-${c.colIdx}-${idx}`}
+              transform={`translate(${colXs[c.colIdx] + (c.dx ?? -15)}, ${sumCarryY + (c.dy ?? 0)})`}
+            >
+              <circle
+                cx="0"
+                cy="0"
+                r="6.5"
+                fill={bwMode ? '#FFFFFF' : '#FEF08A'}
+                stroke={bwMode ? INK : '#B45309'}
+                strokeWidth="1.6"
+              />
+              <text
+                x="0"
+                y="3"
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize="8.8"
+                fill={bwMode ? INK : '#92400E'}
+              >
+                {c.digit}
+              </text>
+            </g>
+          );
+        }
         const isSecondFloor = c.floor === 2;
+        const cy = twoRowCarries ? (isSecondFloor ? 24 : 38) : 32;
+        const radius = twoRowCarries ? 6.2 : c.dx ? 6.6 : 7.5;
         return (
           <g
             key={`vc2-${c.colIdx}-${idx}`}
-            transform={`translate(${VIDEO_COL_X_4[c.colIdx] + (c.dx ?? 0)}, 32)`}
+            transform={`translate(${colXs[c.colIdx] + (c.dx ?? 0)}, ${cy + (c.dy ?? 0)})`}
           >
             <circle
               cx="0"
               cy="0"
-              r="7.5"
+              r={radius}
               fill={bwMode ? '#FFFFFF' : isSecondFloor ? '#FEE2E2' : '#DBEAFE'}
               stroke={bwMode ? INK : isSecondFloor ? RED_2F : BLUE_INK}
               strokeWidth="1.7"
             />
             <text
               x="0"
-              y="3.2"
+              y="3"
               textAnchor="middle"
               className="font-mono-num font-bold"
-              fontSize="9.5"
+              fontSize={twoRowCarries || c.dx ? '8.8' : '9.5'}
               fill={bwMode ? INK : isSecondFloor ? RED_2F : '#1E40AF'}
             >
               {c.digit}
@@ -597,8 +896,8 @@ const MulTwoFloorVideoFinal: React.FC<{
         d !== null ? (
           <text
             key={`v2t-${idx}`}
-            x={VIDEO_COL_X_4[idx]}
-            y="58"
+            x={colXs[idx]}
+            y={topY}
             textAnchor="middle"
             className="font-mono-num font-bold"
             fontSize="24"
@@ -614,8 +913,8 @@ const MulTwoFloorVideoFinal: React.FC<{
 
       {/* × and Bottom Multiplier */}
       <text
-        x="28"
-        y="83"
+        x={signX}
+        y={multSignY}
         textAnchor="middle"
         className="font-mono-num font-bold"
         fontSize="18"
@@ -630,8 +929,8 @@ const MulTwoFloorVideoFinal: React.FC<{
         d !== null ? (
           <text
             key={`v2m-${idx}`}
-            x={VIDEO_COL_X_4[idx]}
-            y="84"
+            x={colXs[idx]}
+            y={multY}
             textAnchor="middle"
             className="font-mono-num font-bold"
             fontSize="24"
@@ -646,16 +945,16 @@ const MulTwoFloorVideoFinal: React.FC<{
       )}
 
       {/* Bar 1 */}
-      <line x1="18" y1="92" x2="188" y2="92" stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" />
-      <line x1="18" y1="92" x2="188" y2="92" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1={barX1} y1={bar1Y} x2={barX2} y2={bar1Y} stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" />
+      <line x1={barX1} y1={bar1Y} x2={barX2} y2={bar1Y} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
 
       {/* 1F Product */}
       {floor1Digits.map((d, idx) =>
         d !== null ? (
           <text
             key={`v2f1-${idx}`}
-            x={VIDEO_COL_X_4[idx]}
-            y="114"
+            x={colXs[idx]}
+            y={f1Y}
             textAnchor="middle"
             className="font-mono-num font-bold"
             fontSize="22"
@@ -671,8 +970,8 @@ const MulTwoFloorVideoFinal: React.FC<{
 
       {/* 2F Product + 0 Brick */}
       <text
-        x="28"
-        y="139"
+        x={signX}
+        y={plusY}
         textAnchor="middle"
         className="font-mono-num font-bold"
         fontSize="19"
@@ -687,7 +986,7 @@ const MulTwoFloorVideoFinal: React.FC<{
         if (d === null) return null;
         if (idx === 3 && d === '0') {
           return (
-            <g key="v2f2-brick" transform={`translate(${VIDEO_COL_X_4[3]}, 132)`}>
+            <g key="v2f2-brick" transform={`translate(${colXs[3]}, ${f2BrickY})`}>
               <rect
                 x="-12.5"
                 y="-10"
@@ -707,8 +1006,8 @@ const MulTwoFloorVideoFinal: React.FC<{
         return (
           <text
             key={`v2f2-${idx}`}
-            x={VIDEO_COL_X_4[idx]}
-            y="140"
+            x={colXs[idx]}
+            y={f2Y}
             textAnchor="middle"
             className="font-mono-num font-bold"
             fontSize="22"
@@ -722,17 +1021,51 @@ const MulTwoFloorVideoFinal: React.FC<{
         );
       })}
 
+      {partialTags && (
+        <g>
+          <line x1={colXs[3] + 13} y1={tag1LineY} x2="177" y2={tag1LineY} stroke={bwMode ? INK : BLUE_INK} strokeWidth="1.5" />
+          <rect
+            x="177"
+            y={tag1RectY}
+            width="58"
+            height="17"
+            rx="3.5"
+            fill={bwMode ? '#FFFFFF' : '#EFF6FF'}
+            stroke={bwMode ? INK : BLUE_INK}
+            strokeWidth="1.6"
+          />
+          <text x="206" y={tag1TextY} textAnchor="middle" className="font-mono-num font-bold" fontSize="9.3" fill={bwMode ? INK : '#1E40AF'}>
+            {partialTags.floor1}
+          </text>
+
+          <line x1={colXs[3] + 15} y1={tag2LineY} x2="177" y2={tag2LineY} stroke={bwMode ? INK : RED_2F} strokeWidth="1.5" />
+          <rect
+            x="177"
+            y={tag2RectY}
+            width="58"
+            height="17"
+            rx="3.5"
+            fill={bwMode ? '#FFFFFF' : '#FEF2F2'}
+            stroke={bwMode ? INK : RED_2F}
+            strokeWidth="1.6"
+          />
+          <text x="206" y={tag2TextY} textAnchor="middle" className="font-mono-num font-bold" fontSize="9.3" fill={bwMode ? INK : RED_2F}>
+            {partialTags.floor2}
+          </text>
+        </g>
+      )}
+
       {/* Bar 2 */}
-      <line x1="18" y1="150" x2="188" y2="150" stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" />
-      <line x1="18" y1="150" x2="188" y2="150" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1={barX1} y1={bar2Y} x2={barX2} y2={bar2Y} stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" />
+      <line x1={barX1} y1={bar2Y} x2={barX2} y2={bar2Y} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
 
       {/* Completed Final Answer */}
       {answerDigits.map((d, idx) =>
         d !== null ? (
           <text
             key={`v2a-${idx}`}
-            x={VIDEO_COL_X_4[idx]}
-            y="178"
+            x={colXs[idx]}
+            y={ansY}
             textAnchor="middle"
             className="font-mono-num font-bold"
             fontSize="26"
@@ -752,8 +1085,8 @@ const MulTwoFloorVideoFinal: React.FC<{
 // ============================================================================
 // [영상] 4-1 나눗셈(두 자리 수로 나누기) 카드 전용 — 바이블 최종직전 스튜디오 캡처
 // ============================================================================
-const DIV_VIDEO_COL_X = [90, 124, 158] as const; // 백, 십, 일
-const DIV_VIDEO_COL_STEP = 34;
+const DIV_VIDEO_COL_X = [72, 102, 132] as const; // 백, 십, 일
+const DIV_VIDEO_COL_STEP = 30;
 
 type DivStageTone = 'blue' | 'emerald' | 'gold' | 'hazard';
 
@@ -812,6 +1145,35 @@ const DIV_STAGE_PALETTE: Record<
   },
 };
 
+const JManThoughtBubble: React.FC<{
+  bwMode: boolean;
+  strokeColor: string;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  dotX?: number;
+  children: React.ReactNode;
+}> = ({ bwMode, strokeColor, x = 166, y = 38, w = 68, h = 74, dotX = 202, children }) => {
+  const stroke = bwMode ? INK : strokeColor;
+  return (
+    <g>
+      <rect
+        x={x + 1.5}
+        y={y + 1.5}
+        width={w}
+        height={h}
+        rx="11"
+        fill={bwMode ? '#E2E8F0' : 'rgba(15, 23, 42, 0.14)'}
+      />
+      <rect x={x} y={y} width={w} height={h} rx="11" fill="#FFFFFF" stroke={stroke} strokeWidth="1.9" />
+      <circle cx={dotX - 2} cy={y + h + 6.5} r="4" fill="#FFFFFF" stroke={stroke} strokeWidth="1.6" />
+      <circle cx={dotX} cy={y + h + 14.5} r="2.5" fill="#FFFFFF" stroke={stroke} strokeWidth="1.5" />
+      {children}
+    </g>
+  );
+};
+
 const DivVideoFinalCapture: React.FC<{
   inkMode: PrintInkMode;
   tone: DivStageTone;
@@ -823,35 +1185,80 @@ const DivVideoFinalCapture: React.FC<{
     armL?: [number, number];
     armR?: [number, number];
     flip?: boolean;
+    x?: number;
+    y?: number;
+    scale?: number;
+    sweat?: boolean;
+    speech?: string;
   };
-  tipBar: string;
-}> = ({ inkMode, tone, dividend, divisor, jollaman, tipBar }) => {
+  rightPanel?: React.ReactNode;
+  verifyBar?: { expr: string; accent?: string };
+  tipBar?: string;
+  highlightDivisorAndTopTwo?: boolean;
+  showRound0TrailingZero?: boolean;
+}> = ({
+  inkMode,
+  tone,
+  dividend,
+  divisor,
+  jollaman,
+  rightPanel,
+  verifyBar,
+  tipBar,
+  highlightDivisorAndTopTwo = false,
+  showRound0TrailingZero = false,
+}) => {
   const lightMode = inkMode !== 'full';
   const bwMode = inkMode === 'bw_worksheet';
   const palette = DIV_STAGE_PALETTE[tone];
   const math = analyzeDivBible(dividend, divisor, { suppressUnderQTrap: true });
   const isThreeSteps = math.rounds.length >= 3;
+  const hasBottomBar = Boolean(tipBar || verifyBar);
+  const expanded = !hasBottomBar;
+  const isOneRound = math.rounds.length === 1;
 
-  const qY = isThreeSteps ? 33 : 40;
-  const roofY = isThreeSteps ? 37 : 45;
-  const divY = isThreeSteps ? 54 : 64;
+  const qY = isThreeSteps ? (expanded ? 35 : 33) : expanded ? (isOneRound ? 48 : 39) : isOneRound ? 39 : 33;
+  const roofY = isThreeSteps ? (expanded ? 40 : 37) : expanded ? (isOneRound ? 55 : 45) : isOneRound ? 45 : 39;
+  const divY = isThreeSteps ? (expanded ? 59 : 54) : expanded ? (isOneRound ? 82 : 67) : isOneRound ? 70 : 60;
   const slots = isThreeSteps
+    ? expanded
+      ? [
+          { prodY: 82, lineY: 88, remY: 109 },
+          { prodY: 132, lineY: 138, remY: 159 },
+          { prodY: 182, lineY: 188, remY: 210 },
+        ]
+      : [
+          { prodY: 73, lineY: 77, remY: 95 },
+          { prodY: 112, lineY: 116, remY: 134 },
+          { prodY: 151, lineY: 155, remY: 174 },
+        ]
+    : expanded
+    ? isOneRound
+      ? [
+          { prodY: 118, lineY: 128, remY: 166 },
+          { prodY: 168, lineY: 176, remY: 204 },
+        ]
+      : [
+          { prodY: 95, lineY: 102, remY: 131 },
+          { prodY: 160, lineY: 167, remY: 196 },
+        ]
+    : isOneRound
     ? [
-        { prodY: 73, lineY: 77, remY: 95 },
-        { prodY: 112, lineY: 116, remY: 134 },
-        { prodY: 151, lineY: 155, remY: 174 },
+        { prodY: 103, lineY: 112, remY: 144 },
+        { prodY: 148, lineY: 156, remY: 178 },
       ]
     : [
-        { prodY: 88, lineY: 94, remY: 118 },
-        { prodY: 142, lineY: 148, remY: 173 },
+        { prodY: 86, lineY: 93, remY: 119 },
+        { prodY: 145, lineY: 152, remY: 176 },
       ];
 
-  const divX = math.isThreeDigit ? 34 : 66;
-  const bracketLeftX = math.isThreeDigit ? 64 : 96;
-  const bracketRightX = 178;
+  const divX = math.isThreeDigit ? 23 : 51;
+  const bracketLeftX = math.isThreeDigit ? 50 : 80;
+  const bracketRightX = 148;
+  const bracketDrop = expanded ? (isOneRound ? 33 : 29) : isOneRound ? 28 : 25;
   const activeColIdx = math.rounds[math.rounds.length - 1]?.colIdx ?? 2;
   const activeFill = bwMode ? INK : palette.activeFill;
-  const hillTop = 186;
+  const hillTop = expanded ? 200 : 182;
 
   return (
     <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -884,7 +1291,7 @@ const DivVideoFinalCapture: React.FC<{
           <g key={`dvc4-rail-${label}`}>
             <line
               x1={DIV_VIDEO_COL_X[idx]}
-              y1="21"
+              y1="19"
               x2={DIV_VIDEO_COL_X[idx]}
               y2={hillTop + 8}
               stroke={lightMode ? '#CBD5E1' : palette.railStroke}
@@ -893,7 +1300,7 @@ const DivVideoFinalCapture: React.FC<{
             />
             <text
               x={DIV_VIDEO_COL_X[idx]}
-              y={isThreeSteps ? 14 : 16}
+              y={expanded ? (isThreeSteps ? 14 : 16) : 12}
               textAnchor="middle"
               className="font-game"
               fontSize="8.5"
@@ -907,19 +1314,45 @@ const DivVideoFinalCapture: React.FC<{
 
       {/* Division Bracket ')' & Roof */}
       <path
-        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        d={`M ${bracketLeftX - 5} ${roofY + bracketDrop} Q ${bracketLeftX + 7} ${roofY + Math.round(bracketDrop * 0.46)} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
         fill="none"
         stroke="#FFFFFF"
         strokeWidth="4.6"
         strokeLinecap="round"
       />
       <path
-        d={`M ${bracketLeftX - 5} ${roofY + 26} Q ${bracketLeftX + 7} ${roofY + 12} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
+        d={`M ${bracketLeftX - 5} ${roofY + bracketDrop} Q ${bracketLeftX + 7} ${roofY + Math.round(bracketDrop * 0.46)} ${bracketLeftX + 1} ${roofY} L ${bracketRightX} ${roofY}`}
         fill="none"
         stroke={INK}
         strokeWidth="2.4"
         strokeLinecap="round"
       />
+
+      {/* Optional Shading Behind Divisor & First Two Dividend Digits (e.g. 25 and 60 in 600÷25) */}
+      {highlightDivisorAndTopTwo && math.isThreeDigit && (
+        <g>
+          <rect
+            x={divX - 13}
+            y={divY - 18}
+            width="26"
+            height="22"
+            rx="3.5"
+            fill={bwMode ? '#E2E8F0' : '#DBEAFE'}
+            stroke={bwMode ? '#94A3B8' : '#93C5FD'}
+            strokeWidth="1"
+          />
+          <rect
+            x={DIV_VIDEO_COL_X[0] - 13}
+            y={divY - 18}
+            width={DIV_VIDEO_COL_STEP + 26}
+            height="22"
+            rx="3.5"
+            fill={bwMode ? '#E2E8F0' : '#DBEAFE'}
+            stroke={bwMode ? '#94A3B8' : '#93C5FD'}
+            strokeWidth="1"
+          />
+        </g>
+      )}
 
       {/* Divisor (2-digit) */}
       <text
@@ -1018,7 +1451,7 @@ const DivVideoFinalCapture: React.FC<{
             : 0
         );
         const effectiveLeftCol = Math.max(0, r.colIdx - prodSpanCols);
-        const minusX = DIV_VIDEO_COL_X[effectiveLeftCol] - 20;
+        const minusX = DIV_VIDEO_COL_X[effectiveLeftCol] - 16;
         const barLeft = minusX - 10;
         const barRight = bracketRightX;
         const roundFill = isLast ? activeFill : INK;
@@ -1079,7 +1512,7 @@ const DivVideoFinalCapture: React.FC<{
                   −
                 </text>
 
-                {/* Product (right-aligned to colIdx) */}
+                {/* Product (right-aligned to colIdx, with optional trailing 0 in Round 0 e.g. 500) */}
                 {prodDigits.map((ch, pIdx) => {
                   const offsetCols = prodDigits.length - 1 - pIdx;
                   return (
@@ -1099,6 +1532,21 @@ const DivVideoFinalCapture: React.FC<{
                     </text>
                   );
                 })}
+                {showRound0TrailingZero && rIdx === 0 && r.colIdx === 1 && (
+                  <text
+                    x={DIV_VIDEO_COL_X[2]}
+                    y={slot.prodY}
+                    textAnchor="middle"
+                    className="font-mono-num font-bold"
+                    fontSize={isThreeSteps ? 17.5 : 19}
+                    fill={roundFill}
+                    stroke="#FFFFFF"
+                    strokeWidth="3"
+                    paintOrder="stroke"
+                  >
+                    0
+                  </text>
+                )}
 
                 {/* Subtraction Line */}
                 <line
@@ -1147,51 +1595,143 @@ const DivVideoFinalCapture: React.FC<{
         );
       })}
 
+      {rightPanel}
+
       {/* Right-Side J-man / HeroJMan */}
-      {jollaman.variant ? (
-        <HeroJMan
-          variant={jollaman.variant}
-          x={208}
-          y={136}
-          scale={0.62}
-          flip={jollaman.flip}
-          bwMode={bwMode}
-        />
-      ) : (
-        <Stickman
-          x={208}
-          y={136}
-          scale={0.66}
-          pose={jollaman.pose ?? 'sunglasses'}
-          armL={jollaman.armL}
-          armR={jollaman.armR}
-        />
+      {(() => {
+        const jx = jollaman.x ?? 208;
+        const jy = (jollaman.y ?? 136) + (expanded ? 14 : 0);
+        const speechCx = Math.min(204, Math.max(40, jx - 4));
+        return (
+          <>
+            {jollaman.speech && (
+              <g transform={`translate(${speechCx}, ${jy - 28})`}>
+                <rect
+                  x="-26"
+                  y="-10"
+                  width="52"
+                  height="16"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke={bwMode ? INK : palette.barStroke}
+                  strokeWidth="1.6"
+                />
+                <polygon
+                  points="0,6 5,11 8,6"
+                  fill="#FFFFFF"
+                  stroke={bwMode ? INK : palette.barStroke}
+                  strokeWidth="1.3"
+                />
+                <line x1="1" y1="6" x2="7.5" y2="6" stroke="#FFFFFF" strokeWidth="2.2" />
+                <text
+                  x="0"
+                  y="1.2"
+                  textAnchor="middle"
+                  className="font-game"
+                  fontSize="8.4"
+                  fill={bwMode ? INK : palette.barText}
+                >
+                  {jollaman.speech}
+                </text>
+              </g>
+            )}
+            {jollaman.variant ? (
+              <HeroJMan
+                variant={jollaman.variant}
+                x={jx}
+                y={jy}
+                scale={jollaman.scale ?? 0.62}
+                flip={jollaman.flip}
+                bwMode={bwMode}
+              />
+            ) : (
+              <Stickman
+                x={jx}
+                y={jy}
+                scale={jollaman.scale ?? 0.66}
+                pose={jollaman.pose ?? 'sunglasses'}
+                armL={jollaman.armL}
+                armR={jollaman.armR}
+                sweat={jollaman.sweat ?? false}
+              />
+            )}
+          </>
+        );
+      })()}
+
+      {/* Large Bottom Verification Bar (placed in deleted tipBar zone below J-man) */}
+      {verifyBar && (
+        <g transform="translate(8, 191)">
+          <rect x="1.5" y="1.5" width="224" height="31" rx="5" fill={lightMode ? '#CBD5E1' : INK} />
+          <rect
+            x="0"
+            y="0"
+            width="224"
+            height="31"
+            rx="5"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : verifyBar.accent ?? '#D97706'}
+            strokeWidth="2.2"
+          />
+          <rect
+            x="7"
+            y="5.5"
+            width="36"
+            height="20"
+            rx="4"
+            fill={bwMode ? '#FFFFFF' : '#FEF3C7'}
+            stroke={bwMode ? INK : verifyBar.accent ?? '#D97706'}
+            strokeWidth="1.6"
+          />
+          <text
+            x="25"
+            y="19.5"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="10.8"
+            fill={bwMode ? INK : '#B45309'}
+          >
+            확인
+          </text>
+          <text
+            x="133"
+            y="20"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize={verifyBar.expr.length > 16 ? '11.6' : verifyBar.expr.length > 12 ? '12.6' : '14'}
+            fill={bwMode ? INK : palette.barText}
+          >
+            {verifyBar.expr}
+          </text>
+        </g>
       )}
 
       {/* Bottom Summary Bar */}
-      <g transform="translate(10, 198)">
-        <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
-        <rect
-          x="0"
-          y="0"
-          width="220"
-          height="23"
-          rx="4"
-          fill="#FFFFFF"
-          stroke={bwMode ? INK : palette.barStroke}
-          strokeWidth="2"
-        />
-        <text
-          x="110"
-          y="15.5"
-          textAnchor="middle"
-          className="font-game"
-          fontSize="9.5"
-          fill={bwMode ? INK : palette.barText}
-        >
-          {tipBar}
-        </text>
-      </g>
+      {tipBar && (
+        <g transform="translate(10, 198)">
+          <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+          <rect
+            x="0"
+            y="0"
+            width="220"
+            height="23"
+            rx="4"
+            fill="#FFFFFF"
+            stroke={bwMode ? INK : palette.barStroke}
+            strokeWidth="2"
+          />
+          <text
+            x="110"
+            y="15.5"
+            textAnchor="middle"
+            className="font-game"
+            fontSize="9.5"
+            fill={bwMode ? INK : palette.barText}
+          >
+            {tipBar}
+          </text>
+        </g>
+      )}
     </svg>
   );
 };
@@ -1211,27 +1751,27 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
       const legend = [
         {
           color: "#2563EB",
-          tag: "기본",
+          tag: "원리·기본",
           rank: "★ N",
-          desc: "몇십·어림나눗셈 (3장)"
+          desc: "10배·몇십·어림나눗셈 (4장)"
         },
         {
           color: "#059669",
           tag: "필살",
           rank: "★★ R",
-          desc: "2층·한자리몫 (2장)"
+          desc: "올림×·한자리몫 (2장)"
         },
         {
           color: "#D97706",
           tag: "핵심",
           rank: "★★★ SR",
-          desc: "올림·조절·검산 (4장)"
+          desc: "연속올림·두자리몫 (2장)"
         },
         {
           color: "#EA580C",
-          tag: "함정·도전",
-          rank: "★★~★★★",
-          desc: "0함정·문장제 (5장)"
+          tag: "함정",
+          rank: "★★★ SR",
+          desc: "0 자리·끝 0 함정 (3장)"
         },
         {
           color: "#0F172A",
@@ -1271,27 +1811,27 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
           <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
           <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 3자리×2자리 → 3자리÷2자리 → 완주
+            순서: 1~7차시·함정(곱·나) → 보스·칭찬
           </text>
 
           {/* 2. Role & Rarity Table */}
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 16장)
+          <text x="20" y="109" className="font-game" fontSize="10.2" fill={INK}>
+            역할 &amp; 희귀도 피라미드 (표지 1 + 13장)
           </text>
           {legend.map((row, idx) => {
-            const ry = 127 + idx * 20;
+            const ry = 130 + idx * 19;
             return (
               <g key={row.tag}>
-                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
-                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                <rect x="16" y={ry - 7.5} width="8.5" height="8.5" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="27" y={ry} className="font-game" fontSize="8.2" fill={row.color}>
                   {row.tag}
                 </text>
-                <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
+                <text x="72" y={ry} className="font-mono-num font-bold" fontSize="7" fill={INK}>
                   {row.rank}
                 </text>
-                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                <text x="125" y={ry} className="font-body font-bold" fontSize="7.8" fill="#475569">
                   {row.desc}
                 </text>
               </g>
@@ -1366,59 +1906,153 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
       );
     }
 
-    /* 02: (세 자리 수) × (몇십) · 240 × 30 = 7200 — 영상 캡처 */
+    /* 01: [원리] (세 자리)×(몇) → ×10배 원리 (교과서 143×2→143×20 + 274×6→274×60) */
+    case 'muldiv4_tens_10x_concept': {
+      const bwMode = inkMode === 'bw_worksheet';
+      const blueC = bwMode ? INK : BLUE_INK;
+      const blueDark = bwMode ? INK : '#1E40AF';
+      const redC = bwMode ? INK : RED_2F;
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <g opacity={isInkSaving ? '0.45' : '0.75'}>
+            <polygon points="120,96 0,0 44,0" fill={softBg('#DBEAFE')} />
+            <polygon points="120,96 88,0 144,0" fill={softBg('#DBEAFE')} />
+            <polygon points="120,96 190,0 240,0 240,34" fill={softBg('#DBEAFE')} />
+          </g>
+          <path d="M 0 182 Q 72 175 145 181 T 240 178 L 240 230 L 0 230 Z" fill={softBg('#BFDBFE')} />
+          <path d="M 0 192 Q 110 187 240 191 L 240 230 L 0 230 Z" fill={softBg('#93C5FD')} />
+
+          {/* Left textbook box: 143 × 2 = 286 */}
+          <rect x="11" y="11" width="82" height="96" rx="5" fill={isInkSaving ? '#CBD5E1' : '#93C5FD'} />
+          <rect x="9" y="9" width="82" height="96" rx="5" fill="#FFFFFF" stroke={blueC} strokeWidth="2" />
+          {[28, 48, 68].map((cx, i) => (
+            <text key={`t10l-${i}`} x={cx} y="30" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={INK}>
+              {['1', '4', '3'][i]}
+            </text>
+          ))}
+          <text x="19" y="50" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={INK}>
+            ×
+          </text>
+          <text x="68" y="51" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={blueC}>
+            2
+          </text>
+          <line x1="16" y1="58" x2="80" y2="58" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <rect x="18" y="64" width="62" height="29" rx="4" fill={bwMode ? '#FFFFFF' : '#EFF6FF'} stroke={blueC} strokeWidth="1.6" />
+          {[28, 48, 68].map((cx, i) => (
+            <text key={`t10la-${i}`} x={cx} y="85" textAnchor="middle" className="font-mono-num font-bold" fontSize="18" fill={blueDark}>
+              {['2', '8', '6'][i]}
+            </text>
+          ))}
+
+          {/* Center 10배 arrow */}
+          <rect x="97" y="40" width="38" height="17" rx="4" fill={bwMode ? '#FFFFFF' : '#FEE2E2'} stroke={redC} strokeWidth="1.5" />
+          <text x="116" y="52" textAnchor="middle" className="font-game" fontSize="9.2" fill={redC}>
+            10배
+          </text>
+          <line x1="95" y1="67" x2="132" y2="67" stroke={redC} strokeWidth="2.4" strokeLinecap="round" />
+          <polygon points="131,62.5 139,67 131,71.5" fill={redC} />
+
+          {/* Right textbook box: 143 × 20 = 2860 */}
+          <rect x="143" y="11" width="90" height="96" rx="5" fill={isInkSaving ? '#CBD5E1' : '#93C5FD'} />
+          <rect x="141" y="9" width="90" height="96" rx="5" fill="#FFFFFF" stroke={blueC} strokeWidth="2" />
+          {[175, 193, 211].map((cx, i) => (
+            <text key={`t10r-${i}`} x={cx} y="30" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={INK}>
+              {['1', '4', '3'][i]}
+            </text>
+          ))}
+          <text x="151" y="50" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={INK}>
+            ×
+          </text>
+          <text x="193" y="51" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={blueC}>
+            2
+          </text>
+          <text x="211" y="51" textAnchor="middle" className="font-mono-num font-bold" fontSize="17" fill={redC}>
+            0
+          </text>
+          <line x1="148" y1="58" x2="224" y2="58" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+          <rect x="147" y="64" width="78" height="29" rx="4" fill={bwMode ? '#FFFFFF' : '#EFF6FF'} stroke={blueC} strokeWidth="1.6" />
+          {[157, 175, 193].map((cx, i) => (
+            <text key={`t10ra-${i}`} x={cx} y="85" textAnchor="middle" className="font-mono-num font-bold" fontSize="18" fill={blueDark}>
+              {['2', '8', '6'][i]}
+            </text>
+          ))}
+          <text x="211" y="85" textAnchor="middle" className="font-mono-num font-bold" fontSize="18" fill={redC}>
+            0
+          </text>
+
+          {/* Empty left space beside J-man: "143×2를 계산한 후 10배!" */}
+          <rect x="13" y="132" width="154" height="56" rx="8" fill={isInkSaving ? '#CBD5E1' : INK} />
+          <rect x="10" y="129" width="154" height="56" rx="8" fill="#FFFFFF" stroke={blueC} strokeWidth="2.2" />
+          <polygon points="164,148 178,144 164,159" fill="#FFFFFF" stroke={blueC} strokeWidth="2" strokeLinejoin="round" />
+          <line x1="164" y1="147" x2="164" y2="160" stroke="#FFFFFF" strokeWidth="3.2" />
+          <text x="87" y="151" textAnchor="middle" className="font-game" fontSize="12.6" fill={INK}>
+            <tspan fill={blueC}>143×2</tspan>를 계산한 후
+          </text>
+          <text x="87" y="173" textAnchor="middle" className="font-game" fontSize="15.5" fill={redC}>
+            10배!
+          </text>
+
+          <HeroJMan variant="super_stand" x={200} y={145} scale={0.68} bwMode={bwMode} />
+        </svg>
+      );
+    }
+
+    /* 02: (세 자리 수) × (몇십) · 143 × 20 = 2860 */
     case 'muldiv4_3by_tens':
       return (
         <MulSingleFloorVideoFinal
           inkMode={inkMode}
           tone="blue"
-          topDigits={[null, '2', '4', '0']}
-          multDigits={[null, null, '3', '0']}
-          answerDigits={['7', '2', '0', '0']}
-          carries={[{ colIdx: 0, digit: 1 }]}
-          jollaman={{ pose: 'happy', variant: 'super_fly' }}
-          tipBar="0 두 개 먼저 깔고 24×3=72 쑥! 7200!"
+          topDigits={[null, '1', '4', '3']}
+          multDigits={[null, null, '2', '0']}
+          answerDigits={['2', '8', '6', '0']}
+          zeroBricksAt={[3]}
+          jollaman={{ variant: 'super_fly', x: 211, y: 140 }}
         />
       );
 
-    /* 03: (세 자리 수) × (두 자리 수) 원리 · 213 × 24 = 5112 — 영상 캡처 */
+    /* 03: (세 자리 수) × (두 자리 수) 올림 없음 · 213 × 23 = 4899 — 부분곱 태그 포함 */
     case 'muldiv4_3by2_split':
       return (
         <MulTwoFloorVideoFinal
           inkMode={inkMode}
           tone="emerald"
           topDigits={[null, '2', '1', '3']}
-          multDigits={[null, null, '2', '4']}
-          floor1Digits={[null, '8', '5', '2']}
+          multDigits={[null, null, '2', '3']}
+          floor1Digits={[null, '6', '3', '9']}
           floor2Digits={['4', '2', '6', '0']}
-          answerDigits={['5', '1', '1', '2']}
-          carries={[{ colIdx: 2, digit: 1, floor: 1 }]}
-          jollaman={{ pose: 'happy', variant: 'super_stand' }}
-          tipBar="1층 852 + 2층 4260(0벽돌 밀기!) = 5112!"
+          answerDigits={['4', '8', '9', '9']}
+          carries={[]}
+          partialTags={{ floor1: '213×3', floor2: '213×20' }}
+          jollaman={{ variant: 'karate_kick', flip: true, x: 214, y: 162, scale: 0.54 }}
         />
       );
 
-    /* 04: 세로셈 2층 합체 · 342 × 26 = 8892 — 영상 캡처 */
+    /* 04: 세로셈 2층 합체 · 248 × 37 = 9176 — 1층·2층·덧셈 연속 올림 2단 정렬 */
     case 'muldiv4_3by2_vertical':
       return (
         <MulTwoFloorVideoFinal
           inkMode={inkMode}
           tone="gold"
-          topDigits={[null, '3', '4', '2']}
-          multDigits={[null, null, '2', '6']}
-          floor1Digits={['2', '0', '5', '2']}
-          floor2Digits={['6', '8', '4', '0']}
-          answerDigits={['8', '8', '9', '2']}
+          twoRowCarries
+          topDigits={[null, '2', '4', '8']}
+          multDigits={[null, null, '3', '7']}
+          floor1Digits={['1', '7', '3', '6']}
+          floor2Digits={['7', '4', '4', '0']}
+          answerDigits={['9', '1', '7', '6']}
           carries={[
-            { colIdx: 1, digit: 2, floor: 1 },
-            { colIdx: 2, digit: 1, floor: 1 },
+            { colIdx: 2, digit: 5, floor: 1 },
+            { colIdx: 1, digit: 3, floor: 1 },
+            { colIdx: 2, digit: 2, floor: 2 },
+            { colIdx: 1, digit: 1, floor: 2 },
           ]}
-          jollaman={{ pose: 'strain', armL: [-16, 14], armR: [16, 14], sweat: true }}
-          tipBar="1층 2052 + 2층 6840 합체! = 8892!"
+          partialTags={{ floor1: '248×7', floor2: '248×30' }}
+          jollaman={{ pose: 'strain', armL: [-16, 14], armR: [16, 14], sweat: true, x: 214, y: 162, scale: 0.54 }}
         />
       );
 
-    /* 05: [함정] 가운데 0이 있는 세 자리×두 자리 · 304 × 26 = 7904 — 영상 캡처 */
+    /* 05: [함정] 가운데 0이 있는 세 자리×두 자리 · 304 × 26 = 7904 */
     case 'muldiv4_3by2_mid_zero':
       return (
         <MulTwoFloorVideoFinal
@@ -1429,13 +2063,15 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           floor1Digits={['1', '8', '2', '4']}
           floor2Digits={['6', '0', '8', '0']}
           answerDigits={['7', '9', '0', '4']}
-          carries={[{ colIdx: 2, digit: 2, floor: 1 }]}
-          jollaman={{ pose: 'sunglasses', variant: 'spider_hang' }}
-          tipBar="0×6=0이어도 올림 2 생존! 1824+6080=7904!"
+          carries={[
+            { colIdx: 2, digit: 2, floor: 1 },
+          ]}
+          midZeroCarryHighlight
+          jollaman={{ variant: 'spider_hang', x: 211, y: 138 }}
         />
       );
 
-    /* 06: [함정] 250 × 40 보너스 0 함정 · 10000 — 영상 캡처 (5열 만~일) */
+    /* 02: [함정] 250 × 40 보너스 0 함정 · 10000 — 0 출처 라벨 추가 */
     case 'muldiv4_zero_count_trap':
       return (
         <MulSingleFloorVideoFinal
@@ -1445,144 +2081,248 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           topDigits={[null, null, '2', '5', '0']}
           multDigits={[null, null, null, '4', '0']}
           answerDigits={['1', '0', '0', '0', '0']}
+          bonusZerosAt={[1, 2]}
           zeroBricksAt={[3, 4]}
-          jollaman={{ pose: 'panic', armL: [-17, -4], armR: [17, -4], sweat: true }}
-          tipBar="25×4=100(보너스 0 둘) + 뒤 0 둘 = 10000!"
+          zeroGroupLabels={{ bonusLabel: '25×4=100', origLabel: '원래 00' }}
+          jollaman={{ variant: 'spider_web', x: 54, y: 76, scale: 0.56, speech: '1000 아냐?' }}
         />
       );
 
-    /* 07: 몇십으로 나누기 · 240 ÷ 30 = 8 — 영상 캡처 */
-    case 'muldiv4_div_by_tens':
+    /* 07: 4차시 몇십으로 나누기 · 461 ÷ 90 = 5 … 11 — 컴팩트 제이맨 생각 말풍선(우) + 대형 검산(하) */
+    case 'muldiv4_div_by_tens': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="blue"
-          dividend={240}
-          divisor={30}
-          jollaman={{ variant: 'super_fly' }}
-          tipBar="24<30 → 일의 자리에 몫 8! 나머지 0 딱!"
+          dividend={461}
+          divisor={90}
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor={BLUE_INK} x={166} y={52} w={68} h={60} dotX={202}>
+              <text x="200" y="75" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" letterSpacing="-0.55" fill={bwMode ? INK : '#1E40AF'}>
+                90×5=450⭕
+              </text>
+              <line x1="171" y1="83" x2="229" y2="83" stroke={bwMode ? '#CBD5E1' : '#DBEAFE'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="100" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" letterSpacing="-0.55" fill={bwMode ? INK : RED_2F}>
+                90×6=540❌
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '90×5=450, 450+11=461', accent: BLUE_INK }}
+          jollaman={{ variant: 'super_stand', x: 205, y: 144, scale: 0.60 }}
         />
       );
+    }
 
-    /* 08: [함정] 0 지워서 나머지 1 함정 · 195 ÷ 30 = 6 … 15 — 영상 캡처 */
-    case 'muldiv4_div_tens_zero_trap':
+    /* [레거시 호환] 0 지워서 나머지 1 함정 · 195 ÷ 30 = 6 … 15 */
+    case 'muldiv4_div_tens_zero_trap': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="hazard"
           dividend={195}
           divisor={30}
-          jollaman={{ pose: 'panic', armL: [-15, 6], armR: [15, 6] }}
-          tipBar="195 − 180 = 진짜 나머지 15! (1 ❌)"
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor="#EA580C" x={166} y={52} w={68} h={60} dotX={202}>
+              <text x="200" y="75" textAnchor="middle" className="font-game" fontSize="10.4" letterSpacing="-0.5" fill={bwMode ? INK : RED_2F}>
+                나머지 1❌
+              </text>
+              <line x1="171" y1="83" x2="229" y2="83" stroke={bwMode ? '#CBD5E1' : '#FED7AA'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="100" textAnchor="middle" className="font-game" fontSize="11" letterSpacing="-0.4" fill={bwMode ? INK : '#047857'}>
+                15 ⭕
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '30×6=180, 180+15=195', accent: '#EA580C' }}
+          jollaman={{ pose: 'panic', armL: [-15, 6], armR: [15, 6], sweat: true, x: 205, y: 144, scale: 0.60 }}
         />
       );
+    }
 
-    /* 09: 두 자리 수 ÷ 두 자리 수 · 86 ÷ 21 = 4 … 2 — 영상 캡처 */
-    case 'muldiv4_div_2by2':
+    /* 08: 5차시 두 자리 수 ÷ 두 자리 수 · 53 ÷ 12 = 4 … 5 — 컴팩트 제이맨 생각 말풍선(우) + 대형 검산(하) */
+    case 'muldiv4_div_2by2': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="blue"
-          dividend={86}
-          divisor={21}
-          jollaman={{ variant: 'super_stand' }}
-          tipBar="21→20 어림! 21×4=84 빼면 나머지 2!"
+          dividend={53}
+          divisor={12}
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor={BLUE_INK} x={166} y={38} w={68} h={74} dotX={202}>
+              <text x="200" y="56" textAnchor="middle" className="font-game" fontSize="9.2" letterSpacing="-0.4" fill={bwMode ? INK : '#475569'}>
+                12→10 어림
+              </text>
+              <line x1="171" y1="63" x2="229" y2="63" stroke={bwMode ? '#CBD5E1' : '#DBEAFE'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="80" textAnchor="middle" className="font-mono-num font-bold" fontSize="10.2" letterSpacing="-0.55" fill={bwMode ? INK : RED_2F}>
+                12×5=60❌
+              </text>
+              <text x="200" y="100" textAnchor="middle" className="font-mono-num font-bold" fontSize="10.2" letterSpacing="-0.55" fill={bwMode ? INK : '#1E40AF'}>
+                12×4=48⭕
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '12×4=48, 48+5=53', accent: BLUE_INK }}
+          jollaman={{ pose: 'sunglasses', armL: [-18, -8], armR: [14, 14], x: 205, y: 144, scale: 0.62 }}
         />
       );
+    }
 
-    /* 10: 몫이 한 자리 수인 3자리÷2자리 · 256 ÷ 32 = 8 — 영상 캡처 */
-    case 'muldiv4_div_3by2_one_digit':
+    /* 09: 6차시 몫이 한 자리 수인 3자리÷2자리 · 259 ÷ 32 = 8 … 3 — 컴팩트 제이맨 생각 말풍선(우) + 대형 검산(하) */
+    case 'muldiv4_div_3by2_one_digit': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="emerald"
-          dividend={256}
+          dividend={259}
           divisor={32}
-          jollaman={{ variant: 'iron_fly' }}
-          tipBar="25<32 → 일의 자리 8! 32×8=256 딱!"
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor="#059669" x={166} y={38} w={68} h={74} dotX={202}>
+              <text x="200" y="56" textAnchor="middle" className="font-game" fontSize="9.2" letterSpacing="-0.4" fill={bwMode ? INK : '#475569'}>
+                32→30 어림
+              </text>
+              <line x1="171" y1="63" x2="229" y2="63" stroke={bwMode ? '#CBD5E1' : '#D1FAE5'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="80" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" letterSpacing="-0.55" fill={bwMode ? INK : '#047857'}>
+                32×8=256⭕
+              </text>
+              <text x="200" y="100" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" letterSpacing="-0.55" fill={bwMode ? INK : RED_2F}>
+                32×9=288❌
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '32×8=256, 256+3=259', accent: '#059669' }}
+          jollaman={{ variant: 'iron_fly', x: 205, y: 144, scale: 0.58 }}
         />
       );
+    }
 
-    /* 11: 어림한 몫 UP·DOWN 조절 · 294 ÷ 48 = 6 … 6 — 영상 캡처 */
-    case 'muldiv4_div_estimate_adjust':
+    /* [레거시 호환] 어림한 몫 UP·DOWN 조절 · 294 ÷ 48 = 6 … 6 */
+    case 'muldiv4_div_estimate_adjust': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="gold"
           dividend={294}
           divisor={48}
-          jollaman={{ variant: 'strange_shield' }}
-          tipBar="5 부족→+1 UP! (못 빼면 -1 DOWN!)"
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor="#D97706" x={166} y={50} w={68} h={62} dotX={202}>
+              <text x="200" y="72" textAnchor="middle" className="font-game" fontSize="8.8" letterSpacing="-0.55" fill={bwMode ? INK : '#B45309'}>
+                +1 UP:5→6
+              </text>
+              <line x1="171" y1="81" x2="229" y2="81" stroke={bwMode ? '#CBD5E1' : '#FDE68A'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="99" textAnchor="middle" className="font-game" fontSize="8.8" letterSpacing="-0.55" fill={bwMode ? INK : RED_2F}>
+                -1 DN:9→8
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '48×6=288, 288+6=294', accent: '#D97706' }}
+          jollaman={{ variant: 'strange_shield', x: 205, y: 144, scale: 0.58 }}
         />
       );
+    }
 
-    /* 12: 몫이 두 자리 수 · 768 ÷ 32 = 24 — 영상 캡처 */
-    case 'muldiv4_div_3by2_two_digits':
+    /* 10: 7차시 몫이 두 자리 수 · 600 ÷ 25 = 24 — 25·60 음영 + 2행 500 + 25×20 연결 + 확인 */
+    case 'muldiv4_div_3by2_two_digits': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="gold"
-          dividend={768}
-          divisor={32}
-          jollaman={{ variant: 'spider_hang' }}
-          tipBar="76−64=12 먼저 구하고 8 내려 128÷32=4!"
+          dividend={600}
+          divisor={25}
+          highlightDivisorAndTopTwo
+          showRound0TrailingZero
+          rightPanel={
+            <g>
+              {/* Leader line connecting 500 directly to the 25×20 bubble */}
+              <polyline
+                points="144,80 166,80"
+                fill="none"
+                stroke={bwMode ? INK : BLUE_INK}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="144" cy="80" r="2.2" fill={bwMode ? INK : BLUE_INK} />
+
+              <JManThoughtBubble bwMode={bwMode} strokeColor={BLUE_INK} x={166} y={59} w={68} h={42} dotX={202}>
+                <text x="200" y="85" textAnchor="middle" className="font-mono-num font-bold" fontSize="14.5" letterSpacing="-0.3" fill={bwMode ? INK : '#1E40AF'}>
+                  25×20
+                </text>
+              </JManThoughtBubble>
+            </g>
+          }
+          verifyBar={{ expr: '25 × 24 = 600', accent: '#059669' }}
+          jollaman={{ pose: 'headband', armL: [-15, 10], armR: [16, 12], x: 205, y: 146, scale: 0.58 }}
         />
       );
+    }
 
-    /* 13: [함정] 몫 일의 자리 0 함정 · 728 ÷ 36 = 20 … 8 — 영상 캡처 */
-    case 'muldiv4_quotient_zero_trap':
+    /* 11: [함정] 몫 일의 자리 0 함정 · 728 ÷ 36 = 20 … 8 — 컴팩트 제이맨 생각 말풍선(우) + 대형 검산(하) */
+    case 'muldiv4_quotient_zero_trap': {
+      const bwMode = inkMode === 'bw_worksheet';
       return (
         <DivVideoFinalCapture
           inkMode={inkMode}
           tone="hazard"
           dividend={728}
           divisor={36}
-          jollaman={{ variant: 'strange_dual' }}
-          tipBar="내려온 8<36 못 나눠! 끝자리 0 벽돌 쿵→20…8!"
+          rightPanel={
+            <JManThoughtBubble bwMode={bwMode} strokeColor="#EA580C" x={166} y={52} w={68} h={60} dotX={202}>
+              <text x="200" y="75" textAnchor="middle" className="font-mono-num font-bold" fontSize="10.4" letterSpacing="-0.55" fill={bwMode ? INK : RED_2F}>
+                8&lt;36→0!
+              </text>
+              <line x1="171" y1="83" x2="229" y2="83" stroke={bwMode ? '#CBD5E1' : '#FED7AA'} strokeWidth="1.2" strokeDasharray="2 2" />
+              <text x="200" y="101" textAnchor="middle" className="font-game" fontSize="10" letterSpacing="-0.55" fill={bwMode ? INK : '#B45309'}>
+                2❌→20⭕
+              </text>
+            </JManThoughtBubble>
+          }
+          verifyBar={{ expr: '36×20=720, 720+8=728', accent: '#EA580C' }}
+          jollaman={{ variant: 'strange_dual', x: 205, y: 144, scale: 0.58 }}
         />
       );
+    }
 
     /* 14: 검산과 나머지 규칙 */
     case 'muldiv4_remainder_check': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
 
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12.5" fill="#B45309">
+          <rect x="13" y="14" width="218" height="28" rx="2" fill={INK} />
+          <rect x="10" y="11" width="218" height="28" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
+          <text x="119" y="30" textAnchor="middle" className="font-game" fontSize="12.5" fill="#B45309">
             나눗셈 검산 2단계로 백점 사수!
           </text>
 
           {/* Rule 1 */}
-          <rect x="14" y="45" width="212" height="44" rx="2" fill={INK} />
-          <rect x="11" y="42" width="212" height="44" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="117" y="61" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
+          <rect x="14" y="54" width="212" height="48" rx="2" fill={INK} />
+          <rect x="11" y="51" width="212" height="48" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
+          <text x="117" y="71" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
             ① 나머지 규칙: 나머지 &lt; 나누는 수
           </text>
-          <text x="117" y="79" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+          <text x="117" y="90" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
             (예: 13 &lt; 35 ⭕ / 38 &gt; 35 ❌ 더 나눠야 해!)
           </text>
 
           {/* Rule 2 */}
-          <rect x="14" y="96" width="212" height="46" rx="2" fill={INK} />
-          <rect x="11" y="93" width="212" height="46" rx="2" fill={softBg('#ECFDF5')} stroke="#059669" strokeWidth="2.2" />
-          <text x="117" y="112" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
+          <rect x="14" y="112" width="212" height="50" rx="2" fill={INK} />
+          <rect x="11" y="109" width="212" height="50" rx="2" fill={softBg('#ECFDF5')} stroke="#059669" strokeWidth="2.2" />
+          <text x="117" y="130" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
             ② 검산식: (나누는 수)×(몫)+(나머지)
           </text>
-          <text x="117" y="131" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>
+          <text x="117" y="150" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>
             35 × 7 + 13 = <tspan fill="#047857">258 ⭕</tspan>
           </text>
 
-          <Stickman x={52} y={145} scale={0.86} pose="hero" armL={[-15, 14]} armR={[16, 8]} />
-          <rect x="90" y="148" width="136" height="34" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="158" y="169" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
+          <Stickman x={50} y={176} scale={0.72} pose="hero" armL={[-15, 14]} armR={[16, 8]} />
+          <rect x="90" y="172" width="136" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="158" y="195" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
             원래 수 258 나오면 완벽!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
-            검산은 가장 빠르고 확실한 오답 방지 치트키!
           </text>
         </svg>
       );
@@ -1590,6 +2330,8 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
 
     /* 15: 문장제 상자 +1 도전 */
     case 'muldiv4_word_pack_boxes': {
+      const boxFill = softBg('#FFEDD5');
+      const orangeFill = isInkSaving ? '#FFFFFF' : '#F97316';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
@@ -1604,30 +2346,53 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           {/* Left: full boxes only */}
           <rect x="12" y="45" width="102" height="90" rx="2" fill={INK} />
           <rect x="9" y="42" width="102" height="90" rx="2" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="60" y="61" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
+          <text x="60" y="57" textAnchor="middle" className="font-game" fontSize="10.2" fill="#1D4ED8">
             가득 채운 상자만?
           </text>
-          <text x="60" y="86" textAnchor="middle" className="font-game" fontSize="18" fill="#1D4ED8">
+          <text x="60" y="76" textAnchor="middle" className="font-game" fontSize="16.5" fill="#1D4ED8">
             10 상자
           </text>
-          <text x="60" y="112" textAnchor="middle" className="font-game" fontSize="10" fill="#64748B">
+          {/* 3 neat tangerine crates */}
+          {[22, 49, 76].map((bx, i) => (
+            <g key={`lbox-${i}`} transform={`translate(${bx}, 84)`}>
+              <rect x="0" y="0" width="20" height="15" rx="2" fill={boxFill} stroke={isInkSaving ? INK : '#EA580C'} strokeWidth="1.5" />
+              <circle cx="6.5" cy="7.5" r="2.6" fill={orangeFill} stroke={INK} strokeWidth="0.9" />
+              <circle cx="13.5" cy="7.5" r="2.6" fill={orangeFill} stroke={INK} strokeWidth="0.9" />
+            </g>
+          ))}
+          <text x="60" y="119" textAnchor="middle" className="font-game" fontSize="9.8" fill="#64748B">
             (남은 15개는 패스!)
           </text>
 
           {/* Right: pack all */}
           <rect x="130" y="45" width="102" height="90" rx="2" fill={INK} />
           <rect x="127" y="42" width="102" height="90" rx="2" fill={softBg('#FEF9C3')} stroke="#EA580C" strokeWidth="2.2" />
-          <text x="178" y="61" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
+          <text x="178" y="57" textAnchor="middle" className="font-game" fontSize="10.2" fill="#EA580C">
             남김없이 다 담기?
           </text>
-          <text x="178" y="86" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
+          <text x="178" y="76" textAnchor="middle" className="font-game" fontSize="16.5" fill="#DC2626">
             11 상자!
           </text>
-          <text x="178" y="112" textAnchor="middle" className="font-game" fontSize="10" fill="#B45309">
+          {/* 3 neat crates + dashed +1 crate */}
+          {[134, 155, 176].map((bx, i) => (
+            <g key={`rbox-${i}`} transform={`translate(${bx}, 84)`}>
+              <rect x="0" y="0" width="17" height="14" rx="2" fill={boxFill} stroke={isInkSaving ? INK : '#EA580C'} strokeWidth="1.4" />
+              <circle cx="5.5" cy="7" r="2.3" fill={orangeFill} stroke={INK} strokeWidth="0.8" />
+              <circle cx="11.5" cy="7" r="2.3" fill={orangeFill} stroke={INK} strokeWidth="0.8" />
+            </g>
+          ))}
+          <g transform="translate(198, 84)">
+            <rect x="0" y="0" width="24" height="14" rx="2" fill="#FFFFFF" stroke="#DC2626" strokeWidth="1.6" strokeDasharray="3 1.5" />
+            <circle cx="6.5" cy="7" r="2.4" fill={orangeFill} stroke={INK} strokeWidth="0.8" />
+            <text x="16.5" y="10" textAnchor="middle" className="font-game" fontSize="8.5" fill="#DC2626">
+              +1
+            </text>
+          </g>
+          <text x="178" y="119" textAnchor="middle" className="font-game" fontSize="9.8" fill="#B45309">
             (15개 담을 상자 +1!)
           </text>
 
-          <Stickman x={48} y={145} scale={0.86} pose="panic" armL={[-13, 16]} armR={[14, 14]} />
+          <Stickman x={48} y={145} scale={0.84} pose="hero" armL={[-13, 18]} armR={[16, 8]} />
           <rect x="86" y="144" width="142" height="38" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
           <text x="157" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#5B21B6">
             ‘모두 담기’·‘모두 타기’는
@@ -1643,7 +2408,7 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
       );
     }
 
-    /* 16: 최종 보스 수 카드 최대 곱 */
+    /* 11: 최종 보스 곱셈·나눗셈 2관문 (세×두 1문제 + 세÷두 1문제) */
     case 'muldiv4_boss': {
       const lightMode = inkMode !== 'full';
       const bwMode = inkMode === 'bw_worksheet';
@@ -1658,48 +2423,35 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="12.2" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
-            최종 보스! 큰 곱셈·나눗 3관문
+          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 곱셈·나눗셈 2관문
           </text>
 
-          {/* 3 Gold-shadowed Boss Challenge Podiums */}
-          <g transform="translate(46, 66)">
-            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
-              1관문
+          {/* 2 Gold-shadowed Boss Challenge Podiums: 세×두 1문제 + 세÷두 1문제 */}
+          <g transform="translate(68, 66)">
+            <rect x="-47" y="-26" width="98" height="58" rx="2" fill={bossShadow} />
+            <rect x="-50" y="-29" width="98" height="58" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-11" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+              1관문 · 세×두
             </text>
-            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              952 × 74
+            <text x="-1" y="7" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+              348 × 26
             </text>
-            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
-              곱셈값=?
-            </text>
-          </g>
-          <g transform="translate(120, 66)">
-            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
-              2관문
-            </text>
-            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              742 × 95
-            </text>
-            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
-              곱셈값=?
+            <text x="-1" y="22" textAnchor="middle" className="font-game" fontSize="9.5" fill="#2563EB">
+              곱셈값 = ?
             </text>
           </g>
-          <g transform="translate(194, 66)">
-            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
-              3관문
+          <g transform="translate(174, 66)">
+            <rect x="-47" y="-26" width="98" height="58" rx="2" fill={bossShadow} />
+            <rect x="-50" y="-29" width="98" height="58" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-11" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+              2관문 · 세÷두
             </text>
-            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              942 × 75
+            <text x="-1" y="7" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+              864 ÷ 36
             </text>
-            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
-              최대곱=?
+            <text x="-1" y="22" textAnchor="middle" className="font-game" fontSize="9.5" fill="#059669">
+              몫 = ?
             </text>
           </g>
 
@@ -1722,33 +2474,27 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           </g>
 
           <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
-            “큰 수 앞자리 &amp; 두 수 차 최소!”
+            “곱셈 1문제 · 나눗셈 1문제 도전!”
           </text>
 
-          {/* Crisp white podium for blank boxes */}
+          {/* Crisp white podium for 2 blank boxes */}
           <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
           <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <g transform="translate(91, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+          <g transform="translate(104, 159)">
+            <rect x="-26" y="-15" width="52" height="30" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
             <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
               ?
             </text>
           </g>
-          <g transform="translate(143, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
-              ?
-            </text>
-          </g>
-          <g transform="translate(195, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+          <g transform="translate(182, 159)">
+            <rect x="-26" y="-15" width="52" height="30" rx="2" fill="#ECFDF5" stroke="#059669" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#059669">
               ?
             </text>
           </g>
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="12" fill={bossTextColor}>
-            빈칸 3개 정답을 머릿속으로 외쳐 보자!
+            빈칸 2개 정답을 머릿속으로 외쳐 보자!
           </text>
         </svg>
       );
@@ -1835,7 +2581,7 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           </text>
 
           <text x="120" y="211" textAnchor="middle" className="font-game" fontSize="13.5" fill={goldText}>
-            전설의 3자리×2자리 챔피언 등극!!
+            전설의 큰 곱셈·나눗셈 챔피언 등극!!
           </text>
         </svg>
       );

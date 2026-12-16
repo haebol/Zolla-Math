@@ -667,7 +667,7 @@ export const SummaryComicScene: React.FC<SummaryComicSceneProps> = ({
       );
     }
 
-    /* 8. 3-2 들이와 무게 총정리 */
+    /* 8. 3-2 무게와 들이 총정리 */
     case 'summary_measure3': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">

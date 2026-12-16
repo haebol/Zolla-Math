@@ -342,14 +342,14 @@ export const FracDiv6_1ComicScene: React.FC<FracDiv6_1ComicSceneProps> = ({
             <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
             <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
-            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
-            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill={bwMode ? INK : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill={bwMode ? INK : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
           </g>
 
           <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
             J-man 포카 도감!
           </text>
-          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill={bwMode ? INK : '#EA580C'}>
             오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
@@ -375,16 +375,17 @@ export const FracDiv6_1ComicScene: React.FC<FracDiv6_1ComicSceneProps> = ({
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
+            const bwSwatch = ['#E2E8F0', '#CBD5E1', '#94A3B8', '#475569', '#141B29'][idx] ?? '#CBD5E1';
             return (
               <g key={row.tag}>
-                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
-                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={bwMode ? bwSwatch : row.color} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={bwMode ? INK : row.color}>
                   {row.tag}
                 </text>
                 <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
                   {row.rank}
                 </text>
-                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill="#475569">
+                <text x="129" y={ry} className="font-body font-bold" fontSize="8.2" fill={bwMode ? INK : '#475569'}>
                   {row.desc}
                 </text>
               </g>
@@ -738,6 +739,9 @@ export const FracDiv6_1ComicScene: React.FC<FracDiv6_1ComicSceneProps> = ({
             = 6/5 (2배!)
           </text>
           <line x1="24" y1="68" x2="74" y2="112" stroke={bwMode ? INK : '#DC2626'} strokeWidth="2.6" strokeLinecap="round" />
+          <text x="49" y="160" textAnchor="middle" className="font-game" fontSize="8.3" fill={bwMode ? INK : '#DC2626'}>
+            나눴는데 커지면 땡!
+          </text>
 
           <rect x="94" y="34" width="84" height="148" rx="6" fill={bwMode ? '#FFFFFF' : '#DCFCE7'} stroke={bwMode ? INK : '#059669'} strokeWidth="2.2" />
           <text x="136" y="52" textAnchor="middle" className="font-game" fontSize="10.2" fill={bwMode ? INK : '#059669'}>
@@ -746,6 +750,9 @@ export const FracDiv6_1ComicScene: React.FC<FracDiv6_1ComicSceneProps> = ({
           <Frac x={136} y={88} num={3} den="5×2" size={13} barWidth={34} numCol={bwMode ? INK : '#EA580C'} denCol={bwMode ? INK : '#047857'} />
           <text x="136" y="136" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={bwMode ? INK : '#047857'}>
             = 3/10 ⭕
+          </text>
+          <text x="136" y="160" textAnchor="middle" className="font-game" fontSize="8.4" fill={bwMode ? INK : '#047857'}>
+            나누는 수는 분모로!
           </text>
         </FracDiv61CaptureShell>
       );
@@ -899,14 +906,16 @@ export const FracDiv6_1ComicScene: React.FC<FracDiv6_1ComicSceneProps> = ({
           </text>
 
           <rect x="12" y="102" width="164" height="80" rx="8" fill={bwMode ? '#FFFFFF' : '#DCFCE7'} stroke={bwMode ? INK : '#059669'} strokeWidth="2.2" />
-          <text x="94" y="122" textAnchor="middle" className="font-game" fontSize="9.4" fill={bwMode ? INK : '#047857'}>
+          <text x="94" y="118" textAnchor="middle" className="font-game" fontSize="9.4" fill={bwMode ? INK : '#047857'}>
             공약수 6으로 끝까지 약분!
           </text>
-          <Frac x={48} y={152} num={6} den={24} size={14} crossNumCol={bwMode ? INK : '#DC2626'} crossDenCol={bwMode ? INK : '#DC2626'} />
-          <text x="92" y="156" textAnchor="middle" className="font-game" fontSize="12.5" fill={bwMode ? INK : '#DC2626'}>
+          <Frac x={40} y={149} num={6} den={24} size={13.5} barWidth={22} crossNumCol={bwMode ? INK : '#DC2626'} crossDenCol={bwMode ? INK : '#DC2626'} />
+          <CancelCircle x={64} y={136} val={1} color="#DC2626" bwMode={bwMode} />
+          <CancelCircle x={64} y={164} val={4} color="#DC2626" bwMode={bwMode} />
+          <text x="98" y="153" textAnchor="middle" className="font-game" fontSize="12" fill={bwMode ? INK : '#DC2626'}>
             ÷6 →
           </text>
-          <Frac x={136} y={152} num={1} den={4} size={17} numCol={bwMode ? INK : '#059669'} denCol={bwMode ? INK : '#059669'} />
+          <Frac x={140} y={149} num={1} den={4} size={16.5} numCol={bwMode ? INK : '#059669'} denCol={bwMode ? INK : '#059669'} />
         </FracDiv61CaptureShell>
       );
 

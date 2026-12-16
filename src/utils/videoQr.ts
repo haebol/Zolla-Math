@@ -4,11 +4,12 @@ import QRCode from 'qrcode';
  * QR enablement for all video-linked cards:
  * - 3-2-1 곱셈 (1~10차시)
  * - 3-1-4 곱셈 (1~5차시)
+ * - 4-1-3 곱셈과 나눗셈 (10차시)
  * - 4-2-3 소수의 덧셈과 뺄셈 (10차시)
  * - 5-2-2 분수의 곱셈 (9차시)
  * - 5-2-4 소수의 곱셈 (8차시)
  * - 6-1-1 분수의 나눗셈 (12차시)
- * - 6-1-3 소수의 나눗셈 (9차시)
+ * - 6-1-3 소수의 나눗셈 (6차시)
  * - 6-2-2 소수의 나눗셈 (7차시)
  */
 const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
@@ -27,6 +28,16 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'mul3_1-07': 'm31_3',
   'mul3_1-08': 'm31_4',
   'mul3_1-10': 'm31_5',
+  'muldiv4-02': 'md4_1',
+  'muldiv4-06': 'md4_2',
+  'muldiv4-03': 'md4_3',
+  'muldiv4-04': 'md4_4',
+  'muldiv4-05': 'md4_5',
+  'muldiv4-07': 'md4_6',
+  'muldiv4-09': 'md4_7',
+  'muldiv4-10': 'md4_8',
+  'muldiv4-12': 'md4_9',
+  'muldiv4-13': 'md4_10',
   'decadd-04': 'da1',
   'decadd-05': 'da2',
   'decadd-07': 'da3',
@@ -55,14 +66,11 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'decmul-11': 'dm7',
   'decmul-12': 'dm8',
   'decdiv6_1-04': 'dd1',
-  'decdiv6_1-05': 'dd2',
   'decdiv6_1-06': 'dd3',
-  'decdiv6_1-07': 'dd4',
   'decdiv6_1-08': 'dd5',
-  'decdiv6_1-09': 'dd6',
   'decdiv6_1-10': 'dd7',
-  'decdiv6_1-11': 'dd8',
   'decdiv6_1-12': 'dd9',
+  'decdiv6_1-13': 'dd10',
   'decdiv-05': 'dd2_1',
   'decdiv-06': 'dd2_2',
   'decdiv-07': 'dd2_3',
@@ -85,6 +93,30 @@ const CARD_QR_SHORT_CODE_MAP: Record<string, string> = {
   'addsub-05': 'as1',
   'addsub-04': 'as2',
   'addsub-08': 'as3',
+  'addsub-07': 'as4',
+  'addsub-09': 'as5',
+  'addsub-06': 'as6',
+  'addsub-10': 'as7',
+  'addsub2-05': 'as2_5',
+  'addsub2-06': 'as2_6',
+  'addsub2-08': 'as2_8',
+  'addsub2-09': 'as2_9',
+  'addsub3_1-03': 'as3_3',
+  'addsub3_1-04': 'as3_4',
+  'addsub3_1-05': 'as3_5',
+  'addsub3_1-08': 'as3_8',
+  'addsub3_1-09': 'as3_9',
+  'addsub3_1-10': 'as3_10',
+  'addsub1_1-03': 'as11_3',
+  'addsub1_1-04': 'as11_4',
+  'addsub1_1-06': 'as11_6',
+  'addsub1_1-07': 'as11_7',
+  'addsub2_1-02': 'as21_2',
+  'addsub2_1-03': 'as21_3',
+  'addsub2_1-04': 'as21_4',
+  'addsub2_1-06': 'as21_6',
+  'addsub2_1-07': 'as21_7',
+  'addsub2_1-08': 'as21_8',
 };
 
 export const PILOT_QR_CARD_IDS = new Set<string>(Object.keys(CARD_QR_SHORT_CODE_MAP));

@@ -191,24 +191,59 @@ const SpeechBubble: React.FC<{
   fill?: string;
   stroke?: string;
   children: React.ReactNode;
-}> = ({ x, y, w, h, tailX, tailY, fill = '#FFFFFF', stroke = INK, children }) => (
-  <g>
-    {tailX !== undefined && tailY !== undefined && (
-      <polygon
-        points={`${x + w * 0.35},${y + h - 2} ${tailX},${tailY} ${x + w * 0.55},${y + h - 2}`}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    )}
-    <rect x={x} y={y} width={w} height={h} rx="7" fill={fill} stroke={stroke} strokeWidth="2.2" />
-    {tailX !== undefined && tailY !== undefined && (
-      <rect x={x + w * 0.32} y={y + h - 5} width={w * 0.28} height={6} fill={fill} />
-    )}
-    {children}
-  </g>
-);
+}> = ({ x, y, w, h, tailX, tailY, fill = '#FFFFFF', stroke = INK, children }) => {
+  const hasTail = tailX !== undefined && tailY !== undefined;
+  const side: 'left' | 'right' | 'top' | 'bottom' = !hasTail
+    ? 'bottom'
+    : tailX! < x
+    ? 'left'
+    : tailX! > x + w
+    ? 'right'
+    : tailY! < y
+    ? 'top'
+    : 'bottom';
+
+  const midY = hasTail ? Math.max(y + 12, Math.min(y + h - 12, tailY!)) : y + h / 2;
+  const midX = hasTail ? Math.max(x + 16, Math.min(x + w - 16, tailX!)) : x + w / 2;
+
+  const tailPoints = !hasTail
+    ? ''
+    : side === 'left'
+    ? `${x + 2},${midY - 5} ${tailX},${tailY} ${x + 2},${midY + 5}`
+    : side === 'right'
+    ? `${x + w - 2},${midY - 5} ${tailX},${tailY} ${x + w - 2},${midY + 5}`
+    : side === 'top'
+    ? `${midX - 6},${y + 2} ${tailX},${tailY} ${midX + 6},${y + 2}`
+    : `${midX - 6},${y + h - 2} ${tailX},${tailY} ${midX + 6},${y + h - 2}`;
+
+  return (
+    <g>
+      {hasTail && (
+        <polygon
+          points={tailPoints}
+          fill={fill}
+          stroke={stroke}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      )}
+      <rect x={x} y={y} width={w} height={h} rx="7" fill={fill} stroke={stroke} strokeWidth="2.2" />
+      {hasTail && side === 'left' && (
+        <rect x={x - 1.5} y={midY - 4} width={4.5} height={8} fill={fill} />
+      )}
+      {hasTail && side === 'right' && (
+        <rect x={x + w - 3} y={midY - 4} width={4.5} height={8} fill={fill} />
+      )}
+      {hasTail && side === 'top' && (
+        <rect x={midX - 4.8} y={y - 1.5} width={9.6} height={4.5} fill={fill} />
+      )}
+      {hasTail && side === 'bottom' && (
+        <rect x={midX - 4.8} y={y + h - 3} width={9.6} height={4.5} fill={fill} />
+      )}
+      {children}
+    </g>
+  );
+};
 
 export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
   sceneType,
@@ -475,52 +510,230 @@ export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
         </svg>
       );
 
-    /* 05. 세로셈 자리 맞춤 함정! 23 + 4 */
-    case 'addsub1_2plus1_align_trap':
+    /* 05. 세로셈 자리 맞춤 함정! 23 + 4 = 27 (1-2-6-05 바이블 계산완료 화면) */
+    case 'addsub1_2plus1_align_trap': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(5, 150, 105, 0.18)';
+      const ansFill = bwMode ? INK : '#047857';
+      const addFill = bwMode ? INK : '#2563EB';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FEF2F2')} />
-          <rect x="14" y="10" width="212" height="28" rx="6" fill="#FEE2E2" stroke={INK} strokeWidth="2" />
-          <text x="120" y="29" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#B91C1C">
-            4를 어디에 줄 세울까?! 자리 맞춤 함정!
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
+
+          {/* Soft Pastel Studio Rays (1-2-6-05 Bible) */}
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
+
+          {/* Soft Rolling Hill */}
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {/* Clean Place-Value Rails (십 · 일) */}
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Left Compact Alignment Hint Badge (63 ❌ -> 27 ⭕) */}
+          <g transform="translate(12, 114)">
+            <rect x="1.5" y="1.5" width="58" height="58" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="58" height="58" rx="3" fill="#FFFFFF" stroke={bwMode ? INK : '#DC2626'} strokeWidth="1.8" />
+            <rect x="0" y="0" width="58" height="14" rx="2.5" fill={bwMode ? INK : '#DC2626'} />
+            <text x="29" y="10.2" textAnchor="middle" className="font-game" fontSize="7.5" fill="#FFFFFF">
+              자리 함정!
+            </text>
+            <text x="29" y="31" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={bwMode ? INK : '#94A3B8'}>
+              63 ❌
+            </text>
+            <line x1="12" y1="22" x2="36" y2="33" stroke={bwMode ? INK : '#EF4444'} strokeWidth="1.8" strokeLinecap="round" />
+            <text x="29" y="49" textAnchor="middle" className="font-game" fontSize="8.8" fill={bwMode ? INK : '#047857'}>
+              오른쪽 끝!
+            </text>
+          </g>
+
+          {/* Top Number: 23 + Golden Padlock on 3 */}
+          <text
+            x={railTensX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            2
+          </text>
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            3
+          </text>
+          <g transform="translate(134, 50) scale(0.62)">
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* + Operator & 4 aligned in 일 column */}
+          <text
+            x="84"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="21"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            +
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={addFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
           </text>
 
-          {/* 땡 */}
-          <g transform="translate(14, 46)">
-            <rect x="0" y="0" width="98" height="114" rx="8" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.4" />
-            <text x="49" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#DC2626">왼쪽에 쓰면 땡!</text>
-            <text x="68" y="44" textAnchor="end" fontSize="18" fontWeight="900" fill={INK}>2 3</text>
-            <text x="20" y="66" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>+</text>
-            <text x="50" y="66" textAnchor="end" fontSize="18" fontWeight="900" fill="#DC2626">4</text>
-            <line x1="16" y1="74" x2="80" y2="74" stroke={INK} strokeWidth="2" />
-            <text x="68" y="96" textAnchor="end" fontSize="18" fontWeight="900" fill="#DC2626">6 3</text>
-            <text x="49" y="109" textAnchor="middle" fontSize="8" fontWeight="800" fill="#DC2626">40을 더해버림!</text>
-            <line x1="18" y1="80" x2="80" y2="100" stroke="#EF4444" strokeWidth="2.8" />
+          {/* Unit Squares: 3 Green beside 3 + 4 Blue beside 4 */}
+          {[52, 63, 74].map((sqY, idx) => (
+            <rect
+              key={`g-${idx}`}
+              x="172"
+              y={sqY - 4}
+              width="7.2"
+              height="7.2"
+              rx="1.5"
+              fill={bwMode ? '#FFFFFF' : '#D1FAE5'}
+              stroke={bwMode ? INK : '#059669'}
+              strokeWidth="1.4"
+            />
+          ))}
+          {[88, 97.5, 107, 116.5].map((sqY, idx) => (
+            <rect
+              key={`b-${idx}`}
+              x="172"
+              y={sqY - 4}
+              width="7.2"
+              height="7.2"
+              rx="1.5"
+              fill={bwMode ? '#FFFFFF' : '#DBEAFE'}
+              stroke={bwMode ? INK : '#2563EB'}
+              strokeWidth="1.4"
+            />
+          ))}
+
+          {/* Horizontal Bar */}
+          <line x1="72" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="72" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Completed Answer: 27 */}
+          <text
+            x={railTensX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            2
+          </text>
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            7
+          </text>
+
+          {/* Sunglasses J-man */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
           </g>
 
-          {/* 정답 */}
-          <g transform="translate(128, 46)">
-            <rect x="0" y="0" width="98" height="114" rx="8" fill="#FFFFFF" stroke="#16A34A" strokeWidth="2.6" />
-            <text x="49" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#15803D">오른쪽 끝 맞춤! ✓</text>
-            <text x="68" y="44" textAnchor="end" fontSize="18" fontWeight="900" fill={INK}>2 3</text>
-            <text x="20" y="66" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>+</text>
-            <text x="68" y="66" textAnchor="end" fontSize="18" fontWeight="900" fill="#15803D">4</text>
-            <line x1="16" y1="74" x2="80" y2="74" stroke={INK} strokeWidth="2" />
-            <text x="68" y="96" textAnchor="end" fontSize="18" fontWeight="900" fill="#15803D">2 7</text>
-            <text x="49" y="109" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#15803D">3 아래에 4! ◎</text>
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={barStroke} strokeWidth="2" />
+            <text x="110" y="15.5" textAnchor="middle" className="font-game" fontSize="9.4" fill={barText}>
+              23 + 4 = 27 (한 자리 수는 오른쪽 끝!)
+            </text>
           </g>
-
-          <Stickman x={50} y={196} scale={0.76} pose="panic" armR={[18, -6]} sweat />
-          <SpeechBubble x={86} y={172} w={140} h={46} tailX={68} tailY={188}>
-            <text x="156" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              한 자리 수는 낱개니까
-            </text>
-            <text x="156" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              무조건 일의 자리(3) 아래!!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
     /* 06. (몇)+(몇십몇) — 5 + 32 = 37 */
     case 'addsub1_1plus2':
@@ -600,48 +813,242 @@ export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
         </svg>
       );
 
-    /* 08. 두 자리 수 덧셈 세로셈 (32 + 45) */
-    case 'addsub1_2plus2_vertical':
+    /* 08. 두 자리 수 덧셈 세로셈 (32 + 45 = 77 · 1-2-6-05 바이블 계산완료 화면) */
+    case 'addsub1_2plus2_vertical': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(5, 150, 105, 0.18)';
+      const ansFill = bwMode ? INK : '#047857';
+      const addFill = bwMode ? INK : '#2563EB';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="14" y="12" width="212" height="28" rx="6" fill="#D1FAE5" stroke={INK} strokeWidth="2" />
-          <text x="120" y="31" textAnchor="middle" fontSize="12" fontWeight="900" fill="#065F46">
-            세로셈 덧셈: 오른쪽 일의 자리부터!
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
+
+          {/* Soft Pastel Studio Rays (1-2-6-05 Bible) */}
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
+
+          {/* Soft Rolling Hill */}
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {/* Clean Place-Value Rails (십 · 일) */}
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Left Compact Step Order Mini Card */}
+          <g transform="translate(12, 114)">
+            <rect x="1.5" y="1.5" width="58" height="58" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="58" height="58" rx="3" fill="#FFFFFF" stroke={barStroke} strokeWidth="1.8" />
+            <rect x="0" y="0" width="58" height="14" rx="2.5" fill={bwMode ? INK : '#059669'} />
+            <text x="29" y="10.2" textAnchor="middle" className="font-game" fontSize="7.4" fill="#FFFFFF">
+              계산 순서
+            </text>
+            <text x="29" y="30" textAnchor="middle" className="font-mono-num font-bold" fontSize="8.2" fill={bwMode ? INK : '#2563EB'}>
+              ① 일 2+5=7
+            </text>
+            <text x="29" y="48" textAnchor="middle" className="font-mono-num font-bold" fontSize="8.2" fill={bwMode ? INK : '#047857'}>
+              ② 십 3+4=7
+            </text>
+          </g>
+
+          {/* Top Number: 32 + Golden Padlock on [일] 2 */}
+          <text
+            x={railTensX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            3
+          </text>
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            2
+          </text>
+          <g transform="translate(134, 50) scale(0.62)">
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* + Operator & 45 */}
+          <text
+            x="84"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="21"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            +
+          </text>
+          <text
+            x={railTensX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={addFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            5
           </text>
 
-          <g transform="translate(22, 48)">
-            <rect x="0" y="0" width="96" height="114" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="42" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#2563EB">십</text>
-            <text x="66" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#DC2626">일</text>
-            <text x="74" y="42" textAnchor="end" fontSize="20" fontWeight="900" fill={INK}>3 2</text>
-            <text x="22" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill={INK}>+</text>
-            <text x="74" y="66" textAnchor="end" fontSize="20" fontWeight="900" fill={INK}>4 5</text>
-            <line x1="16" y1="74" x2="82" y2="74" stroke={INK} strokeWidth="2.4" />
-            <text x="74" y="99" textAnchor="end" fontSize="21" fontWeight="900" fill="#059669">7 7</text>
+          {/* Unit Squares beside 일 column: 2 Green + 5 Blue */}
+          {[56, 68].map((sqY, idx) => (
+            <rect
+              key={`g2-${idx}`}
+              x="172"
+              y={sqY - 4}
+              width="7.2"
+              height="7.2"
+              rx="1.5"
+              fill={bwMode ? '#FFFFFF' : '#D1FAE5'}
+              stroke={bwMode ? INK : '#059669'}
+              strokeWidth="1.4"
+            />
+          ))}
+          {[83, 91.5, 100, 108.5, 117].map((sqY, idx) => (
+            <rect
+              key={`b5-${idx}`}
+              x="172"
+              y={sqY - 3.5}
+              width="6.6"
+              height="6.6"
+              rx="1.4"
+              fill={bwMode ? '#FFFFFF' : '#DBEAFE'}
+              stroke={bwMode ? INK : '#2563EB'}
+              strokeWidth="1.3"
+            />
+          ))}
+
+          {/* Horizontal Bar */}
+          <line x1="72" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="72" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Completed Answer: 77 */}
+          <text
+            x={railTensX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            7
+          </text>
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            7
+          </text>
+
+          {/* Sunglasses J-man */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
           </g>
 
-          <g transform="translate(128, 52)">
-            <rect x="0" y="0" width="96" height="48" rx="6" fill="#FEE2E2" stroke="#EF4444" strokeWidth="1.8" />
-            <text x="48" y="18" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">① 일의 자리 먼저</text>
-            <text x="48" y="38" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>2 + 5 = 7</text>
-
-            <rect x="0" y="56" width="96" height="48" rx="6" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-            <text x="48" y="74" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">② 십의 자리 다음</text>
-            <text x="48" y="94" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>3 + 4 = 7</text>
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={barStroke} strokeWidth="2" />
+            <text x="110" y="15.5" textAnchor="middle" className="font-game" fontSize="9.4" fill={barText}>
+              32 + 45 = 77 (일의 자리부터 차례로!)
+            </text>
           </g>
-
-          <Stickman x={54} y={196} scale={0.74} pose="happy" armR={[18, -4]} />
-          <SpeechBubble x={92} y={174} w={134} h={42} tailX={74} tailY={190}>
-            <text x="159" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              같은 자리끼리 세로 줄맞춤!
-            </text>
-            <text x="159" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#059669">
-              오른쪽부터 더해 77 끝!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
     /* 09. (몇십몇)-(몇) — 38 - 5 = 33 */
     case 'addsub1_2minus1':
@@ -680,52 +1087,199 @@ export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
         </svg>
       );
 
-    /* 10. 뺄셈 자리 맞춤 함정! 47 - 3 */
-    case 'addsub1_2minus1_align_trap':
+    /* 10. 뺄셈 자리 맞춤 함정! 47 - 3 = 44 (1-2-6-08 바이블 계산완료 화면) */
+    case 'addsub1_2minus1_align_trap': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(5, 150, 105, 0.18)';
+      const ansFill = bwMode ? INK : '#047857';
+      const subFill = bwMode ? INK : '#2563EB';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FEF2F2')} />
-          <rect x="14" y="10" width="212" height="28" rx="6" fill="#FEE2E2" stroke={INK} strokeWidth="2" />
-          <text x="120" y="29" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#B91C1C">
-            47 - 3 세로셈! 3을 4 아래에 쓰면 땡!!
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
+
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
+
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Left Compact Alignment Trap Badge (17 ❌ -> 44 ⭕) */}
+          <g transform="translate(12, 114)">
+            <rect x="1.5" y="1.5" width="58" height="58" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="58" height="58" rx="3" fill="#FFFFFF" stroke={bwMode ? INK : '#DC2626'} strokeWidth="1.8" />
+            <rect x="0" y="0" width="58" height="14" rx="2.5" fill={bwMode ? INK : '#DC2626'} />
+            <text x="29" y="10.2" textAnchor="middle" className="font-game" fontSize="7.5" fill="#FFFFFF">
+              자리 함정!
+            </text>
+            <text x="29" y="31" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={bwMode ? INK : '#94A3B8'}>
+              17 ❌
+            </text>
+            <line x1="12" y1="22" x2="36" y2="33" stroke={bwMode ? INK : '#EF4444'} strokeWidth="1.8" strokeLinecap="round" />
+            <text x="29" y="49" textAnchor="middle" className="font-game" fontSize="8.8" fill={bwMode ? INK : '#047857'}>
+              오른쪽 끝!
+            </text>
+          </g>
+
+          {/* Top Number: 47 + Golden Padlock on 7 */}
+          <text
+            x={railTensX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            7
+          </text>
+          <g transform={`translate(${railOnesX}, 40) scale(0.62)`}>
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* Minus Operator & 3 aligned in 일 column */}
+          <text
+            x="84"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="22"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            -
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={subFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            3
           </text>
 
-          {/* 땡 */}
-          <g transform="translate(14, 46)">
-            <rect x="0" y="0" width="98" height="114" rx="8" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.4" />
-            <text x="49" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#DC2626">4 아래 쓰면 땡!</text>
-            <text x="68" y="44" textAnchor="end" fontSize="18" fontWeight="900" fill={INK}>4 7</text>
-            <text x="20" y="66" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>-</text>
-            <text x="50" y="66" textAnchor="end" fontSize="18" fontWeight="900" fill="#DC2626">3</text>
-            <line x1="16" y1="74" x2="80" y2="74" stroke={INK} strokeWidth="2" />
-            <text x="68" y="96" textAnchor="end" fontSize="18" fontWeight="900" fill="#DC2626">1 7</text>
-            <text x="49" y="109" textAnchor="middle" fontSize="8" fontWeight="800" fill="#DC2626">30을 빼버림!</text>
-            <line x1="18" y1="80" x2="80" y2="100" stroke="#EF4444" strokeWidth="2.8" />
+          {/* Horizontal Bar */}
+          <line x1="72" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="72" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Completed Answer: 44 */}
+          <text
+            x={railTensX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+
+          {/* Sunglasses J-man */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
           </g>
 
-          {/* 정답 */}
-          <g transform="translate(128, 46)">
-            <rect x="0" y="0" width="98" height="114" rx="8" fill="#FFFFFF" stroke="#16A34A" strokeWidth="2.6" />
-            <text x="49" y="17" textAnchor="middle" fontSize="9" fontWeight="900" fill="#15803D">7 아래에 3! ✓</text>
-            <text x="68" y="44" textAnchor="end" fontSize="18" fontWeight="900" fill={INK}>4 7</text>
-            <text x="20" y="66" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>-</text>
-            <text x="68" y="66" textAnchor="end" fontSize="18" fontWeight="900" fill="#15803D">3</text>
-            <line x1="16" y1="74" x2="80" y2="74" stroke={INK} strokeWidth="2" />
-            <text x="68" y="96" textAnchor="end" fontSize="18" fontWeight="900" fill="#15803D">4 4</text>
-            <text x="49" y="109" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#15803D">7-3=4 → 44 ◎</text>
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={barStroke} strokeWidth="2" />
+            <text x="110" y="15.5" textAnchor="middle" className="font-game" fontSize="9.1" fill={barText}>
+              47 - 3 = 44 (한 자리 수는 오른쪽 끝!)
+            </text>
           </g>
-
-          <Stickman x={50} y={196} scale={0.76} pose="headband" armR={[18, -4]} />
-          <SpeechBubble x={86} y={172} w={140} h={46} tailX={68} tailY={188}>
-            <text x="156" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              뺄셈도 한 자리 수는 무조건
-            </text>
-            <text x="156" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#15803D">
-              오른쪽 끝(일의 자리) 아래!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
     /* 11. (몇십몇)-(몇십몇) 가로셈 (58 - 23) */
     case 'addsub1_2minus2_horiz':
@@ -768,94 +1322,440 @@ export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
         </svg>
       );
 
-    /* 12. 두 자리 수 뺄셈 세로셈 (69 - 24) */
-    case 'addsub1_2minus2_vertical':
+    /* 12. 두 자리 수 뺄셈 세로셈 (69 - 24 = 45, 1-2-6-08 바이블 계산완료 화면) */
+    case 'addsub1_2minus2_vertical': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#ECFDF5';
+      const rayFill = lightMode ? '#F8FAFC' : '#D1FAE5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(5, 150, 105, 0.18)';
+      const ansFill = bwMode ? INK : '#047857';
+      const subFill = bwMode ? INK : '#2563EB';
+      const barStroke = bwMode ? INK : '#059669';
+      const barText = bwMode ? INK : '#065F46';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="14" y="12" width="212" height="28" rx="6" fill="#D1FAE5" stroke={INK} strokeWidth="2" />
-          <text x="120" y="31" textAnchor="middle" fontSize="12" fontWeight="900" fill="#065F46">
-            세로셈 뺄셈: 오른쪽부터 위 - 아래!
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
+
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
+
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Left Step-Order Compact Guide Box */}
+          <g transform="translate(10, 108)">
+            <rect x="1.5" y="1.5" width="66" height="62" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="66" height="62" rx="3" fill="#FFFFFF" stroke={bwMode ? INK : '#059669'} strokeWidth="1.8" />
+            <rect x="0" y="0" width="66" height="14" rx="2.5" fill={bwMode ? INK : '#059669'} />
+            <text x="33" y="10.2" textAnchor="middle" className="font-game" fontSize="7.5" fill="#FFFFFF">
+              계산 순서!
+            </text>
+            <text x="33" y="29" textAnchor="middle" className="font-game" fontSize="8.2" fill={bwMode ? INK : '#2563EB'}>
+              ① 일 9-4=5
+            </text>
+            <text x="33" y="45" textAnchor="middle" className="font-game" fontSize="8.2" fill={bwMode ? INK : '#047857'}>
+              ② 십 6-2=4
+            </text>
+            <text x="33" y="57" textAnchor="middle" className="font-game" fontSize="7.4" fill={bwMode ? INK : '#DC2626'}>
+              항상 위 − 아래!
+            </text>
+          </g>
+
+          {/* Top Number: 69 + Golden Padlock on 9 */}
+          <text
+            x={railTensX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            6
+          </text>
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            9
+          </text>
+          <g transform={`translate(${railOnesX}, 40) scale(0.62)`}>
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* Minus Operator & 24 */}
+          <text
+            x="84"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="22"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            -
+          </text>
+          <text
+            x={railTensX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            2
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={subFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
           </text>
 
-          <g transform="translate(22, 48)">
-            <rect x="0" y="0" width="96" height="114" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="42" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#2563EB">십</text>
-            <text x="66" y="18" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#DC2626">일</text>
-            <text x="74" y="42" textAnchor="end" fontSize="20" fontWeight="900" fill={INK}>6 9</text>
-            <text x="22" y="66" textAnchor="middle" fontSize="16" fontWeight="900" fill={INK}>-</text>
-            <text x="74" y="66" textAnchor="end" fontSize="20" fontWeight="900" fill={INK}>2 4</text>
-            <line x1="16" y1="74" x2="82" y2="74" stroke={INK} strokeWidth="2.4" />
-            <text x="74" y="99" textAnchor="end" fontSize="21" fontWeight="900" fill="#059669">4 5</text>
+          {/* Horizontal Bar */}
+          <line x1="72" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="72" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Completed Answer: 45 */}
+          <text
+            x={railTensX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="28"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            5
+          </text>
+
+          {/* Sunglasses J-man */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
           </g>
 
-          <g transform="translate(128, 52)">
-            <rect x="0" y="0" width="96" height="48" rx="6" fill="#FEE2E2" stroke="#EF4444" strokeWidth="1.8" />
-            <text x="48" y="18" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">① 일의 자리 먼저</text>
-            <text x="48" y="38" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>9 - 4 = 5</text>
-
-            <rect x="0" y="56" width="96" height="48" rx="6" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-            <text x="48" y="74" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">② 십의 자리 다음</text>
-            <text x="48" y="94" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>6 - 2 = 4</text>
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={barStroke} strokeWidth="2" />
+            <text x="110" y="15.5" textAnchor="middle" className="font-game" fontSize="9.1" fill={barText}>
+              69 - 24 = 45 (일의 자리부터 위 − 아래!)
+            </text>
           </g>
-
-          <Stickman x={54} y={196} scale={0.74} pose="happy" armR={[18, -4]} />
-          <SpeechBubble x={92} y={174} w={134} h={42} tailX={74} tailY={190}>
-            <text x="159" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              일의 자리 9-4=5 쓰고
-            </text>
-            <text x="159" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#059669">
-              십의 자리 6-2=4 → 45!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
-    /* 13. 0 함정! 46 - 42 = 4 & 46 - 40 = 6 */
-    case 'addsub1_zero_remain_trap':
+    /* 13. 0 함정! 46 - 42 = 4 & 46 - 40 = 6 (1-2-6-08 바이블 계산완료 화면) */
+    case 'addsub1_zero_remain_trap': {
+      const lightMode = inkMode !== 'full';
+      const bwMode = inkMode === 'bw_worksheet';
+      const railTensX = 114;
+      const railOnesX = 152;
+      const hillTop = 178;
+      const skyBg = lightMode ? '#FFFFFF' : '#FFF7ED';
+      const rayFill = lightMode ? '#F8FAFC' : '#FFEDD5';
+      const hillBack = lightMode ? '#F1F5F9' : '#A7F3D0';
+      const hillFront = lightMode ? '#E2E8F0' : '#6EE7B7';
+      const railStroke = lightMode ? '#CBD5E1' : 'rgba(234, 88, 12, 0.16)';
+      const ansFill = bwMode ? INK : '#047857';
+      const subFill = bwMode ? INK : '#2563EB';
+      const redCol = bwMode ? INK : '#DC2626';
+      const barStroke = bwMode ? INK : '#EA580C';
+      const barText = bwMode ? INK : '#9A3412';
+
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FEF2F2')} />
-          <rect x="14" y="10" width="212" height="28" rx="6" fill="#FEE2E2" stroke={INK} strokeWidth="2" />
-          <text x="120" y="29" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#B91C1C">
-            맨 앞자리가 0이 되면 0은 안 써!!
+          <rect x="0" y="0" width="240" height="230" fill={skyBg} />
+
+          <g opacity={lightMode ? '0.45' : '0.75'}>
+            <polygon points="120,104 0,0 44,0" fill={rayFill} />
+            <polygon points="120,104 88,0 144,0" fill={rayFill} />
+            <polygon points="120,104 190,0 240,0 240,34" fill={rayFill} />
+            <polygon points="120,104 240,68 240,122" fill={rayFill} />
+            <polygon points="120,104 0,68 0,122" fill={rayFill} />
+          </g>
+
+          <path
+            d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
+            fill={hillBack}
+          />
+          <path
+            d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
+            fill={hillFront}
+          />
+
+          {(
+            [
+              { label: '십', x: railTensX, color: bwMode ? INK : '#047857' },
+              { label: '일', x: railOnesX, color: bwMode ? INK : '#2563EB' },
+            ] as const
+          ).map((col) => (
+            <g key={col.label}>
+              <line
+                x1={col.x}
+                y1="26"
+                x2={col.x}
+                y2={hillTop + 10}
+                stroke={railStroke}
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <text
+                x={col.x}
+                y="19"
+                textAnchor="middle"
+                className="font-game"
+                fontSize="9.5"
+                fill={col.color}
+              >
+                {col.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Top-left Trap Pill (04 ❌ -> 4 ⭕) */}
+          <g transform="translate(10, 12)">
+            <rect x="0" y="0" width="76" height="22" rx="4" fill={bwMode ? '#FFFFFF' : '#FEE2E2'} stroke={redCol} strokeWidth="1.6" />
+            <text x="38" y="14.5" textAnchor="middle" className="font-game" fontSize="9.2" fill={redCol}>
+              04 ❌ → 4 ⭕
+            </text>
+          </g>
+
+          {/* Bottom-left Mini Comparison Box (46 - 40 = 6) */}
+          <g transform="translate(10, 114)">
+            <rect x="1.5" y="1.5" width="64" height="54" rx="3" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="64" height="54" rx="3" fill="#FFFFFF" stroke={bwMode ? INK : '#2563EB'} strokeWidth="1.8" />
+            <rect x="0" y="0" width="64" height="14" rx="2.5" fill={bwMode ? INK : '#2563EB'} />
+            <text x="32" y="10.2" textAnchor="middle" className="font-game" fontSize="7.4" fill="#FFFFFF">
+              0 빼기 주의!
+            </text>
+            <text x="32" y="31" textAnchor="middle" className="font-mono-num font-bold" fontSize="10.5" fill={INK}>
+              46 − 40 = <tspan fill={subFill}>6</tspan>
+            </text>
+            <text x="32" y="46" textAnchor="middle" className="font-game" fontSize="7.6" fill={subFill}>
+              6 − 0 = 6 그대로!
+            </text>
+          </g>
+
+          {/* Top Number: 46 + Golden Padlock on 6 */}
+          <text
+            x={railTensX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="74"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            6
+          </text>
+          <g transform={`translate(${railOnesX}, 40) scale(0.62)`}>
+            <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+            <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="2" r="1.8" fill={INK} />
+          </g>
+
+          {/* Minus Operator & 42 */}
+          <text
+            x="84"
+            y="108"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="22"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            paintOrder="stroke"
+          >
+            -
+          </text>
+          <text
+            x={railTensX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={INK}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+          <text
+            x={railOnesX}
+            y="111"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={subFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            2
           </text>
 
-          <g transform="translate(14, 46)">
-            <rect x="0" y="0" width="102" height="114" rx="8" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.2" />
-            <text x="51" y="18" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#DC2626">46 - 42 세로셈</text>
-            <text x="70" y="42" textAnchor="end" fontSize="17" fontWeight="900" fill={INK}>4 6</text>
-            <text x="24" y="61" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>-</text>
-            <text x="70" y="61" textAnchor="end" fontSize="17" fontWeight="900" fill={INK}>4 2</text>
-            <line x1="16" y1="68" x2="82" y2="68" stroke={INK} strokeWidth="2" />
-            <text x="48" y="90" textAnchor="end" fontSize="16" fontWeight="900" fill="#94A3B8">0</text>
-            <line x1="36" y1="88" x2="50" y2="76" stroke="#EF4444" strokeWidth="2" />
-            <text x="70" y="90" textAnchor="end" fontSize="18" fontWeight="900" fill="#15803D">4</text>
-            <text x="51" y="108" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#15803D">04 땡! 그냥 4 ◎</text>
+          {/* Horizontal Bar */}
+          <line x1="72" y1="123" x2="180" y2="123" stroke="#FFFFFF" strokeWidth="5.4" strokeLinecap="round" />
+          <line x1="72" y1="123" x2="180" y2="123" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+
+          {/* Ghost Slashed '0' in Tens + Solid Green '4' in Ones */}
+          <g opacity="0.55">
+            <text
+              x={railTensX}
+              y="159"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="26"
+              fill="#94A3B8"
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              paintOrder="stroke"
+            >
+              0
+            </text>
+            <line
+              x1={railTensX - 10}
+              y1="158"
+              x2={railTensX + 10}
+              y2="138"
+              stroke={redCol}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </g>
+          <text
+            x={railOnesX}
+            y="159"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="29"
+            fill={ansFill}
+            stroke="#FFFFFF"
+            strokeWidth="4.5"
+            paintOrder="stroke"
+          >
+            4
+          </text>
+
+          {/* Sunglasses J-man */}
+          <g transform="translate(211, 140) rotate(-4) scale(0.66)">
+            <Stickman x={0} y={0} scale={1} pose="sunglasses" armL={[-15, 16]} armR={[15, -4]} />
           </g>
 
-          <g transform="translate(124, 46)">
-            <rect x="0" y="0" width="102" height="114" rx="8" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.2" />
-            <text x="51" y="18" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#2563EB">46 - 40 세로셈</text>
-            <text x="70" y="42" textAnchor="end" fontSize="17" fontWeight="900" fill={INK}>4 6</text>
-            <text x="24" y="61" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK}>-</text>
-            <text x="70" y="61" textAnchor="end" fontSize="17" fontWeight="900" fill={INK}>4 0</text>
-            <line x1="16" y1="68" x2="82" y2="68" stroke={INK} strokeWidth="2" />
-            <text x="70" y="90" textAnchor="end" fontSize="18" fontWeight="900" fill="#2563EB">6</text>
-            <text x="51" y="108" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#1D4ED8">6-0 = 6 그대로!</text>
+          {/* Bottom Summary Bar */}
+          <g transform="translate(10, 198)">
+            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
+            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={barStroke} strokeWidth="2" />
+            <text x="110" y="15.5" textAnchor="middle" className="font-game" fontSize="9.1" fill={barText}>
+              46 - 42 = 4 (맨 앞자리 0은 안 써!)
+            </text>
           </g>
-
-          <Stickman x={50} y={196} scale={0.76} pose="panic" armR={[18, -6]} sweat />
-          <SpeechBubble x={86} y={172} w={140} h={46} tailX={68} tailY={188}>
-            <text x="156" y="191" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={INK}>
-              앞자리 4-4=0은 투명인간!
-            </text>
-            <text x="156" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              04 말고 4라고 써야 정답!!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
     /* 14. 받아올림 없는 세 수의 덧셈·뺄셈 */
     case 'addsub1_three_nums_no_carry':
@@ -1087,7 +1987,7 @@ export const AddSub1ComicScene: React.FC<AddSub1ComicSceneProps> = ({
             strokeLinejoin="round"
           />
           <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
-            1학년 2학기 3단원 완주!!
+            1학년 2학기 2단원 완주!!
           </text>
 
           {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}

@@ -186,7 +186,7 @@ export const INITIAL_LENGTH3_CARDS: ConceptCard[] = [
     tipText:
       'km끼리, m끼리 더하기! 1 km 700 m + 2 km 500 m → 700+500=1200 m에서 {{1000 m → 1 km}} 올리면 {{4 km 200 m}}!',
     easyTipText:
-      'm는 1000이 차면 1 km로 변신! (3-2 들이·무게의 1000 mL→1 L, 1000 g→1 kg이랑 완전 똑같아!)',
+      'm는 1000이 차면 1 km로 변신! (3-2 무게와 들이의 1000 g→1 kg, 1000 mL→1 L랑 완전 똑같아!)',
   },
   {
     id: 'len3-13',

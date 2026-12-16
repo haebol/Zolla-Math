@@ -7,7 +7,7 @@ export const INITIAL_GRAPH6_CARDS: ConceptCard[] = [
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '여러 가지 그래프 도감 설명서',
+    title: '자료와 여러 가지 그래프 도감 설명서',
     themeColor: 'comic',
     sceneType: 'graph6_guide',
     denominator: 100,
@@ -239,6 +239,6 @@ export const INITIAL_GRAPH6_CARDS: ConceptCard[] = [
     numerator: 100,
     whole: 0,
     tipText: '그림·띠·원그래프 18장 완주 성공! 100% 철칙과 끝-시작 빼기, 1% 치트키까지 마스터한 넌 이제 데이터 마스터!',
-    easyTipText: '여러 가지 그래프 18장 완전 정복! 그래프 마스터 J-man 등극 축하해!',
+    easyTipText: '자료와 여러 가지 그래프 18장 완전 정복! 그래프 마스터 J-man 등극 축하해!',
   },
 ];

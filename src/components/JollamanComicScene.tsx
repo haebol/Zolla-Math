@@ -17,6 +17,10 @@ import { RangeComicScene } from './RangeComicScene';
 import { Mul3ComicScene } from './Mul3ComicScene';
 import { FourDigitComicScene } from './FourDigitComicScene';
 import { AddSub1ComicScene } from './AddSub1ComicScene';
+import { AddSub1_1ComicScene } from './AddSub1_1ComicScene';
+import { AddSub2ComicScene } from './AddSub2ComicScene';
+import { AddSub2_1ComicScene } from './AddSub2_1ComicScene';
+import { AddSub3_1ComicScene } from './AddSub3_1ComicScene';
 import { Clock1ComicScene } from './Clock1ComicScene';
 import { Time3ComicScene } from './Time3ComicScene';
 import { Length3ComicScene } from './Length3ComicScene';
@@ -360,8 +364,20 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   if (sceneType.startsWith('fourdigit_')) {
     return <FourDigitComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
+  if (sceneType.startsWith('addsub1_1_')) {
+    return <AddSub1_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
   if (sceneType.startsWith('addsub1_')) {
     return <AddSub1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('addsub2_1_')) {
+    return <AddSub2_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('addsub2_')) {
+    return <AddSub2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('addsub3_1_')) {
+    return <AddSub3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
   if (sceneType.startsWith('clock1_')) {
     return <Clock1ComicScene sceneType={sceneType} inkMode={inkMode} />;

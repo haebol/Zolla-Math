@@ -3,10 +3,10 @@ import { VacationCardEntry, VacationUnitGroup } from './vacation32Cards';
 
 export const VACATION_12_UNITS: VacationUnitGroup[] = [
   { unitId: '1-2-1', orderNo: 1, label: '100까지의 수', accentColor: '#133158' },
-  { unitId: '1-2-2', orderNo: 2, label: '여러 가지 모양', accentColor: '#133158' },
-  { unitId: '1-2-3', orderNo: 3, label: '덧셈과 뺄셈(1)', accentColor: '#133158' },
-  { unitId: '1-2-4', orderNo: 4, label: '시계 보기', accentColor: '#133158' },
-  { unitId: '1-2-5', orderNo: 5, label: '덧셈과 뺄셈(2)', accentColor: '#133158' },
+  { unitId: '1-2-2', orderNo: 2, label: '덧셈과 뺄셈(1)', accentColor: '#133158' },
+  { unitId: '1-2-3', orderNo: 3, label: '여러 가지 모양', accentColor: '#133158' },
+  { unitId: '1-2-4', orderNo: 4, label: '덧셈과 뺄셈(2)', accentColor: '#133158' },
+  { unitId: '1-2-5', orderNo: 5, label: '시계 보기와 규칙 찾기', accentColor: '#133158' },
   { unitId: '1-2-6', orderNo: 6, label: '덧셈과 뺄셈(3)', accentColor: '#133158' },
 ];
 
@@ -49,50 +49,12 @@ export const VACATION_12_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 2단원: 여러 가지 모양 (2장)
+  // 2단원: 덧셈과 뺄셈(1) (2장)
   {
     unitId: '1-2-2',
-    card: {
-      id: 'vac12-shape-1',
-      cardCode: '1-2-방학-2-1',
-      rarityLabel: '★★ R',
-      badgeLabel: '여러가지모양',
-      memeStat: '상자·기둥·공',
-      title: '상자 · 둥근기둥 · 공 모양 특징',
-      themeColor: 'vacation',
-      sceneType: 'vac12_shape_1',
-      denominator: 1,
-      numerator: 1,
-      whole: 0,
-      tipText: '',
-      hideTipBox: true,
-    },
-  },
-  {
-    unitId: '1-2-2',
-    card: {
-      id: 'vac12-shape-2',
-      cardCode: '1-2-방학-2-2',
-      rarityLabel: '★★★ SR',
-      badgeLabel: '여러가지모양',
-      memeStat: '쌓기 · 굴리기',
-      title: '평평한 면 vs 굽은 면 · 생활 물건',
-      themeColor: 'vacation',
-      sceneType: 'vac12_shape_2',
-      denominator: 1,
-      numerator: 1,
-      whole: 0,
-      tipText: '',
-      hideTipBox: true,
-    },
-  },
-
-  // 3단원: 덧셈과 뺄셈(1) (2장)
-  {
-    unitId: '1-2-3',
     card: {
       id: 'vac12-as1-1',
-      cardCode: '1-2-방학-3-1',
+      cardCode: '1-2-방학-2-1',
       rarityLabel: '★★ R',
       badgeLabel: '덧셈뺄셈1',
       memeStat: '줄 맞추기',
@@ -107,10 +69,10 @@ export const VACATION_12_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
   {
-    unitId: '1-2-3',
+    unitId: '1-2-2',
     card: {
       id: 'vac12-as1-2',
-      cardCode: '1-2-방학-3-2',
+      cardCode: '1-2-방학-2-2',
       rarityLabel: '★★★ SR',
       badgeLabel: '덧셈뺄셈1',
       memeStat: '일끼리 십끼리',
@@ -125,50 +87,50 @@ export const VACATION_12_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 4단원: 시계 보기와 규칙 찾기 (2장)
+  // 3단원: 여러 가지 모양 — 평면모양(□·△·○) (2장)
   {
-    unitId: '1-2-4',
+    unitId: '1-2-3',
     card: {
-      id: 'vac12-clock-1',
-      cardCode: '1-2-방학-4-1',
+      id: 'vac12-shape-1',
+      cardCode: '1-2-방학-3-1',
       rarityLabel: '★★ R',
-      badgeLabel: '시계보기',
-      memeStat: '짧시 · 긴12',
-      title: '시침·분침 구별 & 몇 시(정각) 읽기',
+      badgeLabel: '여러가지모양',
+      memeStat: '□ · △ · ○',
+      title: '네모(□) · 세모(△) · 동그라미(○) 특징',
       themeColor: 'vacation',
-      sceneType: 'vac12_clock_1',
-      denominator: 12,
-      numerator: 3,
+      sceneType: 'vac12_shape_1',
+      denominator: 1,
+      numerator: 1,
       whole: 0,
       tipText: '',
       hideTipBox: true,
     },
   },
   {
-    unitId: '1-2-4',
+    unitId: '1-2-3',
     card: {
-      id: 'vac12-clock-2',
-      cardCode: '1-2-방학-4-2',
-      rarityLabel: '★★★★ SSR',
-      badgeLabel: '시계보기',
-      memeStat: '긴6 = 30분',
-      title: '몇 시 30분 읽기 (시침 가운데!)',
+      id: 'vac12-shape-2',
+      cardCode: '1-2-방학-3-2',
+      rarityLabel: '★★★ SR',
+      badgeLabel: '여러가지모양',
+      memeStat: '본뜨기 · 분류',
+      title: '물건 본뜨기 · 곧은 선 vs 굽은 선',
       themeColor: 'vacation',
-      sceneType: 'vac12_clock_2',
-      denominator: 60,
-      numerator: 30,
-      whole: 3,
+      sceneType: 'vac12_shape_2',
+      denominator: 1,
+      numerator: 1,
+      whole: 0,
       tipText: '',
       hideTipBox: true,
     },
   },
 
-  // 5단원: 덧셈과 뺄셈(2) (2장)
+  // 4단원: 덧셈과 뺄셈(2) (2장)
   {
-    unitId: '1-2-5',
+    unitId: '1-2-4',
     card: {
       id: 'vac12-as2-1',
-      cardCode: '1-2-방학-5-1',
+      cardCode: '1-2-방학-4-1',
       rarityLabel: '★★★ SR',
       badgeLabel: '덧셈뺄셈2',
       memeStat: '10 짝꿍 먼저',
@@ -183,10 +145,10 @@ export const VACATION_12_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
   {
-    unitId: '1-2-5',
+    unitId: '1-2-4',
     card: {
       id: 'vac12-as2-2',
-      cardCode: '1-2-방학-5-2',
+      cardCode: '1-2-방학-4-2',
       rarityLabel: '★★★ SR',
       badgeLabel: '덧셈뺄셈2',
       memeStat: '가르기·모으기',
@@ -196,6 +158,44 @@ export const VACATION_12_CARD_ENTRIES: VacationCardEntry[] = [
       denominator: 1,
       numerator: 1,
       whole: 0,
+      tipText: '',
+      hideTipBox: true,
+    },
+  },
+
+  // 5단원: 시계 보기와 규칙 찾기 (2장)
+  {
+    unitId: '1-2-5',
+    card: {
+      id: 'vac12-clock-1',
+      cardCode: '1-2-방학-5-1',
+      rarityLabel: '★★ R',
+      badgeLabel: '시계·규칙',
+      memeStat: '짧시 · 긴12',
+      title: '시침·분침 구별 & 몇 시(정각) 읽기',
+      themeColor: 'vacation',
+      sceneType: 'vac12_clock_1',
+      denominator: 12,
+      numerator: 3,
+      whole: 0,
+      tipText: '',
+      hideTipBox: true,
+    },
+  },
+  {
+    unitId: '1-2-5',
+    card: {
+      id: 'vac12-clock-2',
+      cardCode: '1-2-방학-5-2',
+      rarityLabel: '★★★★ SSR',
+      badgeLabel: '시계·규칙',
+      memeStat: '30분 + 규칙',
+      title: '몇 시 30분 읽기 & 물체·수 규칙 찾기',
+      themeColor: 'vacation',
+      sceneType: 'vac12_clock_2',
+      denominator: 60,
+      numerator: 30,
+      whole: 3,
       tipText: '',
       hideTipBox: true,
     },

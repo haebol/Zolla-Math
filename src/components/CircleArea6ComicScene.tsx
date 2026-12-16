@@ -1097,7 +1097,7 @@ export const CircleArea6ComicScene: React.FC<CircleArea6ComicSceneProps> = ({
             멋진 도전자, 원주와 넓이 올 클리어!
           </text>
           <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            6-2 원의 둘레와 넓이 완전 정복!
+            6-2 원의 넓이 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

@@ -25,6 +25,9 @@ interface MulBibleJollamanStudioProps {
   isModal?: boolean;
   previewMode?: boolean;
   previewPaused?: boolean;
+  playbackSpeed?: number;
+  normalSpeedOnCarryBonk?: boolean;
+  skipFloor2ShiftTrap?: boolean;
 }
 
 interface StepMeta {
@@ -60,6 +63,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   isModal = false,
   previewMode = false,
   previewPaused = false,
+  playbackSpeed = 1,
+  normalSpeedOnCarryBonk = false,
+  skipFloor2ShiftTrap = false,
 }) => {
   const [numA, setNumA] = useState<number>(() => clampMulOperands(initialNumA, initialNumB).a);
   const [numB, setNumB] = useState<number>(() => clampMulOperands(initialNumA, initialNumB).b);
@@ -78,7 +84,10 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   const pendingSeekProgressRef = useRef<number | null>(null);
   const lastAnimStepKeyRef = useRef<string>('');
 
-  const math = useMemo(() => analyzeMulBible(numA, numB), [numA, numB]);
+  const math = useMemo(
+    () => analyzeMulBible(numA, numB, { skipFloor2ShiftTrap }),
+    [numA, numB, skipFloor2ShiftTrap]
+  );
 
   useEffect(() => {
     const clamped = clampMulOperands(initialNumA, initialNumB);
@@ -90,7 +99,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     setStep(previewMode ? 1 : 0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [initialNumA, initialNumB, previewMode]);
+  }, [initialNumA, initialNumB, previewMode, skipFloor2ShiftTrap]);
 
   // Keep current step valid when switching between 2-digit and 1-digit multiplier presets (e.g. 27x4)
   useEffect(() => {
@@ -110,7 +119,10 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   const hundCol = math.hundCol;
   const thouCol = math.thouCol;
 
-  const skipStep3Mistake = math.hasHundredsA && math.mechanics.hasFloor2;
+  const isMidZeroTrap = math.hasHundredsA && math.a1 === 0 && math.carry1 > 0;
+  const skipStep3Mistake = math.hasHundredsA && math.mechanics.hasFloor2 && !isMidZeroTrap;
+  const carry1TargetY = math.mechanics.hasFloor2 ? 90 : 76;
+  const carry2TargetY = 65;
 
   // Step 3 timeline thresholds (shifted earlier & smoother when bonk/siren intro is skipped)
   const s3ReachStart = skipStep3Mistake ? 0.04 : 0.16;
@@ -173,6 +185,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   : `3단계(파랑) · ${math.rawTensProd}+올림 ${math.carry1}=${math.tensWithCarry} 합체 → 올림 ${math.carry1} 사용 완료 /!`
                 : math.carry1H > 0
                 ? `3단계(파랑) · 꿀밤! ${math.rawTensProd}+${math.carry1}=${math.tensWithCarry} → ${math.tens1Digit} 남고 ${math.carry1H}은 백의 올림!`
+                : isMidZeroTrap
+                ? `3단계(파랑) · 경광등+꿀밤! 0×${math.b0}=0이어도 올림 ${math.carry1} 생존 → 0+${math.carry1}=${math.tensWithCarry}!!`
                 : `3단계(파랑) · 꿀밤! ${math.rawTensProd}+${math.carry1}=${math.tensWithCarry} 합체 → 올림 ${math.carry1} 사용 완료 /!`
               : `3단계(파랑) · 꿀밤! 올림 ${math.carry1} 합쳐 ${math.floor1} 완성 → 올림 ${math.carry1} 사용 완료 /!`
             : is3Digit
@@ -202,7 +216,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         shortTitle: `바른 ${math.a0}×${math.b1}`,
         tipBar:
           math.carry2 > 0
-            ? `6단계(빨강) · ${math.a0}×${math.b1}=${math.prod2Ones}! 백의 올림 ${math.carry2} 위로, ${math.ones2}는 0 옆으로!`
+            ? skipFloor2ShiftTrap
+              ? `6단계(빨강) · 일의 자리 0 벽돌 깔고, ${math.a0}×${math.b1}=${math.prod2Ones}! 백의 올림 ${math.carry2} 위로, ${math.ones2}는 십의 자리로!`
+              : `6단계(빨강) · ${math.a0}×${math.b1}=${math.prod2Ones}! 백의 올림 ${math.carry2} 위로, ${math.ones2}는 0 옆으로!`
+            : skipFloor2ShiftTrap
+            ? `6단계(빨강) · 일의 자리 0 벽돌 깔고, ${math.a0}×${math.b1}=${math.prod2Ones} 십의 자리에 착지!`
             : `6단계(빨강) · ${math.prod2Ones}을 0 벽돌 왼쪽 바른 자리에 착지!`,
       },
       {
@@ -216,7 +234,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                 : `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → 사용 완료 /!`
               : `7단계(빨강) · ${math.rawTens2}+올림 ${math.carry2}=${math.floor2TensWithCarry} → ${math.floor2Full} 완성 · 사용 완료 /!`
             : is3Digit
-            ? `7단계(빨강) · 십의 자리 ${math.b1}×${math.a1}=${math.rawTens2} 백의 자리에 착지!`
+            ? isMidZeroTrap
+              ? `7단계(빨강) · ${math.b1}×0=0! 가운데 0 빼먹지 말고 백의 자리에 0 착지!`
+              : `7단계(빨강) · 십의 자리 ${math.b1}×${math.a1}=${math.rawTens2} 백의 자리에 착지!`
             : `7단계(빨강) · 빨간 2층 ${math.floor2Full} 완성!`,
       },
       {
@@ -241,7 +261,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       },
     ];
     return all.filter((m) => math.activeSteps.includes(m.step));
-  }, [math, skipStep3Mistake]);
+  }, [math, skipStep3Mistake, skipFloor2ShiftTrap, isMidZeroTrap]);
 
   const activeMeta = useMemo(
     () => stepsMeta.find((m) => m.step === step) ?? stepsMeta[0],
@@ -292,9 +312,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         ? 1400
         : step === 3
         ? math.hasHundredsA && math.carry1 === 0
-          ? 1600
-          : skipStep3Mistake
-          ? 2400
+          ? 420
           : 3000
         : step === 3.5 || step === 7.5
         ? 3400
@@ -304,22 +322,42 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         ? 4000
         : step === 9
         ? math.mechanics.hasAddCarry
-          ? 4800
+          ? 5600
           : 4000
         : step === 5
         ? 3600
         : 3400;
-    const durationMs = previewMode
+    const isErrorFixBonkStep =
+      normalSpeedOnCarryBonk && step === 3 && math.carry1 > 0 && !skipStep3Mistake;
+    const isCarryAddMorphStep =
+      (step === 3 && math.carry1 > 0) ||
+      (step === 3.5 && math.carry1H > 0) ||
+      (step === 7 && math.carry2 > 0) ||
+      (step === 7.5 && math.carry2H > 0) ||
+      (step === 9 && math.mechanics.hasAddCarry);
+    const speedDivisor = isErrorFixBonkStep
+      ? 1
+      : isCarryAddMorphStep
+      ? Math.min(Math.max(0.25, playbackSpeed), 1.05)
+      : Math.max(0.25, playbackSpeed);
+    const rawDurationMs = previewMode
       ? baseMs * 0.72
       : slowMode
       ? baseMs * 1.8
       : baseMs;
+    const durationMs = rawDurationMs / speedDivisor;
     const isFinalStep =
       step === math.activeSteps[math.activeSteps.length - 1];
-    const holdMs = previewMode
+    const isSnappyNoCarryStep =
+      math.hasHundredsA && math.carry1 === 0 && (step === 2 || step === 3);
+    const rawHoldMs = previewMode
       ? 120
       : step === 0
       ? 200
+      : isSnappyNoCarryStep
+      ? slowMode
+        ? 350
+        : 120
       : isFinalStep
       ? slowMode
         ? 1600
@@ -327,6 +365,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       : slowMode
       ? 900
       : 450;
+    const holdMs = rawHoldMs / speedDivisor;
 
     let rafId = 0;
     let holdTimer: number | null = null;
@@ -425,6 +464,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
           if (prog >= 0.41) fireOnce('b_s5_shatter', 'shatter', 0.41);
         } else if (step === 6) {
           if (prog >= 0.02) fireOnce('b_s6_jump', 'jump', 0.02);
+          if (skipFloor2ShiftTrap && prog >= 0.16) fireOnce('b_s6_zthud', 'thud', 0.16);
           if (prog >= 0.17) fireOnce('b_s6_hit3', 'bonk', 0.17);
           if (prog >= 0.33) fireOnce('b_s6_pop', 'pop', 0.33);
           if (prog >= 0.56) fireOnce('b_s6_arc', 'whoosh', 0.56);
@@ -485,6 +525,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     effectivePlaying,
     previewMode,
     slowMode,
+    playbackSpeed,
+    normalSpeedOnCarryBonk,
     effectiveSound,
     math.numA,
     math.numB,
@@ -607,7 +649,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   // === STEP 3 CARRY PULL FROM (316, 318) (+ OPTIONAL BONK FOR 1F/2-DIGIT) ===
   const jollaStep3 = useMemo(() => {
     if (math.carry1 === 0) {
-      return { x: 316, y: 318, rotate: 0, bonkExt: 0, fetchReach: 0, fetchPullY: 76 };
+      return { x: 316, y: 318, rotate: 0, bonkExt: 0, fetchReach: 0, fetchPullY: carry1TargetY };
     }
     let x = 316;
     let y = 318;
@@ -634,9 +676,9 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
       const fetchPullY =
         p3 < s3PullStart
-          ? 76
+          ? carry1TargetY
           : p3 < s3PullEnd
-          ? lerp(76, 256, easeInOutCubic((p3 - s3PullStart) / (s3PullEnd - s3PullStart)))
+          ? lerp(carry1TargetY, 256, easeInOutCubic((p3 - s3PullStart) / (s3PullEnd - s3PullStart)))
           : lerp(256, 276, easeOutCubic((p3 - s3PullEnd) / 0.06));
 
       return { x, y, rotate, bonkExt: 0, fetchReach, fetchPullY };
@@ -670,13 +712,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
     const fetchPullY =
       p3 < 0.24
-        ? 76
+        ? carry1TargetY
         : p3 < 0.44
-        ? lerp(76, 256, easeInOutCubic((p3 - 0.24) / 0.2))
+        ? lerp(carry1TargetY, 256, easeInOutCubic((p3 - 0.24) / 0.2))
         : lerp(256, 276, easeOutCubic((p3 - 0.44) / 0.06));
 
     return { x, y, rotate, bonkExt, fetchReach, fetchPullY };
-  }, [math.carry1, p3, skipStep3Mistake, s3ReachStart, s3PullStart, s3PullEnd, s3ArmRetractEnd, s3HopStart]);
+  }, [math.carry1, p3, skipStep3Mistake, s3ReachStart, s3PullStart, s3PullEnd, s3ArmRetractEnd, s3HopStart, carry1TargetY]);
 
   // === STEP 3.5 (1F HUNDREDS a2 * b0) + OPTIONAL carry1H PULL ===
   const jollaStep35 = useMemo(() => {
@@ -686,7 +728,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     let y = idleY;
     let rotate = 0;
     let fetchReach = 0;
-    let fetchPullY = 76;
+    let fetchPullY = carry1TargetY;
 
     if (p35 < 0.18) {
       const t = easeOutCubic(p35 / 0.18);
@@ -704,7 +746,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       } else if (p35 >= 0.64 && p35 < 0.8) {
         fetchReach = 1;
         const t = easeInOutCubic((p35 - 0.64) / 0.16);
-        fetchPullY = lerp(76, 256, t);
+        fetchPullY = lerp(carry1TargetY, 256, t);
         x = lerp(idleX, idleX + 4, Math.sin(t * Math.PI));
       } else if (p35 >= 0.8 && p35 < 0.88) {
         fetchReach = 1 - easeInOutCubic((p35 - 0.8) / 0.08);
@@ -716,7 +758,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       y = idleY - Math.sin(t * Math.PI) * 10;
     }
     return { x, y, rotate, fetchReach, fetchPullY };
-  }, [p35, math.carry1H, COL_X, onesCol, isChampion]);
+  }, [p35, math.carry1H, COL_X, onesCol, isChampion, carry1TargetY]);
 
   // === STEP 4 & 6 DIAGONAL JUMP FROM LEFT -> HITS b1 -> HITS a0 ===
   const step46P = step === 4 ? p4 : p6;
@@ -751,12 +793,12 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       const t = easeInOutCubic((p7 - 0.24) / 0.18);
       return { x: lerp(b1X, step7LandX, t), y: lerp(224, 304, t) };
     }
-    if (p7 >= 0.78) {
+    if (!math.hasHundredsA && math.carry2 > 0 && p7 >= 0.78) {
       const t = clamp01((p7 - 0.78) / 0.22);
       return { x: step7LandX, y: 304 - Math.sin(t * Math.PI) * 10 };
     }
     return { x: step7LandX, y: 304 };
-  }, [p7, COL_X, tensCol, step46IdleX, step7LandX]);
+  }, [p7, COL_X, tensCol, step46IdleX, step7LandX, math.hasHundredsA, math.carry2]);
 
   // === STEP 7.5 (2F HUNDREDS a2 * b1) + OPTIONAL carry2H PULL ===
   const jollaStep75 = useMemo(() => {
@@ -764,7 +806,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     let y = 304;
     let rotate = 0;
     let fetchReach = 0;
-    let fetchPullY = 76;
+    let fetchPullY = carry2TargetY;
     const hitX = COL_X[tensCol] + 10;
 
     if (p75 < 0.18) {
@@ -783,7 +825,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       } else if (p75 >= 0.64 && p75 < 0.8) {
         fetchReach = 1;
         const t = easeInOutCubic((p75 - 0.64) / 0.16);
-        fetchPullY = lerp(76, 320, t);
+        fetchPullY = lerp(carry2TargetY, 320, t);
         x = lerp(step75IdleX, step75IdleX + 4, Math.sin(t * Math.PI));
       } else if (p75 >= 0.8 && p75 < 0.88) {
         fetchReach = 1 - easeInOutCubic((p75 - 0.8) / 0.08);
@@ -791,7 +833,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       }
     }
     return { x, y, rotate, fetchReach, fetchPullY };
-  }, [p75, math.carry2H, COL_X, tensCol, step75IdleX]);
+  }, [p75, math.carry2H, COL_X, tensCol, step75IdleX, carry2TargetY]);
 
   // === STEP 9 RIGHT-TO-LEFT MARCH + GOLD ADDITION CARRIES ===
   const step9Seg = 0.84 / math.totalColsRtl.length;
@@ -930,11 +972,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     return { x: 0, y: 0 };
   }, [step, p35, p75]);
 
-  // === 1F BLUE CARRY1 (above tensCol, y=76) ===
+  // === 1F BLUE CARRY1 (above tensCol, y=carry1TargetY) ===
   const carry1Anim = useMemo(() => {
     if (math.carry1 === 0 || step === 0) return null;
     const targetX = COL_X[tensCol];
-    const targetY = 76;
+    const targetY = carry1TargetY;
     if (step === 1) {
       if (p < 0.34) return null;
       if (p < 0.54) {
@@ -950,13 +992,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       return { x: targetX, y: targetY, scale: 1 + Math.sin(settleT * Math.PI) * 0.22 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry1, step, p, COL_X, onesCol, tensCol]);
+  }, [math.carry1, step, p, COL_X, onesCol, tensCol, carry1TargetY]);
 
-  // === 1F BLUE HUNDREDS CARRY1H (when hasHundredsA & tensWithCarry >= 10, lifts in Step 3 to hundCol, y=76) ===
+  // === 1F BLUE HUNDREDS CARRY1H (when hasHundredsA & tensWithCarry >= 10, lifts in Step 3 to hundCol) ===
   const carry1HAnim = useMemo(() => {
     if (math.carry1H === 0 || step < 3) return null;
     const targetX = COL_X[hundCol];
-    const targetY = 76;
+    const targetY = carry1TargetY;
     if (step === 3) {
       if (p3 < s3Carry1HStart) return null;
       if (p3 < 0.86) {
@@ -970,7 +1012,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       return { x: targetX, y: targetY, scale: 1 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry1H, step, p3, COL_X, hundCol, s3Carry1HStart]);
+  }, [math.carry1H, step, p3, COL_X, hundCol, s3Carry1HStart, carry1TargetY]);
 
   const carry1HCopyDrop = useMemo(() => {
     if (math.carry1H === 0 || step !== 3.5) return null;
@@ -978,11 +1020,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     const t = easeInOutCubic((p35 - 0.64) / 0.18);
     return {
       x: COL_X[hundCol],
-      y: lerp(76, 280, t),
+      y: lerp(carry1TargetY, 280, t),
       scale: lerp(1.05, 0.55, t),
       opacity: p35 > 0.77 ? clamp01(1 - (p35 - 0.77) / 0.05) : 1,
     };
-  }, [math.carry1H, step, p35, COL_X, hundCol]);
+  }, [math.carry1H, step, p35, COL_X, hundCol, carry1TargetY]);
 
   const carry1CopyDrop = useMemo(() => {
     if (math.carry1 === 0 || step !== 3) return null;
@@ -1094,22 +1136,36 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
   // === STEP 5 0-BRICK SLAM & SHATTERING SHARDS ===
   const step5BrickY = useMemo(() => {
+    if (step === 6 && skipFloor2ShiftTrap) {
+      if (p6 < 0.18) {
+        const t = p6 / 0.18;
+        return lerp(224, 333, t * t);
+      }
+      return 333;
+    }
     if (step !== 5) return 333;
     if (p5 < 0.38) {
       const t = p5 / 0.38;
       return lerp(224, 333, t * t);
     }
     return 333;
-  }, [step, p5]);
+  }, [step, p5, p6, skipFloor2ShiftTrap]);
 
   const step5BrickScale = useMemo(() => {
+    if (step === 6 && skipFloor2ShiftTrap) {
+      if (p6 >= 0.18 && p6 < 0.3) {
+        const t = (p6 - 0.18) / 0.12;
+        return { x: lerp(1.22, 1, t), y: lerp(0.76, 1, t) };
+      }
+      return { x: 1, y: 1 };
+    }
     if (step !== 5) return { x: 1, y: 1 };
     if (p5 >= 0.38 && p5 < 0.52) {
       const t = (p5 - 0.38) / 0.14;
       return { x: lerp(1.22, 1, t), y: lerp(0.76, 1, t) };
     }
     return { x: 1, y: 1 };
-  }, [step, p5]);
+  }, [step, p5, p6, skipFloor2ShiftTrap]);
 
   const step5Shards = useMemo(() => {
     if (step !== 5 || p5 < 0.38 || p5 > 0.86) return [];
@@ -1135,11 +1191,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     }));
   }, [step, p5, COL_X, tensCol, onesCol]);
 
-  // === STEP 6 PROPER 2F ONES2 + RED CARRY2 IN HUNDREDS (COL_X[hundCol], y=76) ===
+  // === STEP 6 PROPER 2F ONES2 + RED CARRY2 IN HUNDREDS (stacked above 1F carries at y=carry2TargetY) ===
   const carry2Anim = useMemo(() => {
     if (math.carry2 === 0 || step < 6) return null;
     const targetX = COL_X[hundCol];
-    const targetY = 76;
+    const targetY = carry2TargetY;
     if (step === 6) {
       if (p6 < 0.34) return null;
       if (p6 < 0.54) {
@@ -1148,14 +1204,14 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       }
       if (p6 < 0.86) {
         const t = easeInOutCubic((p6 - 0.54) / 0.32);
-        const arcLift = Math.sin(t * Math.PI) * 20;
+        const arcLift = Math.sin(t * Math.PI) * 16;
         return { x: lerp(COL_X[onesCol] - 16, targetX, t), y: lerp(84, targetY, t) - arcLift, scale: lerp(1.14, 1.0, t) };
       }
       const settleT = clamp01((p6 - 0.86) / 0.14);
       return { x: targetX, y: targetY, scale: 1 + Math.sin(settleT * Math.PI) * 0.2 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry2, step, p6, COL_X, onesCol, hundCol]);
+  }, [math.carry2, step, p6, COL_X, onesCol, hundCol, carry2TargetY]);
 
   const ones2Anim = useMemo(() => {
     if (step < 6) return null;
@@ -1197,17 +1253,17 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     const t = easeInOutCubic((p7 - 0.6) / 0.22);
     return {
       x: COL_X[hundCol],
-      y: lerp(76, 340, t),
+      y: lerp(carry2TargetY, 340, t),
       scale: lerp(1.05, 0.55, t),
       opacity: p7 > 0.76 ? clamp01(1 - (p7 - 0.76) / 0.06) : 1,
     };
-  }, [math.carry2, step, p7, COL_X, hundCol]);
+  }, [math.carry2, step, p7, COL_X, hundCol, carry2TargetY]);
 
-  // === 2F RED THOUSANDS CARRY2H (lifts in Step 7 to thouCol, y=76) ===
+  // === 2F RED THOUSANDS CARRY2H (lifts in Step 7 to thouCol, stacked above 1F carries at y=carry2TargetY) ===
   const carry2HAnim = useMemo(() => {
     if (math.carry2H === 0 || step < 7) return null;
     const targetX = COL_X[thouCol];
-    const targetY = 76;
+    const targetY = carry2TargetY;
     if (step === 7) {
       if (p7 < 0.78) return null;
       if (p7 < 0.96) {
@@ -1221,7 +1277,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       return { x: targetX, y: targetY, scale: 1 };
     }
     return { x: targetX, y: targetY, scale: 1 };
-  }, [math.carry2H, step, p7, COL_X, thouCol]);
+  }, [math.carry2H, step, p7, COL_X, thouCol, carry2TargetY]);
 
   const carry2HCopyDrop = useMemo(() => {
     if (math.carry2H === 0 || step !== 7.5) return null;
@@ -1229,11 +1285,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     const t = easeInOutCubic((p75 - 0.64) / 0.18);
     return {
       x: COL_X[thouCol],
-      y: lerp(76, 340, t),
+      y: lerp(carry2TargetY, 340, t),
       scale: lerp(1.05, 0.55, t),
       opacity: p75 > 0.77 ? clamp01(1 - (p75 - 0.77) / 0.05) : 1,
     };
-  }, [math.carry2H, step, p75, COL_X, thouCol]);
+  }, [math.carry2H, step, p75, COL_X, thouCol, carry2TargetY]);
 
   // === STEP 7.5 rawHund2 (for 3-digit numA, lands at thouCol and left if 2 digits) ===
   const rawHund2Anim = useMemo(() => {
@@ -1416,15 +1472,15 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   }, [jollaStep3.bonkExt, step3ShoulderX, step3ShoulderY, COL_X, tensCol]);
 
   const fetchTargetX = COL_X[tensCol] + 2;
-  const fetchTargetY = p3 < s3PullStart ? 76 : jollaStep3.fetchPullY;
+  const fetchTargetY = p3 < s3PullStart ? carry1TargetY : jollaStep3.fetchPullY;
   const fetchEndX = lerp(step3ShoulderX, fetchTargetX, jollaStep3.fetchReach);
   const fetchEndY = lerp(step3ShoulderY, fetchTargetY, jollaStep3.fetchReach);
 
   const fetch35EndX = lerp(step3ShoulderX, COL_X[hundCol] + 2, jollaStep35.fetchReach);
-  const fetch35EndY = lerp(step3ShoulderY, p35 < 0.64 ? 76 : jollaStep35.fetchPullY, jollaStep35.fetchReach);
+  const fetch35EndY = lerp(step3ShoulderY, p35 < 0.64 ? carry1TargetY : jollaStep35.fetchPullY, jollaStep35.fetchReach);
 
   const fetch75EndX = lerp(step3ShoulderX, COL_X[thouCol] + 2, jollaStep75.fetchReach);
-  const fetch75EndY = lerp(step3ShoulderY, p75 < 0.64 ? 76 : jollaStep75.fetchPullY, jollaStep75.fetchReach);
+  const fetch75EndY = lerp(step3ShoulderY, p75 < 0.64 ? carry2TargetY : jollaStep75.fetchPullY, jollaStep75.fetchReach);
 
   return (
     <div
@@ -1735,7 +1791,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             {step === 1 && p >= 0.46 && p < 0.88 && (
               <g opacity="0.55">
                 {math.carry1 > 0 && (
-                  <path d={`M ${COL_X[onesCol] - 16} 86 Q ${(COL_X[onesCol] + COL_X[tensCol]) / 2} 64 ${COL_X[tensCol] + 2} 76`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
+                  <path d={`M ${COL_X[onesCol] - 16} 86 Q ${(COL_X[onesCol] + COL_X[tensCol]) / 2} 64 ${COL_X[tensCol] + 2} ${carry1TargetY}`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
                 )}
                 <path d={`M ${COL_X[onesCol] + 16} 94 Q ${COL_X[onesCol] + 52} 190 ${COL_X[onesCol] + 4} 274`} fill="none" stroke={BLUE_1F} strokeWidth="2" strokeDasharray="3 3" />
               </g>
@@ -1746,19 +1802,19 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             )}
 
             {step === 3 && math.carry1 > 0 && p3 >= s3ReachStart + 0.02 && p3 < s3MorphAt + 0.02 && (
-              <line x1={COL_X[tensCol]} y1="92" x2={COL_X[tensCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
+              <line x1={COL_X[tensCol]} y1={carry1TargetY + 14} x2={COL_X[tensCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
             )}
 
             {step === 3.5 && math.carry1H > 0 && p35 >= 0.56 && p35 < 0.82 && (
-              <line x1={COL_X[hundCol]} y1="92" x2={COL_X[hundCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
+              <line x1={COL_X[hundCol]} y1={carry1TargetY + 14} x2={COL_X[hundCol]} y2="254" stroke={BLUE_1F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.7" />
             )}
 
             {step === 7 && math.carry2 > 0 && p7 >= 0.58 && p7 < 0.82 && (
-              <line x1={COL_X[hundCol]} y1="92" x2={COL_X[hundCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
+              <line x1={COL_X[hundCol]} y1={carry2TargetY + 14} x2={COL_X[hundCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
             )}
 
             {step === 7.5 && math.carry2H > 0 && p75 >= 0.56 && p75 < 0.82 && (
-              <line x1={COL_X[thouCol]} y1="92" x2={COL_X[thouCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
+              <line x1={COL_X[thouCol]} y1={carry2TargetY + 14} x2={COL_X[thouCol]} y2="328" stroke={RED_2F} strokeWidth="2.4" strokeDasharray="4 3" opacity="0.75" />
             )}
 
             {/* TOP NUMBER (numA) at y=138 */}
@@ -2066,6 +2122,16 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
+            {/* MID-ZERO TRAP CALLOUT in Step 3 for 304×26 */}
+            {step === 3 && isMidZeroTrap && p3 < 0.48 && (
+              <g transform={`translate(${COL_X[tensCol] - 58}, 224)`}>
+                <rect x="0" y="0" width="116" height="24" rx="6" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+                <text x="58" y="15.5" textAnchor="middle" className="font-game" fontSize="10" fill="#B91C1C">
+                  0이라서 올림 {math.carry1} 지울 뻔!!
+                </text>
+              </g>
+            )}
+
             {/* 1F COMPLETE FLOOR 1 (progressive across Step 3 -> Step 3.5 -> Step 4+) */}
             {((step === 3 && (math.carry1 === 0 || p3 >= s3MorphAt)) || step >= 3.5) && (
               <g>
@@ -2126,29 +2192,29 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   <circle
                     cx="0"
                     cy="0"
-                    r="11"
+                    r="10.5"
                     fill={carry2Used ? '#F1F5F9' : '#FEE2E2'}
                     stroke={carry2Used ? '#64748B' : RED_2F}
-                    strokeWidth="2.2"
+                    strokeWidth="2.1"
                   />
                   <text
                     x="0"
                     y="4"
                     textAnchor="middle"
                     className="font-mono-num font-bold"
-                    fontSize="13"
+                    fontSize="12.5"
                     fill={carry2Used ? '#475569' : RED_2F}
                   >
                     {math.carry2}
                   </text>
                   {slashT > 0 && (
                     <line
-                      x1="-9"
-                      y1="9"
-                      x2={lerp(-9, 9, slashT)}
-                      y2={lerp(9, -9, slashT)}
+                      x1="-8.5"
+                      y1="8.5"
+                      x2={lerp(-8.5, 8.5, slashT)}
+                      y2={lerp(8.5, -8.5, slashT)}
                       stroke="#64748B"
-                      strokeWidth="2.5"
+                      strokeWidth="2.4"
                       strokeLinecap="round"
                     />
                   )}
@@ -2161,8 +2227,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                 opacity={carry2CopyDrop.opacity}
                 transform={`translate(${carry2CopyDrop.x}, ${carry2CopyDrop.y}) scale(${carry2CopyDrop.scale})`}
               >
-                <circle cx="0" cy="0" r="11" fill={RED_2F} stroke="#FFFFFF" strokeWidth="2.2" />
-                <text x="0" y="4" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill="#FFFFFF">
+                <circle cx="0" cy="0" r="10.5" fill={RED_2F} stroke="#FFFFFF" strokeWidth="2.1" />
+                <text x="0" y="4" textAnchor="middle" className="font-mono-num font-bold" fontSize="11.5" fill="#FFFFFF">
                   +{math.carry2}
                 </text>
               </g>
@@ -2185,29 +2251,29 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                   <circle
                     cx="0"
                     cy="0"
-                    r="11"
+                    r="10.5"
                     fill={carry2HUsed ? '#F1F5F9' : '#FEE2E2'}
                     stroke={carry2HUsed ? '#64748B' : RED_2F}
-                    strokeWidth="2.2"
+                    strokeWidth="2.1"
                   />
                   <text
                     x="0"
                     y="4"
                     textAnchor="middle"
                     className="font-mono-num font-bold"
-                    fontSize="13"
+                    fontSize="12.5"
                     fill={carry2HUsed ? '#475569' : RED_2F}
                   >
                     {math.carry2H}
                   </text>
                   {slashT > 0 && (
                     <line
-                      x1="-9"
-                      y1="9"
-                      x2={lerp(-9, 9, slashT)}
-                      y2={lerp(9, -9, slashT)}
+                      x1="-8.5"
+                      y1="8.5"
+                      x2={lerp(-8.5, 8.5, slashT)}
+                      y2={lerp(8.5, -8.5, slashT)}
                       stroke="#64748B"
-                      strokeWidth="2.5"
+                      strokeWidth="2.4"
                       strokeLinecap="round"
                     />
                   )}
@@ -2287,9 +2353,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                 {/* RED 0-BRICK AT COL_X[onesCol] */}
                 {step >= 5 && (
                   <g
-                    transform={`translate(${COL_X[onesCol]}, ${step === 5 ? step5BrickY : 333}) scale(${
-                      step === 5 ? step5BrickScale.x : 1
-                    }, ${step === 5 ? step5BrickScale.y : 1})`}
+                    transform={`translate(${COL_X[onesCol]}, ${
+                      step === 5 || (step === 6 && skipFloor2ShiftTrap) ? step5BrickY : 333
+                    }) scale(${
+                      step === 5 || (step === 6 && skipFloor2ShiftTrap) ? step5BrickScale.x : 1
+                    }, ${
+                      step === 5 || (step === 6 && skipFloor2ShiftTrap) ? step5BrickScale.y : 1
+                    })`}
                   >
                     <rect x="-22" y="-16" width="44" height="32" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2.8" />
                     <text x="0" y="9" textAnchor="middle" className="font-mono-num font-bold" fontSize="26" fill={RED_2F}>
@@ -2704,7 +2774,14 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
             {/* Bottom TIP Bar */}
             <g transform="translate(12, 438)">
               <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
-              <text x="168" y="20" textAnchor="middle" className="font-game" fontSize="10.5" fill={GOLD_SUM}>
+              <text
+                x="168"
+                y="20"
+                textAnchor="middle"
+                className="font-game"
+                fontSize={activeMeta.tipBar.length > 44 ? '9.3' : activeMeta.tipBar.length > 38 ? '9.9' : '10.5'}
+                fill={GOLD_SUM}
+              >
                 {activeMeta.tipBar}
               </text>
             </g>

@@ -330,90 +330,61 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     switch (lessonId) {
       case 'decdiv_25_2_d4':
         return [
-          { step: 0, tipBar: '0단계 · 25.2 ÷ 4! 세로셈 소수점은 위로 그대로 올려요!' },
-          { step: 1, tipBar: '1단계 · 소수점(.) 위로 쏙! 25÷4 = 6, 25−24 = 1!' },
-          { step: 2, tipBar: '2단계 · 2 엘리베이터 내려 12 합체 → 12÷4 = 3!' },
-          { step: 3, tipBar: '3단계 · 12 − 12 = 0! 소수점 아래 딱 떨어졌어요!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 6.3 = 25.2 ✓ 정답 6.3 완성!' },
-        ];
-      case 'decdiv_dot_drop_trap':
-        return [
-          { step: 0, tipBar: '0단계 · 25.2 ÷ 4! 세로셈 뒤 소수점을 잊지 마세요!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 252÷4처럼 다 풀고 점 안 찍어 63 ❌!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 63 산산조각! 소수점을 위로 쏙 → 6.3 ⭕!' },
-          { step: 3, tipBar: '3단계 · 몫 위에 소수점 찍기를 1번 습관으로 지켜요!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 6.3 = 25.2 ✓ 정답 6.3 사수!' },
+          { step: 0, tipBar: '0단계 · 25.2 ÷ 4! 세로셈 소수점은 위로 쏙!' },
+          { step: 1, tipBar: '1단계(경고) · 앗! 점 안 찍고 63 ❌ 쓰면 대참사!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 63 꿀밤 → 점 위로 쏙 6 찍기!' },
+          { step: 3, tipBar: '3단계 · 2 내려 12 ÷ 4 = 3! 12−12=0 → 6.3!' },
+          { step: 4, tipBar: '4단계 · 확인: 4 × 6.3 = 25.2 ✓ 정답 6.3 완성!' },
         ];
       case 'decdiv_1_32_d4':
         return [
-          { step: 0, tipBar: '0단계 · 1.32 ÷ 4! 앞 0. 으로 출발해요!' },
-          { step: 1, tipBar: '1단계 · 1 < 4 못 나눔! 0 벽돌 + 점 위로 쏙 → 0.' },
-          { step: 2, tipBar: '2단계 · 13 ÷ 4 = 3! 13 − 12 = 1 남았어요!' },
-          { step: 3, tipBar: '3단계 · 2 내려 12 합체 → 12 ÷ 4 = 3 → 0.33!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 0.33 = 1.32 ✓ 정답 0.33 완성!' },
-        ];
-      case 'decdiv_front_zero_trap':
-        return [
-          { step: 0, tipBar: '0단계 · 1.32 ÷ 4! 일의 자리 0 실종 함정 조심!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 일의 자리 비우고 3.3 ❌ 썼다!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 3.3 꿀밤 산산조각! 0 벽돌+점!' },
-          { step: 3, tipBar: '3단계 · 0.33 ⭕ 복구 완료! 1.32 > 0.33 확인!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 0.33 = 1.32 ✓ 앞 0. 사수!' },
+          { step: 0, tipBar: '0단계 · 1.32 ÷ 4! 1 < 4 일 땐 0. 출발!' },
+          { step: 1, tipBar: '1단계(경고) · 앗! 앞 0 빼먹고 3.3 ❌ 썼다!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 3.3 꿀밤 → 0 벽돌+점 찍고 13÷4=3!' },
+          { step: 3, tipBar: '3단계 · 2 내려 12 ÷ 4 = 3 → 0.33 완성!' },
+          { step: 4, tipBar: '4단계 · 확인: 4 × 0.33 = 1.32 ✓ 정답 0.33 사수!' },
         ];
       case 'decdiv_6_24_d3':
         return [
-          { step: 0, tipBar: '0단계 · 6.24 ÷ 3! 중간 숫자 못 나눌 땐?' },
-          { step: 1, tipBar: '1단계 · 점(.) 위로 쏙! 6 ÷ 3 = 2, 6−6 = 0!' },
-          { step: 2, tipBar: '2단계 · 2 < 3 못 나눔! 몫 자리에 0 벽돌 쿵!' },
-          { step: 3, tipBar: '3단계 · 4 내려 24 합체 → 24 ÷ 3 = 8 → 2.08!' },
-          { step: 4, tipBar: '4단계 · 검산: 3 × 2.08 = 6.24 ✓ 가운데 0 완성!' },
-        ];
-      case 'decdiv_mid_zero_trap':
-        return [
-          { step: 0, tipBar: '0단계 · 6.24 ÷ 3! 전국 오답 1위 0 실종 사건!' },
+          { step: 0, tipBar: '0단계 · 6.24 ÷ 3! 전국 오답 1위 가운데 0!' },
           { step: 1, tipBar: '1단계(경고) · 앗! 2·4 한꺼번에 내려 2.8 ❌ 썼다!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 2.8 꿀밤! 못 나눈 2 위 0 벽돌!' },
-          { step: 3, tipBar: '3단계 · 4는 둘째 자리 24 ÷ 3 = 8 → 2.08 ⭕!' },
-          { step: 4, tipBar: '4단계 · 검산: 3 × 2.08 = 6.24 ✓ 가운데 0 사수!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 2.8 꿀밤 → 2 < 3 위 0 벽돌!' },
+          { step: 3, tipBar: '3단계 · 4 내려 24 ÷ 3 = 8 → 2.08 ⭕ 완성!' },
+          { step: 4, tipBar: '4단계 · 확인: 3 × 2.08 = 6.24 ✓ 가운데 0 사수!' },
         ];
       case 'decdiv_8_6_d4':
         return [
           { step: 0, tipBar: '0단계 · 8.6 ÷ 4! 안 떨어지면 숨은 0 출동!' },
-          { step: 1, tipBar: '1단계 · 점 위로 쏙! 8÷4=2, 6÷4=1, 나머지 2!' },
-          { step: 2, tipBar: '2단계 · 8.6 = 8.60! 끝 숨은 주황 0 벽돌 등장!' },
-          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 합체 → 20÷4=5 → 2.15!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 2.15 = 8.6 ✓ 끝까지 완주!' },
-        ];
-      case 'decdiv_append_zero_trap':
-        return [
-          { step: 0, tipBar: '0단계 · 8.6 ÷ 4! 나머지 남기고 멈추면 땡!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 나머지 2 남기고 2.1…2 ❌ 끝!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! ‘…2’ 꿀밤! 숨은 0 벽돌 소환!' },
-          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 ÷ 4 = 5 → 2.15 ⭕!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 2.15 = 8.6 ✓ 끝까지 나누기!' },
+          { step: 1, tipBar: '1단계(경고) · 앗! 나머지 2 남기고 2.1에서 멈췄다!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 멈춤 꿀밤! 8.60 숨은 0 소환!' },
+          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 ÷ 4 = 5 → 2.15 완성!' },
+          { step: 4, tipBar: '4단계 · 확인: 4 × 2.15 = 8.6 ✓ 끝까지 완주!' },
         ];
       case 'decdiv_3_d4':
+        return [
+          { step: 0, tipBar: '0단계 · 3 ÷ 4! 자연수÷자연수 소수 변신!' },
+          { step: 1, tipBar: '1단계(경고) · 앗! 3 < 4인데 앞 0. 없이 7.5 ❌!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 7.5 꿀밤 → 0.과 3.00 변신!' },
+          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 ÷ 4 = 5 → 0.75 완성!' },
+          { step: 4, tipBar: '4단계 · 확인: 4 × 0.75 = 3 ✓ 정답 0.75 완성!' },
+        ];
+      case 'decdiv_15_6_d3':
       default:
         return [
-          { step: 0, tipBar: '0단계 · 3 ÷ 4! 자연수÷자연수 소수로 변신!' },
-          { step: 1, tipBar: '1단계 · 3 < 4 못 나눔! 0 벽돌 + 3.0 점 위로!' },
-          { step: 2, tipBar: '2단계 · 숨은 0 내려 30 ÷ 4 = 7, 나머지 2!' },
-          { step: 3, tipBar: '3단계 · 또 숨은 0 내려 20 ÷ 4 = 5 → 0.75!' },
-          { step: 4, tipBar: '4단계 · 검산: 4 × 0.75 = 3 ✓ 정답 0.75 완성!' },
+          { step: 0, tipBar: '0단계 · 15.6 ÷ 3! 먼저 15÷3=5쯤 어림해요!' },
+          { step: 1, tipBar: '1단계(경고) · 앗! 어림 5 무시하고 점 없이 52 ❌!' },
+          { step: 2, tipBar: '2단계(경보) · 삐용! 52 꿀밤! 어림 5 자리 점 위로 쏙!' },
+          { step: 3, tipBar: '3단계 · 6 내려 6 ÷ 3 = 2 → 어림 5 근처 5.2!' },
+          { step: 4, tipBar: '4단계 · 확인: 3 × 5.2 = 15.6 ✓ 어림 1초 검산!' },
         ];
     }
   }, [lessonId]);
 
-  const isTrapLesson =
-    lessonId === 'decdiv_dot_drop_trap' ||
-    lessonId === 'decdiv_front_zero_trap' ||
-    lessonId === 'decdiv_mid_zero_trap' ||
-    lessonId === 'decdiv_append_zero_trap';
-
   const maxStep = stepsMeta.length - 1;
   const activeMeta = stepsMeta[step] ?? stepsMeta[0];
   const isChampion = step === maxStep;
-  const showRedSirenNow = isTrapLesson && step === 2 && animProgress < 0.78;
+  // Every 6-1-3 vertical video follows the 4-1-3 DivBible flow: step 1 wrong trap -> step 2 siren + bonk fix
+  const showRedSirenNow = step === 2 && animProgress < 0.78;
 
   useEffect(() => {
     if (!soundEnabled) return;
@@ -456,7 +427,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
 
     if (!isPlaying) return;
 
-    const baseMs = step === 0 ? 1300 : isChampion ? 3800 : isTrapLesson && step === 2 ? 3800 : 3200;
+    const baseMs = step === 0 ? 1250 : isChampion ? 3800 : step === 2 ? 3800 : 3200;
     const durationMs = slowMode ? baseMs * 1.8 : baseMs;
     const holdMs = step === 0 ? 220 : isChampion ? (slowMode ? 1500 : 900) : slowMode ? 850 : 450;
 
@@ -502,11 +473,11 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
       if (soundEnabled) {
         if (step === 0) {
           if (prog >= 0.03) fireOnce('dd_idle', 'boing', 0.03);
-        } else if (isTrapLesson && step === 1) {
+        } else if (step === 1) {
           if (prog >= 0.06) fireOnce('dd_w_jump', 'jump', 0.06);
           if (prog >= 0.35) fireOnce('dd_w_pop', 'pop', 0.35);
           if (prog >= 0.7) fireOnce('dd_w_boing', 'boing', 0.7);
-        } else if (isTrapLesson && step === 2) {
+        } else if (step === 2) {
           if (prog >= 0.02) fireOnce('dd_sir', 'siren', 0.02);
           if (prog >= 0.25) fireOnce('dd_bonk', 'bonk', 0.25);
           if (prog >= 0.32) fireOnce('dd_shat', 'shatter', 0.32);
@@ -536,7 +507,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (holdTimer !== null) window.clearTimeout(holdTimer);
     };
-  }, [step, isPlaying, slowMode, soundEnabled, lessonId, maxStep, isTrapLesson, isChampion]);
+  }, [step, isPlaying, slowMode, soundEnabled, lessonId, maxStep, isChampion]);
 
   useEffect(() => {
     if (!isModal) return;
@@ -574,46 +545,39 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
 
   const p = step === 0 ? 0 : animProgress;
 
-  // Lesson structural metadata
-  const hasTensCol = lessonId === 'decdiv_25_2_d4' || lessonId === 'decdiv_dot_drop_trap';
+  const hasTensCol = lessonId === 'decdiv_25_2_d4' || lessonId === 'decdiv_15_6_d3';
+  const hasHunCol = !hasTensCol;
   const bracketLeftX = hasTensCol ? 98 : 148;
-  const bracketRightX = 322;
+  const bracketRightX = hasTensCol ? 286 : 322;
   const divX = hasTensCol ? DIVISOR_X : DIVISOR_X + 52;
 
-  const divisorVal =
-    lessonId === 'decdiv_6_24_d3' || lessonId === 'decdiv_mid_zero_trap' ? 3 : 4;
+  const divisorVal = lessonId === 'decdiv_6_24_d3' || lessonId === 'decdiv_15_6_d3' ? 3 : 4;
 
   const verifyEquationText = (() => {
     switch (lessonId) {
       case 'decdiv_25_2_d4':
-      case 'decdiv_dot_drop_trap':
         return '4 × 6.3 = 25.2 ✓';
       case 'decdiv_1_32_d4':
-      case 'decdiv_front_zero_trap':
         return '4 × 0.33 = 1.32 ✓';
       case 'decdiv_6_24_d3':
-      case 'decdiv_mid_zero_trap':
         return '3 × 2.08 = 6.24 ✓';
       case 'decdiv_8_6_d4':
-      case 'decdiv_append_zero_trap':
         return '4 × 2.15 = 8.6 ✓';
       case 'decdiv_3_d4':
-      default:
         return '4 × 0.75 = 3 ✓';
+      case 'decdiv_15_6_d3':
+      default:
+        return '3 × 5.2 = 15.6 ✓';
     }
   })();
 
-  const goldBannerY =
-    lessonId === 'decdiv_8_6_d4' || lessonId === 'decdiv_append_zero_trap' || lessonId === 'decdiv_3_d4'
-      ? 358
-      : 320;
+  const goldBannerY = lessonId === 'decdiv_8_6_d4' ? 358 : 320;
 
   const renderDotLift = (showRoofDot: boolean, animateLift: boolean, liftT: number) => {
     const dotCol = isChampion ? GOLD_SUM : RED_WARN;
     const curY = animateLift ? lerp(130, 82, easeOutCubic(liftT)) : 82;
     return (
       <g>
-        {/* Dashed vertical lift rail */}
         <line
           x1={DOT_RAIL_X}
           y1="86"
@@ -626,9 +590,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
         {animateLift && liftT > 0.08 && liftT < 0.95 && (
           <polygon points={`${DOT_RAIL_X},74 ${DOT_RAIL_X - 5},83 ${DOT_RAIL_X + 5},83`} fill={RED_WARN} />
         )}
-        {/* Dividend dot */}
         <circle cx={DOT_RAIL_X} cy="130" r="5" fill={dotCol} stroke="#FFFFFF" strokeWidth="1.6" />
-        {/* Lifting or stamped quotient dot */}
         {(showRoofDot || animateLift) && (
           <circle
             cx={DOT_RAIL_X}
@@ -645,143 +607,70 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
 
   const renderLessonStage = () => {
     // -----------------------------------------------------------------------
-    // CASE 1 & 2: 25.2 ÷ 4 = 6.3  (normal & dot_drop_trap)
+    // CASE 1: 25.2 ÷ 4 = 6.3 (점 실종 63❌ → 경광등+꿀밤 → 점 위로 쏙 6.3⭕)
     // -----------------------------------------------------------------------
-    if (lessonId === 'decdiv_25_2_d4' || lessonId === 'decdiv_dot_drop_trap') {
-      const isTrap = lessonId === 'decdiv_dot_drop_trap';
-      // Dividend digits: 2 (col 0), 5 (col 1), . , 2 (col 2)
-      const dividendBlock = (
-        <g>
-          <text x={COL_X[0]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
-          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">5</text>
-          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
-        </g>
-      );
-
-      if (!isTrap) {
-        const liftingDot = step === 1 && p < 0.38;
-        const showRoofDot = (step === 1 && p >= 0.38) || step >= 2;
-        const showQ6 = (step === 1 && p >= 0.44) || step >= 2;
-        const showSub1 = (step === 1 && p >= 0.62) || step >= 2;
-        const showRem1 = (step === 1 && p >= 0.8) || step >= 2;
-        const pull2T = step === 2 ? clamp01((p - 0.14) / 0.3) : step >= 3 ? 1 : 0;
-        const showPull2 = (step === 2 && p >= 0.14) || step >= 3;
-        const pull2Y = step === 2 && p < 0.44 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull2T)) : SLOT_Y[0].remY;
-        const showQ3 = (step === 2 && p >= 0.56) || step >= 3;
-        const showSub2 = (step === 2 && p >= 0.72) || step >= 3;
-        const showRem0 = step >= 3;
-
-        const jX =
-          step === 0
-            ? COL_X[1]
-            : step === 1
-            ? lerp(COL_X[1], DOT_RAIL_X, p < 0.38 ? clamp01(p / 0.2) : 1)
-            : step === 2 && p < 0.55
-            ? COL_X[2] + 22
-            : COL_X[2] + 24;
-        const jY =
-          step === 1 && p < 0.38
-            ? 392 - Math.sin((p / 0.38) * Math.PI) * 204
-            : step === 2 && p < 0.14
-            ? lerp(392, 126, easeOutCubic(p / 0.14))
-            : step === 2 && p < 0.44
-            ? pull2Y - 8
-            : step === 2 && p < 0.56
-            ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.44) / 0.12)
-            : step === 3 && p < 0.32
-            ? 392 - Math.sin((p / 0.32) * Math.PI) * 58
-            : isChampion
-            ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
-            : 392;
-        const jPose: JollamanPose =
-          step === 2 && p >= 0.1 && p < 0.46 ? 'strain' : step >= 1 ? 'happy' : 'normal';
-        const jSweat = step === 2 && p >= 0.1 && p < 0.46;
-        const jArmL: [number, number] | undefined =
-          step === 1 && p < 0.38
-            ? [-14, -10]
-            : step === 2 && p < 0.44
-            ? [-18, -6]
-            : undefined;
-        const jArmR: [number, number] | undefined =
-          step === 1 && p < 0.38
-            ? [14, -10]
-            : step === 2 && p < 0.44
-            ? [12, 8]
-            : undefined;
-
-        return (
-          <g>
-            {dividendBlock}
-            {renderDotLift(showRoofDot, liftingDot, clamp01(p / 0.36))}
-            {showQ6 && (
-              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : step === 1 ? BLUE_Q : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">6</text>
-            )}
-            {showQ3 && (
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-            )}
-            {showSub1 && renderMinusRow(0, 1, ['2', '4'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
-            {showRem1 && (
-              <text x={COL_X[1]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">1</text>
-            )}
-            {showPull2 && (
-              <text x={COL_X[2]} y={pull2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-            )}
-            {showSub2 && renderMinusRow(1, 2, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-            {showRem0 && (
-              <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
-            )}
-            {renderJollaman(jX, jY, 0, 0.7, 0.7, isChampion, jArmL, jArmR, jPose, jSweat)}
-          </g>
-        );
-      }
-
-      // Trap version: 25.2 ÷ 4 = 63 ❌ -> siren + shatter -> lift dot -> 6.3 ⭕
-      const showSubMath = step >= 1;
+    if (lessonId === 'decdiv_25_2_d4') {
+      const showSub1 = (step === 1 && p >= 0.22) || step >= 2;
       const showWrong63 = step === 1 || (step === 2 && p < 0.36);
-      const liftDotT = step === 2 && p >= 0.45 ? clamp01((p - 0.45) / 0.4) : step >= 3 ? 1 : 0;
-      const showFixed63 = (step === 2 && p >= 0.4) || step >= 3;
+      const liftDotT = step === 2 && p >= 0.45 ? clamp01((p - 0.45) / 0.36) : step >= 3 ? 1 : 0;
+      const showRoofDot = (step === 2 && p >= 0.8) || step >= 3;
+      const showQ6 = (step === 2 && p >= 0.56) || step >= 3;
+      const pull2T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
+      const showPull2 = (step === 3 && p >= 0.1) || step >= 4;
+      const pull2Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull2T)) : SLOT_Y[0].remY;
+      const showQ3 = (step === 3 && p >= 0.54) || step >= 4;
+      const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
+      const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
       const shakeX = step === 2 && p >= 0.2 && p < 0.34 ? Math.sin(p * 110) * 3.5 : 0;
 
       const jX =
         step === 2 && p < 0.46
-          ? lerp(292, 276, clamp01(p / 0.16))
+          ? lerp(280, 268, clamp01(p / 0.16))
           : step === 2 && p < 0.86
-          ? lerp(276, DOT_RAIL_X + 26, clamp01((p - 0.46) / 0.16))
-          : 292;
+          ? lerp(268, DOT_RAIL_X + 24, clamp01((p - 0.46) / 0.16))
+          : step === 3 && p < 0.54
+          ? COL_X[2] + 22
+          : 280;
       const jY =
         step === 2 && p < 0.16
           ? lerp(392, 150, easeOutCubic(p / 0.16))
           : step === 2 && p < 0.44
           ? 150
-          : step === 2 && p < 0.62
-          ? lerp(150, 392, (p - 0.44) / 0.18)
-          : step === 2 && p < 0.88
-          ? 392 - Math.sin(((p - 0.62) / 0.26) * Math.PI) * 190
+          : step === 2 && p < 0.6
+          ? lerp(150, 392, (p - 0.44) / 0.16)
+          : step === 2 && p < 0.86
+          ? 392 - Math.sin(((p - 0.6) / 0.26) * Math.PI) * 190
+          : step === 3 && p < 0.1
+          ? lerp(392, 126, easeOutCubic(p / 0.1))
+          : step === 3 && p < 0.38
+          ? pull2Y - 8
+          : step === 3 && p < 0.54
+          ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.16)
           : isChampion
           ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
           : 392;
-      const trapPose: JollamanPose =
+      const jPose: JollamanPose =
         step === 1
           ? 'panic'
-          : step === 2 && p < 0.46
+          : (step === 2 && p < 0.55) || (step === 3 && p < 0.42)
           ? 'strain'
           : step >= 2
           ? 'happy'
           : 'normal';
-      const trapSweat = step === 1 || (step === 2 && p < 0.46);
+      const jSweat = step === 1 || (step === 2 && p < 0.55) || (step === 3 && p < 0.42);
 
       return (
         <g>
-          {dividendBlock}
-          {renderDotLift(step >= 3 || (step === 2 && p >= 0.85), step === 2 && p >= 0.45 && p < 0.86, liftDotT)}
+          <text x={COL_X[0]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
+          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">5</text>
+          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
 
-          {showSubMath && (
+          {renderDotLift(showRoofDot, step === 2 && p >= 0.45 && p < 0.82, liftDotT)}
+
+          {showSub1 && (
             <g>
-              {renderMinusRow(0, 1, ['2', '4'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : INK)}
+              {renderMinusRow(0, 1, ['2', '4'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
               <text x={COL_X[1]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">1</text>
-              <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-              {renderMinusRow(1, 2, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : INK)}
-              <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
             </g>
           )}
 
@@ -790,22 +679,29 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
               <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">6</text>
               <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
               <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="184" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="92" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                <rect x="0" y="0" width="188" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                <text x="94" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
                   소수점 어디 갔어?! 63 ❌
                 </text>
               </g>
             </g>
           )}
 
-          {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.62)}
+          {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX - 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
 
-          {showFixed63 && (
-            <g>
-              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">6</text>
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-            </g>
+          {showQ6 && (
+            <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">6</text>
+          )}
+          {showPull2 && (
+            <text x={COL_X[2]} y={pull2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
+          )}
+          {showQ3 && (
+            <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
+          )}
+          {showSub2 && renderMinusRow(1, 2, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
+          {showRem0 && (
+            <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
           {renderJollaman(
@@ -815,155 +711,79 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             0.7,
             0.7,
             isChampion,
-            step === 1 ? [-18, -2] : undefined,
+            step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
-            trapPose,
-            trapSweat
+            jPose,
+            jSweat
           )}
         </g>
       );
     }
 
     // -----------------------------------------------------------------------
-    // CASE 3 & 4: 1.32 ÷ 4 = 0.33 (normal & front_zero_trap)
+    // CASE 2: 1.32 ÷ 4 = 0.33 (앞 0 실종 3.3❌ → 경광등+꿀밤 → 0. 벽돌 0.33⭕)
     // -----------------------------------------------------------------------
-    if (lessonId === 'decdiv_1_32_d4' || lessonId === 'decdiv_front_zero_trap') {
-      const isTrap = lessonId === 'decdiv_front_zero_trap';
-      const dividendBlock = (
-        <g>
-          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">1</text>
-          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">3</text>
-          <text x={COL_X[3]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
-        </g>
-      );
-
-      if (!isTrap) {
-        const carryBrickActive = step === 1 && p < 0.36;
-        const showZeroBrick = (step === 1 && p >= 0.36) || step >= 2;
-        const showRoofDot = (step === 1 && p >= 0.65) || step >= 2;
-        const showQFirst3 = (step === 2 && p >= 0.25) || step >= 3;
-        const showSub1 = (step === 2 && p >= 0.52) || step >= 3;
-        const showRem1 = (step === 2 && p >= 0.75) || step >= 3;
-        const pull2T = step === 3 ? clamp01((p - 0.12) / 0.28) : step >= 4 ? 1 : 0;
-        const showPull2 = (step === 3 && p >= 0.12) || step >= 4;
-        const pull2Y = step === 3 && p < 0.4 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull2T)) : SLOT_Y[0].remY;
-        const showQSecond3 = (step === 3 && p >= 0.54) || step >= 4;
-        const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
-        const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
-
-        const jX =
-          step === 0
-            ? COL_X[1]
-            : step === 1
-            ? lerp(COL_X[1] + 18, COL_X[1] + 22, clamp01(p / 0.4))
-            : step === 2
-            ? COL_X[2] + 24
-            : step === 3 && p < 0.54
-            ? COL_X[3] + 20
-            : 310;
-        const jY =
-          step === 1 && p < 0.42
-            ? 392 - Math.sin((p / 0.42) * Math.PI) * 204
-            : step === 2 && p < 0.32
-            ? 392 - Math.sin((p / 0.32) * Math.PI) * 56
-            : step === 3 && p < 0.12
-            ? lerp(392, 126, easeOutCubic(p / 0.12))
-            : step === 3 && p < 0.4
-            ? pull2Y - 8
-            : step === 3 && p < 0.54
-            ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.4) / 0.14)
-            : isChampion
-            ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
-            : 392;
-        const jPose: JollamanPose =
-          (step === 1 && p < 0.38) || (step === 3 && p >= 0.1 && p < 0.42)
-            ? 'strain'
-            : step >= 1
-            ? 'happy'
-            : 'normal';
-        const jSweat = (step === 1 && p < 0.38) || (step === 3 && p >= 0.1 && p < 0.42);
-        const carryBrickX = lerp(jX - 18, COL_X[1], easeOutCubic(clamp01(p / 0.36)));
-        const carryBrickY = lerp(jY - 8, 70, easeOutCubic(clamp01(p / 0.36)));
-
-        return (
-          <g>
-            {dividendBlock}
-            {renderDotLift(showRoofDot, step === 1 && p >= 0.45 && p < 0.66, clamp01((p - 0.45) / 0.2))}
-            {carryBrickActive && renderZeroBrick(carryBrickX, carryBrickY, false, 0.92, 'orange')}
-            {showZeroBrick && renderZeroBrick(COL_X[1], 70, isChampion, 1, 'orange')}
-            {showQFirst3 && (
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : step === 2 ? BLUE_Q : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-            )}
-            {showQSecond3 && (
-              <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-            )}
-            {showSub1 && renderMinusRow(1, 2, ['1', '2'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
-            {showRem1 && (
-              <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">1</text>
-            )}
-            {showPull2 && (
-              <text x={COL_X[3]} y={pull2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-            )}
-            {showSub2 && renderMinusRow(2, 3, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-            {showRem0 && (
-              <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
-            )}
-            {renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              step === 3 && p < 0.4 ? [-18, -6] : step === 1 && p < 0.36 ? [-14, -10] : undefined,
-              step === 1 && p < 0.36 ? [12, -10] : undefined,
-              jPose,
-              jSweat
-            )}
-          </g>
-        );
-      }
-
-      // Trap: 1.32 ÷ 4 = 3.3 ❌ -> siren + shatter -> stamp 0. at 일 -> 0.33 ⭕
+    if (lessonId === 'decdiv_1_32_d4') {
       const showWrong33 = step === 1 || (step === 2 && p < 0.36);
-      const showFixed = (step === 2 && p >= 0.58) || step >= 3;
-      const showFinalMath = step >= 3;
+      const carryZeroBrick = step === 2 && p >= 0.4 && p < 0.64;
+      const showZeroBrick = (step === 2 && p >= 0.64) || step >= 3;
+      const showRoofDot = (step === 2 && p >= 0.72) || step >= 3;
+      const showQFirst3 = (step === 2 && p >= 0.78) || step >= 3;
+      const showSub1 = (step === 2 && p >= 0.84) || step >= 3;
+      const showRem1 = (step === 2 && p >= 0.9) || step >= 3;
+
+      const pull2T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
+      const showPull2 = (step === 3 && p >= 0.1) || step >= 4;
+      const pull2Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull2T)) : SLOT_Y[0].remY;
+      const showQSecond3 = (step === 3 && p >= 0.54) || step >= 4;
+      const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
+      const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
       const shakeX = step === 2 && p >= 0.2 && p < 0.35 ? Math.sin(p * 110) * 3.5 : 0;
 
       const jX =
         step === 2 && p < 0.46
           ? lerp(306, 158, clamp01(p / 0.16))
-          : step === 2 && p < 0.72
-          ? lerp(158, COL_X[1] + 18, clamp01((p - 0.46) / 0.14))
+          : step === 2 && p < 0.82
+          ? lerp(158, COL_X[1] + 20, clamp01((p - 0.46) / 0.16))
+          : step === 3 && p < 0.54
+          ? COL_X[3] + 20
           : 306;
       const jY =
         step === 2 && p < 0.16
           ? lerp(392, 150, easeOutCubic(p / 0.16))
-          : step === 2 && p < 0.44
+          : step === 2 && p < 0.42
           ? 150
-          : step === 2 && p < 0.72
-          ? lerp(150, 392, (p - 0.44) / 0.28)
+          : step === 2 && p < 0.68
+          ? lerp(150, 392, (p - 0.42) / 0.26)
+          : step === 3 && p < 0.1
+          ? lerp(392, 126, easeOutCubic(p / 0.1))
+          : step === 3 && p < 0.38
+          ? pull2Y - 8
+          : step === 3 && p < 0.54
+          ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.16)
           : isChampion
           ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
           : 392;
-      const trapPose: JollamanPose =
+      const jPose: JollamanPose =
         step === 1
           ? 'panic'
-          : step === 2 && p < 0.55
+          : (step === 2 && p < 0.65) || (step === 3 && p < 0.42)
           ? 'strain'
           : step >= 2
           ? 'happy'
           : 'normal';
-      const trapSweat = step === 1 || (step === 2 && p < 0.55);
+      const jSweat = step === 1 || (step === 2 && p < 0.65) || (step === 3 && p < 0.42);
 
       return (
         <g>
-          {dividendBlock}
-          {renderDotLift(showFixed, step === 2 && p >= 0.44 && p < 0.62, clamp01((p - 0.44) / 0.18))}
+          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">1</text>
+          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">3</text>
+          <text x={COL_X[3]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
+
+          {renderDotLift(showRoofDot, step === 2 && p >= 0.55 && p < 0.75, clamp01((p - 0.55) / 0.2))}
 
           {showWrong33 && (
             <g transform={`translate(${shakeX}, 0)`}>
-              {/* Empty ones col dashed box */}
               <rect x={COL_X[1] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" strokeDasharray="3 2" />
               <text x={COL_X[1]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
               <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
@@ -978,157 +798,75 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             </g>
           )}
 
-          {step === 2 && renderShatterShards((COL_X[2] + COL_X[3]) / 2, 74, p, 0.3, 0.62)}
+          {step === 2 && renderShatterShards((COL_X[2] + COL_X[3]) / 2, 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX + 8, jY - 8, (COL_X[2] + COL_X[3]) / 2, 74, p, 0.2, 0.42)}
 
-          {showFixed && renderZeroBrick(COL_X[1], 70, isChampion, 1, 'orange')}
-          {showFixed && (
-            <g>
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-              <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
-            </g>
+          {carryZeroBrick &&
+            renderZeroBrick(
+              lerp(jX - 18, COL_X[1], easeOutCubic(clamp01((p - 0.4) / 0.24))),
+              lerp(jY - 8, 70, easeOutCubic(clamp01((p - 0.4) / 0.24))),
+              false,
+              0.92,
+              'orange'
+            )}
+          {showZeroBrick && renderZeroBrick(COL_X[1], 70, isChampion, 1, 'orange')}
+          {showQFirst3 && (
+            <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
+          )}
+          {showSub1 && renderMinusRow(1, 2, ['1', '2'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
+          {showRem1 && (
+            <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">1</text>
+          )}
+          {showPull2 && (
+            <text x={COL_X[3]} y={pull2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
+          )}
+          {showQSecond3 && (
+            <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">3</text>
+          )}
+          {showSub2 && renderMinusRow(2, 3, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
+          {showRem0 && (
+            <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
-          {showFinalMath && (
-            <g>
-              {renderMinusRow(1, 2, ['1', '2'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
-              <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">1</text>
-              <text x={COL_X[3]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-              {renderMinusRow(2, 3, ['1', '2'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-              <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
-            </g>
+          {renderJollaman(
+            jX,
+            jY,
+            0,
+            0.7,
+            0.7,
+            isChampion,
+            step === 3 && p < 0.38 ? [-18, -6] : undefined,
+            undefined,
+            jPose,
+            jSweat
           )}
-
-          {renderJollaman(jX, jY, 0, 0.7, 0.7, isChampion, undefined, undefined, trapPose, trapSweat)}
         </g>
       );
     }
 
     // -----------------------------------------------------------------------
-    // CASE 5 & 6: 6.24 ÷ 3 = 2.08 (normal & mid_zero_trap)
+    // CASE 3: 6.24 ÷ 3 = 2.08 (전국 오답 1위 2.8❌ → 경광등+꿀밤 → 가운데 0 벽돌 2.08⭕)
     // -----------------------------------------------------------------------
-    if (lessonId === 'decdiv_6_24_d3' || lessonId === 'decdiv_mid_zero_trap') {
-      const isTrap = lessonId === 'decdiv_mid_zero_trap';
-      const dividendBlock = (
-        <g>
-          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">6</text>
-          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
-          <text x={COL_X[3]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">4</text>
-        </g>
-      );
-
-      if (!isTrap) {
-        const showRoofDot = (step === 1 && p >= 0.34) || step >= 2;
-        const showQ2 = (step === 1 && p >= 0.46) || step >= 2;
-        const showSub1 = (step === 1 && p >= 0.65) || step >= 2;
-        const pull2T = step === 2 ? clamp01((p - 0.1) / 0.3) : step >= 3 ? 1 : 0;
-        const showPull2 = (step === 2 && p >= 0.1) || step >= 3;
-        const pull2Y = step === 2 && p < 0.4 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull2T)) : SLOT_Y[0].remY;
-        const showZeroBrick = (step === 2 && p >= 0.64) || step >= 3;
-        const pull4T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
-        const showPull4 = (step === 3 && p >= 0.1) || step >= 4;
-        const pull4Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull4T)) : SLOT_Y[0].remY;
-        const showQ8 = (step === 3 && p >= 0.54) || step >= 4;
-        const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
-        const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
-
-        const jX =
-          step <= 1
-            ? COL_X[1] + 20
-            : step === 2
-            ? COL_X[2] + 22
-            : step === 3 && p < 0.52
-            ? COL_X[3] + 20
-            : 310;
-        const jY =
-          step === 1 && p < 0.36
-            ? 392 - Math.sin((p / 0.36) * Math.PI) * 195
-            : step === 2 && p < 0.1
-            ? lerp(392, 126, easeOutCubic(p / 0.1))
-            : step === 2 && p < 0.4
-            ? pull2Y - 8
-            : step === 2 && p < 0.66
-            ? lerp(SLOT_Y[0].remY - 8, 86, Math.sin(((p - 0.4) / 0.26) * Math.PI * 0.5))
-            : step === 2 && p < 0.82
-            ? lerp(86, 392, (p - 0.66) / 0.16)
-            : step === 3 && p < 0.1
-            ? lerp(392, 126, easeOutCubic(p / 0.1))
-            : step === 3 && p < 0.38
-            ? pull4Y - 8
-            : step === 3 && p < 0.52
-            ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.14)
-            : isChampion
-            ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
-            : 392;
-        const carryRedZero = step === 2 && p >= 0.4 && p < 0.64;
-        const redZeroT = clamp01((p - 0.4) / 0.24);
-        const jPose: JollamanPose =
-          (step === 2 && p < 0.64) || (step === 3 && p < 0.42)
-            ? 'strain'
-            : step >= 1
-            ? 'happy'
-            : 'normal';
-        const jSweat = (step === 2 && p < 0.64) || (step === 3 && p < 0.42);
-
-        return (
-          <g>
-            {dividendBlock}
-            {renderDotLift(showRoofDot, step === 1 && p < 0.35, clamp01(p / 0.34))}
-            {showQ2 && (
-              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : step === 1 ? BLUE_Q : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">2</text>
-            )}
-            {carryRedZero &&
-              renderZeroBrick(
-                lerp(jX - 18, COL_X[2], easeOutCubic(redZeroT)),
-                lerp(jY - 8, 70, easeOutCubic(redZeroT)),
-                false,
-                0.92,
-                'red'
-              )}
-            {showZeroBrick && renderZeroBrick(COL_X[2], 70, isChampion, 1, 'red')}
-            {showQ8 && (
-              <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">8</text>
-            )}
-            {showSub1 && renderMinusRow(1, 1, ['6'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
-            {showPull2 && (
-              <text x={COL_X[2]} y={pull2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : step === 2 ? RED_WARN : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-            )}
-            {showPull4 && (
-              <text x={COL_X[3]} y={pull4Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">4</text>
-            )}
-            {showSub2 && renderMinusRow(2, 3, ['2', '4'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-            {showRem0 && (
-              <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
-            )}
-            {renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              (step === 2 && p < 0.4) || (step === 3 && p < 0.38) ? [-18, -6] : undefined,
-              undefined,
-              jPose,
-              jSweat
-            )}
-          </g>
-        );
-      }
-
-      // Trap: 6.24 ÷ 3 = 2.8 ❌ -> siren + bonk -> red 0 brick -> 2.08 ⭕
+    if (lessonId === 'decdiv_6_24_d3') {
       const showBaseMath = step >= 1;
       const showWrong8 = step === 1 || (step === 2 && p < 0.35);
+      const carryZeroBrick = step === 2 && p >= 0.4 && p < 0.62;
       const showZeroBrick = (step === 2 && p >= 0.62) || step >= 3;
-      const showQ8Fixed = step >= 3;
-      const showSub2 = step >= 3;
+      const pull4T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
+      const showPull4 = step === 1 || (step === 2 && p < 0.35) || (step === 3 && p >= 0.1) || step >= 4;
+      const pull4Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull4T)) : SLOT_Y[0].remY;
+      const showQ8Fixed = (step === 3 && p >= 0.54) || step >= 4;
+      const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
+      const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
       const shakeX = step === 2 && p >= 0.2 && p < 0.34 ? Math.sin(p * 110) * 3.5 : 0;
 
       const jX =
         step === 2 && p < 0.46
           ? lerp(308, 300, clamp01(p / 0.16))
-          : step === 2 && p < 0.72
+          : step === 2 && p < 0.74
           ? lerp(300, COL_X[2] + 24, clamp01((p - 0.46) / 0.16))
+          : step === 3 && p < 0.52
+          ? COL_X[3] + 20
           : 308;
       const jY =
         step === 2 && p < 0.16
@@ -1137,30 +875,38 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 148
           : step === 2 && p < 0.74
           ? lerp(148, 392, (p - 0.44) / 0.3)
+          : step === 3 && p < 0.1
+          ? lerp(392, 126, easeOutCubic(p / 0.1))
+          : step === 3 && p < 0.38
+          ? pull4Y - 8
+          : step === 3 && p < 0.52
+          ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.14)
           : isChampion
           ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
           : 392;
-      const trapPose: JollamanPose =
+      const jPose: JollamanPose =
         step === 1
           ? 'panic'
-          : step === 2 && p < 0.58
+          : (step === 2 && p < 0.62) || (step === 3 && p < 0.42)
           ? 'strain'
           : step >= 2
           ? 'happy'
           : 'normal';
-      const trapSweat = step === 1 || (step === 2 && p < 0.58);
+      const jSweat = step === 1 || (step === 2 && p < 0.62) || (step === 3 && p < 0.42);
 
       return (
         <g>
-          {dividendBlock}
+          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">6</text>
+          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">2</text>
+          <text x={COL_X[3]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">4</text>
+
           {renderDotLift(step >= 1, false, 1)}
 
           {showBaseMath && (
             <g>
               <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">2</text>
               {renderMinusRow(1, 1, ['6'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : INK)}
-              <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-              <text x={COL_X[3]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">4</text>
+              <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : step === 2 ? RED_WARN : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
             </g>
           )}
 
@@ -1179,131 +925,54 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           {step === 2 && renderShatterShards(COL_X[2], 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX - 8, jY - 8, COL_X[2], 74, p, 0.2, 0.42)}
 
+          {carryZeroBrick &&
+            renderZeroBrick(
+              lerp(jX - 18, COL_X[2], easeOutCubic(clamp01((p - 0.4) / 0.22))),
+              lerp(jY - 8, 70, easeOutCubic(clamp01((p - 0.4) / 0.22))),
+              false,
+              0.92,
+              'red'
+            )}
           {showZeroBrick && renderZeroBrick(COL_X[2], 70, isChampion, 1, 'red')}
+
+          {showPull4 && (
+            <text x={COL_X[3]} y={pull4Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">4</text>
+          )}
           {showQ8Fixed && (
             <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">8</text>
           )}
           {showSub2 && (
             <g>
               {renderMinusRow(2, 3, ['2', '4'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-              <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
             </g>
           )}
+          {showRem0 && (
+            <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
+          )}
 
-          {renderJollaman(jX, jY, 0, 0.7, 0.7, isChampion, undefined, undefined, trapPose, trapSweat)}
+          {renderJollaman(
+            jX,
+            jY,
+            0,
+            0.7,
+            0.7,
+            isChampion,
+            step === 3 && p < 0.38 ? [-18, -6] : undefined,
+            undefined,
+            jPose,
+            jSweat
+          )}
         </g>
       );
     }
 
     // -----------------------------------------------------------------------
-    // CASE 7 & 8: 8.6 ÷ 4 = 2.15 (normal & append_zero_trap)
+    // CASE 4: 8.6 ÷ 4 = 2.15 (나머지 2 멈춤❌ → 경광등+꿀밤 → 8.60 숨은 0 내려 2.15⭕)
+    // ** 몫 옆 '… 2' 절대 표기 금지 규칙 준수! **
     // -----------------------------------------------------------------------
-    if (lessonId === 'decdiv_8_6_d4' || lessonId === 'decdiv_append_zero_trap') {
-      const isTrap = lessonId === 'decdiv_append_zero_trap';
-      const dividendBlock = (
-        <g>
-          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">8</text>
-          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">6</text>
-        </g>
-      );
-
-      if (!isTrap) {
-        const showFirstTwoRounds = step >= 1;
-        const carryHiddenZero = step === 2 && p < 0.4;
-        const showHiddenZeroTop = (step === 2 && p >= 0.4) || step >= 3;
-        const pull0T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
-        const showPull0 = (step === 3 && p >= 0.1) || step >= 4;
-        const pull0Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[1].remY, easeInOutCubic(pull0T)) : SLOT_Y[1].remY;
-        const showQ5 = (step === 3 && p >= 0.54) || step >= 4;
-        const showSub3 = (step === 3 && p >= 0.7) || step >= 4;
-        const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
-
-        const jX =
-          step === 1
-            ? COL_X[1] + 20
-            : step === 2 && p < 0.5
-            ? COL_X[3] + 20
-            : step === 3 && p < 0.52
-            ? COL_X[3] + 20
-            : 318;
-        const jY =
-          step === 1 && p < 0.32
-            ? 392 - Math.sin((p / 0.32) * Math.PI) * 195
-            : step === 2 && p < 0.46
-            ? 392 - Math.sin((p / 0.46) * Math.PI) * 204
-            : step === 3 && p < 0.1
-            ? lerp(392, 126, easeOutCubic(p / 0.1))
-            : step === 3 && p < 0.38
-            ? pull0Y - 8
-            : step === 3 && p < 0.52
-            ? lerp(SLOT_Y[1].remY - 8, 392, (p - 0.38) / 0.14)
-            : isChampion
-            ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
-            : 392;
-        const jPose: JollamanPose =
-          (step === 2 && p < 0.4) || (step === 3 && p < 0.42)
-            ? 'strain'
-            : step >= 1
-            ? 'happy'
-            : 'normal';
-        const jSweat = (step === 2 && p < 0.4) || (step === 3 && p < 0.42);
-
-        return (
-          <g>
-            {dividendBlock}
-            {renderDotLift(step >= 1, step === 1 && p < 0.32, clamp01(p / 0.32))}
-
-            {carryHiddenZero &&
-              renderZeroBrick(
-                lerp(jX - 18, COL_X[3], easeOutCubic(clamp01(p / 0.4))),
-                lerp(jY - 8, 122, easeOutCubic(clamp01(p / 0.4))),
-                false,
-                0.88,
-                'orange'
-              )}
-            {showHiddenZeroTop && renderZeroBrick(COL_X[3], 122, isChampion, 0.92, 'orange')}
-
-            {showFirstTwoRounds && (
-              <g>
-                <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">2</text>
-                <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">1</text>
-                {renderMinusRow(1, 1, ['8'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : INK)}
-                <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">6</text>
-                {renderMinusRow(2, 2, ['4'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : INK)}
-                <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : RED_WARN} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
-              </g>
-            )}
-
-            {showPull0 && (
-              <text x={COL_X[3]} y={pull0Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : ORANGE} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">0</text>
-            )}
-            {showQ5 && (
-              <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">5</text>
-            )}
-            {showSub3 && renderMinusRow(2, 3, ['2', '0'], SLOT_Y[2].prodY, SLOT_Y[2].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
-            {showRem0 && (
-              <text x={COL_X[3]} y={SLOT_Y[2].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
-            )}
-
-            {renderJollaman(
-              jX,
-              jY,
-              0,
-              0.68,
-              0.68,
-              isChampion,
-              step === 3 && p < 0.38 ? [-18, -6] : undefined,
-              undefined,
-              jPose,
-              jSweat
-            )}
-          </g>
-        );
-      }
-
-      // Trap: 8.6 ÷ 4 = 2.1 ... 2 ❌ -> siren + shatter '... 2' -> hidden 0 -> 2.15 ⭕
+    if (lessonId === 'decdiv_8_6_d4') {
       const showBaseMath = step >= 1;
-      const showWrongRemStop = step === 1 || (step === 2 && p < 0.36);
+      const showWrongStop = step === 1 || (step === 2 && p < 0.36);
       const showHiddenZeroTop = (step === 2 && p >= 0.62) || step >= 3;
       const pull0T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
       const showPull0 = (step === 3 && p >= 0.1) || step >= 4;
@@ -1348,7 +1017,9 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
 
       return (
         <g>
-          {dividendBlock}
+          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">8</text>
+          <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">6</text>
+
           {renderDotLift(step >= 1, false, 1)}
 
           {showBaseMath && (
@@ -1362,20 +1033,22 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             </g>
           )}
 
-          {showWrongRemStop && (
+          {showWrongStop && (
             <g>
-              <text x={COL_X[3] + 2} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="24" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="4" paintOrder="stroke">… 2 ❌</text>
+              {/* Glowing red question box on empty .01 quotient slot (NO '… 2' next to quotient!) */}
+              <rect x={COL_X[3] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" strokeDasharray="3 2" />
+              <text x={COL_X[3]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
               <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="202" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="101" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  나머지 2로 멈추면 땡! 0 내려!
+                <rect x="0" y="0" width="210" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                <text x="105" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                  나머지 2 남기고 끝?! 숨은 0 내려!
                 </text>
               </g>
             </g>
           )}
 
-          {step === 2 && renderShatterShards(COL_X[3] + 4, 74, p, 0.3, 0.6)}
-          {step === 2 && renderBonkFist(jX + 8, jY - 8, COL_X[3] + 4, 74, p, 0.2, 0.42)}
+          {step === 2 && renderShatterShards(COL_X[3], 74, p, 0.3, 0.6)}
+          {step === 2 && renderBonkFist(jX + 8, jY - 8, COL_X[3], 74, p, 0.2, 0.42)}
 
           {showHiddenZeroTop && renderZeroBrick(COL_X[3], 122, isChampion, 0.92, 'orange')}
           {showPull0 && (
@@ -1406,131 +1079,240 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     }
 
     // -----------------------------------------------------------------------
-    // CASE 9: 3 ÷ 4 = 0.75 (natural ÷ natural)
+    // CASE 5: 3 ÷ 4 = 0.75 (7.5 ❌ → 경광등+꿀밤 → 3.00 변신 + 0.75 ⭕)
     // -----------------------------------------------------------------------
-    const carryZeroOnes = step === 1 && p < 0.28;
-    const showZeroOnes = (step === 1 && p >= 0.28) || step >= 2;
-    const showDotOn3 = (step === 1 && p >= 0.48) || step >= 2;
-    const showRoofDot = (step === 1 && p >= 0.72) || step >= 2;
-    const showZeroTenTop = step >= 2;
-    const showHighlight30 = step === 2 && p >= 0.12 && p < 0.52;
-    const showQ7 = (step === 2 && p >= 0.52) || step >= 3;
-    const showSub1 = (step === 2 && p >= 0.7) || step >= 3;
-    const showRem2 = (step === 2 && p >= 0.84) || step >= 3;
+    if (lessonId === 'decdiv_3_d4') {
+      const showWrong75 = step === 1 || (step === 2 && p < 0.36);
+      const showFixedBricks = (step === 2 && p >= 0.56) || step >= 3;
+      const showQ7 = (step === 2 && p >= 0.74) || step >= 3;
+      const showSub1 = (step === 2 && p >= 0.84) || step >= 3;
+      const showRem2 = (step === 2 && p >= 0.9) || step >= 3;
 
-    const showZeroHunTop = step >= 3;
-    const pull02T = step === 3 ? clamp01((p - 0.12) / 0.26) : step >= 4 ? 1 : 0;
-    const showPull02 = (step === 3 && p >= 0.12) || step >= 4;
-    const pull02Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull02T)) : SLOT_Y[0].remY;
-    const showQ5 = (step === 3 && p >= 0.54) || step >= 4;
+      const showZeroHunTop = (step === 2 && p >= 0.64) || step >= 3;
+      const pull02T = step === 3 ? clamp01((p - 0.12) / 0.26) : step >= 4 ? 1 : 0;
+      const showPull02 = (step === 3 && p >= 0.12) || step >= 4;
+      const pull02Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull02T)) : SLOT_Y[0].remY;
+      const showQ5 = (step === 3 && p >= 0.54) || step >= 4;
+      const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
+      const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
+      const shakeX = step === 2 && p >= 0.2 && p < 0.34 ? Math.sin(p * 110) * 3.5 : 0;
+
+      const jX =
+        step === 2 && p < 0.46
+          ? lerp(312, 232, clamp01(p / 0.16))
+          : step === 2 && p < 0.74
+          ? lerp(232, COL_X[1] + 24, clamp01((p - 0.46) / 0.16))
+          : step === 3 && p < 0.5
+          ? COL_X[3] + 20
+          : 312;
+      const jY =
+        step === 2 && p < 0.16
+          ? lerp(392, 148, easeOutCubic(p / 0.16))
+          : step === 2 && p < 0.44
+          ? 148
+          : step === 2 && p < 0.74
+          ? lerp(148, 392, (p - 0.44) / 0.3)
+          : step === 3 && p < 0.12
+          ? lerp(392, 126, easeOutCubic(p / 0.12))
+          : step === 3 && p < 0.38
+          ? pull02Y - 8
+          : step === 3 && p < 0.5
+          ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.12)
+          : isChampion
+          ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
+          : 392;
+      const natPose: JollamanPose =
+        step === 1
+          ? 'panic'
+          : (step === 2 && p < 0.58) || (step === 3 && p < 0.42)
+          ? 'strain'
+          : step >= 2
+          ? 'happy'
+          : 'normal';
+      const natSweat = step === 1 || (step === 2 && p < 0.58) || (step === 3 && p < 0.42);
+
+      return (
+        <g>
+          <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">3</text>
+
+          {renderDotLift(showFixedBricks, step === 2 && p >= 0.44 && p < 0.62, clamp01((p - 0.44) / 0.18))}
+
+          {showWrong75 && (
+            <g transform={`translate(${shakeX}, 0)`}>
+              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">7</text>
+              <circle cx={DOT_RAIL_X} cy="80" r="4.8" fill={RED_WARN} />
+              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
+              <g transform="translate(18, 340)">
+                <rect x="0" y="0" width="208" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                <text x="104" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                  3 &lt; 4인데 7.5 ❌?! 앞 0. 빠졌다!
+                </text>
+              </g>
+            </g>
+          )}
+
+          {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
+          {step === 2 && renderBonkFist(jX + 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
+
+          {showFixedBricks && (
+            <g>
+              {renderZeroBrick(COL_X[1], 70, isChampion, 1, 'orange')}
+              {renderZeroBrick(COL_X[2], 122, isChampion, 0.9, 'orange')}
+            </g>
+          )}
+          {showZeroHunTop && renderZeroBrick(COL_X[3], 122, isChampion, 0.9, 'orange')}
+
+          {showQ7 && (
+            <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">7</text>
+          )}
+          {showSub1 && renderMinusRow(1, 2, ['2', '8'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
+          {showRem2 && (
+            <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
+          )}
+
+          {showPull02 && (
+            <text x={COL_X[3]} y={pull02Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : ORANGE} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">0</text>
+          )}
+          {showQ5 && (
+            <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">5</text>
+          )}
+          {showSub2 && renderMinusRow(2, 3, ['2', '0'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
+          {showRem0 && (
+            <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
+          )}
+
+          {renderJollaman(
+            jX,
+            jY,
+            0,
+            0.68,
+            0.68,
+            isChampion,
+            step === 3 && p < 0.38 ? [-18, -6] : undefined,
+            undefined,
+            natPose,
+            natSweat
+          )}
+        </g>
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // CASE 6: 15.6 ÷ 3 = 5.2 (8차시 · 15÷3=5 어림으로 점 위치 확정: 52❌ → 5.2⭕)
+    // -----------------------------------------------------------------------
+    const showSub1 = (step === 1 && p >= 0.22) || step >= 2;
+    const showWrong52 = step === 1 || (step === 2 && p < 0.36);
+    const liftDotT = step === 2 && p >= 0.45 ? clamp01((p - 0.45) / 0.36) : step >= 3 ? 1 : 0;
+    const showRoofDot = (step === 2 && p >= 0.8) || step >= 3;
+    const showQ5 = (step === 2 && p >= 0.56) || step >= 3;
+    const pull6T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
+    const showPull6 = (step === 3 && p >= 0.1) || step >= 4;
+    const pull6Y = step === 3 && p < 0.38 ? lerp(132, SLOT_Y[0].remY, easeInOutCubic(pull6T)) : SLOT_Y[0].remY;
+    const showQ2 = (step === 3 && p >= 0.54) || step >= 4;
     const showSub2 = (step === 3 && p >= 0.7) || step >= 4;
     const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
+    const shakeX = step === 2 && p >= 0.2 && p < 0.34 ? Math.sin(p * 110) * 3.5 : 0;
 
     const jX =
-      step <= 1
-        ? COL_X[1] + 24
-        : step === 2
-        ? COL_X[2] + 24
-        : step === 3 && p < 0.5
-        ? COL_X[3] + 20
-        : 314;
+      step === 2 && p < 0.46
+        ? lerp(280, 268, clamp01(p / 0.16))
+        : step === 2 && p < 0.86
+        ? lerp(268, DOT_RAIL_X + 24, clamp01((p - 0.46) / 0.16))
+        : step === 3 && p < 0.54
+        ? COL_X[2] + 22
+        : 280;
     const jY =
-      step === 1 && p < 0.68
-        ? 392 - Math.sin((p / 0.68) * Math.PI) * 195
-        : step === 2 && p < 0.35
-        ? 392 - Math.sin((p / 0.35) * Math.PI) * 185
-        : step === 3 && p < 0.12
-        ? lerp(392, 126, easeOutCubic(p / 0.12))
+      step === 2 && p < 0.16
+        ? lerp(392, 150, easeOutCubic(p / 0.16))
+        : step === 2 && p < 0.44
+        ? 150
+        : step === 2 && p < 0.6
+        ? lerp(150, 392, (p - 0.44) / 0.16)
+        : step === 2 && p < 0.86
+        ? 392 - Math.sin(((p - 0.6) / 0.26) * Math.PI) * 190
+        : step === 3 && p < 0.1
+        ? lerp(392, 126, easeOutCubic(p / 0.1))
         : step === 3 && p < 0.38
-        ? pull02Y - 8
-        : step === 3 && p < 0.5
-        ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.12)
+        ? pull6Y - 8
+        : step === 3 && p < 0.54
+        ? lerp(SLOT_Y[0].remY - 8, 392, (p - 0.38) / 0.16)
         : isChampion
         ? 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 16
         : 392;
-    const natPose: JollamanPose =
-      (step === 1 && p < 0.35) || (step === 3 && p >= 0.1 && p < 0.42)
+    const estPose: JollamanPose =
+      step === 1
+        ? 'panic'
+        : (step === 2 && p < 0.55) || (step === 3 && p < 0.42)
         ? 'strain'
-        : step >= 1
+        : step >= 2
         ? 'happy'
         : 'normal';
-    const natSweat = (step === 1 && p < 0.35) || (step === 3 && p >= 0.1 && p < 0.42);
+    const estSweat = step === 1 || (step === 2 && p < 0.55) || (step === 3 && p < 0.42);
 
     return (
       <g>
-        <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">3</text>
+        <text x={COL_X[0]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">1</text>
+        <text x={COL_X[1]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">5</text>
+        <text x={COL_X[2]} y="132" textAnchor="middle" className="font-mono-num font-bold" fontSize="38" fill={isChampion ? '#F8FAFC' : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">6</text>
 
-        {showDotOn3 && renderDotLift(showRoofDot, step === 1 && p >= 0.5 && p < 0.74, clamp01((p - 0.5) / 0.24))}
-        {carryZeroOnes &&
-          renderZeroBrick(
-            lerp(jX - 18, COL_X[1], easeOutCubic(clamp01(p / 0.28))),
-            lerp(jY - 8, 70, easeOutCubic(clamp01(p / 0.28))),
-            false,
-            0.92,
-            'orange'
-          )}
-        {showZeroOnes && renderZeroBrick(COL_X[1], 70, isChampion, 1, 'orange')}
-        {showZeroTenTop && renderZeroBrick(COL_X[2], 122, isChampion, 0.9, 'orange')}
-        {showZeroHunTop && renderZeroBrick(COL_X[3], 122, isChampion, 0.9, 'orange')}
-
-        {showHighlight30 && (
-          <g>
-            <rect
-              x={COL_X[1] - 24}
-              y="98"
-              width={COL_X[2] - COL_X[1] + 48}
-              height="44"
-              rx="10"
-              fill="rgba(250, 204, 21, 0.22)"
-              stroke={ORANGE}
-              strokeWidth="2.4"
-              strokeDasharray="4 3"
-            />
-            <text
-              x={(COL_X[1] + COL_X[2]) / 2}
-              y="157"
-              textAnchor="middle"
-              className="font-game"
-              fontSize="11"
-              fill={ORANGE}
-              stroke="#FFFFFF"
-              strokeWidth="3"
-              paintOrder="stroke"
-            >
-              30 ÷ 4 → 7!
+        {/* Estimate Thought Chip on Step 0 & Step 2..3 */}
+        {(step === 0 || (step === 2 && p >= 0.45) || step === 3) && (
+          <g transform="translate(242, 152)">
+            <rect x="0" y="0" width="96" height="44" rx="8" fill="#FFFFFF" stroke={BLUE_Q} strokeWidth="2.2" />
+            <text x="48" y="18" textAnchor="middle" className="font-game" fontSize="10" fill="#475569">
+              어림 15÷3
+            </text>
+            <text x="48" y="36" textAnchor="middle" className="font-mono-num font-bold" fontSize="14" fill={BLUE_Q}>
+              ≈ 5 근처!
             </text>
           </g>
         )}
-        {showQ7 && (
-          <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : step === 2 ? BLUE_Q : INK} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">7</text>
-        )}
-        {showSub1 && renderMinusRow(1, 2, ['2', '8'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
-        {showRem2 && (
-          <text x={COL_X[2]} y={SLOT_Y[0].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : INK} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">2</text>
+
+        {renderDotLift(showRoofDot, step === 2 && p >= 0.45 && p < 0.82, liftDotT)}
+
+        {showSub1 && renderMinusRow(0, 1, ['1', '5'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
+
+        {showWrong52 && (
+          <g transform={`translate(${shakeX}, 0)`}>
+            <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
+            <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">2</text>
+            <g transform="translate(18, 340)">
+              <rect x="0" y="0" width="206" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+              <text x="103" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                어림 5인데 52 ❌는 10배 뻥튀기!
+              </text>
+            </g>
+          </g>
         )}
 
-        {showPull02 && (
-          <text x={COL_X[3]} y={pull02Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : ORANGE} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">0</text>
-        )}
+        {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
+        {step === 2 && renderBonkFist(jX - 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
+
         {showQ5 && (
-          <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">5</text>
+          <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">5</text>
         )}
-        {showSub2 && renderMinusRow(2, 3, ['2', '0'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
+        {showPull6 && (
+          <text x={COL_X[2]} y={pull6Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? '#F8FAFC' : EMERALD} stroke="#FFFFFF" strokeWidth="4.6" paintOrder="stroke">6</text>
+        )}
+        {showQ2 && (
+          <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">2</text>
+        )}
+        {showSub2 && renderMinusRow(2, 2, ['6'], SLOT_Y[1].prodY, SLOT_Y[1].lineY, bracketRightX, isChampion ? '#E2E8F0' : EMERALD)}
         {showRem0 && (
-          <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
+          <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
         )}
 
         {renderJollaman(
           jX,
           jY,
           0,
-          0.68,
-          0.68,
+          0.7,
+          0.7,
           isChampion,
           step === 3 && p < 0.38 ? [-18, -6] : undefined,
           undefined,
-          natPose,
-          natSweat
+          estPose,
+          estSweat
         )}
       </g>
     );
@@ -1686,6 +1468,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             {/* Place-Value Rails (십, 일, 0.1, 0.01) */}
             {(['십', '일', '0.1', '0.01'] as const).map((label, idx) => {
               if (idx === 0 && !hasTensCol) return null;
+              if (idx === 3 && !hasHunCol) return null;
               return (
                 <g key={`dd-rail-${label}`}>
                   <line
@@ -1727,7 +1510,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
               strokeLinecap="round"
             />
 
-            {/* Divisor + '단' */}
+            {/* Divisor (no '단' suffix, matching 4-1-3 Bible) */}
             <text
               x={divX}
               y="132"
@@ -1740,19 +1523,6 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
               paintOrder="stroke"
             >
               {divisorVal}
-            </text>
-            <text
-              x={divX + 15}
-              y="132"
-              textAnchor="start"
-              className="font-game"
-              fontSize="9"
-              fill={isChampion ? '#FDE047' : '#334155'}
-              stroke={isChampion ? INK : '#FFFFFF'}
-              strokeWidth="2.4"
-              paintOrder="stroke"
-            >
-              단
             </text>
 
             {/* Red Rotating Siren on Trap Alarm Step */}
@@ -1782,7 +1552,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
               <g transform={`translate(24, ${goldBannerY})`} opacity={clamp01((p - 0.2) / 0.25)}>
                 <rect x="0" y="0" width="234" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
                 <text x="117" y="23" textAnchor="middle" className="font-game" fontSize="14" fill="#92400E">
-                  검산: {verifyEquationText}
+                  확인: {verifyEquationText}
                 </text>
               </g>
             )}

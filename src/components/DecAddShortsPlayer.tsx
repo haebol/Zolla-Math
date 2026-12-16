@@ -54,6 +54,33 @@ const easeInOutCubic = (t: number) => {
 
 type JollamanPose = 'normal' | 'panic' | 'strain' | 'happy';
 
+const JOLLA_PURPLE = '#7C3AED';
+
+function renderDecPadlock(x: number, y: number, scale = 1, rotate = 0) {
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
+      <path d="M -6 -5 L -6 -11 A 6 6 0 0 1 6 -11 L 6 -5" fill="none" stroke="#B45309" strokeWidth="3.2" strokeLinecap="round" />
+      <rect x="-10" y="-5" width="20" height="15" rx="3.5" fill="#FACC15" stroke={INK} strokeWidth="2" />
+      <circle cx="0" cy="1.5" r="2.2" fill={INK} />
+      <rect x="-1.1" y="2.5" width="2.2" height="4" rx="0.8" fill={INK} />
+    </g>
+  );
+}
+
+function renderDecSignboard(x: number, y: number, rotate = 0, scale = 1, label = '소수점 고정!') {
+  const w = Math.max(96, label.length * 11.5 + 22);
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
+      <line x1="0" y1="0" x2="0" y2="-32" stroke="#92400E" strokeWidth="3.4" strokeLinecap="round" />
+      <rect x={-w / 2 + 1.5} y="-62" width={w} height="32" rx="5.5" fill={INK} />
+      <rect x={-w / 2 - 1} y="-64" width={w} height="32" rx="5.5" fill="#FEF08A" stroke={INK} strokeWidth="2.2" />
+      <text x="-1" y="-42.5" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+        {label}
+      </text>
+    </g>
+  );
+}
+
 function renderJollaman(
   x: number,
   y: number,
@@ -66,7 +93,8 @@ function renderJollaman(
   armLeft?: [number, number],
   armRight?: [number, number],
   legLeft?: [number, number],
-  legRight?: [number, number]
+  legRight?: [number, number],
+  signLabel?: string
 ) {
   const isPanic = !isChampion && pose === 'panic';
   const isStrain = !isChampion && pose === 'strain';
@@ -86,7 +114,7 @@ function renderJollaman(
         <path d="M -14 22 Q 0 13 14 22 L 20 38 L -20 38 Z" fill="#EF4444" stroke={INK} strokeWidth="2" />
       )}
       {!isChampion && (
-        <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -1" stroke="#EA580C" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -1" stroke={JOLLA_PURPLE} strokeWidth="2.8" strokeLinecap="round" />
       )}
       <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={headStroke} strokeWidth="2.8" />
       <path
@@ -96,7 +124,7 @@ function renderJollaman(
         strokeWidth="2.4"
         strokeLinecap="round"
       />
-      {!isChampion && <rect x="-13" y="-6.5" width="26" height="4.2" rx="1" fill="#EA580C" />}
+      {!isChampion && <rect x="-13" y="-6.5" width="26" height="4.2" rx="1" fill={JOLLA_PURPLE} />}
       {(sweat || isStrain) && !isChampion && (
         <path d="M 15 -9 Q 18 -5 16 -1 Q 13 -2 15 -9 Z" fill="#38BDF8" stroke={INK} strokeWidth="1.2" />
       )}
@@ -137,12 +165,13 @@ function renderJollaman(
       <line x1="0" y1="14" x2="0" y2="38" stroke={headStroke} strokeWidth="4" strokeLinecap="round" />
       <line x1="0" y1="21" x2={alX} y2={alY} stroke={headStroke} strokeWidth="3" strokeLinecap="round" />
       <line x1="0" y1="21" x2={arX} y2={arY} stroke={headStroke} strokeWidth="3" strokeLinecap="round" />
+      {signLabel && !isChampion && renderDecSignboard(alX, alY, -10, 1.05, signLabel)}
       <circle cx={alX} cy={alY} r="3.2" fill="#FFFFFF" stroke={headStroke} strokeWidth="1.6" />
       <circle cx={arX} cy={arY} r="3.2" fill="#FFFFFF" stroke={headStroke} strokeWidth="1.6" />
       <line x1="0" y1="38" x2={llX} y2={llY} stroke={headStroke} strokeWidth="3.5" strokeLinecap="round" />
       <line x1="0" y1="38" x2={rlX} y2={rlY} stroke={headStroke} strokeWidth="3.5" strokeLinecap="round" />
-      <ellipse cx={llX - 2} cy={llY + 2} rx="6" ry="3.2" fill="#EA580C" stroke={headStroke} strokeWidth="1.4" />
-      <ellipse cx={rlX + 2} cy={rlY + 2} rx="6" ry="3.2" fill="#EA580C" stroke={headStroke} strokeWidth="1.4" />
+      <ellipse cx={llX - 2} cy={llY + 2} rx="6" ry="3.2" fill={isChampion ? GOLD_SUM : JOLLA_PURPLE} stroke={headStroke} strokeWidth="1.4" />
+      <ellipse cx={rlX + 2} cy={rlY + 2} rx="6" ry="3.2" fill={isChampion ? GOLD_SUM : JOLLA_PURPLE} stroke={headStroke} strokeWidth="1.4" />
     </g>
   );
 }
@@ -379,6 +408,187 @@ function renderCarryCircle(x: number, y: number, isChampion: boolean) {
   );
 }
 
+function renderYellowTenPill(x: number, y: number, isChampion: boolean) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect
+        x="-19"
+        y="-13"
+        width="38"
+        height="24"
+        rx="11"
+        fill={isChampion ? '#1E293B' : '#FEF08A'}
+        stroke={isChampion ? GOLD_SUM : '#D97706'}
+        strokeWidth="2.2"
+      />
+      <text
+        x="0"
+        y="4.5"
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize="16"
+        fill={isChampion ? GOLD_SUM : '#B45309'}
+      >
+        10
+      </text>
+    </g>
+  );
+}
+
+function renderBibleBorrowArrows(opts: {
+  colX: number;
+  tenY: number;
+  topY: number;
+  botY: number;
+  midVal: string;
+  blueDrawT: number;
+  showMinusBadge: boolean;
+  showMidVal: boolean;
+  midPopT: number;
+  redDrawT: number;
+  showPlusBadge: boolean;
+  blinkAddGroup: boolean;
+  blinkOn: boolean;
+  isChampion: boolean;
+}) {
+  const {
+    colX,
+    tenY,
+    topY,
+    botY,
+    midVal,
+    blueDrawT,
+    showMinusBadge,
+    showMidVal,
+    midPopT,
+    redDrawT,
+    showPlusBadge,
+    blinkAddGroup,
+    blinkOn,
+    isChampion,
+  } = opts;
+  const startX = colX + 21;
+  const ctrlX = colX + 104;
+  const endBlueY = botY - 12;
+  const badgeX = colX + 86;
+  const badgeY = (tenY + endBlueY) * 0.5;
+  const midX = colX + 52;
+  const midY = (topY + botY) * 0.5 + 4;
+  const pulseScale = blinkAddGroup ? (blinkOn ? 1.15 : 1) : 1;
+
+  return (
+    <g>
+      {blueDrawT > 0 && (
+        <g>
+          <path
+            d={`M ${startX} ${tenY} C ${ctrlX} ${tenY + 4}, ${ctrlX} ${endBlueY - 4}, ${startX} ${endBlueY}`}
+            fill="none"
+            stroke={isChampion ? '#93C5FD' : BLUE_P}
+            strokeWidth="3"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={blueDrawT < 1 ? 100 : undefined}
+            strokeDashoffset={blueDrawT < 1 ? 100 * (1 - blueDrawT) : undefined}
+          />
+          {blueDrawT >= 0.9 && (
+            <polygon
+              points={`${startX - 6},${endBlueY} ${startX + 5},${endBlueY - 5.5} ${startX + 4},${endBlueY + 5.5}`}
+              fill={isChampion ? '#93C5FD' : BLUE_P}
+            />
+          )}
+        </g>
+      )}
+      {showMinusBadge && (
+        <g transform={`translate(${badgeX}, ${badgeY})`}>
+          <circle
+            cx="0"
+            cy="0"
+            r="10.5"
+            fill={isChampion ? '#1E3A8A' : '#DBEAFE'}
+            stroke={isChampion ? '#93C5FD' : BLUE_P}
+            strokeWidth="2"
+          />
+          <text
+            x="0"
+            y="5"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="17"
+            fill={isChampion ? '#FFFFFF' : '#1D4ED8'}
+          >
+            -
+          </text>
+        </g>
+      )}
+      {showMidVal && (
+        <g transform={`translate(${midX}, ${midY}) scale(${(0.6 + midPopT * 0.4) * pulseScale})`}>
+          {blinkAddGroup && (
+            <circle cx="0" cy="-7" r="16" fill="#FEF08A" opacity={blinkOn ? 0.85 : 0.35} />
+          )}
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="22"
+            fill={blinkAddGroup && blinkOn ? '#D97706' : isChampion ? '#FCA5A5' : RED_WARN}
+            stroke={isChampion ? INK : '#FFFFFF'}
+            strokeWidth="4.2"
+            paintOrder="stroke"
+          >
+            {midVal}
+          </text>
+        </g>
+      )}
+      {redDrawT > 0 && (
+        <g>
+          <path
+            d={`M ${midX - 2} ${midY - 20} Q ${midX - 10} ${topY - 26} ${startX} ${topY - 14}`}
+            fill="none"
+            stroke={isChampion ? '#FCA5A5' : RED_WARN}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={redDrawT < 1 ? 100 : undefined}
+            strokeDashoffset={redDrawT < 1 ? 100 * (1 - redDrawT) : undefined}
+          />
+          {redDrawT >= 0.9 && (
+            <polygon
+              points={`${startX - 6},${topY - 12} ${startX + 2},${topY - 20} ${startX + 5},${topY - 9}`}
+              fill={isChampion ? '#FCA5A5' : RED_WARN}
+            />
+          )}
+        </g>
+      )}
+      {showPlusBadge && (
+        <g transform={`translate(${midX - 10}, ${topY - 22}) scale(${pulseScale})`}>
+          {blinkAddGroup && (
+            <circle cx="0" cy="0" r="13" fill="#FEF08A" opacity={blinkOn ? 0.85 : 0.35} />
+          )}
+          <circle
+            cx="0"
+            cy="0"
+            r="9.5"
+            fill={blinkAddGroup && blinkOn ? '#FEF08A' : isChampion ? '#7F1D1D' : '#FEE2E2'}
+            stroke={blinkAddGroup && blinkOn ? '#D97706' : isChampion ? '#FCA5A5' : RED_WARN}
+            strokeWidth="2"
+          />
+          <text
+            x="0"
+            y="4.5"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="15"
+            fill={blinkAddGroup && blinkOn ? '#B45309' : isChampion ? '#FFFFFF' : RED_WARN}
+          >
+            +
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
 export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
   lessonId,
   onClose,
@@ -422,8 +632,16 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
         return [
           { step: 0, tipBar: '0단계 · 1.4 + 0.25! 곱셈처럼 오른쪽 끝 맞추면 어떻게 될까?' },
           { step: 1, tipBar: '1단계(경보) · 앗! 끝 맞추면 0.39 ❌ 대참사! 삐용+꿀밤!' },
-          { step: 2, tipBar: '2단계 · 소수점 빨간 줄에 맞춰 1.40 + 0.25 = 1.65 ⭕!' },
+          { step: 2, tipBar: '2단계 · 소수점 자물쇠 고정! 1.40 + 0.25 = 1.65 ⭕!' },
           { step: 3, tipBar: '3단계 · 검산: 곱셈만 끝맞춤, 덧뺄셈은 소수점 줄맞춤 ✓!' },
+        ];
+      case 'decadd_024_p_035':
+        return [
+          { step: 0, tipBar: '0단계 · 0.24 + 0.35! 소수점 자물쇠로 줄부터 맞추자!' },
+          { step: 1, tipBar: '1단계 · 소수점 빨간 줄 자물쇠 찰칵! 같은 자리끼리 정렬!' },
+          { step: 2, tipBar: '2단계 · 오른쪽부터 4+5=9, 2+3=5! 소수점 그대로 콕!' },
+          { step: 3, tipBar: '3단계 · 일의 자리 0+0=0 → 정답 0.59 완성!!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.59 − 0.35 = 0.24 ✓ 소수 덧셈 기본 정복!' },
         ];
       case 'decadd_07_p_08':
         return [
@@ -450,38 +668,43 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
         ];
       case 'decadd_15_m_08':
         return [
-          { step: 0, tipBar: '0단계 · 1.5 − 0.8! 5에서 8 못 빼니 윗자리에서 받아내림!' },
-          { step: 1, tipBar: '1단계 · 일의 자리 1 지우고 0! 받아내린 +10 합쳐 15!' },
-          { step: 2, tipBar: '2단계 · 15−8=7! 소수점 앞 남은 0 꼭 적어야 0.7!' },
-          { step: 3, tipBar: '3단계 · 검산: 0.8 + 0.7 = 1.5 ✓ 받아내림 기본 정복!' },
+          { step: 0, tipBar: '0단계 · 1.5 − 0.8! 일의 자리가 1이고 소수점이 짝!' },
+          { step: 1, tipBar: '1단계(경보) · 거꾸로 8−5=3 쓰면 꿀밤! 못 빼면 10 빌려!' },
+          { step: 2, tipBar: '2단계 · 일의 자리 1→0 빌려와 10이 .1 자리로 점프!' },
+          { step: 3, tipBar: '3단계 · 파랑 ↓ 10−8=2(빨강), 빨강 ↑ 2+5!' },
+          { step: 4, tipBar: '4단계 · 2+5=7! 남은 0과 점 찍어 0.7 완성!!' },
         ];
       case 'decadd_32_m_145':
         return [
           { step: 0, tipBar: '0단계 · 3.2 − 1.45! 자릿수 다를 땐 먼저 0부터 채워!' },
-          { step: 1, tipBar: '1단계 · 3.20 변신! 2→1 받아내려 10−5=5 완성!' },
-          { step: 2, tipBar: '2단계 · 3→2 받아내려 11−4=7, 점 콕! 2−1=1 → 1.75!' },
-          { step: 3, tipBar: '3단계 · 검산: 1.45 + 1.75 = 3.2 ✓ 연쇄 받아내림!' },
+          { step: 1, tipBar: '1단계(경보) · 5 그냥 내리면 1.85 ❌ 꿀밤! 0 채우고 빌려!' },
+          { step: 2, tipBar: '2단계 · 2→1 빌려 10−5=5(파랑 ↓), +0 → .01은 5!' },
+          { step: 3, tipBar: '3단계 · 3→2 빌려 10−4=6(파랑 ↓), +1=7 → 1.75!' },
+          { step: 4, tipBar: '4단계 · 검산: 1.45 + 1.75 = 3.2 ✓ 연쇄 받아내림!' },
         ];
       case 'decadd_drop_digit_trap':
         return [
           { step: 0, tipBar: '0단계 · 3.2 − 1.45! 위 칸이 비었다고 5를 그냥 내리면?' },
-          { step: 1, tipBar: '1단계(경보) · 1.85 ❌ 쓰면 삐용+꿀밤! 0−5 받아내림!' },
-          { step: 2, tipBar: '2단계 · 3.20 채우고 연쇄 받아내림(2·11·10) → 1.75 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 위 칸 비면 무조건 0−5 계산 ✓ 함정 탈출!' },
+          { step: 1, tipBar: '1단계(경보) · 1.85 ❌ 쓰면 삐용+꿀밤! 빈칸 0 채워 빌려!' },
+          { step: 2, tipBar: '2단계 · 3.20 채우고 2→1! 10−5=5(파랑 ↓)+0 → 5!' },
+          { step: 3, tipBar: '3단계 · 3→2! 10−4=6(파랑 ↓)+1(빨강 ↑)=7 → 1.75!' },
+          { step: 4, tipBar: '4단계 · 검산: 위 칸 비면 무조건 0−5 받아내림 ✓!' },
         ];
       case 'decadd_3_m_145':
         return [
           { step: 0, tipBar: '0단계 · 3 − 1.45! 자연수 3 뒤엔 숨은 .00이 잠자고 있어!' },
-          { step: 1, tipBar: '1단계 · 자연수 3 뒤에 점(.)과 .00 마법 소환 → 3.00!' },
-          { step: 2, tipBar: '2단계 · 2·9·10 받아내림! 10−5=5, 9−4=5, 2−1=1 → 1.55!' },
-          { step: 3, tipBar: '3단계 · 검산: 1.45 + 1.55 = 3 ✓ 자연수−소수 마법!' },
+          { step: 1, tipBar: '1단계(경보) · 2.45 ❌ 쓰면 꿀밤! 3.00 채워 10 빌려!' },
+          { step: 2, tipBar: '2단계 · 3→2, 0→9 빌려 10−5=5(파랑 ↓)+0 → .01은 5!' },
+          { step: 3, tipBar: '3단계 · 9−4=5, 소수점 콕, 2−1=1 → 1.55 완성!' },
+          { step: 4, tipBar: '4단계 · 검산: 1.45 + 1.55 = 3 ✓ 자연수−소수 마법!' },
         ];
       case 'decadd_whole_sub_trap':
         return [
           { step: 0, tipBar: '0단계 · 3 − 1.45! 3−1=2 뒤에 .45를 그대로 붙이면?' },
-          { step: 1, tipBar: '1단계(경보) · 2.45 ❌ 쓰면 삐용+꿀밤! 0.45 안 뺐어!' },
-          { step: 2, tipBar: '2단계 · 3.00 변신 뒤 2·9·10 받아내림 → 정답 1.55 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 자연수는 .00 붙여 빼기 ✓ 오답 1위 탈출!' },
+          { step: 1, tipBar: '1단계(경보) · 2.45 ❌ 쓰면 삐용+꿀밤! 자연수 뒤 .00!' },
+          { step: 2, tipBar: '2단계 · 3.00 변신! 3→2, 0→9, 10−5=5(파랑 ↓) → 5!' },
+          { step: 3, tipBar: '3단계 · 9−4=5, 점 콕, 2−1=1 → 정답 1.55 ⭕!' },
+          { step: 4, tipBar: '4단계 · 검산: 자연수는 .00 붙여 빼기 ✓ 오답 1위 탈출!' },
         ];
     }
   }, [lessonId]);
@@ -489,11 +712,20 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
   const maxStep = stepsMeta.length - 1;
   const activeMeta = stepsMeta[Math.min(step, maxStep)] ?? stepsMeta[0];
   const isChampion = step === maxStep;
+  const isBibleSubLesson =
+    lessonId === 'decadd_15_m_08' ||
+    lessonId === 'decadd_32_m_145' ||
+    lessonId === 'decadd_drop_digit_trap' ||
+    lessonId === 'decadd_3_m_145' ||
+    lessonId === 'decadd_whole_sub_trap';
 
   const isTrapWarningStep = useMemo(() => {
     if (
       lessonId === 'decadd_right_align_trap' ||
+      lessonId === 'decadd_15_m_08' ||
+      lessonId === 'decadd_32_m_145' ||
       lessonId === 'decadd_drop_digit_trap' ||
+      lessonId === 'decadd_3_m_145' ||
       lessonId === 'decadd_whole_sub_trap'
     ) {
       return step === 1;
@@ -517,14 +749,14 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
 
   const getStepDurationMs = (s: number) => {
     const factor = slowMode ? 1.85 : 1;
-    if (s === 0) return 2200 * factor;
+    if (s === 0) return 2000 * factor;
+    if (isBibleSubLesson) {
+      if (s === 1) return 5400 * factor;
+      if (s === 2 || s === 3) return 4400 * factor;
+      return 4200 * factor;
+    }
     if (s === maxStep) return 3800 * factor;
-    if (
-      (lessonId === 'decadd_right_align_trap' ||
-        lessonId === 'decadd_drop_digit_trap' ||
-        lessonId === 'decadd_whole_sub_trap') &&
-      s === 1
-    ) {
+    if (lessonId === 'decadd_right_align_trap' && s === 1) {
       return 3900 * factor;
     }
     return 3200 * factor;
@@ -558,29 +790,52 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       const next = animProgressRef.current + dt / duration;
 
       if (soundEnabled) {
-        if (isTrapWarningStep && next >= 0.06 && !animAudioCueRef.current.has('siren')) {
-          animAudioCueRef.current.add('siren');
-          cartoonAudio.playSfx('siren');
-        }
-        if (isTrapWarningStep && next >= 0.36 && !animAudioCueRef.current.has('bonk')) {
-          animAudioCueRef.current.add('bonk');
-          cartoonAudio.playSfx('bonk');
-        }
-        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
-          animAudioCueRef.current.add('shatter');
-          cartoonAudio.playSfx('shatter');
-        }
-        if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.08 && !animAudioCueRef.current.has('step')) {
-          animAudioCueRef.current.add('step');
-          cartoonAudio.playSfx('jump');
-        }
-        if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.56 && !animAudioCueRef.current.has('stamp')) {
-          animAudioCueRef.current.add('stamp');
-          cartoonAudio.playSfx('pop');
-        }
-        if (step === maxStep && next >= 0.14 && !animAudioCueRef.current.has('fanfare')) {
-          animAudioCueRef.current.add('fanfare');
-          cartoonAudio.playSfx('fanfare');
+        if (isBibleSubLesson && isTrapWarningStep) {
+          if (next >= 0.06 && !animAudioCueRef.current.has('trap')) {
+            animAudioCueRef.current.add('trap');
+            cartoonAudio.playSfx('thud');
+          }
+          if (next >= 0.22 && !animAudioCueRef.current.has('siren')) {
+            animAudioCueRef.current.add('siren');
+            cartoonAudio.playSfx('siren');
+          }
+          if (next >= 0.38 && !animAudioCueRef.current.has('bonk')) {
+            animAudioCueRef.current.add('bonk');
+            cartoonAudio.playSfx('bonk');
+          }
+          if (next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
+            animAudioCueRef.current.add('shatter');
+            cartoonAudio.playSfx('shatter');
+          }
+          if (next >= 0.68 && !animAudioCueRef.current.has('sign')) {
+            animAudioCueRef.current.add('sign');
+            cartoonAudio.playSfx('whoosh');
+          }
+        } else {
+          if (isTrapWarningStep && next >= 0.06 && !animAudioCueRef.current.has('siren')) {
+            animAudioCueRef.current.add('siren');
+            cartoonAudio.playSfx('siren');
+          }
+          if (isTrapWarningStep && next >= 0.36 && !animAudioCueRef.current.has('bonk')) {
+            animAudioCueRef.current.add('bonk');
+            cartoonAudio.playSfx('bonk');
+          }
+          if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
+            animAudioCueRef.current.add('shatter');
+            cartoonAudio.playSfx('shatter');
+          }
+          if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.08 && !animAudioCueRef.current.has('step')) {
+            animAudioCueRef.current.add('step');
+            cartoonAudio.playSfx('jump');
+          }
+          if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.56 && !animAudioCueRef.current.has('stamp')) {
+            animAudioCueRef.current.add('stamp');
+            cartoonAudio.playSfx('pop');
+          }
+          if (step === maxStep && next >= 0.14 && !animAudioCueRef.current.has('fanfare')) {
+            animAudioCueRef.current.add('fanfare');
+            cartoonAudio.playSfx('fanfare');
+          }
         }
       }
 
@@ -634,6 +889,8 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
         return '1.65 − 0.25 = 1.4 ✓';
       case 'decadd_right_align_trap':
         return '덧뺄셈 = 소수점 줄맞춤 ✓';
+      case 'decadd_024_p_035':
+        return '0.59 − 0.35 = 0.24 ✓';
       case 'decadd_07_p_08':
         return '0.1 × 15개 = 1.5 ✓';
       case 'decadd_135_p_065':
@@ -781,6 +1038,7 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       return (
         <g>
           {renderDotRail(step >= 1)}
+          {step >= 1 && renderDecPadlock(DOT_X, 92, 0.72, 0)}
           <g transform={`translate(${row1ShiftX}, 0)`}>
             {renderDigit(COL_ONES_X, ROW1_Y, '1', mainTxt, isChampion)}
             {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
@@ -813,7 +1071,8 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
             undefined,
             step === 1 && p >= 0.36 && p < 0.78 ? [0, -16] : undefined,
             jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            step === 0 ? '소수점 고정!' : undefined
           )}
         </g>
       );
@@ -884,6 +1143,7 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       return (
         <g>
           {renderDotRail(step >= 2)}
+          {step >= 2 && renderDecPadlock(DOT_X, 92, 0.72, 0)}
 
           {showTrapDigits && (
             <g>
@@ -955,6 +1215,88 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
     }
 
     // -----------------------------------------------------------------------
+    // 2B. 0.24 + 0.35 = 0.59 (소수 첫째·둘째 자리 덧셈 기본 — 1-2-6-05 바이블)
+    // -----------------------------------------------------------------------
+    if (lessonId === 'decadd_024_p_035') {
+      const showAns9 = (step === 2 && p >= 0.2) || step >= 3;
+      const showAns5 = (step === 2 && p >= 0.55) || step >= 3;
+      const showAnsDot = (step === 2 && p >= 0.8) || step >= 3;
+      const showAns0 = (step === 3 && p >= 0.28) || step >= 4;
+
+      let jX = 308;
+      let jY = 392;
+      let jPose: JollamanPose = 'normal';
+      let jLegs: [number, number] | undefined;
+
+      if (step === 0) {
+        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 5;
+      } else if (step === 1) {
+        const leapT = easeInOutCubic(p);
+        jX = lerp(308, DOT_X + 24, Math.sin(leapT * Math.PI));
+        jY = 392 - Math.sin(leapT * Math.PI) * 180;
+        jPose = leapT < 0.7 ? 'strain' : 'happy';
+        if (leapT > 0.08 && leapT < 0.92) jLegs = [-12, 48];
+      } else if (step === 2) {
+        jX = lerp(COL_HUND_X, DOT_X, easeInOutCubic(p));
+        jY = 392 - Math.abs(Math.sin(p * Math.PI * 2)) * 80;
+        jPose = 'happy';
+        if (Math.sin(p * Math.PI * 2) > 0.2) jLegs = [-11, 48];
+      } else if (step === 3) {
+        jX = lerp(DOT_X, COL_ONES_X, easeInOutCubic(p));
+        jY = 392 - Math.sin(p * Math.PI) * 84;
+        jPose = 'happy';
+        if (p > 0.1 && p < 0.9) jLegs = [-11, 48];
+      } else {
+        jX = 308;
+        jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
+      }
+
+      const lockY = step === 0 ? 416 : step === 1 && p < 0.5 ? lerp(416, 92, easeOutCubic(p / 0.5)) : 92;
+      const lockX = step === 0 ? 248 : step === 1 && p < 0.5 ? lerp(248, DOT_X, easeOutCubic(p / 0.5)) : DOT_X;
+
+      return (
+        <g>
+          {renderDotRail(step >= 1)}
+          {renderDecPadlock(lockX, lockY, step === 0 ? 0.85 : 0.72, 0)}
+
+          {renderDigit(COL_ONES_X, ROW1_Y, '0', mainTxt, isChampion)}
+          {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
+          {renderDigit(COL_TENTH_X, ROW1_Y, '2', mainTxt, isChampion)}
+          {renderDigit(COL_HUND_X, ROW1_Y, '4', mainTxt, isChampion)}
+
+          {renderOperatorCircle('+', ROW2_Y, isChampion)}
+          {renderDigit(COL_ONES_X, ROW2_Y, '0', mainTxt, isChampion)}
+          {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
+          {renderDigit(COL_TENTH_X, ROW2_Y, '3', mainTxt, isChampion)}
+          {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
+
+          {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
+
+          {showAns0 && renderDigit(COL_ONES_X, ANS_Y, '0', ansTxt, isChampion)}
+          {showAnsDot && renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
+          {showAns5 && renderDigit(COL_TENTH_X, ANS_Y, '5', ansTxt, isChampion)}
+          {showAns9 && renderDigit(COL_HUND_X, ANS_Y, '9', ansTxt, isChampion)}
+
+          {renderJollaman(
+            jX,
+            jY,
+            0,
+            0.7,
+            0.7,
+            isChampion,
+            jPose,
+            false,
+            undefined,
+            undefined,
+            jLegs,
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            step === 0 ? '소수점 고정!' : undefined
+          )}
+        </g>
+      );
+    }
+
+    // -----------------------------------------------------------------------
     // 3. 0.7 + 0.8 = 1.5 (소수점 넘어 받아올림)
     // -----------------------------------------------------------------------
     if (lessonId === 'decadd_07_p_08') {
@@ -992,6 +1334,7 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       return (
         <g>
           {renderDotRail(true)}
+          {renderDecPadlock(DOT_X, 92, 0.72, 0)}
           {showCarry && (
             <g>
               <path
@@ -1032,7 +1375,8 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
             undefined,
             step === 1 ? [0, -14] : undefined,
             jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            step === 0 ? '10모으면 +1!' : undefined
           )}
         </g>
       );
@@ -1084,6 +1428,7 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       return (
         <g>
           {renderDotRail(true)}
+          {renderDecPadlock(DOT_X, 92, 0.72, 0)}
           {showC1 && renderCarryCircle(COL_TENTH_X, CARRY_Y, isChampion)}
           {showC2 && renderCarryCircle(COL_ONES_X, CARRY_Y, isChampion)}
 
@@ -1191,6 +1536,7 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
       return (
         <g>
           {renderDotRail(true)}
+          {renderDecPadlock(DOT_X, 92, 0.72, 0)}
           {renderDigit(COL_ONES_X, ROW1_Y, '2', mainTxt, isChampion)}
           {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
           {renderDigit(COL_TENTH_X, ROW1_Y, '4', mainTxt, isChampion)}
@@ -1242,49 +1588,83 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
     }
 
     // -----------------------------------------------------------------------
-    // 6. 1.5 - 0.8 = 0.7 (뺄셈 받아내림 + 0. 사수)
+    // 6. 1.5 - 0.8 = 0.7 (1-2-6-08 바이블: 8-5=3 꿀밤 → 10 빌려 → 파랑↓2 → 빨강↑+5 → 0.7)
     // -----------------------------------------------------------------------
     if (lessonId === 'decadd_15_m_08') {
-      const borrowed = (step === 1 && p >= 0.25) || step >= 2;
-      const showAns7 = (step === 2 && p >= 0.2) || step >= 3;
-      const showAnsDot = (step === 2 && p >= 0.5) || step >= 3;
-      const showZeroAns = (step === 2 && p >= 0.65) || step >= 3;
+      const showTrapWrong = step === 1 && p >= 0.06 && p < 0.58;
+      const tensSlashed = (step === 2 && p >= 0.42) || step >= 3;
+      const showBorrowTen = (step === 2 && p >= 0.54) || step >= 3;
+      const tenSlideT = step === 2 ? easeInOutCubic(clamp01((p - 0.54) / 0.28)) : 1;
+      const tenX = lerp(COL_ONES_X, COL_TENTH_X, tenSlideT);
+      const tenY = lerp(124, BORROW_Y, tenSlideT) - Math.sin(tenSlideT * Math.PI) * 14;
 
-      let jX = 284;
-      let jY = 392;
+      const blueDrawT = step === 3 ? clamp01((p - 0.06) / 0.28) : step === 4 ? 1 : 0;
+      const showMinusBadge = (step === 3 && p >= 0.24) || step === 4;
+      const showMidTwo = (step === 3 && p >= 0.36) || step === 4;
+      const midPopT = step === 3 ? easeOutCubic(clamp01((p - 0.36) / 0.14)) : 1;
+      const redDrawT = step === 3 ? clamp01((p - 0.6) / 0.26) : step === 4 ? 1 : 0;
+      const showPlusBadge = (step === 3 && p >= 0.78) || step === 4;
+
+      const blinkAddGroup = step === 4 && p < 0.45;
+      const showAns7 = (step === 4 && p >= 0.22) || false;
+      const showAnsDot = step === 4 && p >= 0.42;
+      const showZeroAns = step === 4 && p >= 0.56;
+
+      let jX = 292;
+      let jY = 390;
       let jPose: JollamanPose = 'normal';
       let jLegs: [number, number] | undefined;
+      let signLabel: string | undefined;
 
       if (step === 0) {
-        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 6;
+        jY = 390 - Math.abs(Math.sin(p * Math.PI)) * 5;
       } else if (step === 1) {
-        jX = lerp(COL_ONES_X, COL_TENTH_X, Math.sin(p * Math.PI));
-        jY = 392 - Math.sin(p * Math.PI) * 140;
-        jPose = 'strain';
-        if (p > 0.1 && p < 0.9) jLegs = [-12, 48];
+        jPose = p < 0.6 ? 'panic' : 'happy';
+        if (p >= 0.64) signLabel = '못 빼면 10 빌려!';
       } else if (step === 2) {
-        jX = lerp(COL_TENTH_X, COL_ONES_X, easeInOutCubic(p));
-        jY = 392 - Math.sin(p * Math.PI) * 90;
-        jPose = 'happy';
-        if (p > 0.1 && p < 0.9) jLegs = [-11, 48];
+        if (p < 0.44) {
+          const hopT = easeOutCubic(p / 0.44);
+          jX = lerp(292, COL_ONES_X - 36, hopT);
+          jY = lerp(390, 178, hopT) - Math.sin(hopT * Math.PI) * 20;
+          jPose = 'strain';
+          jLegs = [-12, 48];
+        } else {
+          const backT = easeInOutCubic((p - 0.44) / 0.56);
+          jX = lerp(COL_ONES_X - 36, 292, backT);
+          jY = lerp(178, 390, backT);
+          jPose = 'happy';
+        }
+      } else if (step === 3) {
+        jY = 390;
       } else {
-        jX = 284;
-        jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
+        jY = 378 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
       }
 
       return (
         <g>
           {renderDotRail(true)}
-          {borrowed && (
-            <g>
-              {renderBorrowBadge(COL_ONES_X, BORROW_Y, '0', BLUE_P, isChampion)}
-              {renderBorrowBadge(COL_TENTH_X, BORROW_Y, '15', ORANGE, isChampion)}
-            </g>
-          )}
+          {renderDecPadlock(DOT_X, BORROW_Y - 22, 0.85, 0)}
 
-          {renderDigit(COL_ONES_X, ROW1_Y, '1', mainTxt, isChampion, 42, borrowed)}
+          {tensSlashed && (
+            <text
+              x={COL_ONES_X}
+              y={BORROW_Y + 4}
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="19"
+              fill={isChampion ? '#94A3B8' : RED_WARN}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="3.5"
+              paintOrder="stroke"
+            >
+              0
+            </text>
+          )}
+          {showBorrowTen && renderYellowTenPill(tenX, tenY, isChampion)}
+
+          {renderDigit(COL_ONES_X, ROW1_Y, '1', tensSlashed ? '#94A3B8' : mainTxt, isChampion, 42, tensSlashed)}
           {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
-          {renderDigit(COL_TENTH_X, ROW1_Y, '5', mainTxt, isChampion, 42, borrowed)}
+          {renderDigit(COL_TENTH_X, ROW1_Y, '5', mainTxt, isChampion, 42)}
 
           {renderOperatorCircle('−', ROW2_Y, isChampion)}
           {renderDigit(COL_ONES_X, ROW2_Y, '0', mainTxt, isChampion)}
@@ -1292,6 +1672,34 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
           {renderDigit(COL_TENTH_X, ROW2_Y, '8', mainTxt, isChampion)}
 
           {renderHorizontalBar(48, 250, LINE_Y, isChampion)}
+
+          {renderBibleBorrowArrows({
+            colX: COL_TENTH_X,
+            tenY: BORROW_Y,
+            topY: ROW1_Y,
+            botY: ROW2_Y,
+            midVal: '2',
+            blueDrawT,
+            showMinusBadge,
+            showMidVal: showMidTwo,
+            midPopT,
+            redDrawT,
+            showPlusBadge,
+            blinkAddGroup,
+            blinkOn,
+            isChampion,
+          })}
+
+          {showTrapWrong && (
+            <g>
+              {renderDigit(COL_ONES_X, ANS_Y, '0', RED_WARN, false)}
+              {renderDotMark(DOT_X, ANS_Y, RED_WARN, false)}
+              {renderDigit(COL_TENTH_X, ANS_Y, '3', RED_WARN, false)}
+              <rect x="108" y="264" width="116" height="52" rx="8" fill="none" stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="5 3" />
+            </g>
+          )}
+          {step === 1 && renderBonkFist(282, 378, 178, 290, p, 0.34, 0.6)}
+          {step === 1 && renderShatterShards(178, 290, p, 0.48, 0.88)}
 
           {showZeroAns && renderZeroBrick(COL_ONES_X, ANS_Y - 12, isChampion, 1, 'emerald')}
           {showAnsDot && renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
@@ -1305,71 +1713,126 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
             0.7,
             isChampion,
             jPose,
-            step === 1 && p < 0.85,
+            step === 1 && p < 0.6,
             undefined,
             undefined,
             jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            signLabel
           )}
         </g>
       );
     }
 
     // -----------------------------------------------------------------------
-    // 7. 3.2 - 1.45 = 1.75 (자릿수 다른 연쇄 받아내림)
+    // 7 & 8. 3.2 - 1.45 = 1.75 (1-2-6-08 바이블: 0 채우기 + 연쇄 받아내림 파랑↓ 빨강↑)
     // -----------------------------------------------------------------------
-    if (lessonId === 'decadd_32_m_145') {
-      const showZeroBrick = step >= 1;
-      const liftT = step === 1 ? clamp01(p / 0.35) : 1;
+    if (lessonId === 'decadd_32_m_145' || lessonId === 'decadd_drop_digit_trap') {
+      const showTrapDigits = step === 1 && p >= 0.06 && p < 0.58;
+      const showZeroBrick = (step === 1 && p >= 0.7) || step >= 2;
+      const brickLiftT = step === 1 ? easeOutCubic(clamp01((p - 0.7) / 0.22)) : 1;
       const zeroBrickY =
-        step === 1 && p < 0.35 ? lerp(346, ROW1_Y - 12, easeOutCubic(liftT)) - Math.sin(liftT * Math.PI) * 28 : ROW1_Y - 12;
-      const borrow1 = (step === 1 && p >= 0.32) || step >= 2;
-      const showAns5 = (step === 1 && p >= 0.68) || step >= 2;
-      const borrow2 = (step === 2 && p >= 0.18) || step >= 3;
-      const showAns7 = (step === 2 && p >= 0.5) || step >= 3;
-      const showAnsDot = (step === 2 && p >= 0.68) || step >= 3;
-      const showAns1 = (step === 2 && p >= 0.82) || step >= 3;
+        step === 1 && p < 0.92
+          ? lerp(346, ROW1_Y - 12, brickLiftT) - Math.sin(brickLiftT * Math.PI) * 26
+          : ROW1_Y - 12;
 
-      let jX = 308;
+      const b1Slashed = (step === 2 && p >= 0.14) || step >= 3;
+      const b1TenShow = (step === 2 && p >= 0.2) || step === 3;
+      const b1BlueT = step === 2 ? clamp01((p - 0.28) / 0.24) : 0;
+      const b1Minus = step === 2 && p >= 0.42;
+      const b1MidShow = step === 2 && p >= 0.52;
+      const b1RedT = step === 2 ? clamp01((p - 0.64) / 0.2) : 0;
+      const b1Plus = step === 2 && p >= 0.76;
+      const showAns5 = (step === 2 && p >= 0.86) || step >= 3;
+
+      const b2Slashed = (step === 3 && p >= 0.14) || step === 4;
+      const b2TenShow = (step === 3 && p >= 0.2) || step === 4;
+      const b2BlueT = step === 3 ? clamp01((p - 0.26) / 0.24) : step === 4 ? 1 : 0;
+      const b2Minus = (step === 3 && p >= 0.4) || step === 4;
+      const b2MidShow = (step === 3 && p >= 0.48) || step === 4;
+      const b2RedT = step === 3 ? clamp01((p - 0.62) / 0.22) : step === 4 ? 1 : 0;
+      const b2Plus = (step === 3 && p >= 0.76) || step === 4;
+
+      const blinkAddGroup = step === 4 && p < 0.42;
+      const showAns7 = (step === 3 && p >= 0.86) || step === 4;
+      const showAnsDot = (step === 3 && p >= 0.9) || step === 4;
+      const showAns1 = (step === 3 && p >= 0.94) || step === 4;
+
+      let jX = 312;
       let jY = 392;
       let jPose: JollamanPose = 'normal';
       let jLegs: [number, number] | undefined;
+      let signLabel: string | undefined;
 
       if (step === 0) {
-        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 6;
+        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 5;
       } else if (step === 1) {
-        const carryT = easeInOutCubic(clamp01(p / 0.72));
-        jX = lerp(306, COL_HUND_X, carryT);
-        jY = 392 - Math.sin(carryT * Math.PI) * 145;
-        jPose = 'strain';
-        if (carryT > 0.05 && carryT < 0.9) jLegs = [-12, 48];
+        jPose = p < 0.6 ? 'panic' : 'happy';
+        if (p >= 0.64) signLabel = '0 채워 10 빌려!';
       } else if (step === 2) {
-        const hopT = easeInOutCubic(p);
-        jX = lerp(COL_HUND_X, COL_ONES_X, hopT);
-        jY = 392 - Math.sin(hopT * Math.PI) * 130;
-        jPose = 'happy';
-        if (hopT > 0.1 && hopT < 0.9) jLegs = [-11, 48];
+        if (p < 0.24) {
+          const hopT = easeOutCubic(p / 0.24);
+          jX = lerp(312, COL_TENTH_X, hopT);
+          jY = lerp(392, 178, hopT) - Math.sin(hopT * Math.PI) * 18;
+          jPose = 'strain';
+          jLegs = [-12, 48];
+        } else {
+          const backT = easeInOutCubic((p - 0.24) / 0.4);
+          jX = lerp(COL_TENTH_X, 312, backT);
+          jY = lerp(178, 392, backT);
+          jPose = 'happy';
+        }
+      } else if (step === 3) {
+        if (p < 0.24) {
+          const hopT = easeOutCubic(p / 0.24);
+          jX = lerp(312, COL_ONES_X, hopT);
+          jY = lerp(392, 178, hopT) - Math.sin(hopT * Math.PI) * 18;
+          jPose = 'strain';
+          jLegs = [-12, 48];
+        } else {
+          const backT = easeInOutCubic((p - 0.24) / 0.4);
+          jX = lerp(COL_ONES_X, 312, backT);
+          jY = lerp(178, 392, backT);
+          jPose = 'happy';
+        }
       } else {
-        jX = 308;
-        jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
+        jY = 378 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
       }
 
       return (
         <g>
           {renderDotRail(true)}
-          {borrow1 && (
-            <g>
-              {renderBorrowBadge(COL_TENTH_X, BORROW_Y, borrow2 ? '11' : '1', ORANGE, isChampion)}
-              {renderBorrowBadge(COL_HUND_X, BORROW_Y, '10', RED_WARN, isChampion)}
-            </g>
+          {renderDecPadlock(DOT_X, BORROW_Y - 22, 0.85, 0)}
+
+          {/* Borrow Indicators */}
+          {b2Slashed && (
+            <text x={COL_ONES_X} y={BORROW_Y + 4} textAnchor="middle" className="font-mono-num font-bold" fontSize="19" fill={isChampion ? '#93C5FD' : RED_WARN} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="3.5" paintOrder="stroke">
+              2
+            </text>
           )}
-          {borrow2 && renderBorrowBadge(COL_ONES_X, BORROW_Y, '2', BLUE_P, isChampion)}
+          {b1Slashed && (
+            <text
+              x={COL_TENTH_X}
+              y={b2TenShow ? BORROW_Y - 24 : BORROW_Y + 4}
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="18"
+              fill={isChampion ? '#FCA5A5' : RED_WARN}
+              stroke={isChampion ? INK : '#FFFFFF'}
+              strokeWidth="3.2"
+              paintOrder="stroke"
+            >
+              1
+            </text>
+          )}
+          {b1TenShow && step === 2 && renderYellowTenPill(COL_HUND_X, BORROW_Y, isChampion)}
+          {b2TenShow && renderYellowTenPill(COL_TENTH_X, BORROW_Y, isChampion)}
 
-          {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion, 42, borrow2)}
+          {renderDigit(COL_ONES_X, ROW1_Y, '3', b2Slashed ? '#94A3B8' : mainTxt, isChampion, 42, b2Slashed)}
           {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
-          {renderDigit(COL_TENTH_X, ROW1_Y, '2', mainTxt, isChampion, 42, borrow1)}
+          {renderDigit(COL_TENTH_X, ROW1_Y, '2', b1Slashed ? '#94A3B8' : mainTxt, isChampion, 42, b1Slashed)}
 
-          {step === 0 && (
+          {!showZeroBrick && (
             <rect
               x={COL_HUND_X - 17}
               y={ROW1_Y - 29}
@@ -1389,8 +1852,57 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
           {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
           {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
           {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-
           {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
+
+          {/* Step 2: .01 Bible Borrow Arrows (10 - 5 = 5, + 0) */}
+          {step === 2 &&
+            renderBibleBorrowArrows({
+              colX: COL_HUND_X,
+              tenY: BORROW_Y,
+              topY: ROW1_Y,
+              botY: ROW2_Y,
+              midVal: '5',
+              blueDrawT: b1BlueT,
+              showMinusBadge: b1Minus,
+              showMidVal: b1MidShow,
+              midPopT: 1,
+              redDrawT: b1RedT,
+              showPlusBadge: b1Plus,
+              blinkAddGroup: false,
+              blinkOn,
+              isChampion,
+            })}
+
+          {/* Step 3 & 4: .1 Bible Borrow Arrows (10 - 4 = 6, + 1 = 7) */}
+          {step >= 3 &&
+            renderBibleBorrowArrows({
+              colX: COL_TENTH_X,
+              tenY: BORROW_Y,
+              topY: ROW1_Y,
+              botY: ROW2_Y,
+              midVal: '6',
+              blueDrawT: b2BlueT,
+              showMinusBadge: b2Minus,
+              showMidVal: b2MidShow,
+              midPopT: 1,
+              redDrawT: b2RedT,
+              showPlusBadge: b2Plus,
+              blinkAddGroup,
+              blinkOn,
+              isChampion,
+            })}
+
+          {showTrapDigits && (
+            <g>
+              {renderDigit(COL_ONES_X, ANS_Y, '1', RED_WARN, false)}
+              {renderDotMark(DOT_X, ANS_Y, RED_WARN, false)}
+              {renderDigit(COL_TENTH_X, ANS_Y, '8', RED_WARN, false)}
+              {renderDigit(COL_HUND_X, ANS_Y, '5', RED_WARN, false)}
+              <rect x="108" y="264" width="174" height="52" rx="8" fill="none" stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="5 3" />
+            </g>
+          )}
+          {step === 1 && renderBonkFist(302, 378, 196, 290, p, 0.34, 0.6)}
+          {step === 1 && renderShatterShards(196, 290, p, 0.48, 0.88)}
 
           {showAns1 && renderDigit(COL_ONES_X, ANS_Y, '1', ansTxt, isChampion)}
           {showAnsDot && renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
@@ -1405,355 +1917,136 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
             0.7,
             isChampion,
             jPose,
-            step === 1 && p < 0.72,
+            step === 1 && p < 0.6,
             undefined,
             undefined,
             jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
+            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+            signLabel
           )}
         </g>
       );
     }
 
     // -----------------------------------------------------------------------
-    // 8. 3.2 - 1.45 함정 (1.85 ❌ → 1.75 ⭕)
+    // 9 & 10. 3 - 1.45 = 1.55 (1-2-6-08 바이블: 2.45 ❌ 꿀밤 → 3.00 채워 파랑↓ 10-5=5)
     // -----------------------------------------------------------------------
-    if (lessonId === 'decadd_drop_digit_trap') {
-      const showTrapDigits = step === 0 || (step === 1 && p < 0.54);
-      const showFixed = step >= 2;
-      const borrowDone = (step === 2 && p >= 0.32) || step >= 3;
-      const showCorrectAns = (step === 2 && p >= 0.62) || step >= 3;
+    const showTrapDigits = step === 1 && p >= 0.06 && p < 0.58;
+    const showMagicZeros = (step === 1 && p >= 0.7) || step >= 2;
+    const chainDone = (step === 2 && p >= 0.16) || step >= 3;
+    const b1BlueT = step === 2 ? clamp01((p - 0.28) / 0.24) : step >= 3 ? 1 : 0;
+    const b1Minus = (step === 2 && p >= 0.42) || step >= 3;
+    const b1MidShow = (step === 2 && p >= 0.52) || step >= 3;
+    const b1RedT = step === 2 ? clamp01((p - 0.66) / 0.2) : step >= 3 ? 1 : 0;
+    const b1Plus = (step === 2 && p >= 0.78) || step >= 3;
 
-      let jX = 92;
-      let jY = 392;
-      let jPose: JollamanPose = 'normal';
-      let jLegs: [number, number] | undefined;
+    const showAns5b = (step === 2 && p >= 0.88) || step >= 3;
+    const showAns5a = (step === 3 && p >= 0.35) || step === 4;
+    const showAnsDot = (step === 3 && p >= 0.58) || step === 4;
+    const showAns1 = (step === 3 && p >= 0.76) || step === 4;
 
-      if (step === 0) {
-        jX = 92;
-        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 6;
-        jPose = 'panic';
-      } else if (step === 1) {
-        if (p < 0.16) {
-          jX = 92;
-          jY = 392 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
-          jPose = 'panic';
-        } else if (p < 0.34) {
-          const leapT = easeOutCubic((p - 0.16) / 0.18);
-          jX = lerp(92, 82, leapT);
-          jY = lerp(392, 278, leapT);
-          jPose = 'strain';
-          jLegs = [-12, 48];
-        } else if (p < 0.64) {
-          jX = 82;
-          jY = 278;
-          jPose = 'strain';
-          jLegs = [-12, 48];
-        } else {
-          const landT = easeOutCubic((p - 0.64) / 0.28);
-          jX = lerp(82, 92, landT);
-          jY = lerp(278, 392, landT);
-          jPose = 'happy';
-          if (landT < 0.9) jLegs = [-11, 48];
-        }
-      } else if (step === 2) {
-        const hopT = easeInOutCubic(p);
-        jX = lerp(COL_HUND_X, COL_ONES_X, hopT);
-        jY = 392 - Math.sin(hopT * Math.PI) * 130;
-        jPose = 'happy';
-        if (hopT > 0.1 && hopT < 0.9) jLegs = [-11, 48];
-      } else {
-        jX = 308;
-        jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
-      }
-
-      return (
-        <g>
-          {renderDotRail(true)}
-
-          {showTrapDigits && (
-            <g>
-              {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion)}
-              {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
-              {renderDigit(COL_TENTH_X, ROW1_Y, '2', mainTxt, isChampion)}
-
-              {renderOperatorCircle('−', ROW2_Y, isChampion)}
-              {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
-              {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
-              {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
-              {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-              {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
-
-              {step === 1 && (
-                <g>
-                  <path d={`M ${COL_HUND_X} ${ROW2_Y + 8} L ${COL_HUND_X} ${ANS_Y - 34}`} stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="4 3" />
-                  {renderDigit(COL_ONES_X, ANS_Y, '1', RED_WARN, false)}
-                  {renderDotMark(DOT_X, ANS_Y, RED_WARN, false)}
-                  {renderDigit(COL_TENTH_X, ANS_Y, '8', RED_WARN, false)}
-                  {renderDigit(COL_HUND_X, ANS_Y, '5', RED_WARN, false)}
-                  <rect x="108" y="264" width="174" height="52" rx="8" fill="none" stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="5 3" />
-                </g>
-              )}
-            </g>
-          )}
-
-          {step === 1 && renderBonkFist(82, 286, 196, 290, p, 0.34, 0.64)}
-          {step === 1 && renderShatterShards(196, 290, p, 0.50, 0.90)}
-
-          {showFixed && (
-            <g>
-              {borrowDone && (
-                <g>
-                  {renderBorrowBadge(COL_ONES_X, BORROW_Y, '2', BLUE_P, isChampion)}
-                  {renderBorrowBadge(COL_TENTH_X, BORROW_Y, '11', ORANGE, isChampion)}
-                  {renderBorrowBadge(COL_HUND_X, BORROW_Y, '10', RED_WARN, isChampion)}
-                </g>
-              )}
-              {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion, 42, borrowDone)}
-              {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
-              {renderDigit(COL_TENTH_X, ROW1_Y, '2', mainTxt, isChampion, 42, borrowDone)}
-              {renderZeroBrick(COL_HUND_X, ROW1_Y - 12, isChampion, 1, 'orange')}
-
-              {renderOperatorCircle('−', ROW2_Y, isChampion)}
-              {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
-              {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
-              {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
-              {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-              {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
-
-              {showCorrectAns && (
-                <g>
-                  {renderDigit(COL_ONES_X, ANS_Y, '1', ansTxt, isChampion)}
-                  {renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
-                  {renderDigit(COL_TENTH_X, ANS_Y, '7', ansTxt, isChampion)}
-                  {renderDigit(COL_HUND_X, ANS_Y, '5', ansTxt, isChampion)}
-                </g>
-              )}
-            </g>
-          )}
-
-          {renderJollaman(
-            jX,
-            jY,
-            0,
-            0.7,
-            0.7,
-            isChampion,
-            jPose,
-            step === 1 && p < 0.64,
-            undefined,
-            undefined,
-            jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
-          )}
-        </g>
-      );
-    }
-
-    // -----------------------------------------------------------------------
-    // 9. 3 - 1.45 = 1.55 (자연수 뒤 .00 마법)
-    // -----------------------------------------------------------------------
-    if (lessonId === 'decadd_3_m_145') {
-      const showMagicDot = (step === 1 && p >= 0.15) || step >= 2;
-      const showMagicZeros = (step === 1 && p >= 0.35) || step >= 2;
-      const borrowDone = (step === 2 && p >= 0.25) || step >= 3;
-      const showAns5b = (step === 2 && p >= 0.5) || step >= 3;
-      const showAns5a = (step === 2 && p >= 0.68) || step >= 3;
-      const showAnsDot = (step === 2 && p >= 0.78) || step >= 3;
-      const showAns1 = (step === 2 && p >= 0.88) || step >= 3;
-
-      let jX = 308;
-      let jY = 392;
-      let jPose: JollamanPose = 'normal';
-      let jLegs: [number, number] | undefined;
-
-      if (step === 0) {
-        jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 6;
-      } else if (step === 1) {
-        const arcT = easeInOutCubic(p);
-        jX = lerp(DOT_X, COL_HUND_X, arcT);
-        jY = 392 - Math.sin(arcT * Math.PI) * 140;
-        jPose = 'strain';
-        if (arcT > 0.1 && arcT < 0.9) jLegs = [-12, 48];
-      } else if (step === 2) {
-        const hopT = easeInOutCubic(p);
-        jX = lerp(COL_HUND_X, COL_ONES_X, hopT);
-        jY = 392 - Math.sin(hopT * Math.PI) * 130;
-        jPose = 'happy';
-        if (hopT > 0.1 && hopT < 0.9) jLegs = [-11, 48];
-      } else {
-        jX = 308;
-        jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
-      }
-
-      return (
-        <g>
-          {renderDotRail(true)}
-          {borrowDone && (
-            <g>
-              {renderBorrowBadge(COL_ONES_X, BORROW_Y, '2', BLUE_P, isChampion)}
-              {renderBorrowBadge(COL_TENTH_X, BORROW_Y, '9', ORANGE, isChampion)}
-              {renderBorrowBadge(COL_HUND_X, BORROW_Y, '10', RED_WARN, isChampion)}
-            </g>
-          )}
-
-          {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion, 42, borrowDone)}
-          {showMagicDot && renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
-          {showMagicZeros && (
-            <g>
-              {renderZeroBrick(COL_TENTH_X, ROW1_Y - 12, isChampion, 1, 'orange')}
-              {borrowDone && (
-                <line x1={COL_TENTH_X - 14} y1={ROW1_Y - 26} x2={COL_TENTH_X + 14} y2={ROW1_Y + 2} stroke={RED_WARN} strokeWidth="3.2" strokeLinecap="round" />
-              )}
-              {renderZeroBrick(COL_HUND_X, ROW1_Y - 12, isChampion, 1, 'orange')}
-            </g>
-          )}
-
-          {renderOperatorCircle('−', ROW2_Y, isChampion)}
-          {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
-          {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
-          {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
-          {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-
-          {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
-
-          {showAns1 && renderDigit(COL_ONES_X, ANS_Y, '1', ansTxt, isChampion)}
-          {showAnsDot && renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
-          {showAns5a && renderDigit(COL_TENTH_X, ANS_Y, '5', ansTxt, isChampion)}
-          {showAns5b && renderDigit(COL_HUND_X, ANS_Y, '5', ansTxt, isChampion)}
-
-          {renderJollaman(
-            jX,
-            jY,
-            0,
-            0.7,
-            0.7,
-            isChampion,
-            jPose,
-            step === 1 && p < 0.8,
-            undefined,
-            undefined,
-            jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined
-          )}
-        </g>
-      );
-    }
-
-    // -----------------------------------------------------------------------
-    // 10. 3 - 1.45 함정 (2.45 ❌ → 1.55 ⭕)
-    // -----------------------------------------------------------------------
-    const showTrapDigits = step === 0 || (step === 1 && p < 0.54);
-    const showFixed = step >= 2;
-    const borrowDone = (step === 2 && p >= 0.35) || step >= 3;
-    const showCorrectAns = (step === 2 && p >= 0.65) || step >= 3;
-
-    let jX = 92;
+    let jX = 312;
     let jY = 392;
     let jPose: JollamanPose = 'normal';
     let jLegs: [number, number] | undefined;
+    let signLabel: string | undefined;
 
     if (step === 0) {
-      jX = 92;
-      jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 6;
-      jPose = 'panic';
+      jY = 392 - Math.abs(Math.sin(p * Math.PI)) * 5;
     } else if (step === 1) {
-      if (p < 0.16) {
-        jX = 92;
-        jY = 392 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
-        jPose = 'panic';
-      } else if (p < 0.34) {
-        const leapT = easeOutCubic((p - 0.16) / 0.18);
-        jX = lerp(92, 82, leapT);
-        jY = lerp(392, 278, leapT);
-        jPose = 'strain';
-        jLegs = [-12, 48];
-      } else if (p < 0.64) {
-        jX = 82;
-        jY = 278;
+      jPose = p < 0.6 ? 'panic' : 'happy';
+      if (p >= 0.64) signLabel = '3.00 채워 빌려!';
+    } else if (step === 2) {
+      if (p < 0.24) {
+        const hopT = easeOutCubic(p / 0.24);
+        jX = lerp(312, COL_ONES_X, hopT);
+        jY = lerp(392, 178, hopT) - Math.sin(hopT * Math.PI) * 18;
         jPose = 'strain';
         jLegs = [-12, 48];
       } else {
-        const landT = easeOutCubic((p - 0.64) / 0.28);
-        jX = lerp(82, 92, landT);
-        jY = lerp(278, 392, landT);
+        const backT = easeInOutCubic((p - 0.24) / 0.4);
+        jX = lerp(COL_ONES_X, 312, backT);
+        jY = lerp(178, 392, backT);
         jPose = 'happy';
-        if (landT < 0.9) jLegs = [-11, 48];
       }
-    } else if (step === 2) {
-      const hopT = easeInOutCubic(p);
-      jX = lerp(COL_HUND_X, COL_ONES_X, hopT);
-      jY = 392 - Math.sin(hopT * Math.PI) * 130;
+    } else if (step === 3) {
+      jY = 392 - Math.sin(p * Math.PI) * 14;
       jPose = 'happy';
-      if (hopT > 0.1 && hopT < 0.9) jLegs = [-11, 48];
     } else {
-      jX = 308;
-      jY = 376 - Math.abs(Math.sin(p * Math.PI * 3)) * 20;
+      jY = 378 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
     }
 
     return (
       <g>
         {renderDotRail(true)}
+        {renderDecPadlock(DOT_X, BORROW_Y - 22, 0.85, 0)}
 
-        {showTrapDigits && (
+        {chainDone && (
           <g>
-            {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion)}
-            {renderOperatorCircle('−', ROW2_Y, isChampion)}
-            {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
-            {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
-            {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
-            {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-            {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
-
-            {step === 1 && (
-              <g>
-                {renderDigit(COL_ONES_X, ANS_Y, '2', RED_WARN, false)}
-                {renderDotMark(DOT_X, ANS_Y, RED_WARN, false)}
-                {renderDigit(COL_TENTH_X, ANS_Y, '4', RED_WARN, false)}
-                {renderDigit(COL_HUND_X, ANS_Y, '5', RED_WARN, false)}
-                <rect x="108" y="264" width="174" height="52" rx="8" fill="none" stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="5 3" />
-              </g>
-            )}
+            <text x={COL_ONES_X} y={BORROW_Y + 4} textAnchor="middle" className="font-mono-num font-bold" fontSize="19" fill={isChampion ? '#93C5FD' : RED_WARN} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="3.5" paintOrder="stroke">
+              2
+            </text>
+            <text x={COL_TENTH_X} y={BORROW_Y + 4} textAnchor="middle" className="font-mono-num font-bold" fontSize="19" fill={isChampion ? '#FCA5A5' : RED_WARN} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="3.5" paintOrder="stroke">
+              9
+            </text>
+            {renderYellowTenPill(COL_HUND_X, BORROW_Y, isChampion)}
           </g>
         )}
 
-        {step === 1 && renderBonkFist(82, 286, 196, 290, p, 0.34, 0.64)}
-        {step === 1 && renderShatterShards(196, 290, p, 0.50, 0.90)}
-
-        {showFixed && (
+        {renderDigit(COL_ONES_X, ROW1_Y, '3', chainDone ? '#94A3B8' : mainTxt, isChampion, 42, chainDone)}
+        {showMagicZeros && (
           <g>
-            {borrowDone && (
-              <g>
-                {renderBorrowBadge(COL_ONES_X, BORROW_Y, '2', BLUE_P, isChampion)}
-                {renderBorrowBadge(COL_TENTH_X, BORROW_Y, '9', ORANGE, isChampion)}
-                {renderBorrowBadge(COL_HUND_X, BORROW_Y, '10', RED_WARN, isChampion)}
-              </g>
-            )}
-            {renderDigit(COL_ONES_X, ROW1_Y, '3', mainTxt, isChampion, 42, borrowDone)}
             {renderDotMark(DOT_X, ROW1_Y, RED_WARN, isChampion)}
             {renderZeroBrick(COL_TENTH_X, ROW1_Y - 12, isChampion, 1, 'orange')}
-            {borrowDone && (
+            {chainDone && (
               <line x1={COL_TENTH_X - 14} y1={ROW1_Y - 26} x2={COL_TENTH_X + 14} y2={ROW1_Y + 2} stroke={RED_WARN} strokeWidth="3.2" strokeLinecap="round" />
             )}
             {renderZeroBrick(COL_HUND_X, ROW1_Y - 12, isChampion, 1, 'orange')}
-
-            {renderOperatorCircle('−', ROW2_Y, isChampion)}
-            {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
-            {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
-            {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
-            {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
-            {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
-
-            {showCorrectAns && (
-              <g>
-                {renderDigit(COL_ONES_X, ANS_Y, '1', ansTxt, isChampion)}
-                {renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
-                {renderDigit(COL_TENTH_X, ANS_Y, '5', ansTxt, isChampion)}
-                {renderDigit(COL_HUND_X, ANS_Y, '5', ansTxt, isChampion)}
-              </g>
-            )}
           </g>
         )}
+
+        {renderOperatorCircle('−', ROW2_Y, isChampion)}
+        {renderDigit(COL_ONES_X, ROW2_Y, '1', mainTxt, isChampion)}
+        {renderDotMark(DOT_X, ROW2_Y, RED_WARN, isChampion)}
+        {renderDigit(COL_TENTH_X, ROW2_Y, '4', mainTxt, isChampion)}
+        {renderDigit(COL_HUND_X, ROW2_Y, '5', mainTxt, isChampion)}
+        {renderHorizontalBar(48, 294, LINE_Y, isChampion)}
+
+        {/* 1-2-6-08 Bible Arrows on .01: 10 - 5 = 5, + 0 */}
+        {chainDone &&
+          renderBibleBorrowArrows({
+            colX: COL_HUND_X,
+            tenY: BORROW_Y,
+            topY: ROW1_Y,
+            botY: ROW2_Y,
+            midVal: '5',
+            blueDrawT: b1BlueT,
+            showMinusBadge: b1Minus,
+            showMidVal: b1MidShow,
+            midPopT: 1,
+            redDrawT: b1RedT,
+            showPlusBadge: b1Plus,
+            blinkAddGroup: step === 4 && p < 0.35,
+            blinkOn,
+            isChampion,
+          })}
+
+        {showTrapDigits && (
+          <g>
+            {renderDigit(COL_ONES_X, ANS_Y, '2', RED_WARN, false)}
+            {renderDotMark(DOT_X, ANS_Y, RED_WARN, false)}
+            {renderDigit(COL_TENTH_X, ANS_Y, '4', RED_WARN, false)}
+            {renderDigit(COL_HUND_X, ANS_Y, '5', RED_WARN, false)}
+            <rect x="108" y="264" width="174" height="52" rx="8" fill="none" stroke={RED_WARN} strokeWidth="2.8" strokeDasharray="5 3" />
+          </g>
+        )}
+        {step === 1 && renderBonkFist(302, 378, 196, 290, p, 0.34, 0.6)}
+        {step === 1 && renderShatterShards(196, 290, p, 0.48, 0.88)}
+
+        {showAns1 && renderDigit(COL_ONES_X, ANS_Y, '1', ansTxt, isChampion)}
+        {showAnsDot && renderDotMark(DOT_X, ANS_Y, isChampion ? GOLD_SUM : RED_WARN, isChampion)}
+        {showAns5a && renderDigit(COL_TENTH_X, ANS_Y, '5', ansTxt, isChampion)}
+        {showAns5b && renderDigit(COL_HUND_X, ANS_Y, '5', ansTxt, isChampion)}
 
         {renderJollaman(
           jX,
@@ -1763,11 +2056,12 @@ export const DecAddShortsPlayer: React.FC<DecAddShortsPlayerProps> = ({
           0.7,
           isChampion,
           jPose,
-          step === 1 && p < 0.64,
+          step === 1 && p < 0.6,
           undefined,
           undefined,
           jLegs,
-          jLegs ? [-jLegs[0], jLegs[1]] : undefined
+          jLegs ? [-jLegs[0], jLegs[1]] : undefined,
+          signLabel
         )}
       </g>
     );

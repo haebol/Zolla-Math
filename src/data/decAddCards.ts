@@ -57,7 +57,7 @@ export const INITIAL_DECADD_CARDS: ConceptCard[] = [
     cardCode: '4-2-3-03',
     rarityLabel: '★ N',
     badgeLabel: '기본',
-    memeStat: '같은 자리끼리 쓱싹!',
+    memeStat: '영상 연동 · 0.24+0.35',
     title: '소수 첫째·둘째 자리 덧셈 기본',
     themeColor: 'blue',
     sceneType: 'decadd_add_basic',

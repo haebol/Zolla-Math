@@ -14,8 +14,8 @@ export const VACATION_32_UNITS: VacationUnitGroup[] = [
   { unitId: '3-2-2', orderNo: 2, label: '나눗셈', accentColor: '#133158' },
   { unitId: '3-2-3', orderNo: 3, label: '원', accentColor: '#133158' },
   { unitId: '3-2-4', orderNo: 4, label: '분수', accentColor: '#133158' },
-  { unitId: '3-2-5', orderNo: 5, label: '들이와 무게', accentColor: '#133158' },
-  { unitId: '3-2-6', orderNo: 6, label: '그림그래프', accentColor: '#133158' },
+  { unitId: '3-2-5', orderNo: 5, label: '무게와 들이', accentColor: '#133158' },
+  { unitId: '3-2-6', orderNo: 6, label: '자료와 그림그래프', accentColor: '#133158' },
 ];
 
 export interface VacationCardEntry {
@@ -178,16 +178,16 @@ export const VACATION_32_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 5단원: 들이와 무게 (2장)
+  // 5단원: 무게와 들이 (2장)
   {
     unitId: '3-2-5',
     card: {
       id: 'vac32-meas-1',
       cardCode: '3-2-방학-5-1',
       rarityLabel: '★★ R',
-      badgeLabel: '들이와무게',
+      badgeLabel: '무게와들이',
       memeStat: '공 3개 변신',
-      title: '들이와 무게 단위 총정리',
+      title: '무게와 들이 단위 총정리',
       themeColor: 'vacation',
       sceneType: 'vac32_meas_1',
       denominator: 1,
@@ -203,9 +203,9 @@ export const VACATION_32_CARD_ENTRIES: VacationCardEntry[] = [
       id: 'vac32-meas-2',
       cardCode: '3-2-방학-5-2',
       rarityLabel: '★★★ SR',
-      badgeLabel: '들이와무게',
+      badgeLabel: '무게와들이',
       memeStat: '1000 올림·내림',
-      title: '들이·무게 받아올림 · 받아내림',
+      title: '무게·들이 받아올림 · 받아내림',
       themeColor: 'vacation',
       sceneType: 'vac32_meas_2',
       denominator: 1,
@@ -216,7 +216,7 @@ export const VACATION_32_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 6단원: 그림그래프 (2장)
+  // 6단원: 자료와 그림그래프 (2장)
   {
     unitId: '3-2-6',
     card: {

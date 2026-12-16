@@ -1051,7 +1051,7 @@ export const Rule5ComicScene: React.FC<Rule5ComicSceneProps> = ({
           <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="12.2" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
-            최종 보스! 규칙과 대응 3관문
+            최종 보스! 대응 관계 3관문
           </text>
 
           {/* 3 Gold-shadowed Boss Challenge Podiums */}
@@ -1217,10 +1217,10 @@ export const Rule5ComicScene: React.FC<Rule5ComicSceneProps> = ({
           <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
           <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            멋진 도전자, 규칙과 대응 올 클리어!
+            멋진 도전자, 대응 관계 올 클리어!
           </text>
           <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            5-1 규칙과 대응 개념 완전 정복!
+            5-1 대응 관계 개념 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

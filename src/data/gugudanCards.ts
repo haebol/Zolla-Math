@@ -10,21 +10,37 @@ interface UnitMetadata {
 }
 
 export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
-  '1-2-3': {
-    id: '1-2-3',
+  '1-1-3': {
+    id: '1-1-3',
+    grade: '1',
+    shortLabel: '1-1 덧셈과 뺄셈',
+    fullLabel: '1-1-3 덧셈과 뺄셈',
+    fileSlug: '1-1덧셈과뺄셈',
+    worksheetSubject: '덧셈과 뺄셈',
+  },
+  '1-2-2': {
+    id: '1-2-2',
     grade: '1',
     shortLabel: '1-2 덧셈과 뺄셈(1)',
-    fullLabel: '1-2-3 덧셈과 뺄셈(1)',
+    fullLabel: '1-2-2 덧셈과 뺄셈(1)',
     fileSlug: '1-2덧셈과뺄셈1',
     worksheetSubject: '덧셈과 뺄셈(1)',
   },
   '1-2-4': {
     id: '1-2-4',
     grade: '1',
-    shortLabel: '1-2 시계 보기',
-    fullLabel: '1-2-4 시계 보기',
-    fileSlug: '1-2시계보기',
-    worksheetSubject: '시계 보기',
+    shortLabel: '1-2 덧셈과 뺄셈(2)',
+    fullLabel: '1-2-4 덧셈과 뺄셈(2)',
+    fileSlug: '1-2덧셈과뺄셈2',
+    worksheetSubject: '덧셈과 뺄셈(2)',
+  },
+  '1-2-5': {
+    id: '1-2-5',
+    grade: '1',
+    shortLabel: '1-2 시계 보기와 규칙 찾기',
+    fullLabel: '1-2-5 시계 보기와 규칙 찾기',
+    fileSlug: '1-2시계보기와규칙찾기',
+    worksheetSubject: '시계 보기와 규칙 찾기',
   },
   '1-2-6': {
     id: '1-2-6',
@@ -33,6 +49,14 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
     fullLabel: '1-2-6 덧셈과 뺄셈(3)',
     fileSlug: '1-2덧셈과뺄셈3',
     worksheetSubject: '덧셈과 뺄셈(3)',
+  },
+  '2-1-3': {
+    id: '2-1-3',
+    grade: '2',
+    shortLabel: '2-1 덧셈과 뺄셈',
+    fullLabel: '2-1-3 덧셈과 뺄셈',
+    fileSlug: '2-1덧셈과뺄셈',
+    worksheetSubject: '덧셈과 뺄셈',
   },
   '2-2-1': {
     id: '2-2-1',
@@ -57,6 +81,14 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
     fullLabel: '2-2-4 시각과 시간',
     fileSlug: '2-2시각과시간',
     worksheetSubject: '시각과 시간',
+  },
+  '3-1-1': {
+    id: '3-1-1',
+    grade: '3',
+    shortLabel: '3-1 덧셈과 뺄셈',
+    fullLabel: '3-1-1 덧셈과 뺄셈',
+    fileSlug: '3-1덧셈과뺄셈',
+    worksheetSubject: '덧셈과 뺄셈',
   },
   '3-1-3': {
     id: '3-1-3',
@@ -133,10 +165,10 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
   '3-2-5': {
     id: '3-2-5',
     grade: '3',
-    shortLabel: '3-2 들이와 무게',
-    fullLabel: '3-2-5 들이와 무게',
-    fileSlug: '3-2들이와무게',
-    worksheetSubject: '들이와 무게',
+    shortLabel: '3-2 무게와 들이',
+    fullLabel: '3-2-5 무게와 들이',
+    fileSlug: '3-2무게와들이',
+    worksheetSubject: '무게와 들이',
   },
   '3-2-6': {
     id: '3-2-6',
@@ -229,10 +261,10 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
   '5-1-3': {
     id: '5-1-3',
     grade: '5',
-    shortLabel: '5-1 규칙과 대응',
-    fullLabel: '5-1-3 규칙과 대응',
-    fileSlug: '5-1규칙과대응',
-    worksheetSubject: '규칙과 대응',
+    shortLabel: '5-1 대응 관계',
+    fullLabel: '5-1-3 대응 관계',
+    fileSlug: '5-1대응관계',
+    worksheetSubject: '대응 관계',
   },
   '5-1-4': {
     id: '5-1-4',
@@ -341,10 +373,10 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
   '6-1-5': {
     id: '6-1-5',
     grade: '6',
-    shortLabel: '6-1 여러 가지 그래프',
-    fullLabel: '6-1-5 여러 가지 그래프',
-    fileSlug: '6-1여러가지그래프',
-    worksheetSubject: '여러 가지 그래프',
+    shortLabel: '6-1 자료와 여러 가지 그래프',
+    fullLabel: '6-1-5 자료와 여러 가지 그래프',
+    fileSlug: '6-1자료와여러가지그래프',
+    worksheetSubject: '자료와 여러 가지 그래프',
   },
   '6-1-6': {
     id: '6-1-6',
@@ -389,10 +421,10 @@ export const UNIT_METADATA: Record<UnitId, UnitMetadata> = {
   '6-2-5': {
     id: '6-2-5',
     grade: '6',
-    shortLabel: '6-2 원의 둘레와 넓이',
-    fullLabel: '6-2-5 원의 둘레와 넓이',
-    fileSlug: '6-2원의둘레와넓이',
-    worksheetSubject: '원의 둘레와 넓이',
+    shortLabel: '6-2 원의 넓이',
+    fullLabel: '6-2-5 원의 넓이',
+    fileSlug: '6-2원의넓이',
+    worksheetSubject: '원의 넓이',
   },
   '6-2-6': {
     id: '6-2-6',

@@ -301,7 +301,7 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
   const softBg = (fullColor: string) => (isInkSaving ? '#FFFFFF' : fullColor);
 
   switch (sceneType) {
-    /* 00. 1-2 시계 보기 도감 설명서 */
+    /* 00. 1-2 시계 보기와 규칙 찾기 도감 설명서 */
     case 'clock1_guide': {
       const lightMode = inkMode !== 'full';
       const guideShadow = lightMode ? '#CBD5E1' : INK;
@@ -923,7 +923,7 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
         </svg>
       );
 
-    /* 16. 최종 보스! 1-2 시계 보기 3관문 */
+    /* 16. 최종 보스! 1-2 시계 보기와 규칙 찾기 3관문 */
     case 'clock1_boss': {
       const lightMode = inkMode !== 'full';
       const bwMode = inkMode === 'bw_worksheet';
@@ -938,8 +938,8 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
           <path d="M 16 18 L 26 30 L 18 32 L 28 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
-            최종 보스! 시계 보기 3관문
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="11.8" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
+            최종 보스! 시계 보기와 규칙 찾기 3관문
           </text>
 
           {/* 3 Gold-shadowed Boss Challenge Podiums */}
@@ -1067,7 +1067,7 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
             strokeLinejoin="round"
           />
           <text x="120" y="46" textAnchor="middle" className="font-game" fontSize="14.5" fill={goldText}>
-            1학년 2학기 4단원 완주!!
+            1학년 2학기 5단원 완주!!
           </text>
 
           {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
@@ -1104,11 +1104,11 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
           {/* Center-lower Master Certificate Box */}
           <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
           <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            멋진 도전자, 시계 보기 올 클리어!
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="10.8" fill="#1D4ED8">
+            멋진 도전자, 시계 보기와 규칙 찾기 올 클리어!
           </text>
-          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            1-2 시계 보기 개념 포카 완전 정복!
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="9.6" fill="#334155">
+            1-2 시계 보기와 규칙 찾기 개념 포카 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

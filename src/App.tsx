@@ -31,9 +31,13 @@ import {
   WorksheetDuplexMode,
 } from './types/card';
 import { BINDER_PRESETS, INITIAL_FRACTION_CARDS } from './data/fractionCards';
+import { INITIAL_ADDSUB1_1_CARDS } from './data/addSub1_1Cards';
 import { INITIAL_ADDSUB1_CARDS } from './data/addSub1Cards';
 import { INITIAL_CLOCK1_CARDS } from './data/clock1Cards';
+import { INITIAL_ADDSUB2_1_CARDS } from './data/addSub2_1Cards';
+import { INITIAL_ADDSUB2_CARDS } from './data/addSub2Cards';
 import { INITIAL_ADDSUB_CARDS } from './data/addSubCards';
+import { INITIAL_ADDSUB3_1_CARDS } from './data/addSub3_1Cards';
 import { INITIAL_DIV3_1_CARDS } from './data/div3_1Cards';
 import { INITIAL_MUL3_1_CARDS } from './data/mul3_1Cards';
 import { INITIAL_LENGTH3_CARDS } from './data/length3Cards';
@@ -204,12 +208,16 @@ type UnitDomain = 'calc' | 'measure' | 'shape' | 'other';
 type GalleryColMode = 'auto' | 2 | 3 | 4;
 
 const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
-  '1-2-3': 'calc',
-  '1-2-4': 'measure',
+  '1-1-3': 'calc',
+  '1-2-2': 'calc',
+  '1-2-4': 'calc',
+  '1-2-5': 'measure',
   '1-2-6': 'calc',
+  '2-1-3': 'calc',
   '2-2-1': 'calc',
   '2-2-2': 'calc',
   '2-2-4': 'measure',
+  '3-1-1': 'calc',
   '3-1-3': 'calc',
   '3-1-4': 'calc',
   '3-1-5L': 'measure',
@@ -268,12 +276,16 @@ const DOMAIN_PHASE_CONFIG: Record<
 };
 
 const GALLERY_UNIT_ORDER: UnitId[] = [
-  '1-2-3',
+  '1-1-3',
+  '1-2-2',
   '1-2-4',
+  '1-2-5',
   '1-2-6',
+  '2-1-3',
   '2-2-1',
   '2-2-2',
   '2-2-4',
+  '3-1-1',
   '3-1-3',
   '3-1-4',
   '3-1-5L',
@@ -371,17 +383,21 @@ function clearStoredAdminToken(): void {
 }
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
-const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-1-4', '3-2-1'];
+const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-1-4', '3-2-1', '4-1-3'];
 const PUBLIC_UNIT_SET = new Set<UnitId>(PUBLIC_UNIT_IDS);
 const PUBLIC_PRINT_ENABLED = true;
 
 const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
-  '1-2-3': INITIAL_ADDSUB1_CARDS,
-  '1-2-4': INITIAL_CLOCK1_CARDS,
+  '1-1-3': INITIAL_ADDSUB1_1_CARDS,
+  '1-2-2': INITIAL_ADDSUB1_CARDS,
+  '1-2-4': INITIAL_ADDSUB2_CARDS,
+  '1-2-5': INITIAL_CLOCK1_CARDS,
   '1-2-6': INITIAL_ADDSUB_CARDS,
+  '2-1-3': INITIAL_ADDSUB2_1_CARDS,
   '2-2-1': INITIAL_FOURDIGIT_CARDS,
   '2-2-2': INITIAL_GUGUDAN_CARDS,
   '2-2-4': INITIAL_CLOCK_CARDS,
+  '3-1-1': INITIAL_ADDSUB3_1_CARDS,
   '3-1-3': INITIAL_DIV3_1_CARDS,
   '3-1-4': INITIAL_MUL3_1_CARDS,
   '3-1-5L': INITIAL_LENGTH3_CARDS,
@@ -2354,7 +2370,7 @@ export default function App() {
                               단원별 총정리 포카 (2-2 구구단 · 3-2 전 단원)
                             </h3>
                             <p className="text-xs text-slate-700 leading-relaxed">
-                              기존 수학 개념카드 규격·만화 레이아웃 그대로 2-2 곱셈구구(2장)·3-2 곱셈·나눗셈·원·분수(2장)·들이와 무게의 핵심 개념만 눌러 담은 총정리 포카 8장 세트입니다. 3×3 포카·1/2 A4 큰 포카·개별 PNG로 바로 저장·인쇄할 수 있습니다.
+                              기존 수학 개념카드 규격·만화 레이아웃 그대로 2-2 곱셈구구(2장)·3-2 곱셈·나눗셈·원·분수(2장)·무게와 들이의 핵심 개념만 눌러 담은 총정리 포카 8장 세트입니다. 3×3 포카·1/2 A4 큰 포카·개별 PNG로 바로 저장·인쇄할 수 있습니다.
                             </p>
                           </div>
                           <button

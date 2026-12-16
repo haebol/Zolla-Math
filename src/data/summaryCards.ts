@@ -68,8 +68,8 @@ export const SUMMARY_UNIT_GROUPS: readonly SummaryUnitGroup[] = [
   },
   {
     unitId: '3-2-5',
-    tabLabel: '3-2 들이·무게 (1장)',
-    unitLabel: '3-2 들이·무게',
+    tabLabel: '3-2 무게·들이 (1장)',
+    unitLabel: '3-2 무게·들이',
     gradeTag: '3학년 2학기 5단원',
     cardCount: 1,
     accentColor: '#EA580C',
@@ -226,7 +226,7 @@ export const SUMMARY_CARD_ENTRIES: readonly SummaryCardEntry[] = [
   },
   {
     unitId: '3-2-5',
-    unitLabel: '3-2 들이·무게',
+    unitLabel: '3-2 무게·들이',
     gradeTag: '3학년 2학기 5단원',
     partLabel: '1장 압축',
     card: {
@@ -235,7 +235,7 @@ export const SUMMARY_CARD_ENTRIES: readonly SummaryCardEntry[] = [
       rarityLabel: '★★★ SSR',
       badgeLabel: '총정리',
       memeStat: '1000 단위 함정',
-      title: '3-2 들이·무게 핵심 총정리',
+      title: '3-2 무게·들이 핵심 총정리',
       themeColor: 'hazard',
       sceneType: 'summary_measure3',
       denominator: 4,

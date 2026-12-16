@@ -75,6 +75,9 @@ export const CardHoverVideoPreview: React.FC<CardHoverVideoPreviewProps> = ({
             initialNumA={target.numA}
             initialNumB={target.numB}
             lockedLessonTitle={target.lockedTitle}
+            playbackSpeed={target.playbackSpeed}
+            normalSpeedOnCarryBonk={target.normalSpeedOnCarryBonk}
+            skipFloor2ShiftTrap={target.skipFloor2ShiftTrap}
             onClose={NOOP_CLOSE}
             previewMode
             previewPaused={previewEnded}

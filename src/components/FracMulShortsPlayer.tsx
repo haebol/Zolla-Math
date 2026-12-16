@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Gauge, Play, Volume2, VolumeX } from 'lucide-react';
 import { cartoonAudio } from '../utils/cartoonAudioEngine';
+import { CartoonSfxCue } from '../data/fractionVideoScripts';
 import { FracMulLessonId, getFracMulLessonConfig } from '../data/fracMulLessonConfigs';
 import { ShortsCompactControlBar } from './ShortsCompactControlBar';
 
@@ -208,6 +209,8 @@ function renderFrac(
     isChampion?: boolean;
     crossNumColor?: string;
     crossDenColor?: string;
+    crossNumRange?: [number, number];
+    crossDenRange?: [number, number];
   }
 ) {
   const scale = opts?.scale ?? 1;
@@ -218,6 +221,8 @@ function renderFrac(
   const denColor = opts?.denColor ?? (isChamp ? '#7DD3FC' : BLUE_P);
   const wholeColor = opts?.wholeColor ?? (isChamp ? '#86EFAC' : EMERALD);
   const barColor = isChamp ? GOLD_SUM : INK;
+  const [nX1, nX2] = opts?.crossNumRange ?? [-barWidth * 0.36, barWidth * 0.36];
+  const [dX1, dX2] = opts?.crossDenRange ?? [-barWidth * 0.36, barWidth * 0.36];
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
@@ -251,9 +256,9 @@ function renderFrac(
       </text>
       {opts?.crossNumColor && (
         <line
-          x1={-barWidth * 0.36}
+          x1={nX1}
           y1="-27"
-          x2={barWidth * 0.36}
+          x2={nX2}
           y2="-7"
           stroke={opts.crossNumColor}
           strokeWidth="3.4"
@@ -293,9 +298,9 @@ function renderFrac(
       </text>
       {opts?.crossDenColor && (
         <line
-          x1={-barWidth * 0.36}
+          x1={dX1}
           y1="7"
-          x2={barWidth * 0.36}
+          x2={dX2}
           y2="27"
           stroke={opts.crossDenColor}
           strokeWidth="3.4"
@@ -345,6 +350,88 @@ function renderLaserLine(
   );
 }
 
+function renderHandLaserBeam(
+  handX: number,
+  handY: number,
+  targetX: number,
+  targetY: number,
+  color: string,
+  active: boolean
+) {
+  if (!active) return null;
+  return (
+    <g pointerEvents="none">
+      <line
+        x1={handX}
+        y1={handY}
+        x2={targetX}
+        y2={targetY}
+        stroke={color}
+        strokeWidth="2.2"
+        strokeDasharray="4 3"
+        opacity="0.7"
+      />
+      <circle cx={handX} cy={handY} r="5" fill="#FEF08A" stroke={color} strokeWidth="1.8" />
+    </g>
+  );
+}
+
+function renderHeldNumberTile(x: number, y: number, val: string | number, color: string) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect x="-13" y="-14" width="26" height="26" rx="6" fill="#FFF7ED" stroke={color} strokeWidth="2.2" />
+      <text x="0" y="6" textAnchor="middle" className="font-mono-num font-bold" fontSize="20" fill={color}>
+        {val}
+      </text>
+    </g>
+  );
+}
+
+function renderPaintBrush(handX: number, handY: number, angleDeg: number, paintColor: string) {
+  return (
+    <g transform={`translate(${handX}, ${handY}) rotate(${angleDeg})`} pointerEvents="none">
+      <rect x="-2" y="-14" width="4" height="14" rx="1.5" fill="#92400E" stroke={INK} strokeWidth="1.2" />
+      <rect x="-6" y="-21" width="12" height="8" rx="2" fill={paintColor} stroke={INK} strokeWidth="1.4" />
+    </g>
+  );
+}
+
+function getFracMulActionSfx(
+  lessonId: FracMulLessonId,
+  step: number
+): { primary: CartoonSfxCue; secondary: CartoonSfxCue } {
+  switch (lessonId) {
+    case 'fracmul_why_cancel':
+      if (step === 1) return { primary: 'thud', secondary: 'step' };
+      if (step === 2) return { primary: 'zap', secondary: 'chop' };
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracmul_frac_x_whole':
+      if (step === 1) return { primary: 'pop', secondary: 'whoosh' };
+      return { primary: 'zap', secondary: 'coin' };
+    case 'fracmul_whole_denom_trap':
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracmul_whole_x_frac':
+      if (step === 1) return { primary: 'pop', secondary: 'whoosh' };
+      return { primary: 'zap', secondary: 'coin' };
+    case 'fracmul_area_model':
+      if (step === 1) return { primary: 'whoosh', secondary: 'pop' };
+      return { primary: 'step', secondary: 'coin' };
+    case 'fracmul_cross_cancel':
+      if (step === 1 || step === 2) return { primary: 'zap', secondary: 'pop' };
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracmul_mixed_split_trap':
+      return { primary: 'whoosh', secondary: 'zap' };
+    case 'fracmul_mixed_steps':
+      if (step === 1) return { primary: 'whoosh', secondary: 'pop' };
+      if (step === 2) return { primary: 'zap', secondary: 'chop' };
+      return { primary: 'step', secondary: 'coin' };
+    case 'fracmul_three_fracs':
+      if (step === 1) return { primary: 'zap', secondary: 'chop' };
+      if (step === 2) return { primary: 'zap', secondary: 'pop' };
+      return { primary: 'whoosh', secondary: 'coin' };
+  }
+}
+
 export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
   lessonId,
   onClose,
@@ -379,22 +466,22 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
       case 'fracmul_why_cancel':
         return [
           { step: 0, tipBar: '0단계 · 5/12 × 8/15! 곱하기 전에 약분을 안 하면?' },
-          { step: 1, tipBar: '1단계 · 그냥 곱하면 40/180 거대 돌덩이! 너무 무거워!' },
-          { step: 2, tipBar: '2단계 · 곱하기 전 X 약분! 5↔15(1,3), 8↔12(2,3)!' },
+          { step: 1, tipBar: '1단계 · 그냥 곱하면 40/180 돌덩이! 너무 무거워!' },
+          { step: 2, tipBar: '2단계 · 미리 X약분! 5↔15(1,3), 8↔12(2,3)!' },
           { step: 3, tipBar: '3단계 · 남은 수 (1×2)/(3×3) = 2/9! 깃털 1초 컷!' },
           { step: 4, tipBar: '4단계 · 검산: 5/12 × 8/15 = 2/9 ✓ 미리 약분 대성공!' },
         ];
       case 'fracmul_frac_x_whole':
         return [
           { step: 0, tipBar: '0단계 · 3/4 × 2! 진분수에 자연수를 어떻게 곱할까?' },
-          { step: 1, tipBar: '1단계 · 분모 4 잠금! 자연수 2가 분자 위로 점프 → (3×2)/4!' },
+          { step: 1, tipBar: '1단계 · 분모 4 잠금! 자연수 2는 분자 위로 → (3×2)/4!' },
           { step: 2, tipBar: '2단계 · 2↔4 미리 약분 → 3/2 = 1과 1/2 완성!' },
           { step: 3, tipBar: '3단계 · 검산: 3/4 + 3/4 = 6/4 = 1과 1/2 ✓!' },
         ];
       case 'fracmul_whole_denom_trap':
         return [
           { step: 0, tipBar: '0단계 · 3/4 × 2! 혹시 자연수 2를 분모에 곱하면?' },
-          { step: 1, tipBar: '1단계(경보) · 6/8·3/8 ❌ 쓰면 삐용+꿀밤! 통분 아니야!' },
+          { step: 1, tipBar: '1단계(경보) · 6/8·3/8 ❌ 쓰면 삐용+꿀밤! 통분 아냐!' },
           { step: 2, tipBar: '2단계 · 분모 출입금지! 2는 분자 위로 → 6/4 = 1과 1/2!' },
           { step: 3, tipBar: '3단계 · 검산: 분모 4 잠그고 분자만 곱해 1과 1/2 ✓!' },
         ];
@@ -402,21 +489,21 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
         return [
           { step: 0, tipBar: '0단계 · 6 × 2/3! ‘6의 2/3만큼’은 사과 몇 개일까?' },
           { step: 1, tipBar: '1단계 · 6을 3묶음 나눈 것 중 2묶음! 6이 분자 위로 쏙!' },
-          { step: 2, tipBar: '2단계 · 6과 분모 3을 약분(÷3 → 2, 1)! 2×2 = 4 완성!' },
+          { step: 2, tipBar: '2단계 · 6과 분모 3 약분(÷3→2,1)! 2×2 = 4 완성!' },
           { step: 3, tipBar: '3단계 · 검산: 2/3 × 6 = 4 ✓ 순서 바꿔도 똑같이 4!' },
         ];
       case 'fracmul_area_model':
         return [
-          { step: 0, tipBar: '0단계 · 2/3 × 3/4! 겹친 밭 넓이로 분수 곱셈 원리 찾기!' },
-          { step: 1, tipBar: '1단계 · 세로 2/3 + 가로 3/4! 겹친 초록 6칸(전체 12칸)!' },
-          { step: 2, tipBar: '2단계 · 분모×분모(3×4), 분자×분자(2×3) = 6/12 → 1/2!' },
+          { step: 0, tipBar: '0단계 · 2/3 × 3/4! 겹친 밭 넓이로 곱셈 원리 찾기!' },
+          { step: 1, tipBar: '1단계 · 세로 2/3 + 가로 3/4! 겹친 초록 6칸(총 12칸)!' },
+          { step: 2, tipBar: '2단계 · 아래×아래(3×4), 위×위(2×3) = 6/12 → 1/2!' },
           { step: 3, tipBar: '3단계 · 검산: 전체 12칸 중 겹친 6칸 = 1/2 ✓ 넓이 원리!' },
         ];
       case 'fracmul_cross_cancel':
         return [
           { step: 0, tipBar: '0단계 · 4/9 × 3/8! 위·아래 대각선 X 레이저 약분 준비!' },
-          { step: 1, tipBar: '1단계 · X 레이저 ①! 4↔8 (÷4 → 1, 2)! (옆줄 금지!)' },
-          { step: 2, tipBar: '2단계 · X 레이저 ②! 3↔9 (÷3 → 1, 3) 한 방에 쏙!' },
+          { step: 1, tipBar: '1단계 · X 레이저 ①! 4↔8 (÷4→1,2)! (옆줄 금지!)' },
+          { step: 2, tipBar: '2단계 · X 레이저 ②! 3↔9 (÷3→1,3) 한 방에 쏙!' },
           { step: 3, tipBar: '3단계 · 남은 수끼리 (1×1)/(3×2) = 1/6! 한 방 클리어!' },
           { step: 4, tipBar: '4단계 · 검산: 4/9 × 3/8 = 12/72 = 1/6 ✓ X 레이저 정복!' },
         ];
@@ -429,17 +516,17 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
         ];
       case 'fracmul_mixed_steps':
         return [
-          { step: 0, tipBar: '0단계 · 2과 1/4 × 1과 1/3! 대분수 곱셈 3단계 필살 공식!' },
+          { step: 0, tipBar: '0단계 · 2과 1/4 × 1과 1/3! 대분수 곱셈 3단계 공식!' },
           { step: 1, tipBar: '1단계 ① 변신 · 2과 1/4 → 9/4, 1과 1/3 → 4/3 변신!' },
-          { step: 2, tipBar: '2단계 ② X약분 · 4↔4 (1, 1), 9↔3 (3, 1) 레이저 팡팡!' },
-          { step: 3, tipBar: '3단계 ③ 곱셈 · 남은 수 (3×1)/(1×1) = 3! 정답 완성!' },
+          { step: 2, tipBar: '2단계 ② X약분 · 4↔4(1,1), 9↔3(3,1) 레이저 팡팡!' },
+          { step: 3, tipBar: '3단계 ③ 곱셈 · 남은 (3×1)/(1×1) = 3! 정답 완성!' },
           { step: 4, tipBar: '4단계 · 검산: 9/4 × 4/3 = 36/12 = 3 ✓ 3단계 마스터!' },
         ];
       case 'fracmul_three_fracs':
         return [
           { step: 0, tipBar: '0단계 · 3/4 × 8/9 × 3/5! 한 줄에 세워 도미노 약분!' },
-          { step: 1, tipBar: '1단계 · 도미노 ①·②! 4↔8 (1, 2), 3↔9 (1, 3) 약분!' },
-          { step: 2, tipBar: '2단계 · 도미노 ③! 남은 3과 오른쪽 위 3도 약분 (1, 1)!' },
+          { step: 1, tipBar: '1단계 · 도미노 ①·②! 4↔8(1,2), 3↔9(1,3) 약분!' },
+          { step: 2, tipBar: '2단계 · 도미노 ③! 남은 3과 끝 분자 3 약분(1,1)!' },
           { step: 3, tipBar: '3단계 · 남은 수 (1×2×1)/(1×1×5) = 2/5! 한 방 컷!' },
           { step: 4, tipBar: '4단계 · 검산: 3/4 × 8/9 × 3/5 = 72/180 = 2/5 ✓!' },
         ];
@@ -523,11 +610,11 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.1 && !animAudioCueRef.current.has('step')) {
           animAudioCueRef.current.add('step');
-          cartoonAudio.playSfx('jump');
+          cartoonAudio.playSfx(getFracMulActionSfx(lessonId, step).primary);
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.58 && !animAudioCueRef.current.has('stamp')) {
           animAudioCueRef.current.add('stamp');
-          cartoonAudio.playSfx('pop');
+          cartoonAudio.playSfx(getFracMulActionSfx(lessonId, step).secondary);
         }
         if (step === maxStep && next >= 0.14 && !animAudioCueRef.current.has('fanfare')) {
           animAudioCueRef.current.add('fanfare');
@@ -636,26 +723,6 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
       const boulderDrop = step === 1 ? easeOutCubic(p * 1.4) : 0;
       const slash1 = step === 2 ? clamp01(p * 2.2) : step > 2 ? 1 : 0;
       const slash2 = step === 2 ? clamp01((p - 0.35) * 2.2) : step > 2 ? 1 : 0;
-      let jLegs: [number, number] | undefined;
-      if (step === 0) {
-        jX = 294;
-        jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
-      } else if (boulderMode) {
-        jX = 248;
-        jY = 214 + boulderDrop * 12;
-      } else if (step === 2) {
-        const hopT = easeInOutCubic(p);
-        jX = lerp(78, 228, hopT);
-        jY = 344 - Math.sin(hopT * Math.PI) * 105;
-        if (hopT > 0.1 && hopT < 0.9) jLegs = [-12, 48];
-      } else if (step === 3) {
-        jX = 292;
-        jY = 344 - Math.sin(p * Math.PI) * 58;
-        if (p > 0.1 && p < 0.9) jLegs = [-11, 48];
-      } else {
-        jX = 302;
-        jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
-      }
 
       return (
         <g>
@@ -722,7 +789,11 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             </text>
 
             {showFeatherAns ? (
-              <g transform={`translate(284, 0) scale(${step === 3 ? 0.6 + easeOutCubic(p * 1.8) * 0.4 : 1})`}>
+              <g
+                transform={`translate(284, ${
+                  step === 3 ? Math.sin(p * Math.PI * 2) * 5 : 0
+                }) scale(${step === 3 ? 0.6 + easeOutCubic(p * 1.8) * 0.4 : 1})`}
+              >
                 <circle
                   cx="0"
                   cy="0"
@@ -748,9 +819,9 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             )}
           </g>
 
-          {/* Heavy Boulder Comparison in Step 1 */}
+          {/* Heavy Boulder being lifted/resisted by J-man in Step 1 */}
           {boulderMode && (
-            <g transform={`translate(132, ${258 + boulderDrop * 12})`}>
+            <g transform={`translate(132, ${242 + boulderDrop * 14})`}>
               <ellipse cx="0" cy="0" rx="64" ry="44" fill="#94A3B8" stroke={INK} strokeWidth="3" />
               <ellipse cx="-16" cy="-12" rx="18" ry="8" fill="#CBD5E1" opacity="0.7" />
               {renderFrac(0, 2, 40, 180, {
@@ -759,7 +830,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                 numColor: '#FFFFFF',
                 denColor: '#FEF2F2',
               })}
-              <text x="0" y="64" textAnchor="middle" className="font-game" fontSize="13.5" fill={RED_WARN}>
+              <text x="0" y="130" textAnchor="middle" className="font-game" fontSize="13.5" fill={RED_WARN}>
                 숫자 폭탄! 너무 커서 약분 지옥ㅠ
               </text>
             </g>
@@ -767,7 +838,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
           {/* Feather summary card in Step 3 / 4 */}
           {showFeatherAns && (
-            <g transform="translate(150, 274)">
+            <g transform="translate(136, 280)">
               <rect
                 x="-112"
                 y="-28"
@@ -787,21 +858,82 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             </g>
           )}
 
-          {renderJollaman(
-            jX,
-            jY,
-            0,
-            0.7,
-            0.7,
-            isChampion,
-            false,
-            boulderMode,
-            undefined,
-            undefined,
-            jLegs,
-            jLegs ? [-jLegs[0], jLegs[1]] : undefined,
-            step === 3
-          )}
+          {(() => {
+            let jRot = 0;
+            let jSx = 0.7;
+            let jSy = 0.7;
+            let jArmL: [number, number] | undefined;
+            let jArmR: [number, number] | undefined;
+            let jLegL: [number, number] | undefined;
+            let jLegR: [number, number] | undefined;
+            let beamEl: React.ReactNode = null;
+
+            if (step === 0) {
+              jX = 286;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              jArmL = [-22, -8];
+              jArmR = [14, 18];
+            } else if (boulderMode) {
+              const shake = Math.sin(p * 42) * 1.8;
+              jX = 132 + shake;
+              jY = 304 + boulderDrop * 12;
+              jSy = 0.7 - boulderDrop * 0.08;
+              jArmL = [-24, -22];
+              jArmR = [24, -22];
+              jLegL = [-16, 48];
+              jLegR = [16, 48];
+            } else if (step === 2) {
+              const aimSecond = p >= 0.48;
+              jX = lerp(112, 144, easeInOutCubic(clamp01((p - 0.35) * 3)));
+              jY = 266;
+              if (!aimSecond) {
+                jRot = -6;
+                jArmL = [-18, -18];
+                jArmR = [16, 12];
+                const hx = jX + (-18) * 0.7;
+                const hy = jY + (-18) * 0.7;
+                beamEl = renderHandLaserBeam(hx, hy, lerp(64, 188, slash1), lerp(132, 176, slash1), RED_WARN, slash1 > 0.04 && slash1 < 0.95);
+              } else {
+                jRot = 6;
+                jArmL = [-16, 12];
+                jArmR = [18, -18];
+                const hx = jX + 18 * 0.7;
+                const hy = jY + (-18) * 0.7;
+                beamEl = renderHandLaserBeam(hx, hy, lerp(188, 64, slash2), lerp(132, 176, slash2), BLUE_P, slash2 > 0.04 && slash2 < 0.95);
+              }
+              jLegL = [-11, 54];
+              jLegR = [11, 54];
+            } else if (step === 3) {
+              jX = 284;
+              jY = 232 + Math.sin(p * Math.PI * 2) * 4;
+              jArmL = [-16, 18];
+              jArmR = [4, -28];
+            } else {
+              jX = 304;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
+            }
+
+            return (
+              <>
+                {beamEl}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  jRot,
+                  jSx,
+                  jSy,
+                  isChampion,
+                  false,
+                  boulderMode,
+                  jArmL,
+                  jArmR,
+                  jLegL,
+                  jLegR,
+                  step === 3
+                )}
+              </>
+            );
+          })()}
         </g>
       );
     }
@@ -873,6 +1005,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                   isChampion,
                   crossNumColor: cancel24 > 0.4 ? RED_WARN : undefined,
                   crossDenColor: cancel24 > 0.4 ? RED_WARN : undefined,
+                  crossNumRange: [6, 24],
+                  crossDenRange: [-11, 11],
                 })}
                 {cancel24 > 0.6 && (
                   <>
@@ -922,38 +1056,79 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           </g>
 
           {(() => {
+            let fRot = 0;
+            let fArmL: [number, number] | undefined;
+            let fArmR: [number, number] | undefined;
             let fLegs: [number, number] | undefined;
+            let carryProp: React.ReactNode = null;
+
             if (step === 0) {
-              jX = 298;
-              jY = 346 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jX = 296;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              fArmL = [-22, -10];
             } else if (step === 1) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(128, 210, hopT);
-              jY = 346 - Math.sin(hopT * Math.PI) * 124;
-              if (hopT > 0.1 && hopT < 0.9) fLegs = [-12, 48];
+              if (p < 0.36) {
+                // Step 1a: Lock denominator 4 in place!
+                const press = Math.sin((p / 0.36) * Math.PI);
+                jX = 62;
+                jY = 236 - press * 4;
+                fArmL = [-14, -22];
+                fArmR = [14, -22];
+              } else {
+                // Step 1b: Physically carry whole number 2 along the arc to numerator (3×2)/4
+                const carryT = easeInOutCubic((p - 0.36) / 0.64);
+                jX = lerp(128, 210, carryT);
+                jY = 220 - Math.sin(carryT * Math.PI) * 24;
+                fRot = carryT < 0.85 ? 8 : 0;
+                fArmL = [-14, -26];
+                fArmR = [14, -26];
+                fLegs = carryT < 0.9 ? [-11, 52] : undefined;
+                if (carryT < 0.88) {
+                  carryProp = renderHeldNumberTile(jX, jY - 28, 2, ORANGE);
+                }
+              }
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(210, 298, hopT);
-              jY = 346 - Math.sin(hopT * Math.PI) * 86;
-              if (hopT > 0.1 && hopT < 0.9) fLegs = [-11, 48];
+              if (p < 0.56) {
+                // Slash/cancel 2 <-> 4
+                jX = 210;
+                jY = 228;
+                fRot = -5;
+                fArmL = [-14, -22];
+                fArmR = [16, -18];
+                if (cancel24 > 0.05 && cancel24 < 0.9) {
+                  carryProp = renderHandLaserBeam(jX + 11, jY - 13, 216, 154, RED_WARN, true);
+                }
+              } else {
+                // Present 1과 1/2 answer
+                const moveT = easeOutCubic((p - 0.56) / 0.25);
+                jX = lerp(210, 304, moveT);
+                jY = 226;
+                fArmL = [-20, -18];
+                fArmR = [16, -14];
+              }
             } else {
               jX = 304;
-              jY = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
-            return renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              false,
-              step === 1 && p < 0.75,
-              undefined,
-              step === 1 ? [0, -16] : undefined,
-              fLegs,
-              fLegs ? [-fLegs[0], fLegs[1]] : undefined,
-              step === 2
+            return (
+              <>
+                {carryProp}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  fRot,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  false,
+                  step === 1 && p >= 0.36 && p < 0.9,
+                  fArmL,
+                  fArmR,
+                  fLegs,
+                  fLegs ? [-fLegs[0], fLegs[1]] : undefined,
+                  step === 2 && p >= 0.56
+                )}
+              </>
             );
           })()}
         </g>
@@ -964,6 +1139,9 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
       const trapVisible = step === 1 && p < 0.58;
       const bonkProgress = step === 1 ? p : 0;
       const showCorrect = step >= 2;
+      const showFinalDenomResult = step > 2 || (step === 2 && p >= 0.68);
+      const midStepOpacity = step > 2 ? 1 : step === 2 ? easeOutCubic(clamp01((p - 0.36) / 0.25)) : 0;
+      const finalResultScale = step === 2 ? 0.65 + easeOutCubic(clamp01((p - 0.68) * 3.1)) * 0.35 : 1;
 
       return (
         <g>
@@ -974,16 +1152,16 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
           {/* Equation 3/4 × 2 */}
           <g transform="translate(0, 148)">
-            {renderFrac(68, 0, 3, 4, { scale: 1.18, isChampion })}
-            <text x="108" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+            {renderFrac(56, 0, 3, 4, { scale: 1.15, isChampion })}
+            <text x="90" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
               ×
             </text>
             <text
-              x="136"
+              x="114"
               y="12"
               textAnchor="middle"
               className="font-mono-num font-bold"
-              fontSize="36"
+              fontSize="34"
               fill={ORANGE}
               stroke={isChampion ? INK : '#FFFFFF'}
               strokeWidth="4.6"
@@ -994,7 +1172,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
             {/* Trap wrong answers getting bonked! */}
             {trapVisible && (
-              <g transform="translate(238, 0)">
+              <g transform="translate(222, 0)">
                 <rect x="-66" y="-44" width="132" height="88" rx="12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="3" />
                 <text x="0" y="-22" textAnchor="middle" className="font-game" fontSize="12" fill={RED_WARN}>
                   분모에 곱하면 땡!
@@ -1010,31 +1188,41 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
               </g>
             )}
 
-            {step === 1 && renderShatterShards(238, 0, p, 0.56, 0.96)}
+            {step === 1 && renderShatterShards(222, 0, p, 0.56, 0.96)}
 
             {showCorrect && (
-              <g transform={`translate(242, 0) scale(${step === 2 ? 0.6 + easeOutCubic(p * 1.6) * 0.4 : 1})`}>
-                <text x="-66" y="9" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
-                  =
-                </text>
-                {renderFrac(-18, 0, 6, 4, { scale: 1.04, isChampion })}
-                <text x="20" y="9" textAnchor="middle" className="font-game" fontSize="22" fill={isChampion ? GOLD_SUM : INK}>
-                  =
-                </text>
-                {renderFrac(66, 0, 1, 2, {
-                  whole: 1,
-                  scale: 1.06,
-                  barWidth: 28,
-                  numColor: isChampion ? GOLD_SUM : EMERALD,
-                  denColor: isChampion ? '#7DD3FC' : EMERALD,
-                  isChampion,
-                })}
-              </g>
+              <>
+                <g opacity={midStepOpacity}>
+                  <text x="139" y="9" textAnchor="middle" className="font-game" fontSize="22" fill={isChampion ? GOLD_SUM : INK}>
+                    =
+                  </text>
+                  {renderFrac(180, 0, '3×2', 4, { scale: 0.96, barWidth: 50, isChampion })}
+                </g>
+                {showFinalDenomResult && (
+                  <g transform={`translate(274, 0) scale(${finalResultScale})`}>
+                    <text x="-52" y="9" textAnchor="middle" className="font-game" fontSize="21" fill={isChampion ? GOLD_SUM : INK}>
+                      =
+                    </text>
+                    {renderFrac(-26, 0, 6, 4, { scale: 0.96, barWidth: 28, isChampion })}
+                    <text x="-2" y="9" textAnchor="middle" className="font-game" fontSize="21" fill={isChampion ? GOLD_SUM : INK}>
+                      =
+                    </text>
+                    {renderFrac(38, 0, 1, 2, {
+                      whole: 1,
+                      scale: 1.0,
+                      barWidth: 26,
+                      numColor: isChampion ? GOLD_SUM : EMERALD,
+                      denColor: isChampion ? '#7DD3FC' : EMERALD,
+                      isChampion,
+                    })}
+                  </g>
+                )}
+              </>
             )}
           </g>
 
           {/* Shield card */}
-          <g transform="translate(150, 276)">
+          <g transform="translate(150, 286)">
             <rect
               x="-118"
               y="-34"
@@ -1061,56 +1249,94 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           </g>
 
           {(() => {
+            let dRot = 0;
+            let dArmL: [number, number] | undefined;
+            let dArmR: [number, number] | undefined;
             let dLegs: [number, number] | undefined;
+            let helperProp: React.ReactNode = null;
+
             if (step === 0) {
               jX = 298;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              dArmL = [-22, -8];
             } else if (step === 1) {
               if (p < 0.16) {
-                jX = 298;
-                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
+                jX = 316;
+                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 6;
               } else if (p < 0.34) {
                 const leapT = easeOutCubic((p - 0.16) / 0.18);
-                jX = 298;
-                jY = lerp(344, 158, leapT);
-                dLegs = [-12, 48];
+                jX = 316;
+                jY = lerp(344, 174, leapT);
+                dRot = -12;
+                dLegs = [-12, 46];
               } else if (p < 0.68) {
-                jX = 298;
-                jY = 158;
-                dLegs = [-12, 48];
+                jX = 316;
+                jY = 174;
+                dRot = -14;
+                dArmL = [-24, -10];
+                dArmR = [18, 12];
+                dLegs = [-12, 46];
               } else {
                 const landT = easeOutCubic((p - 0.68) / 0.28);
-                jX = 298;
-                jY = lerp(158, 344, landT);
+                jX = lerp(316, 298, landT);
+                jY = lerp(174, 344, landT);
                 if (landT < 0.9) dLegs = [-11, 48];
               }
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(136, 298, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 116;
-              if (hopT > 0.1 && hopT < 0.9) dLegs = [-11, 48];
+              if (p < 0.42) {
+                // Guard denominator 4 with a shield badge!
+                jX = 56;
+                jY = 232;
+                dArmL = [-18, -18];
+                dArmR = [18, -18];
+                helperProp = (
+                  <g transform="translate(56, 206)">
+                    <rect x="-26" y="-11" width="52" height="22" rx="6" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="2" />
+                    <text x="0" y="4" textAnchor="middle" className="font-game" fontSize="10" fill={BLUE_P}>
+                      분모 잠금
+                    </text>
+                  </g>
+                );
+              } else {
+                // Carry 2 from 114 directly up into (3×2)/4 numerator at x=180
+                const carryT = easeInOutCubic((p - 0.42) / 0.42);
+                jX = lerp(114, 180, carryT);
+                jY = 228 - Math.sin(carryT * Math.PI) * 18;
+                dArmL = [-14, -24];
+                dArmR = [14, -24];
+                if (carryT < 0.85) {
+                  helperProp = renderHeldNumberTile(jX, jY - 26, 2, ORANGE);
+                }
+              }
             } else {
               jX = 304;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
             return (
               <>
+                {step === 1 && p >= 0.2 && p < 0.72 && (
+                  <g stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" opacity="0.55">
+                    <line x1="308" y1="224" x2="308" y2="270" />
+                    <line x1="324" y1="234" x2="324" y2="282" />
+                  </g>
+                )}
+                {helperProp}
                 {renderJollaman(
                   jX,
                   jY,
-                  0,
+                  dRot,
                   0.7,
                   0.7,
                   isChampion,
                   step === 1 && p < 0.32,
                   step === 1 && p >= 0.32 && p < 0.68,
-                  undefined,
-                  undefined,
+                  dArmL,
+                  dArmR,
                   dLegs,
                   dLegs ? [-dLegs[0], dLegs[1]] : undefined,
-                  step === 2 || (step === 1 && p >= 0.68)
+                  (step === 2 && p >= 0.65) || (step === 1 && p >= 0.68)
                 )}
-                {step === 1 && renderBonkFist(286, 162, 238, 154, bonkProgress, 0.34, 0.68)}
+                {step === 1 && renderBonkFist(302, 168, 222, 148, bonkProgress, 0.34, 0.68)}
               </>
             );
           })()}
@@ -1119,8 +1345,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
     }
 
     if (lessonId === 'fracmul_whole_x_frac') {
-      const basketsLit = step >= 1 ? 2 : 0;
-      const moveUpT = step === 1 ? easeOutCubic(clamp01(p * 1.5)) : step > 1 ? 1 : 0;
+      const basketsLit = step > 1 ? 2 : step === 1 ? (p > 0.32 ? 2 : p > 0.1 ? 1 : 0) : 0;
+      const moveUpT = step === 1 ? easeOutCubic(clamp01((p - 0.52) / 0.44)) : step > 1 ? 1 : 0;
       const slash63 = step === 2 ? clamp01(p * 1.9) : step > 2 ? 1 : 0;
       const showFinal4 = step >= 2 && (step > 2 || p > 0.55);
 
@@ -1195,6 +1421,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                     isChampion,
                     crossNumColor: slash63 > 0.35 ? RED_WARN : undefined,
                     crossDenColor: slash63 > 0.35 ? RED_WARN : undefined,
+                    crossNumRange: [-23, -5],
+                    crossDenRange: [-11, 11],
                   })}
                   {renderLaserLine(-18, -22, 14, 24, RED_WARN, slash63)}
                   {slash63 > 0.65 && (
@@ -1221,38 +1449,78 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           </g>
 
           {(() => {
+            let wRot = 0;
+            let wArmL: [number, number] | undefined;
+            let wArmR: [number, number] | undefined;
             let wLegs: [number, number] | undefined;
+            let propEl: React.ReactNode = null;
+
             if (step === 0) {
               jX = 296;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              wArmL = [-20, -18];
             } else if (step === 1) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(70, 178, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) wLegs = [-12, 48];
+              if (p < 0.52) {
+                // Tap Basket 1 and Basket 2 in order to collect 2 groups!
+                const grabT = easeInOutCubic(p / 0.52);
+                jX = lerp(86, 178, grabT);
+                jY = 172;
+                wArmL = [-10, -24];
+                wArmR = [14, -24];
+                wLegs = [-11, 52];
+              } else {
+                // Carry 6 up into numerator (6×2)/3
+                const carryT = easeInOutCubic((p - 0.52) / 0.48);
+                jX = lerp(64, 210, carryT);
+                jY = 304 - Math.sin(carryT * Math.PI) * 16;
+                wRot = carryT < 0.85 ? 8 : 0;
+                wArmL = [-14, -24];
+                wArmR = [14, -24];
+                wLegs = [-11, 52];
+                if (carryT < 0.82) {
+                  propEl = renderHeldNumberTile(jX, jY - 26, 6, ORANGE);
+                }
+              }
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(216, 296, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 92;
-              if (hopT > 0.1 && hopT < 0.9) wLegs = [-11, 48];
+              if (p < 0.55) {
+                // Aim laser at 6 <-> 3 to cancel ÷3
+                jX = 216;
+                jY = 316;
+                wArmL = [-16, -20];
+                wArmR = [14, -24];
+                if (slash63 > 0.05 && slash63 < 0.9) {
+                  propEl = renderHandLaserBeam(jX + 10, jY - 17, 216, 232, RED_WARN, true);
+                }
+              } else {
+                // Present final 4 medal
+                jX = lerp(216, 298, easeOutCubic((p - 0.55) / 0.25));
+                jY = 316;
+                wArmL = [-18, -22];
+                wArmR = [16, -12];
+              }
             } else {
               jX = 304;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
-            return renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              false,
-              step === 1,
-              undefined,
-              undefined,
-              wLegs,
-              wLegs ? [-wLegs[0], wLegs[1]] : undefined,
-              step === 2
+            return (
+              <>
+                {propEl}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  wRot,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  false,
+                  step === 1 && p >= 0.52 && p < 0.92,
+                  wArmL,
+                  wArmR,
+                  wLegs,
+                  wLegs ? [-wLegs[0], wLegs[1]] : undefined,
+                  step === 2 && p >= 0.55
+                )}
+              </>
             );
           })()}
         </g>
@@ -1316,65 +1584,108 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           {/* Bottom Multiplication Formula */}
           {showEq && (
             <g transform="translate(0, 294)">
-              {renderFrac(54, 0, 2, 3, { scale: 0.94, barWidth: 28, isChampion })}
-              <text x="80" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+              {renderFrac(38, 0, 2, 3, { scale: 0.88, barWidth: 26, isChampion })}
+              <text x="61" y="7" textAnchor="middle" className="font-game" fontSize="18" fill={isChampion ? GOLD_SUM : INK}>
                 ×
               </text>
-              {renderFrac(106, 0, 3, 4, { scale: 0.94, barWidth: 28, isChampion })}
-              <text x="134" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+              {renderFrac(84, 0, 3, 4, { scale: 0.88, barWidth: 26, isChampion })}
+              <text x="108" y="7" textAnchor="middle" className="font-game" fontSize="18" fill={isChampion ? GOLD_SUM : INK}>
                 =
               </text>
-              {renderFrac(180, 0, '2×3', '3×4', { scale: 0.92, barWidth: 48, isChampion })}
-              {showCancel && (
-                <>
-                  <text x="220" y="7" textAnchor="middle" className="font-game" fontSize="20" fill={isChampion ? GOLD_SUM : INK}>
+              {renderFrac(143, 0, '2×3', '3×4', { scale: 0.86, barWidth: 42, isChampion })}
+              {(step > 2 || p > 0.22) && (
+                <g opacity={step > 2 ? 1 : easeOutCubic(clamp01((p - 0.22) * 4))}>
+                  <text x="176" y="7" textAnchor="middle" className="font-game" fontSize="18" fill={isChampion ? GOLD_SUM : INK}>
                     =
                   </text>
-                  {renderFrac(248, 0, 1, 2, {
-                    scale: 1.04,
-                    barWidth: 30,
+                  {renderFrac(201, 0, 6, 12, {
+                    scale: 0.88,
+                    barWidth: 28,
                     numColor: isChampion ? GOLD_SUM : EMERALD,
                     denColor: isChampion ? '#7DD3FC' : EMERALD,
                     isChampion,
                   })}
-                </>
+                </g>
+              )}
+              {showCancel && (
+                <g opacity={step > 2 ? 1 : easeOutCubic(clamp01((p - 0.45) * 3))}>
+                  <text x="228" y="7" textAnchor="middle" className="font-game" fontSize="18" fill={isChampion ? GOLD_SUM : INK}>
+                    =
+                  </text>
+                  {renderFrac(254, 0, 1, 2, {
+                    scale: 1.0,
+                    barWidth: 28,
+                    numColor: isChampion ? GOLD_SUM : EMERALD,
+                    denColor: isChampion ? '#7DD3FC' : EMERALD,
+                    isChampion,
+                  })}
+                </g>
               )}
             </g>
           )}
 
           {(() => {
+            let aArmL: [number, number] | undefined;
+            let aArmR: [number, number] | undefined;
             let aLegs: [number, number] | undefined;
+            let paintTool: React.ReactNode = null;
+
             if (step === 0) {
               jX = 306;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              aArmL = [-22, -16];
             } else if (step === 1) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(88, 250, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) aLegs = [-12, 48];
+              if (p < 0.38) {
+                // Paint 2/3 rows blue from the right edge of the field
+                const sweep = Math.sin((p / 0.38) * Math.PI * 2) * 14;
+                jX = 296;
+                jY = 158;
+                aArmL = [-26, -8 + sweep * 0.4];
+                aArmR = [14, 16];
+                paintTool = renderPaintBrush(jX + (-26) * 0.7, jY + (-8 + sweep * 0.4) * 0.7, -55, BLUE_P);
+              } else {
+                // Sweep horizontally across bottom of field painting 3/4 columns orange -> green overlap!
+                const colT = easeInOutCubic((p - 0.38) / 0.62);
+                jX = lerp(104, 232, colT);
+                jY = 248;
+                const wave = Math.sin(p * 26) * 10;
+                aArmL = [-14, 16];
+                aArmR = [6 + wave * 0.4, -28];
+                aLegs = [-11, 52];
+                if (colT < 0.85) {
+                  paintTool = renderPaintBrush(jX + (6 + wave * 0.4) * 0.7, jY + (-28) * 0.7, 15, ORANGE);
+                }
+              }
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(54, 304, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 72;
-              if (hopT > 0.1 && hopT < 0.9) aLegs = [-11, 48];
+              // Point to the 6/12 formula then stand beside 1/2
+              const slideT = easeOutCubic(clamp01(p * 1.8));
+              jX = lerp(272, 304, slideT);
+              jY = 294;
+              aArmL = [-24, -10];
+              aArmR = [16, -16];
             } else {
               jX = 306;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
-            return renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              false,
-              step === 1,
-              undefined,
-              undefined,
-              aLegs,
-              aLegs ? [-aLegs[0], aLegs[1]] : undefined,
-              step === 2
+            return (
+              <>
+                {paintTool}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  0,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  false,
+                  false,
+                  aArmL,
+                  aArmR,
+                  aLegs,
+                  aLegs ? [-aLegs[0], aLegs[1]] : undefined,
+                  step === 2 || (step === 1 && p >= 0.85)
+                )}
+              </>
             );
           })()}
         </g>
@@ -1464,42 +1775,74 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           </g>
 
           {(() => {
-            let cLegs: [number, number] | undefined;
+            let cRot = 0;
+            let cArmL: [number, number] | undefined;
+            let cArmR: [number, number] | undefined;
+            let beamEl: React.ReactNode = null;
+
             if (step === 0) {
               jX = 298;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              cArmL = [-22, -16];
             } else if (step === 1) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(60, 148, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) cLegs = [-12, 48];
+              // Aim red diagonal X-laser 4 <-> 8 from left side
+              jX = 34;
+              jY = 216;
+              cRot = 6;
+              cArmL = [-14, 14];
+              cArmR = [20, -24];
+              beamEl = renderHandLaserBeam(
+                jX + 14,
+                jY - 17,
+                lerp(72, 212, s1),
+                lerp(152, 206, s1),
+                RED_WARN,
+                s1 > 0.04 && s1 < 0.94
+              );
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(148, 224, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) cLegs = [-12, 48];
+              // Aim blue diagonal X-laser 3 <-> 9 from right side
+              jX = 278;
+              jY = 216;
+              cRot = -6;
+              cArmL = [-22, -24];
+              cArmR = [14, 14];
+              beamEl = renderHandLaserBeam(
+                jX - 15,
+                jY - 17,
+                lerp(212, 72, s2),
+                lerp(152, 206, s2),
+                BLUE_P,
+                s2 > 0.04 && s2 < 0.94
+              );
             } else if (step === 3) {
-              jX = 298;
-              jY = 344 - Math.sin(p * Math.PI) * 64;
-              if (p > 0.1 && p < 0.9) cLegs = [-11, 48];
+              // Hold up / present the 1/6 medallion!
+              jX = 296;
+              jY = 266;
+              cArmL = [-16, -24];
+              cArmR = [16, -24];
             } else {
               jX = 304;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
-            return renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              false,
-              step === 1 || step === 2,
-              undefined,
-              undefined,
-              cLegs,
-              cLegs ? [-cLegs[0], cLegs[1]] : undefined,
-              step === 3
+            return (
+              <>
+                {beamEl}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  cRot,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  false,
+                  false,
+                  cArmL,
+                  cArmR,
+                  undefined,
+                  undefined,
+                  step === 3
+                )}
+              </>
             );
           })()}
         </g>
@@ -1548,6 +1891,13 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           {/* Correct Transform: 3/2 × 7/3 = 7/2 = 3과 1/2 */}
           {showConvert && (
             <g transform="translate(0, 250)">
+              {/* Conversion arrows pulling mixed fractions down into improper fractions */}
+              <g opacity={step === 2 ? easeOutCubic(clamp01(p * 2.2)) : 1}>
+                <path d="M 84 -88 Q 62 -64 70 -38" fill="none" stroke={ORANGE} strokeWidth="2.4" strokeDasharray="4 3" />
+                <polygon points="70,-34 65,-42 75,-42" fill={ORANGE} />
+                <path d="M 196 -88 Q 160 -66 138 -38" fill="none" stroke={BLUE_P} strokeWidth="2.4" strokeDasharray="4 3" />
+                <polygon points="136,-34 134,-43 143,-40" fill={BLUE_P} />
+              </g>
               <rect
                 x="24"
                 y="-54"
@@ -1599,56 +1949,92 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           )}
 
           {(() => {
+            let mRot = 0;
+            let mArmL: [number, number] | undefined;
+            let mArmR: [number, number] | undefined;
             let mLegs: [number, number] | undefined;
+            let beamEl: React.ReactNode = null;
+
             if (step === 0) {
               jX = 298;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              mArmL = [-22, -16];
             } else if (step === 1) {
               if (p < 0.16) {
-                jX = 298;
-                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 8;
+                jX = 302;
+                jY = 344 - Math.abs(Math.sin(p * Math.PI * 4)) * 6;
               } else if (p < 0.34) {
                 const leapT = easeOutCubic((p - 0.16) / 0.18);
-                jX = 298;
-                jY = lerp(344, 236, leapT);
-                mLegs = [-12, 48];
+                jX = 302;
+                jY = lerp(344, 240, leapT);
+                mRot = -12;
+                mLegs = [-12, 46];
               } else if (p < 0.68) {
-                jX = 298;
-                jY = 236;
-                mLegs = [-12, 48];
+                jX = 302;
+                jY = 240;
+                mRot = -14;
+                mArmL = [-24, -8];
+                mArmR = [16, 14];
+                mLegs = [-12, 46];
               } else {
                 const landT = easeOutCubic((p - 0.68) / 0.28);
-                jX = 298;
-                jY = lerp(236, 344, landT);
+                jX = lerp(302, 298, landT);
+                jY = lerp(240, 344, landT);
                 if (landT < 0.9) mLegs = [-11, 48];
               }
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(72, 298, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 90;
-              if (hopT > 0.1 && hopT < 0.9) mLegs = [-11, 48];
+              if (p < 0.35) {
+                // Pull mixed fractions down to improper fractions
+                const pullT = easeOutCubic(p / 0.35);
+                jX = 306;
+                jY = lerp(176, 246, pullT);
+                mArmL = [-24, lerp(-16, 8, pullT)];
+                mArmR = [14, 16];
+              } else if (p < 0.66) {
+                // Aim red laser to cancel 3 <-> 3
+                jX = 306;
+                jY = 246;
+                mRot = -6;
+                mArmL = [-26, -12];
+                mArmR = [14, 16];
+                const laserP = clamp01((p - 0.35) * 3);
+                beamEl = renderHandLaserBeam(jX - 18, jY - 8, lerp(62, 146, laserP), lerp(234, 270, laserP), RED_WARN, laserP < 0.95);
+              } else {
+                // Present 3과 1/2 answer
+                jX = 306;
+                jY = 246;
+                mArmL = [-22, -16];
+                mArmR = [18, -18];
+              }
             } else {
               jX = 304;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
             return (
               <>
+                {step === 1 && p >= 0.2 && p < 0.72 && (
+                  <g stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" opacity="0.55">
+                    <line x1="296" y1="286" x2="296" y2="332" />
+                    <line x1="312" y1="292" x2="312" y2="338" />
+                  </g>
+                )}
+                {beamEl}
                 {renderJollaman(
                   jX,
                   jY,
-                  0,
+                  mRot,
                   0.7,
                   0.7,
                   isChampion,
                   step === 1 && p < 0.32,
                   step === 1 && p >= 0.32 && p < 0.68,
-                  undefined,
-                  undefined,
+                  mArmL,
+                  mArmR,
                   mLegs,
                   mLegs ? [-mLegs[0], mLegs[1]] : undefined,
-                  step === 2 || (step === 1 && p >= 0.68)
+                  (step === 2 && p >= 0.66) || (step === 1 && p >= 0.68)
                 )}
-                {step === 1 && renderBonkFist(284, 240, 152, 242, p, 0.34, 0.68)}
+                {step === 1 && renderBonkFist(286, 240, 152, 242, p, 0.34, 0.68)}
               </>
             );
           })()}
@@ -1667,7 +2053,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           {renderTopHeaderChip('대분수 곱셈 3단계 필살 공식!', EMERALD)}
 
           {/* Step 1 Original Mixed: 2 1/4 × 1 1/3 */}
-          <g transform="translate(0, 128)">
+          <g transform="translate(0, 120)">
             <rect x="22" y="-20" width="66" height="28" rx="7" fill="#FFEDD5" stroke={ORANGE} strokeWidth="2" />
             <text x="55" y="-1" textAnchor="middle" className="font-game" fontSize="11.5" fill={ORANGE}>
               ① 변신!
@@ -1681,14 +2067,14 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
           {/* Step 2 Improper & X-Cancel */}
           {showImproper && (
-            <g transform="translate(0, 222)" opacity={step === 1 ? easeOutCubic(p * 1.5) : 1}>
+            <g transform="translate(0, 210)" opacity={step === 1 ? easeOutCubic(p * 1.5) : 1}>
               <rect x="22" y="-18" width="66" height="28" rx="7" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="2" />
               <text x="55" y="1" textAnchor="middle" className="font-game" fontSize="11.5" fill={BLUE_P}>
                 ② X약분!
               </text>
 
               {renderFrac(146, 0, 9, 4, {
-                scale: 1.18,
+                scale: 1.16,
                 barWidth: 36,
                 isChampion,
                 crossNumColor: cancel93 > 0.35 ? RED_WARN : undefined,
@@ -1698,7 +2084,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                 ×
               </text>
               {renderFrac(238, 0, 4, 3, {
-                scale: 1.18,
+                scale: 1.16,
                 barWidth: 36,
                 isChampion,
                 crossNumColor: cancel4 > 0.35 ? BLUE_P : undefined,
@@ -1708,16 +2094,16 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
               {cancel4 > 0 && renderLaserLine(134, 24, 248, -24, BLUE_P, cancel4)}
               {cancel4 > 0.6 && (
                 <>
-                  {renderCancelBadge(126, 46, 1, BLUE_P, '#EFF6FF', 0.85)}
-                  {renderCancelBadge(256, -46, 1, BLUE_P, '#EFF6FF', 0.85)}
+                  {renderCancelBadge(126, 44, 1, BLUE_P, '#EFF6FF', 0.85)}
+                  {renderCancelBadge(256, -44, 1, BLUE_P, '#EFF6FF', 0.85)}
                 </>
               )}
 
               {cancel93 > 0 && renderLaserLine(134, -24, 248, 24, RED_WARN, cancel93)}
               {cancel93 > 0.6 && (
                 <>
-                  {renderCancelBadge(126, -46, 3, RED_WARN, '#FEF2F2', 0.85)}
-                  {renderCancelBadge(256, 46, 1, RED_WARN, '#FEF2F2', 0.85)}
+                  {renderCancelBadge(126, -44, 3, RED_WARN, '#FEF2F2', 0.85)}
+                  {renderCancelBadge(256, 44, 1, RED_WARN, '#FEF2F2', 0.85)}
                 </>
               )}
             </g>
@@ -1725,7 +2111,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
           {/* Step 3 Final: = 3 */}
           {showFinal && (
-            <g transform="translate(0, 314)" opacity={step === 3 ? easeOutCubic(p * 1.6) : 1}>
+            <g transform="translate(0, 298)" opacity={step === 3 ? easeOutCubic(p * 1.6) : 1}>
               <rect x="22" y="-16" width="66" height="28" rx="7" fill="#D1FAE5" stroke={EMERALD} strokeWidth="2" />
               <text x="55" y="3" textAnchor="middle" className="font-game" fontSize="11.5" fill={EMERALD}>
                 ③ 곱셈!
@@ -1748,43 +2134,85 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           )}
 
           {(() => {
-            let sLegs: [number, number] | undefined;
+            let sRot = 0;
+            let sArmL: [number, number] | undefined;
+            let sArmR: [number, number] | undefined;
+            let beamEl: React.ReactNode = null;
+
             if (step === 0) {
               jX = 298;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+              jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+              sArmL = [-22, -18];
             } else if (step === 1) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(148, 250, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) sLegs = [-12, 48];
+              // ① 변신: pull mixed numbers down into 9/4 × 4/3 row
+              const pullT = easeOutCubic(clamp01(p * 1.4));
+              jX = 302;
+              jY = lerp(128, 190, pullT);
+              sArmL = [-24, lerp(-16, 10, pullT)];
+              sArmR = [14, 14];
+              beamEl = (
+                <g opacity={pullT}>
+                  <path d="M 148 152 Q 134 168 144 182" fill="none" stroke={ORANGE} strokeWidth="2.2" strokeDasharray="3 3" />
+                  <path d="M 244 152 Q 254 168 242 182" fill="none" stroke={BLUE_P} strokeWidth="2.2" strokeDasharray="3 3" />
+                </g>
+              );
             } else if (step === 2) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(146, 246, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 96;
-              if (hopT > 0.1 && hopT < 0.9) sLegs = [-12, 48];
+              // ② X약분: fire blue 4<->4 then red 9<->3 lasers from right of row 2
+              jX = 302;
+              jY = 210;
+              sRot = -6;
+              if (p < 0.45) {
+                sArmL = [-26, -6];
+                sArmR = [14, 14];
+                beamEl = renderHandLaserBeam(
+                  jX - 18,
+                  jY - 4,
+                  lerp(134, 248, cancel4),
+                  lerp(234, 186, cancel4),
+                  BLUE_P,
+                  cancel4 > 0.04 && cancel4 < 0.94
+                );
+              } else {
+                sArmL = [-26, -18];
+                sArmR = [14, 14];
+                beamEl = renderHandLaserBeam(
+                  jX - 18,
+                  jY - 12,
+                  lerp(134, 248, cancel93),
+                  lerp(186, 234, cancel93),
+                  RED_WARN,
+                  cancel93 > 0.04 && cancel93 < 0.94
+                );
+              }
             } else if (step === 3) {
-              const hopT = easeInOutCubic(p);
-              jX = lerp(236, 298, hopT);
-              jY = 344 - Math.sin(hopT * Math.PI) * 68;
-              if (hopT > 0.1 && hopT < 0.9) sLegs = [-11, 48];
+              // ③ 곱셈: gather remaining numbers into the 3 medallion!
+              jX = 302;
+              jY = 294;
+              sArmL = [-24, -6];
+              sArmR = [16, -18];
             } else {
               jX = 304;
-              jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+              jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
             }
-            return renderJollaman(
-              jX,
-              jY,
-              0,
-              0.7,
-              0.7,
-              isChampion,
-              false,
-              step === 1 || step === 2,
-              undefined,
-              undefined,
-              sLegs,
-              sLegs ? [-sLegs[0], sLegs[1]] : undefined,
-              step === 3
+            return (
+              <>
+                {beamEl}
+                {renderJollaman(
+                  jX,
+                  jY,
+                  sRot,
+                  0.7,
+                  0.7,
+                  isChampion,
+                  false,
+                  false,
+                  sArmL,
+                  sArmR,
+                  undefined,
+                  undefined,
+                  step === 3
+                )}
+              </>
             );
           })()}
         </g>
@@ -1848,10 +2276,13 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           )}
 
           {/* Domino 3: remaining 3 (badge) <-> top-right 3 */}
-          {d3 > 0 && renderLaserLine(158, 46, 230, -24, EMERALD, d3)}
+          {d3 > 0.25 && (
+            <line x1="143" y1="57" x2="161" y2="39" stroke={EMERALD} strokeWidth="2.8" strokeLinecap="round" />
+          )}
+          {d3 > 0 && renderLaserLine(162, 44, 230, -24, EMERALD, d3)}
           {d3 > 0.6 && (
             <>
-              {renderCancelBadge(178, 66, 1, EMERALD, '#ECFDF5', 0.82)}
+              {renderCancelBadge(179, 54, 1, EMERALD, '#ECFDF5', 0.84)}
               {renderCancelBadge(234, -48, 1, EMERALD, '#ECFDF5', 0.86)}
             </>
           )}
@@ -1896,43 +2327,92 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
         )}
 
         {(() => {
+          let tRot = 0;
+          let tArmL: [number, number] | undefined;
+          let tArmR: [number, number] | undefined;
           let tLegs: [number, number] | undefined;
+          let beamEl: React.ReactNode = null;
+
           if (step === 0) {
             jX = 298;
-            jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 6;
+            jY = 344 - Math.abs(Math.sin(p * Math.PI)) * 4;
+            tArmL = [-22, -16];
           } else if (step === 1) {
-            const hopT = easeInOutCubic(p);
-            jX = lerp(62, 152, hopT);
-            jY = 344 - Math.sin(hopT * Math.PI) * 96;
-            if (hopT > 0.1 && hopT < 0.9) tLegs = [-12, 48];
+            // Aim Domino 1 (4<->8) then Domino 2 (3<->9) directly below the first two fractions
+            const aimSecond = p >= 0.48;
+            jX = lerp(94, 114, easeInOutCubic(clamp01((p - 0.35) * 3)));
+            jY = 278;
+            if (!aimSecond) {
+              tRot = -5;
+              tArmL = [-14, -22];
+              tArmR = [16, -20];
+              beamEl = renderHandLaserBeam(
+                jX + 11,
+                jY - 14,
+                lerp(52, 152, d1),
+                lerp(196, 150, d1),
+                BLUE_P,
+                d1 > 0.04 && d1 < 0.94
+              );
+            } else {
+              tRot = 5;
+              tArmL = [-16, -20];
+              tArmR = [14, -22];
+              beamEl = renderHandLaserBeam(
+                jX - 11,
+                jY - 14,
+                lerp(52, 152, d2),
+                lerp(150, 198, d2),
+                RED_WARN,
+                d2 > 0.04 && d2 < 0.94
+              );
+            }
+            tLegs = [-11, 52];
           } else if (step === 2) {
-            const hopT = easeInOutCubic(p);
-            jX = lerp(152, 234, hopT);
-            jY = 344 - Math.sin(hopT * Math.PI) * 96;
-            if (hopT > 0.1 && hopT < 0.9) tLegs = [-12, 48];
+            // Slide right to aim Domino 3 (remaining 3 <-> top-right 3)
+            jX = lerp(114, 198, easeOutCubic(clamp01(p * 2.5)));
+            jY = 278;
+            tRot = 5;
+            tArmL = [-14, -18];
+            tArmR = [18, -24];
+            beamEl = renderHandLaserBeam(
+              jX + 12,
+              jY - 17,
+              lerp(158, 230, d3),
+              lerp(220, 150, d3),
+              EMERALD,
+              d3 > 0.04 && d3 < 0.94
+            );
+            tLegs = [-11, 52];
           } else if (step === 3) {
-            const hopT = easeInOutCubic(p);
-            jX = lerp(234, 298, hopT);
-            jY = 344 - Math.sin(hopT * Math.PI) * 68;
-            if (hopT > 0.1 && hopT < 0.9) tLegs = [-11, 48];
+            // Stand underneath the 2/5 final medallion and hold it up proudly
+            jX = 302;
+            jY = 264;
+            tArmL = [-16, -24];
+            tArmR = [16, -24];
           } else {
             jX = 304;
-            jY = 344 - Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+            jY = 342 - Math.abs(Math.sin(p * Math.PI * 3)) * 12;
           }
-          return renderJollaman(
-            jX,
-            jY,
-            0,
-            0.7,
-            0.7,
-            isChampion,
-            false,
-            step === 1 || step === 2,
-            undefined,
-            undefined,
-            tLegs,
-            tLegs ? [-tLegs[0], tLegs[1]] : undefined,
-            step === 3
+          return (
+            <>
+              {beamEl}
+              {renderJollaman(
+                jX,
+                jY,
+                tRot,
+                0.7,
+                0.7,
+                isChampion,
+                false,
+                false,
+                tArmL,
+                tArmR,
+                tLegs,
+                tLegs ? [-tLegs[0], tLegs[1]] : undefined,
+                step === 3
+              )}
+            </>
           );
         })()}
       </g>

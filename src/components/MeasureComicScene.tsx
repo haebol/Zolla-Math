@@ -166,7 +166,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
   const shadowInk = isLightPrint ? '#E2E8F0' : INK;
 
   switch (sceneType) {
-    /* 00. 들이와 무게 도감 설명서 */
+    /* 00. 무게와 들이 도감 설명서 */
     case 'measure_guide': {
       const lightMode = inkMode !== 'full';
       const guideShadow = lightMode ? '#CBD5E1' : INK;
@@ -175,7 +175,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "들이·무게기초 (4장)"
+          desc: "무게·들이기초 (4장)"
         },
         {
           color: "#059669",
@@ -1306,7 +1306,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
       );
     }
 
-    /* 14. 최종 보스! 들이와 무게 퀴즈 */
+    /* 14. 최종 보스! 무게와 들이 퀴즈 */
     case 'measure_boss': {
       const lightMode = inkMode !== 'full';
       const bwMode = inkMode === 'bw_worksheet';
@@ -1322,7 +1322,7 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
           <path d="M 224 18 L 214 30 L 222 32 L 212 45" fill="none" stroke={bwMode ? INK : lightMode ? '#D97706' : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
           <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="12.2" fill={bwMode ? INK : lightMode ? '#B45309' : '#FACC15'}>
-            최종 보스! 들이와 무게 3관문
+            최종 보스! 무게와 들이 3관문
           </text>
 
           {/* 3 Gold-shadowed Boss Challenge Podiums */}
@@ -1488,10 +1488,10 @@ export const MeasureComicScene: React.FC<MeasureComicSceneProps> = ({
           <rect x="23" y="121" width="198" height="68" rx="4" fill={lightMode ? '#CBD5E1' : '#000000'} />
           <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            멋진 도전자, 들이와 무게 올 클리어!
+            멋진 도전자, 무게와 들이 올 클리어!
           </text>
           <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            3-2 들이와 무게 개념 완전 정복!
+            3-2 무게와 들이 개념 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

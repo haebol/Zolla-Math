@@ -3,7 +3,7 @@ import { ConceptCard } from '../types/card';
 export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   {
     id: 'addsub1-guide',
-    cardCode: '1-2-3-00',
+    cardCode: '1-2-2-00',
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
@@ -20,7 +20,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-03',
-    cardCode: '1-2-3-03',
+    cardCode: '1-2-2-03',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '10묶음끼리만 계산!',
@@ -37,7 +37,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-04',
-    cardCode: '1-2-3-04',
+    cardCode: '1-2-2-04',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '낱개는 낱개끼리 합체!',
@@ -54,10 +54,10 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-05',
-    cardCode: '1-2-3-05',
+    cardCode: '1-2-2-05',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '한 자리 수는 오른쪽 줄에!!',
+    memeStat: '영상 연동 · 23+4=27',
     title: '세로셈 자리 맞춤 함정! 23 + 4 = 63? 땡!!',
     themeColor: 'hazard',
     sceneType: 'addsub1_2plus1_align_trap',
@@ -71,7 +71,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-06',
-    cardCode: '1-2-3-06',
+    cardCode: '1-2-2-06',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '순서 바꿔도 똑같은 답!',
@@ -88,7 +88,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-07',
-    cardCode: '1-2-3-07',
+    cardCode: '1-2-2-07',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '묶음끼리 · 낱개끼리!',
@@ -105,10 +105,10 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-08',
-    cardCode: '1-2-3-08',
+    cardCode: '1-2-2-08',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '같은 자리 세로 줄맞춤!',
+    memeStat: '영상 연동 · 32+45=77',
     title: '두 자리 수 덧셈 세로셈 완성! (32 + 45)',
     themeColor: 'emerald',
     sceneType: 'addsub1_2plus2_vertical',
@@ -122,7 +122,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-09',
-    cardCode: '1-2-3-09',
+    cardCode: '1-2-2-09',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '낱개에서만 쏙 빼기!',
@@ -139,10 +139,10 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-10',
-    cardCode: '1-2-3-10',
+    cardCode: '1-2-2-10',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '뺄셈도 오른쪽 줄맞춤!!',
+    memeStat: '영상 연동 · 47-3=44',
     title: '뺄셈 자리 맞춤 함정! 47 - 3 = 17? 땡!!',
     themeColor: 'hazard',
     sceneType: 'addsub1_2minus1_align_trap',
@@ -156,7 +156,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-11',
-    cardCode: '1-2-3-11',
+    cardCode: '1-2-2-11',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '묶음 빼기 · 낱개 빼기!',
@@ -173,10 +173,10 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-12',
-    cardCode: '1-2-3-12',
+    cardCode: '1-2-2-12',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '오른쪽부터 위 - 아래!',
+    memeStat: '영상 연동 · 69-24=45',
     title: '두 자리 수 뺄셈 세로셈 완성! (69 - 24)',
     themeColor: 'emerald',
     sceneType: 'addsub1_2minus2_vertical',
@@ -190,10 +190,10 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-13',
-    cardCode: '1-2-3-13',
+    cardCode: '1-2-2-13',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '맨 앞 0은 투명인간!',
+    memeStat: '영상 연동 · 46-42=4',
     title: '0 함정! 46 - 42 = 04? 땡!! & 46 - 40 = 6!',
     themeColor: 'hazard',
     sceneType: 'addsub1_zero_remain_trap',
@@ -207,7 +207,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-14',
-    cardCode: '1-2-3-14',
+    cardCode: '1-2-2-14',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '앞에서부터 두 수씩!',
@@ -224,7 +224,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-15',
-    cardCode: '1-2-3-15',
+    cardCode: '1-2-2-15',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '더하기 ↔ 빼기 가족 마법!',
@@ -241,7 +241,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-16',
-    cardCode: '1-2-3-16',
+    cardCode: '1-2-2-16',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
@@ -258,7 +258,7 @@ export const INITIAL_ADDSUB1_CARDS: ConceptCard[] = [
   },
   {
     id: 'addsub1-17',
-    cardCode: '1-2-3-17',
+    cardCode: '1-2-2-17',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',

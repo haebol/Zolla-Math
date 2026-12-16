@@ -192,7 +192,16 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
           { step: 1, shortTitle: '0 두개 내림', tipBar: '1단계 · 제이맨이 점프해서 0 두 개를 일·십 자리에 나란히 내려놔요!' },
           { step: 2, shortTitle: '백 3×4=12', tipBar: '2단계 · 남은 24×3! 3×4=12 → 천의 올림 1 위로, 2는 백의 자리로!' },
           { step: 3, shortTitle: '천 3×2=6', tipBar: '3단계 · 3×2=6이 천의 자리로 쿵! 이제 위 올림 1과 합체!' },
-          { step: 4, shortTitle: '6+1→7200!', tipBar: '4단계 · 꿀밤! 올림 1 합쳐 7 → 7200 완성! (올림 1 사용 ✓)' },
+          { step: 4, shortTitle: '6+1→7200!', tipBar: '4단계 · 6만 쓰면 6200 ❌! 경광등+꿀밤! 올림 1 합쳐 7200 완성!' },
+        ];
+      case 'mul_3by_tens_143x20':
+        return [
+          { step: 0, shortTitle: '문제 대기', tipBar: '0단계 · 143 × 20! 먼저 제이맨이 계산을 시작해 볼까요?' },
+          { step: 1, shortTitle: '2×3=6 실수!', tipBar: '1단계(경보) · 앗! 0을 먼저 안 내리고 2×3=6을 일의 자리에 써버렸다! 삐용!' },
+          { step: 2, shortTitle: '0 한개 내림', tipBar: '2단계 · 제이맨이 점프해서 0 한 개를 일의 자리에 직접 내려놔요!' },
+          { step: 3, shortTitle: '십 2×3=6', tipBar: '3단계 · 남은 143×2! 2×3=6이 0 벽돌 옆 십의 자리에 착지!' },
+          { step: 4, shortTitle: '백 2×4=8', tipBar: '4단계 · 십의 자리 4와 곱한 2×4=8이 백의 자리에 착지 → 일의 자리로!' },
+          { step: 5, shortTitle: '천 2×1→2860!', tipBar: '5단계 · 2×1=2가 천의 자리에 착지 → 2860 완성!!' },
         ];
       case 'mul_3by2_shift_trap':
         return [
@@ -206,9 +215,9 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         return [
           { step: 0, shortTitle: '문제 대기', tipBar: '0단계 · 250 × 40! 원래 0 두 개만 보고 1000이라 쓰면 큰일나요!' },
           { step: 1, shortTitle: '0 두개 내림', tipBar: '1단계 · 먼저 250과 40의 끝 0 두 개를 일·십 자리에 깔아 둬요!' },
-          { step: 2, shortTitle: '함정 1000?!', tipBar: '2단계(경고) · 앗! 25×4를 대충 보고 0이 3개인 1000으로 착각 대참사 ❌!!' },
-          { step: 3, shortTitle: '25×4=100!', tipBar: '3단계(경보) · 삐용! 1000 산산조각! 알맹이 25×4=100에서 보너스 0 두 개 탄생!' },
-          { step: 4, shortTitle: '0이 4개=10000!', tipBar: '4단계(금빛) · 100(0 두 개) + 00(두 개) = 총 0이 4개! 정답 10000!!' },
+          { step: 2, shortTitle: '경광등! 1000?!', tipBar: '2단계(경보) · 1000이라 쓰면 경광등! 알맹이 25×4를 다시 확인해야 해!' },
+          { step: 3, shortTitle: '25×4=100!', tipBar: '3단계(경보) · 삐용! 1000 산산조각! 알맹이 25×4=100에서 0 두 개 더 탄생!' },
+          { step: 4, shortTitle: '0이 4개=10000!', tipBar: '4단계(금빛) · 25×4=100 뒤에 0 두 개 붙여 총 0이 4개! 정답 10000!!' },
         ];
       default:
         return [];
@@ -282,6 +291,8 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         ? 4200
         : lessonId === 'mul_3by2_shift_trap' && step === 4
         ? 4600
+        : lessonId === 'mul_3by_tens_143x20' && step === 1
+        ? 3600
         : lessonId === 'mul_3by_bonus_zero_trap' && step === 3
         ? 3800
         : is2by1CarryTrap && step === 2
@@ -462,6 +473,27 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
             if (prog >= 0.48) fireOnce('z41_s4_ding', 'ding', 0.48);
             if (prog >= 0.74) fireOnce('z41_s4_win', 'fanfare', 0.74);
           }
+        } else if (lessonId === 'mul_3by_tens_143x20') {
+          if (step === 1) {
+            if (prog >= 0.04) fireOnce('m143_s1_j', 'jump', 0.04);
+            if (prog >= 0.18) fireOnce('m143_s1_hit', 'bonk', 0.18);
+            if (prog >= 0.32) fireOnce('m143_s1_pop', 'pop', 0.32);
+            if (prog >= 0.5) fireOnce('m143_s1_fly', 'whoosh', 0.5);
+            if (prog >= 0.68) fireOnce('m143_s1_oops', 'boing', 0.68);
+            if (prog >= 0.7) fireOnce('m143_s1_siren', 'siren', 0.7);
+          } else if (step === 2) {
+            if (prog >= 0.04) fireOnce('m143_s2_j', 'jump', 0.04);
+            if (prog >= 0.24) fireOnce('m143_s2_pop', 'pop', 0.24);
+            if (prog >= 0.7) fireOnce('m143_s2_shat', 'shatter', 0.7);
+            if (prog >= 0.72) fireOnce('m143_s2_thud', 'thud', 0.72);
+          } else if (step >= 3 && step <= 5) {
+            if (prog >= 0.04) fireOnce(`m143_s${step}_j`, 'jump', 0.04);
+            if (prog >= 0.18) fireOnce(`m143_s${step}_hit`, 'bonk', 0.18);
+            if (prog >= 0.34) fireOnce(`m143_s${step}_pop`, 'pop', 0.34);
+            if (prog >= 0.56) fireOnce(`m143_s${step}_fly`, 'whoosh', 0.56);
+            if (prog >= 0.84) fireOnce(`m143_s${step}_land`, 'ding', 0.84);
+            if (step === 5 && prog >= 0.76) fireOnce('m143_s5_win', 'fanfare', 0.76);
+          }
         } else if (lessonId === 'mul_3by2_shift_trap') {
           if (step === 1) {
             if (prog >= 0.03) fireOnce('sh41_s1_j', 'jump', 0.03);
@@ -497,9 +529,9 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
             if (prog >= 0.86) fireOnce('bz41_s1_z2', 'thud', 0.86);
           } else if (step === 2) {
             if (prog >= 0.1) fireOnce('bz41_s2_pop', 'pop', 0.1);
+            if (prog >= 0.45) fireOnce('bz41_s2_siren', 'siren', 0.45);
             if (prog >= 0.55) fireOnce('bz41_s2_oops', 'boing', 0.55);
           } else if (step === 3) {
-            if (prog >= 0.02) fireOnce('bz41_s3_siren', 'siren', 0.02);
             if (prog >= 0.22) fireOnce('bz41_s3_shat', 'shatter', 0.22);
             if (prog >= 0.36) fireOnce('bz41_s3_j1', 'jump', 0.36);
             if (prog >= 0.45) fireOnce('bz41_s3_hit1', 'bonk', 0.45);
@@ -570,7 +602,8 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       step === 3) ||
     ((lessonId === 'mul_2by2_x_tens' || lessonId === 'mul_3by_tens_zeros') && step === 4) ||
     (lessonId === 'mul_3by2_shift_trap' && (step === 2 || step === 4)) ||
-    (lessonId === 'mul_3by_bonus_zero_trap' && step === 3) ||
+    (lessonId === 'mul_3by_tens_143x20' && step === 1) ||
+    (lessonId === 'mul_3by_bonus_zero_trap' && step === 2) ||
     (is2by1CarryTrapLesson && step === 2);
 
   useEffect(() => {
@@ -620,6 +653,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     step === maxStep &&
     ((lessonId === 'mul_tens_x_tens' && animProgress >= 0.78) ||
       ((lessonId === 'mul_2by2_x_tens' || lessonId === 'mul_3by_tens_zeros') && animProgress >= 0.74) ||
+      (lessonId === 'mul_3by_tens_143x20' && animProgress >= 0.76) ||
       (lessonId === 'mul_3by2_shift_trap' && animProgress >= 0.84) ||
       (lessonId === 'mul_3by_bonus_zero_trap' && animProgress >= 0.68) ||
       (lessonId === 'mul_3by1_carry2' && animProgress >= 0.74) ||
@@ -640,7 +674,8 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       ((lessonId === 'mul_2by2_x_tens' || lessonId === 'mul_3by_tens_zeros') && step === 4)) &&
       p < 0.56) ||
     (lessonId === 'mul_3by2_shift_trap' && step === 2) ||
-    (lessonId === 'mul_3by_bonus_zero_trap' && step === 3 && p < 0.5) ||
+    (lessonId === 'mul_3by_tens_143x20' && step === 1 && p >= 0.68) ||
+    (lessonId === 'mul_3by_bonus_zero_trap' && step === 2 && p >= 0.45) ||
     (is2by1CarryTrapLesson && step === 2 && p < 0.72);
 
   // =========================================================================
@@ -655,6 +690,9 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     }
     if (lessonId === 'mul_3by_tens_zeros') {
       return render3byTensZerosScene(step, p, isChampion);
+    }
+    if (lessonId === 'mul_3by_tens_143x20') {
+      return render3byTens143x20Scene(step, p, isChampion);
     }
     if (lessonId === 'mul_3by2_shift_trap') {
       return render3by2ShiftTrapScene(step, p, isChampion, blinkOn);
@@ -931,7 +969,14 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
             {/* Bottom TIP Bar */}
             <g transform="translate(12, 438)">
               <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
-              <text x="168" y="20" textAnchor="middle" className="font-game" fontSize="10.5" fill={GOLD_SUM}>
+              <text
+                x="168"
+                y="20"
+                textAnchor="middle"
+                className="font-game"
+                fontSize={activeMeta.tipBar.length > 44 ? '9.2' : activeMeta.tipBar.length > 38 ? '9.8' : '10.5'}
+                fill={GOLD_SUM}
+              >
                 {activeMeta.tipBar}
               </text>
             </g>
@@ -3753,8 +3798,26 @@ function render3byTensZerosScene(step: number, p: number, isChampion: boolean) {
       {/* '6' -> '7' at 천 */}
       {sixPos && (
         <g transform={`translate(${sixPos.x}, ${sixPos.y}) scale(${sixPos.scaleX}, ${sixPos.scaleY})`}>
-          <text x="0" y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={BLUE_1F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="36"
+            fill={step === 4 && p < 0.22 ? RED_2F : BLUE_1F}
+            stroke="#FFFFFF"
+            strokeWidth="5"
+            paintOrder="stroke"
+          >
             6
+          </text>
+        </g>
+      )}
+      {step === 4 && p < 0.24 && (
+        <g transform={`translate(${COL_X[0] - 42}, 226)`}>
+          <rect x="0" y="0" width="84" height="22" rx="6" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2" />
+          <text x="42" y="14.5" textAnchor="middle" className="font-game" fontSize="10" fill="#B91C1C">
+            6200?! ❌
           </text>
         </g>
       )}
@@ -4333,7 +4396,10 @@ function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolea
       {z1Pos && (
         <g transform={`translate(${z1Pos.x}, ${z1Pos.y})`}>
           {isChampion ? (
-            <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={GOLD_SUM} stroke={INK} strokeWidth="5.5" paintOrder="stroke">0</text>
+            <>
+              <rect x="-19" y="-15" width="38" height="30" rx="5" fill="rgba(239, 68, 68, 0.22)" stroke="#FCA5A5" strokeWidth="2.2" />
+              <text x="0" y="9" textAnchor="middle" className="font-mono-num font-bold" fontSize="26" fill="#FEF08A">0</text>
+            </>
           ) : (
             <>
               <rect x="-19" y="-15" width="38" height="30" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2.6" />
@@ -4345,7 +4411,10 @@ function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolea
       {z2Pos && (
         <g transform={`translate(${z2Pos.x}, ${z2Pos.y})`}>
           {isChampion ? (
-            <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="40" fill={GOLD_SUM} stroke={INK} strokeWidth="5.5" paintOrder="stroke">0</text>
+            <>
+              <rect x="-19" y="-15" width="38" height="30" rx="5" fill="rgba(239, 68, 68, 0.22)" stroke="#FCA5A5" strokeWidth="2.2" />
+              <text x="0" y="9" textAnchor="middle" className="font-mono-num font-bold" fontSize="26" fill="#FEF08A">0</text>
+            </>
           ) : (
             <>
               <rect x="-19" y="-15" width="38" height="30" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2.6" />
@@ -4358,15 +4427,6 @@ function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolea
       {/* Step 2 Trap: Wrong '1 0' at [천, 백] */}
       {showWrong10 && (
         <g transform={`translate(0, 286) scale(1, ${wrong10Scale})`}>
-          {step === 2 && p >= 0.45 && (
-            <g>
-              <rect x={COL_X_5[1] - 24} y="-34" width="204" height="44" rx="6" fill="rgba(239,68,68,0.14)" stroke="#EF4444" strokeWidth="2.4" strokeDasharray="4 3" />
-              <rect x="88" y="18" width="184" height="24" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2" />
-              <text x="180" y="34" textAnchor="middle" className="font-game" fontSize="11.5" fill={RED_2F}>
-                1000 ❌ 0이 3개?! 아니야!!
-              </text>
-            </g>
-          )}
           <text x={COL_X_5[1]} y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">1</text>
           <text x={COL_X_5[2]} y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">0</text>
         </g>
@@ -4427,18 +4487,372 @@ function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolea
           >
             0
           </text>
-          {step === 4 && (
-            <g transform="translate(88, 314)">
-              <rect x="0" y="0" width="212" height="24" rx="5" fill="#FEF08A" stroke="#D97706" strokeWidth="2" />
-              <text x="106" y="16" textAnchor="middle" className="font-game" fontSize="11" fill="#92400E">
-                보너스 0 두 개 + 원래 0 두 개 = 0이 4개!
-              </text>
-            </g>
-          )}
+        </g>
+      )}
+
+      {isChampion && (
+        <g>
+          <path d={`M ${COL_X_5[0] - 14} 298 L ${COL_X_5[0] - 14} 304 L ${COL_X_5[2] + 14} 304 L ${COL_X_5[2] + 14} 298`} fill="none" stroke={GOLD_SUM} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="86" y="309" width="80" height="19" rx="4" fill="#0F172A" stroke={GOLD_SUM} strokeWidth="1.6" />
+          <text x="126" y="322" textAnchor="middle" className="font-game" fontSize="9.8" fill={GOLD_SUM}>
+            25×4=100
+          </text>
+          <path d={`M ${COL_X_5[3] - 16} 298 L ${COL_X_5[3] - 16} 304 L ${COL_X_5[4] + 16} 304 L ${COL_X_5[4] + 16} 298`} fill="none" stroke="#FCA5A5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="223" y="309" width="66" height="19" rx="4" fill="#0F172A" stroke="#FCA5A5" strokeWidth="1.6" />
+          <text x="256" y="322" textAnchor="middle" className="font-game" fontSize="9.8" fill="#FCA5A5">
+            원래 00
+          </text>
         </g>
       )}
 
       {renderJollaman(jx, jy, jrot, jScaleX, jScaleY, isChampion, isChampion || carryingZeros, false)}
+    </g>
+  );
+}
+
+// ============================================================================
+// SCENE 10: 4-1-3 1차시 (143 × 20 = 2860) — "2×3=6 실수+경광등 후 0 내리고 2860!"
+// ============================================================================
+function render3byTens143x20Scene(step: number, p: number, isChampion: boolean) {
+  const zeroTaken = (step === 2 && p >= 0.24) || step >= 3;
+
+  let jx: number = COL_X[2];
+  let jy = 334;
+  let jrot = 0;
+  let jScaleX = 0.74;
+  let jScaleY = 0.74;
+
+  if (step === 0) {
+    jx = COL_X[2];
+    jy = 336;
+    jScaleX = 0.84;
+    jScaleY = 0.64;
+  } else if (step === 1) {
+    // 오류: 위로 점프 후 2×3=6을 일의 자리(COL_X[3]) 답변에 쓰는 실수 + 경광등
+    if (p < 0.16) {
+      const t = easeOutCubic(p / 0.16);
+      jx = lerp(COL_X[2], COL_X[3] - 12, t);
+      jy = lerp(332, 222, t);
+      jrot = lerp(0, 22, t);
+    } else if (p < 0.36) {
+      const t = easeInOutCubic((p - 0.16) / 0.2);
+      jx = lerp(COL_X[3] - 12, COL_X[3], t);
+      jy = lerp(222, 334, t);
+      jrot = lerp(22, 0, t);
+    } else if (p >= 0.68) {
+      jx = COL_X[3];
+      jy = 334;
+      jrot = Math.sin(((p - 0.68) / 0.32) * Math.PI * 3) * 8;
+    } else {
+      jx = COL_X[3];
+      jy = 334;
+    }
+  } else if (step === 2) {
+    // 기존 0 카드 내리기 유지
+    jx = COL_X[3];
+    if (p < 0.22) jy = lerp(334, 218, easeOutCubic(p / 0.22));
+    else if (p < 0.32) jy = 218;
+    else if (p < 0.72) jy = lerp(218, 334, easeInOutCubic((p - 0.32) / 0.4));
+    else jy = 334;
+  } else if (step === 3) {
+    // 2 × 3 = 6
+    jx = COL_X[2];
+    jy = 332;
+    if (p < 0.18) {
+      const t = easeOutCubic(p / 0.18);
+      jx = lerp(COL_X[3], COL_X[3] - 12, t);
+      jy = lerp(334, 222, t);
+      jrot = lerp(0, 18, t);
+    } else if (p < 0.4) {
+      const t = easeInOutCubic((p - 0.18) / 0.22);
+      jx = lerp(COL_X[3] - 12, COL_X[2], t);
+      jy = lerp(222, 332, t);
+      jrot = lerp(18, 0, t);
+    }
+  } else if (step === 4) {
+    // 2 × 4 = 8 후 일의 자리(COL_X[3])로 내려오기! (다음 점프 사선 방향 자연스럽게)
+    jx = COL_X[2];
+    jy = 332;
+    if (p < 0.18) {
+      const t = easeOutCubic(p / 0.18);
+      jx = COL_X[2];
+      jy = lerp(332, 222, t);
+    } else if (p < 0.4) {
+      const t = easeInOutCubic((p - 0.18) / 0.22);
+      jx = lerp(COL_X[2], COL_X[3], t);
+      jy = lerp(222, 332, t);
+    } else {
+      jx = COL_X[3];
+      jy = 332;
+    }
+  } else if (step === 5) {
+    // 2 × 1 = 2: 일의 자리(COL_X[3])에서 자연스러운 사선 점프 -> 2에 쿵 -> 백/천 착지
+    jx = COL_X[3];
+    jy = 332;
+    if (p < 0.18) {
+      const t = easeOutCubic(p / 0.18);
+      jx = lerp(COL_X[3], COL_X[2] + 6, t);
+      jy = lerp(332, 222, t);
+      jrot = lerp(0, -24, t);
+    } else if (p < 0.4) {
+      const t = easeInOutCubic((p - 0.18) / 0.22);
+      jx = lerp(COL_X[2] + 6, COL_X[1], t);
+      jy = lerp(222, 332, t);
+      jrot = lerp(-24, 0, t);
+    } else if (p >= 0.76) {
+      const t = clamp01((p - 0.76) / 0.24);
+      jx = COL_X[1];
+      jy = 332 - Math.sin(t * Math.PI) * 10;
+    } else {
+      jx = COL_X[1];
+      jy = 332;
+    }
+  }
+
+  // Digit offsets
+  let b0Y = 204;
+  if (step === 2 && p >= 0.22 && p < 0.32) {
+    b0Y = lerp(204, 196, Math.sin(((p - 0.22) / 0.1) * Math.PI));
+  }
+  let b1X: number = COL_X[2];
+  let b1Y = 204;
+  if ((step === 1 || step === 3) && p >= 0.18 && p < 0.5) {
+    if (p < 0.33) {
+      const t = easeOutCubic((p - 0.18) / 0.15);
+      b1X = lerp(COL_X[2], COL_X[3] - 12, t);
+      b1Y = lerp(204, 150, t);
+    } else {
+      const t = easeInOutCubic((p - 0.33) / 0.17);
+      b1X = lerp(COL_X[3] - 12, COL_X[2], t);
+      b1Y = lerp(150, 204, t);
+    }
+  } else if (step === 4 && p >= 0.18 && p < 0.5) {
+    b1Y = p < 0.33 ? lerp(204, 152, easeOutCubic((p - 0.18) / 0.15)) : lerp(152, 204, easeInOutCubic((p - 0.33) / 0.17));
+  } else if (step === 5 && p >= 0.18 && p < 0.5) {
+    if (p < 0.33) {
+      const t = easeOutCubic((p - 0.18) / 0.15);
+      b1X = lerp(COL_X[2], COL_X[1] + 10, t);
+      b1Y = lerp(204, 150, t);
+    } else {
+      const t = easeInOutCubic((p - 0.33) / 0.17);
+      b1X = lerp(COL_X[1] + 10, COL_X[2], t);
+      b1Y = lerp(150, 204, t);
+    }
+  }
+
+  let a0Y = 138;
+  if ((step === 1 || step === 3) && p >= 0.33 && p < 0.52) {
+    a0Y = p < 0.42 ? lerp(138, 126, easeOutCubic((p - 0.33) / 0.09)) : lerp(126, 138, easeInOutCubic((p - 0.42) / 0.1));
+  }
+  let a1Y = 138;
+  if (step === 4 && p >= 0.33 && p < 0.52) {
+    a1Y = p < 0.42 ? lerp(138, 126, easeOutCubic((p - 0.33) / 0.09)) : lerp(126, 138, easeInOutCubic((p - 0.42) / 0.1));
+  }
+  let a2Y = 138;
+  if (step === 5 && p >= 0.33 && p < 0.52) {
+    a2Y = p < 0.42 ? lerp(138, 126, easeOutCubic((p - 0.33) / 0.09)) : lerp(126, 138, easeInOutCubic((p - 0.42) / 0.1));
+  }
+
+  // Step 1 mistake: wrong '6' in 일의 자리 (COL_X[3], y=286), shattered when 0 slams in Step 2!
+  const wrongSixPos =
+    step === 1 && p >= 0.32
+      ? p < 0.48
+        ? { x: COL_X[3], y: lerp(126, 86, easeOutCubic((p - 0.32) / 0.16)), scale: lerp(0.5, 1.15, (p - 0.32) / 0.16) }
+        : p < 0.68
+        ? { x: COL_X[3], y: lerp(86, 286, easeInOutCubic((p - 0.48) / 0.2)), scale: lerp(1.15, 1.0, (p - 0.48) / 0.2) }
+        : { x: COL_X[3], y: 286, scale: 1 }
+      : step === 2 && p < 0.7
+      ? { x: COL_X[3], y: 286, scale: 1 }
+      : null;
+
+  const wrongSixShards =
+    step === 2 && p >= 0.7 && p <= 0.98
+      ? (() => {
+          const t = clamp01((p - 0.7) / 0.28);
+          return [
+            { vx: -42, vy: -52, rot: -180 },
+            { vx: 38, vy: -64, rot: 210 },
+            { vx: -26, vy: 28, rot: -140 },
+            { vx: 34, vy: 22, rot: 170 },
+          ].map((s, idx) => ({
+            id: idx,
+            x: COL_X[3] + s.vx * t,
+            y: 282 + s.vy * t + 68 * t * t,
+            rot: s.rot * t,
+            opacity: clamp01(1 - t * 1.15),
+          }));
+        })()
+      : [];
+
+  const zeroPos =
+    step === 2 && p >= 0.24 && p < 0.32
+      ? { x: COL_X[3], y: 190 }
+      : step === 2 && p >= 0.32 && p < 0.72
+      ? { x: COL_X[3], y: lerp(190, 274, easeInOutCubic((p - 0.32) / 0.4)) }
+      : (step === 2 && p >= 0.72) || step >= 3
+      ? { x: COL_X[3], y: 274 }
+      : null;
+
+  const makeDropDigit = (
+    activeStep: number,
+    srcX: number,
+    destX: number
+  ): { x: number; y: number; scale: number } | null => {
+    if (step > activeStep) return { x: destX, y: 286, scale: 1 };
+    if (step === activeStep && p >= 0.34) {
+      if (p < 0.54) {
+        const t = easeOutCubic((p - 0.34) / 0.2);
+        return { x: lerp(srcX, (srcX + destX) / 2, t), y: lerp(126, 86, t), scale: lerp(0.5, 1.15, t) };
+      }
+      if (p < 0.84) {
+        const t = easeInOutCubic((p - 0.54) / 0.3);
+        return { x: lerp((srcX + destX) / 2, destX, t), y: lerp(86, 286, t), scale: lerp(1.15, 1.0, t) };
+      }
+      return { x: destX, y: 286, scale: 1 };
+    }
+    return null;
+  };
+
+  const sixPos = makeDropDigit(3, COL_X[3], COL_X[2]);
+  const eightPos = makeDropDigit(4, COL_X[2], COL_X[1]);
+  const twoPos = makeDropDigit(5, COL_X[1], COL_X[0]);
+
+  return (
+    <g>
+      {/* Top 1 4 3 */}
+      <text x={COL_X[1]} y={a2Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+        1
+      </text>
+      <text x={COL_X[2]} y={a1Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+        4
+      </text>
+      <text x={COL_X[3]} y={a0Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+        3
+      </text>
+
+      {/* × 2 0 */}
+      <text x="36" y="202" textAnchor="middle" className="font-mono-num font-bold" fontSize="28" fill="#1E293B" stroke="#FFFFFF" strokeWidth="4.5" paintOrder="stroke">
+        ×
+      </text>
+      <text x={b1X} y={b1Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={step >= 3 ? BLUE_1F : step === 1 ? RED_2F : INK} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+        2
+      </text>
+      <text x={COL_X[3]} y={b0Y} textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={zeroTaken ? '#94A3B8' : RED_2F} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+        0
+      </text>
+
+      {/* V connectors */}
+      {(step === 1 || step === 3) && (
+        <g>
+          <line x1={COL_X[2]} y1="170" x2={COL_X[3] - 5} y2="148" stroke={step === 1 ? RED_2F : BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+          <polygon points={`${COL_X[3] - 11},147 ${COL_X[3]},143 ${COL_X[3] - 1},155`} fill={step === 1 ? RED_2F : BLUE_1F} />
+        </g>
+      )}
+      {step === 4 && (
+        <g>
+          <line x1={COL_X[2]} y1="170" x2={COL_X[2]} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+          <polygon points={`${COL_X[2] - 6},153 ${COL_X[2]},142 ${COL_X[2] + 6},153`} fill={BLUE_1F} />
+        </g>
+      )}
+      {step === 5 && (
+        <g>
+          <line x1={COL_X[2]} y1="170" x2={COL_X[1] + 5} y2="148" stroke={BLUE_1F} strokeWidth="3.8" strokeLinecap="round" />
+          <polygon points={`${COL_X[1] + 1},155 ${COL_X[1]},143 ${COL_X[1] + 11},147`} fill={BLUE_1F} />
+        </g>
+      )}
+
+      {/* Horizontal Bar */}
+      <line x1="22" y1="218" x2="314" y2="218" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
+      <line x1="22" y1="218" x2="314" y2="218" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+
+      {/* Step 1 Wrong 6 in 일의 자리 */}
+      {wrongSixPos && (
+        <g>
+          {((step === 1 && p >= 0.68) || (step === 2 && p < 0.7)) && (
+            <g>
+              <rect
+                x={COL_X[3] - 24}
+                y="252"
+                width="48"
+                height="44"
+                rx="6"
+                fill="rgba(239,68,68,0.14)"
+                stroke="#EF4444"
+                strokeWidth="2.4"
+                strokeDasharray="4 3"
+              />
+            </g>
+          )}
+          <g transform={`translate(${wrongSixPos.x}, ${wrongSixPos.y}) scale(${wrongSixPos.scale})`}>
+            <text x="0" y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_2F} stroke="#FFFFFF" strokeWidth="5.5" paintOrder="stroke">
+              6
+            </text>
+          </g>
+        </g>
+      )}
+
+      {/* Shatter Shards */}
+      {wrongSixShards.map((s) => (
+        <polygon
+          key={`sh143-${s.id}`}
+          points="-6,-4 5,-6 7,4 -4,6"
+          fill={RED_2F}
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          opacity={s.opacity}
+          transform={`translate(${s.x}, ${s.y}) rotate(${s.rot})`}
+        />
+      ))}
+
+      {/* 0 Brick */}
+      {zeroPos && (
+        <g transform={`translate(${zeroPos.x}, ${zeroPos.y})`}>
+          {isChampion ? (
+            <text x="0" y="12" textAnchor="middle" className="font-mono-num font-bold" fontSize="42" fill={GOLD_SUM} stroke={INK} strokeWidth="5.5" paintOrder="stroke">
+              0
+            </text>
+          ) : (
+            <>
+              <rect x="-21" y="-16" width="42" height="32" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2.8" />
+              <text x="0" y="9" textAnchor="middle" className="font-mono-num font-bold" fontSize="26" fill={RED_2F}>0</text>
+            </>
+          )}
+        </g>
+      )}
+
+      {/* 6, 8, 2 */}
+      {sixPos && (
+        <g transform={`translate(${sixPos.x}, ${sixPos.y}) scale(${sixPos.scale})`}>
+          <text x="0" y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '42' : '36'} fill={isChampion ? GOLD_SUM : BLUE_1F} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">
+            6
+          </text>
+        </g>
+      )}
+      {eightPos && (
+        <g transform={`translate(${eightPos.x}, ${eightPos.y}) scale(${eightPos.scale})`}>
+          <text x="0" y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '42' : '36'} fill={isChampion ? GOLD_SUM : BLUE_1F} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">
+            8
+          </text>
+        </g>
+      )}
+      {twoPos && (
+        <g transform={`translate(${twoPos.x}, ${twoPos.y}) scale(${twoPos.scale})`}>
+          <text x="0" y="0" textAnchor="middle" className="font-mono-num font-bold" fontSize={isChampion ? '42' : '36'} fill={isChampion ? GOLD_SUM : BLUE_1F} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5.5" paintOrder="stroke">
+            2
+          </text>
+        </g>
+      )}
+
+      {renderJollaman(
+        jx,
+        jy,
+        jrot,
+        jScaleX,
+        jScaleY,
+        isChampion,
+        isChampion || (step === 2 && p >= 0.1 && p < 0.72),
+        false
+      )}
     </g>
   );
 }

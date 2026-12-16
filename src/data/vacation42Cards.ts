@@ -6,7 +6,7 @@ export const VACATION_42_UNITS: VacationUnitGroup[] = [
   { unitId: '4-2-2', orderNo: 2, label: '삼각형', accentColor: '#133158' },
   { unitId: '4-2-3', orderNo: 3, label: '소수의 덧셈과 뺄셈', accentColor: '#133158' },
   { unitId: '4-2-4', orderNo: 4, label: '사각형', accentColor: '#133158' },
-  { unitId: '4-2-5', orderNo: 5, label: '꺾은선그래프', accentColor: '#133158' },
+  { unitId: '4-2-5', orderNo: 5, label: '자료와 꺾은선그래프', accentColor: '#133158' },
   { unitId: '4-2-6', orderNo: 6, label: '다각형', accentColor: '#133158' },
 ];
 
@@ -163,7 +163,7 @@ export const VACATION_42_CARD_ENTRIES: VacationCardEntry[] = [
     },
   },
 
-  // 5단원: 꺾은선그래프 (2장)
+  // 5단원: 자료와 꺾은선그래프 (2장)
   {
     unitId: '4-2-5',
     card: {

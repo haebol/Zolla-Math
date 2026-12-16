@@ -1,6 +1,7 @@
 export type DecAddLessonId =
   | 'decadd_14_p_025'
   | 'decadd_right_align_trap'
+  | 'decadd_024_p_035'
   | 'decadd_07_p_08'
   | 'decadd_135_p_065'
   | 'decadd_24_p_137'
@@ -32,6 +33,13 @@ export const DEC_ADD_CURRICULUM_LESSONS: readonly DecAddLessonConfig[] = [
     title: '1.4 + 0.25 (0.39 ❌ → 1.65 ⭕)',
     problemLabel: '1.4 + 0.25 = 1.65',
     summary: '곱셈처럼 오른쪽 끝에 맞추면 자리가 뒤섞여 0.39 대참사! 경광등+꿀밤으로 소수점 줄맞춤 1.65를 지켜요.',
+  },
+  {
+    id: 'decadd_024_p_035',
+    badge: '덧셈 · 첫째·둘째 자리 기본',
+    title: '0.24 + 0.35 (소수점 자물쇠 세로셈!)',
+    problemLabel: '0.24 + 0.35 = 0.59',
+    summary: '소수점을 자물쇠로 딱 고정하고 같은 자리끼리 4+5=9, 2+3=5 더한 뒤 소수점을 그대로 내려 0.59를 완성해요.',
   },
   {
     id: 'decadd_07_p_08',

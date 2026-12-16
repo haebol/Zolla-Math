@@ -3,11 +3,11 @@ import { ConceptCard } from '../types/card';
 export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   {
     id: 'clock1-guide',
-    cardCode: '1-2-4-00',
+    cardCode: '1-2-5-00',
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '1-2 시계 보기 도감 설명서',
+    title: '1-2 시계 보기와 규칙 찾기 도감 설명서',
     themeColor: 'comic',
     sceneType: 'clock1_guide',
     denominator: 12,
@@ -20,7 +20,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-03',
-    cardCode: '1-2-4-03',
+    cardCode: '1-2-5-03',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '짧은=시 · 긴=분!',
@@ -37,7 +37,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-04',
-    cardCode: '1-2-4-04',
+    cardCode: '1-2-5-04',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '긴 바늘이 12에 쏙!',
@@ -54,7 +54,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-05',
-    cardCode: '1-2-4-05',
+    cardCode: '1-2-5-05',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '바늘이 1개처럼 보여?!',
@@ -71,7 +71,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-06',
-    cardCode: '1-2-4-06',
+    cardCode: '1-2-5-06',
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '긴 바늘이 6에 오면 30분!',
@@ -88,7 +88,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-07',
-    cardCode: '1-2-4-07',
+    cardCode: '1-2-5-07',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '시침도 절반 걸어갔다!',
@@ -105,7 +105,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-08',
-    cardCode: '1-2-4-08',
+    cardCode: '1-2-5-08',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '1학년 오답률 1위!!',
@@ -122,7 +122,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-09',
-    cardCode: '1-2-4-09',
+    cardCode: '1-2-5-09',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '12가 1보다 크다고 속지 마!',
@@ -139,7 +139,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-10',
-    cardCode: '1-2-4-10',
+    cardCode: '1-2-5-10',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '긴 바늘 먼저, 짧은 바늘 위치 주의!',
@@ -156,7 +156,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-11',
-    cardCode: '1-2-4-11',
+    cardCode: '1-2-5-11',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '앞이 시 · 뒤가 분!',
@@ -173,7 +173,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-12',
-    cardCode: '1-2-4-12',
+    cardCode: '1-2-5-12',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '30분 2번 = 1시간!',
@@ -190,7 +190,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-13',
-    cardCode: '1-2-4-13',
+    cardCode: '1-2-5-13',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '12 다음은 다시 1시!',
@@ -207,7 +207,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-14',
-    cardCode: '1-2-4-14',
+    cardCode: '1-2-5-14',
     rarityLabel: '★ N',
     badgeLabel: '기본',
     memeStat: '아침 · 낮 · 밤 구별!',
@@ -224,7 +224,7 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-15',
-    cardCode: '1-2-4-15',
+    cardCode: '1-2-5-15',
     rarityLabel: '★★★ SR',
     badgeLabel: '도전',
     memeStat: '짧은 바늘 위치로 추리!',
@@ -241,11 +241,11 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-16',
-    cardCode: '1-2-4-16',
+    cardCode: '1-2-5-16',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
-    title: '최종 보스! 1-2 시계 보기 3관문',
+    title: '최종 보스! 1-2 시계 보기와 규칙 찾기 3관문',
     themeColor: 'boss',
     sceneType: 'clock1_boss',
     denominator: 60,
@@ -258,11 +258,11 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
   },
   {
     id: 'clock1-17',
-    cardCode: '1-2-4-17',
+    cardCode: '1-2-5-17',
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '1-2 시계 보기 완주 축하 포카!',
+    title: '1-2 시계 보기와 규칙 찾기 완주 축하 포카!',
     themeColor: 'boss',
     sceneType: 'clock1_praise',
     denominator: 12,
@@ -271,6 +271,6 @@ export const INITIAL_CLOCK1_CARDS: ConceptCard[] = [
     tipText:
       '정각·30분·시침 사이 함정·12시 30분 함정·전자시계·부러진 바늘 추리까지 18장 올 클리어! 이제 2학년 ‘시각과 시간’도 문제없어!',
     easyTipText:
-      '와! 1-2 시계 보기 18장 전부 모았다! 너는 공식 1학년 시계 챔피언!',
+      '와! 1-2 시계 보기와 규칙 찾기 18장 전부 모았다! 너는 공식 1학년 시계 챔피언!',
   },
 ];

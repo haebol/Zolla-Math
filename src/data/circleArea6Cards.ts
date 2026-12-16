@@ -7,7 +7,7 @@ export const INITIAL_CIRCLEAREA6_CARDS: ConceptCard[] = [
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '6-2 원의 둘레와 넓이 도감 설명서',
+    title: '6-2 원의 넓이 도감 설명서',
     themeColor: 'comic',
     sceneType: 'circlearea6_guide',
     denominator: 18,
@@ -279,7 +279,7 @@ export const INITIAL_CIRCLEAREA6_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 6-2 원의 둘레와 넓이 18장 완주 인증!',
+    title: '축하해! 6-2 원의 넓이 18장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'circlearea6_praise',
     denominator: 18,
@@ -288,6 +288,6 @@ export const INITIAL_CIRCLEAREA6_CARDS: ConceptCard[] = [
     tipText:
       '원주율의 성질부터 원주(지름×π)·반원 둘레 함정·직사각형 넓이 증명·도넛 분배법칙·정사각형 보스까지 모두 돌파! 초등 기하 완전 정복!',
     easyTipText:
-      '원의 둘레와 넓이 18장 완전 정복! 이제 중학교 수학 원과 부채꼴(π)도 거침없이 정복하자!',
+      '원의 넓이 18장 완전 정복! 이제 중학교 수학 원과 부채꼴(π)도 거침없이 정복하자!',
   },
 ];

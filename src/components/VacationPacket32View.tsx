@@ -80,8 +80,8 @@ const UNIT_32_SPECS: readonly {
   {
     unitId: '3-2-5',
     orderNo: 5,
-    label: '들이와 무게',
-    shortLabel: '⑤들이·무게',
+    label: '무게와 들이',
+    shortLabel: '⑤무게·들이',
     accentColor: '#D97706',
   },
 ];

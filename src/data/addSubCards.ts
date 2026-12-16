@@ -6,7 +6,7 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     cardCode: '1-2-6-00',
     rarityLabel: 'GUIDE',
     badgeLabel: '도감',
-    memeStat: '10의 마법 15종',
+    memeStat: '10의 마법 13종',
     title: '덧셈·뺄셈(3) 도감 설명서',
     themeColor: 'comic',
     sceneType: 'addsub_guide',
@@ -14,9 +14,9 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText:
-      '설명서 1장 + 학습·함정·칭찬카드 14장 = 총 15장! 10의 보수부터 받아올림·받아내림 펀치까지 모아 봐!',
+      '설명서 1장 + 학습·함정·칭찬카드 12장 = 총 13장! 세 수 계산부터 받아올림·받아내림 펀치까지 모아 봐!',
     easyTipText:
-      '15장 다 모으면 계산 왕! 10 만들기랑 받아내림 펀치까지 전부 클리어!',
+      '13장 다 모으면 계산 왕! 10 만들기랑 받아내림 펀치까지 전부 클리어!',
   },
   {
     id: 'addsub-03',
@@ -48,7 +48,7 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     numerator: 8,
     whole: 5,
     tipText:
-      '8 + 5 계산! 8에게 필요한 10의 보수는 2! 뒤의 5를 2와 3으로 가른 뒤 8+2=10을 만들고, 남은 3을 더해 13!',
+      '8의 짝꿍수 2! 뒤의 5를 2와 3으로 갈라 8+2=10을 만들고, 남은 3을 더해 13!',
     easyTipText:
       '8+5는 5를 2와 3으로 가르기! 8+2=10 먼저 만들고 남은 3 더해서 13!',
   },
@@ -57,24 +57,24 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     cardCode: '1-2-6-05',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '영상 연동 · 7+4=11',
-    title: '10 만들어 더하기 ② 7+4 받아올림',
+    memeStat: '영상 연동 · 8+5=13',
+    title: '10 만들어 더하기 ② 8+5 받아올림',
     themeColor: 'emerald',
     sceneType: 'addsub_make10_back',
     denominator: 10,
-    numerator: 7,
-    whole: 4,
+    numerator: 8,
+    whole: 5,
     tipText:
-      '7 + 4! 작은 수 4를 3과 1로 갈라 7+3=10 묶음(십의 자리 1)을 만들고, 남은 1을 일의 자리에 쓰면 {{11}} 완성!',
+      '5를 2와 3으로 갈라 8+2=10(십의 자리 1)을 만들고, 남은 3을 붙여 {{13}} 완성!',
     easyTipText:
-      '7의 짝꿍수 3을 묶어 10(십의 자리 1)! 남은 1 붙여 {{11}} 완성!',
+      '8의 짝꿍수 2를 묶어 10(십의 자리 1)! 남은 3 붙여 {{13}} 완성!',
   },
   {
     id: 'addsub-06',
     cardCode: '1-2-6-06',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '나는 안 데리고 가?',
+    memeStat: '영상 연동 · 27+5=32',
     title: '받아올림 까먹음 주의! (눈물의 1)',
     themeColor: 'hazard',
     sceneType: 'addsub_carry_forget_trap',
@@ -82,7 +82,7 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     numerator: 27,
     whole: 5,
     tipText:
-      '세로셈 27 + 5에서 7+5=12! 십의 자리 위로 올려 보낸 받아올림 1을 빼먹고 2만 내리면 22(땡)! 꼭 1+2=3 해서 32!',
+      '27+5에서 7+5=12! 십의 자리로 올린 1을 빼먹고 22라 쓰면 땡! 꼭 1+2=3 해서 32!',
     easyTipText:
       '올려 보낸 받아올림 1이 울고 있잖아! "나는 안 데리고 가?!" 꼭 함께 더해 32!',
   },
@@ -91,17 +91,17 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     cardCode: '1-2-6-07',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '10에서 먼저 빼기',
-    title: '10 만들어 빼기 ① 10에서 빼고 합치기',
+    memeStat: '영상 연동 · 13-5=8',
+    title: '10 만들어 빼기 ① 두 번 빼기 (5→3·2)',
     themeColor: 'emerald',
     sceneType: 'addsub_sub10_split',
     denominator: 10,
     numerator: 13,
-    whole: 8,
+    whole: 5,
     tipText:
-      '13 - 8 계산! 13을 10과 3으로 가른 뒤 10에서 8을 먼저 빼면 2! 거기에 아까 남긴 3을 더하면 2+3=5!',
+      '13-5는 끝자리 3에 맞춰 5를 3과 2로 가르기! 13-3=10 먼저 만들고 2 빼면 8!',
     easyTipText:
-      '13을 10과 3으로 쪼개! 10에서 8 빼면 2, 거기에 3 합쳐서 5!',
+      '13의 3과 똑같이 5를 3과 2로 갈라! 13-3=10 만들고, 2 또 빼면 8!',
   },
   {
     id: 'addsub-08',
@@ -109,23 +109,23 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     rarityLabel: '★★ R',
     badgeLabel: '필살',
     memeStat: '영상 연동 · 13-5=8',
-    title: '10 만들어 빼기 ② 두 번 쏙 빼기',
+    title: '10 만들어 빼기 ② 받아내림 세로셈',
     themeColor: 'emerald',
     sceneType: 'addsub_sub10_twice',
     denominator: 10,
     numerator: 13,
     whole: 5,
     tipText:
-      '13 - 5 계산! 빼는 수 5를 3과 2로 가른 뒤, 먼저 13에서 3을 빼서 10을 만들고, 10에서 남은 2를 빼면 8!',
+      '세로셈 13-5! 3에서 못 뺄 땐 10을 빌려 10-5=5 먼저 구하고, 3을 더해 8!',
     easyTipText:
-      '13에서 3부터 빼면 딱 10! 5를 3과 2로 나눠 두 번 빼면 10-2=8!',
+      '거꾸로 5-3=2 금지! 10을 빌려 10-5=5, 거기에 3 더해 8!',
   },
   {
     id: 'addsub-09',
     cardCode: '1-2-6-09',
     rarityLabel: '★★ R',
     badgeLabel: '필살',
-    memeStat: '십의 자리 펀치!',
+    memeStat: '영상 연동 · 23-7=16',
     title: '받아내림 펀치! 십의 자리 -1 변신',
     themeColor: 'emerald',
     sceneType: 'addsub_borrow_punch',
@@ -133,24 +133,24 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     numerator: 23,
     whole: 7,
     tipText:
-      '세로셈 23 - 7! 3에서 7을 못 뺄 땐 십의 자리 2에 펀치! 2가 하나 작은 수 1로 줄고 10이 내려와 13-7=6 → 16!',
+      '23-7! 십의 자리 2에 펀치해 1로 줄이고 10을 빌려와 10-7=3, 3+3=6 → 16!',
     easyTipText:
-      '십의 자리 숫자에 펀치 퍽! 2가 하나 작은 수 1로 바뀌고, 10 내려와 13-7=6 → 16!',
+      '십의 자리 2에 펀치 퍽! 2→1 변신 후 10-7=3, 3+3=6 → 16!',
   },
   {
     id: 'addsub-10',
     cardCode: '1-2-6-10',
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
-    memeStat: '거꾸로 빼기 땡!',
-    title: '거꾸로 빼면 절대 땡! (7-3=4?!) ',
+    memeStat: '영상 연동 · 23-7 ❌→16',
+    title: '거꾸로 빼면 절대 땡! (7-3=4?!)',
     themeColor: 'hazard',
     sceneType: 'addsub_reverse_sub_trap',
     denominator: 10,
     numerator: 23,
     whole: 7,
     tipText:
-      '23 - 7에서 위(3)에서 아래(7)를 못 뺀다고 거꾸로 7-3=4 해서 24라고 적으면 감전 땡! 반드시 받아내림 10을 빌려와야 해!',
+      '23-7에서 3에서 7을 못 뺀다고 거꾸로 7-3=4 해서 24 쓰면 땡! 꼭 10 빌려오기!',
     easyTipText:
       '아래에서 위로 거꾸로 빼기 절대 금지! 못 빼면 꼭 십의 자리에서 10 빌려오기!',
   },
@@ -218,8 +218,8 @@ export const INITIAL_ADDSUB_CARDS: ConceptCard[] = [
     numerator: 100,
     whole: 10,
     tipText:
-      '10의 보수 5쌍, 10 만들기 덧셈·뺄셈, 받아올림 챙기기와 받아내림 펀치까지 15장 올 클리어! 넌 10의 마법사!',
+      '세 수의 계산, 10 만들기 덧셈·뺄셈, 받아올림 챙기기와 받아내림 펀치까지 13장 올 클리어! 넌 10의 마법사!',
     easyTipText:
-      '와! 1-2 덧셈과 뺄셈(3) 15장 전부 모았다! 이제 계산 실수 0번!',
+      '와! 1-2 덧셈과 뺄셈(3) 13장 전부 모았다! 이제 계산 실수 0번!',
   },
 ];

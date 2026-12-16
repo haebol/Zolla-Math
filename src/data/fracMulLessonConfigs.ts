@@ -52,7 +52,7 @@ export const FRAC_MUL_CURRICULUM_LESSONS: readonly FracMulLessonConfig[] = [
   },
   {
     id: 'fracmul_area_model',
-    badge: '원리 · 겹친 밭 넓이 모델',
+    badge: '필살 · 겹친 밭 넓이 모델',
     title: '2/3 × 3/4 (3×4칸 중 겹친 6칸 → 1/2!)',
     problemLabel: '2/3 × 3/4 = 1/2',
     summary:

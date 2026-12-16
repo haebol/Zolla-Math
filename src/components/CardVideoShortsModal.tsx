@@ -11,6 +11,8 @@ import { DecAddShortsPlayer } from './DecAddShortsPlayer';
 import { FracMulShortsPlayer } from './FracMulShortsPlayer';
 import { FracDiv6_1ShortsPlayer } from './FracDiv6_1ShortsPlayer';
 import { AddSubShortsPlayer } from './AddSubShortsPlayer';
+import { AddSubExtraShortsPlayer } from './AddSubExtraShortsPlayer';
+import { AddSubEarlyShortsPlayer } from './AddSubEarlyShortsPlayer';
 
 export interface ActiveCardVideoModal {
   target: CardVideoTarget;
@@ -90,6 +92,9 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
             initialNumA={target.numA}
             initialNumB={target.numB}
             lockedLessonTitle={target.lockedTitle}
+            playbackSpeed={target.playbackSpeed}
+            normalSpeedOnCarryBonk={target.normalSpeedOnCarryBonk}
+            skipFloor2ShiftTrap={target.skipFloor2ShiftTrap}
             closeLabel={closeLabel}
             onClose={onClose}
           />
@@ -112,6 +117,9 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
             lockedLessonTitle={target.lockedTitle}
             suppressUnderQTrap={target.suppressUnderQTrap}
             conceptMode={target.conceptMode}
+            idleAtOnes={target.idleAtOnes}
+            carryFirstQuotient={target.carryFirstQuotient}
+            pinpointVariant={target.pinpointVariant}
             trapMode={target.trapMode}
             closeLabel={closeLabel}
             onClose={onClose}
@@ -174,6 +182,24 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
 
         {target.kind === 'add_sub_lesson' && (
           <AddSubShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'add_sub_extra_lesson' && (
+          <AddSubExtraShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'add_sub_early_lesson' && (
+          <AddSubEarlyShortsPlayer
             isModal
             lessonId={target.lessonId}
             closeLabel={closeLabel}

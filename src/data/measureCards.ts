@@ -7,14 +7,14 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     rarityLabel: 'GUIDE',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '들이와 무게 도감 설명서',
+    title: '무게와 들이 도감 설명서',
     themeColor: 'comic',
     sceneType: 'measure_guide',
     denominator: 2,
     numerator: 1,
     whole: 0,
     tipText:
-      '설명서 1장 + 들이·무게·길이 스페셜·보스·칭찬 15장 = 총 16장! 1000배 단위 비밀까지 모아 봐!',
+      '설명서 1장 + 무게·들이·길이 스페셜·보스·칭찬 15장 = 총 16장! 1000배 단위 비밀까지 모아 봐!',
     easyTipText:
       '설명서 1장 + 측정 카드 15장 = 총 16장! 길이 나라 스페셜까지 수집!',
   },
@@ -245,7 +245,7 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '보스',
     memeStat: '최종보스 강림',
-    title: '최종 보스! 들이와 무게 퀴즈',
+    title: '최종 보스! 무게와 들이 퀴즈',
     themeColor: 'boss',
     sceneType: 'measure_boss',
     denominator: 2,
@@ -262,7 +262,7 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '들이와 무게 완주 칭찬 포카',
+    title: '무게와 들이 완주 칭찬 포카',
     themeColor: 'boss',
     sceneType: 'measure_praise',
     denominator: 2,
@@ -271,6 +271,6 @@ export const INITIAL_MEASURE_CARDS: ConceptCard[] = [
     tipText:
       'L·mL부터 kg·g·t, 그리고 길이 나라 J-man 스페셜까지 전부 클리어! 너는 공식 측정 마스터!',
     easyTipText:
-      '들이·무게·길이 16장 전부 모았다! 완벽한 측정 마스터 등극!',
+      '무게·들이·길이 16장 전부 모았다! 완벽한 측정 마스터 등극!',
   },
 ];

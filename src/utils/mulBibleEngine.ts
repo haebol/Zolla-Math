@@ -11,7 +11,7 @@ export interface MulBibleTierPreset {
 export const MUL_BIBLE_PRESETS: readonly MulBibleTierPreset[] = [
   { id: 'bible_98_67', label: '98 × 67', a: 98, b: 67, tierTag: '바이블(전 올림)' },
   { id: 'bible_342_26', label: '342 × 26', a: 342, b: 26, tierTag: '세×두 연속올림' },
-  { id: 'bible_213_24', label: '213 × 24', a: 213, b: 24, tierTag: '세×두 기본' },
+  { id: 'bible_213_23', label: '213 × 23', a: 213, b: 23, tierTag: '세×두 올림×' },
   { id: 'double_48_26', label: '48 × 26', a: 48, b: 26, tierTag: '1·2층+덧셈올림' },
   { id: 'zero_34_20', label: '34 × 20', a: 34, b: 20, tierTag: '끝자리 0' },
   { id: 'basic_23_14', label: '23 × 14', a: 23, b: 14, tierTag: '올림 없음' },
@@ -101,7 +101,15 @@ export function clampMulOperands(a: number, b: number): { a: number; b: number }
   };
 }
 
-export function analyzeMulBible(rawA: number, rawB: number): MulBibleAnalysis {
+export interface AnalyzeMulBibleOptions {
+  skipFloor2ShiftTrap?: boolean;
+}
+
+export function analyzeMulBible(
+  rawA: number,
+  rawB: number,
+  options?: AnalyzeMulBibleOptions
+): MulBibleAnalysis {
   const { a: numA, b: numB } = clampMulOperands(rawA, rawB);
   const hasHundredsA = numA >= 100;
   const a2 = Math.floor(numA / 100);
@@ -191,7 +199,11 @@ export function analyzeMulBible(rawA: number, rawB: number): MulBibleAnalysis {
   const hasFloor2 = b1 > 0;
   const activeSteps: MulBibleStepNum[] = hasFloor2
     ? hasHundredsA
-      ? [0, 1, 2, 3, 3.5, 4, 5, 6, 7, 7.5, 8, 9]
+      ? options?.skipFloor2ShiftTrap
+        ? [0, 1, 2, 3, 3.5, 6, 7, 7.5, 8, 9]
+        : [0, 1, 2, 3, 3.5, 4, 5, 6, 7, 7.5, 8, 9]
+      : options?.skipFloor2ShiftTrap
+      ? [0, 1, 2, 3, 6, 7, 8, 9]
       : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     : hasHundredsA
     ? [0, 1, 2, 3, 3.5]

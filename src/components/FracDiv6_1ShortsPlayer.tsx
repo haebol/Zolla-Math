@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Gauge, Play, Volume2, VolumeX } from 'lucide-react';
 import { cartoonAudio } from '../utils/cartoonAudioEngine';
+import { CartoonSfxCue } from '../data/fractionVideoScripts';
 import {
   FracDiv6_1LessonId,
   getFracDiv6_1LessonConfig,
@@ -347,6 +348,97 @@ function renderLaserLine(
   );
 }
 
+function renderHandLaserBeam(
+  handX: number,
+  handY: number,
+  targetX: number,
+  targetY: number,
+  color: string,
+  active: boolean
+) {
+  if (!active) return null;
+  return (
+    <g pointerEvents="none">
+      <line
+        x1={handX}
+        y1={handY}
+        x2={targetX}
+        y2={targetY}
+        stroke={color}
+        strokeWidth="2.2"
+        strokeDasharray="4 3"
+        opacity="0.72"
+      />
+      <circle cx={handX} cy={handY} r="5" fill="#FEF08A" stroke={color} strokeWidth="1.8" />
+    </g>
+  );
+}
+
+function renderHeldNumberTile(x: number, y: number, val: string | number, color: string) {
+  return (
+    <g transform={`translate(${x}, ${y})`} pointerEvents="none">
+      <rect x="-15" y="-13" width="30" height="26" rx="6" fill="#FFF7ED" stroke={color} strokeWidth="2.2" />
+      <text x="0" y="6" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={color}>
+        {val}
+      </text>
+    </g>
+  );
+}
+
+function renderPizzaCutter(handX: number, handY: number, angleDeg: number) {
+  return (
+    <g transform={`translate(${handX}, ${handY}) rotate(${angleDeg})`} pointerEvents="none">
+      <rect x="-2" y="-14" width="4" height="14" rx="1.5" fill="#92400E" stroke={INK} strokeWidth="1.2" />
+      <circle cx="0" cy="-19" r="6" fill="#E2E8F0" stroke={INK} strokeWidth="1.6" />
+      <circle cx="0" cy="-19" r="2" fill={ORANGE} />
+    </g>
+  );
+}
+
+function renderMagnifier(handX: number, handY: number) {
+  return (
+    <g transform={`translate(${handX}, ${handY}) rotate(-28)`} pointerEvents="none">
+      <line x1="0" y1="0" x2="0" y2="-10" stroke="#78350F" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="0" cy="-18" r="8.5" fill="#DBEAFE" fillOpacity="0.65" stroke={BLUE_P} strokeWidth="2.4" />
+    </g>
+  );
+}
+
+function getFracDiv61ActionSfx(
+  lessonId: FracDiv6_1LessonId,
+  step: number
+): { primary: CartoonSfxCue; secondary: CartoonSfxCue } {
+  switch (lessonId) {
+    case 'fracdiv61_one_div_nat':
+      return step === 1 ? { primary: 'chop', secondary: 'pop' } : { primary: 'whoosh', secondary: 'coin' };
+    case 'fracdiv61_nat_div_nat':
+      return step === 1 ? { primary: 'chop', secondary: 'pop' } : { primary: 'whoosh', secondary: 'coin' };
+    case 'fracdiv61_improper_quotient':
+      return step === 1 ? { primary: 'whoosh', secondary: 'pop' } : { primary: 'step', secondary: 'coin' };
+    case 'fracdiv61_order_swap_trap':
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracdiv61_num_divisible':
+      return step === 1 ? { primary: 'chop', secondary: 'pop' } : { primary: 'step', secondary: 'coin' };
+    case 'fracdiv61_equiv_scale':
+      return step === 1 ? { primary: 'chop', secondary: 'whoosh' } : { primary: 'step', secondary: 'coin' };
+    case 'fracdiv61_mul_reciprocal':
+      return step === 1 ? { primary: 'whoosh', secondary: 'pop' } : { primary: 'step', secondary: 'coin' };
+    case 'fracdiv61_mul_instead_trap':
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracdiv61_improper_div_nat':
+      return step === 1 ? { primary: 'whoosh', secondary: 'pop' } : { primary: 'zap', secondary: 'coin' };
+    case 'fracdiv61_mixed_div_nat':
+      if (step === 1) return { primary: 'whoosh', secondary: 'pop' };
+      if (step === 2) return { primary: 'zap', secondary: 'chop' };
+      return { primary: 'step', secondary: 'coin' };
+    case 'fracdiv61_mixed_split_trap':
+      return { primary: 'whoosh', secondary: 'coin' };
+    case 'fracdiv61_forget_reduce_trap':
+      return { primary: 'zap', secondary: 'coin' };
+  }
+}
+
+
 const TRAP_LESSONS: ReadonlySet<FracDiv6_1LessonId> = new Set([
   'fracdiv61_order_swap_trap',
   'fracdiv61_mul_instead_trap',
@@ -396,7 +488,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
         return [
           { step: 0, tipBar: '0단계 · 3 ÷ 4! 피자 3판을 4명이 똑같이 나누면?' },
           { step: 1, tipBar: '1단계 · 3판 모두 4등분! 1/4조각씩 3개 = 3/4판!' },
-          { step: 2, tipBar: '2단계 · 만능 공식 ▲÷● = ▲/●! 앞(3)→위, 뒤(4)→아래!' },
+          { step: 2, tipBar: '2단계 · 공식 ▲÷● = ▲/●! 앞(3)→위, 뒤(4)→아래!' },
           { step: 3, tipBar: '3단계 · 검산: 3/4 × 4 = 3판 ✓ 기호 ÷ 모양 그대로!' },
         ];
       case 'fracdiv61_improper_quotient':
@@ -409,14 +501,14 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       case 'fracdiv61_order_swap_trap':
         return [
           { step: 0, tipBar: '0단계 · 3 ÷ 5! 큰 수 5가 무조건 아래로 갈까?' },
-          { step: 1, tipBar: '1단계(경보) · 5/3 ❌ 쓰면 꿀밤! 3개 나눴는데 1 넘게 먹어?!' },
+          { step: 1, tipBar: '1단계(경보) · 5/3 ❌ 꿀밤! 3개 나눴는데 1 넘어?!' },
           { step: 2, tipBar: '2단계 · 앞(3)→위, 뒤(5)→아래! 1보다 작은 3/5 ⭕!' },
           { step: 3, tipBar: '3단계 · 검산: 3/5 × 5 = 3 ✓ 순서 뒤집기 함정 탈출!' },
         ];
       case 'fracdiv61_num_divisible':
         return [
           { step: 0, tipBar: '0단계 · 6/7 ÷ 3! 분자 6이 3으로 딱 나누어떨어지네?' },
-          { step: 1, tipBar: '1단계 · 분모 7 자물쇠 잠금! 6조각을 3명에게 2조각씩!' },
+          { step: 1, tipBar: '1단계 · 분모 7 자물쇠! 6조각 ÷ 3명 = 2조각씩!' },
           { step: 2, tipBar: '2단계 · (6 ÷ 3) / 7 = 2/7! 분모 7은 절대 그대로!' },
           { step: 3, tipBar: '3단계 · 검산: 2/7 × 3 = 6/7 ✓ 배수면 분자만 ÷ 자연수!' },
         ];
@@ -439,20 +531,20 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           { step: 0, tipBar: '0단계 · 3/5 ÷ 2! 자연수 2를 위(분자)에 곱해도 될까?' },
           { step: 1, tipBar: '1단계(경보) · (3×2)/5 = 6/5 ❌ 꿀밤! 2배 뻥튀기?!' },
           { step: 2, tipBar: '2단계 · 나누는 수는 아래(분모)로! 3/(5×2) = 3/10 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/10 × 2 = 3/5 ✓ 나눌수록 작아져야 정답!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/10 × 2 = 3/5 ✓ 나누면 작아져!' },
         ];
       case 'fracdiv61_improper_div_nat':
         return [
           { step: 0, tipBar: '0단계 · 9/4 ÷ 6! 가분수도 × 1/자연수로 약분부터!' },
           { step: 1, tipBar: '1단계 · ÷ 6을 × 1/6로 변신! → 9/4 × 1/6 세팅!' },
-          { step: 2, tipBar: '2단계 · 계산 전 X 레이저! 9↔6 (÷3→3,2) = 3/8!' },
+          { step: 2, tipBar: '2단계 · X 레이저! 9↔6 (÷3→3, 2) = 3/8!' },
           { step: 3, tipBar: '3단계 · 검산: 3/8 × 6 = 9/4 ✓ 대각선 약분 1초 컷!' },
         ];
       case 'fracdiv61_mixed_div_nat':
         return [
           { step: 0, tipBar: '0단계 · 2와 2/3 ÷ 4! 대분수 나눗셈 표준 3단계!' },
           { step: 1, tipBar: '1단계 ① 변신 · 대분수를 가분수 8/3으로 통째 변신!' },
-          { step: 2, tipBar: '2단계 ②·③ · ×1/4 변신 뒤 8↔4 레이저 약분 (2, 1)!' },
+          { step: 2, tipBar: '2단계 · ×1/4 변신 후 8↔4 레이저 약분(2, 1)!' },
           { step: 3, tipBar: '3단계 · 남은 수 (2×1)/(3×1) = 2/3 깔끔 클리어!' },
           { step: 4, tipBar: '4단계 · 검산: 2/3 × 4 = 2와 2/3 ✓ 3단계 마스터!' },
         ];
@@ -467,7 +559,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
         return [
           { step: 0, tipBar: '0단계 · 6/8 ÷ 3! 계산 뒤 약분을 깜빡하면 어떡해?' },
           { step: 1, tipBar: '1단계(경보) · 6/24 ❌ 그대로 쓰면 경광등+꿀밤!' },
-          { step: 2, tipBar: '2단계 · 6↔3 약분 또는 6/24 ÷ 6 → 기약분수 1/4 ⭕!' },
+          { step: 2, tipBar: '2단계 · 6↔3 약분이나 6/24÷6 → 기약분수 1/4 ⭕!' },
           { step: 3, tipBar: '3단계 · 검산: 1/4 × 3 = 6/8 ✓ 마지막 기약분수 확인!' },
         ];
     }
@@ -544,11 +636,11 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.1 && !animAudioCueRef.current.has('step')) {
           animAudioCueRef.current.add('step');
-          cartoonAudio.playSfx('jump');
+          cartoonAudio.playSfx(getFracDiv61ActionSfx(lessonId, step).primary);
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.58 && !animAudioCueRef.current.has('stamp')) {
           animAudioCueRef.current.add('stamp');
-          cartoonAudio.playSfx('pop');
+          cartoonAudio.playSfx(getFracDiv61ActionSfx(lessonId, step).secondary);
         }
         if (step === maxStep && next >= 0.14 && !animAudioCueRef.current.has('fanfare')) {
           animAudioCueRef.current.add('fanfare');
@@ -607,7 +699,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       case 'fracdiv61_improper_quotient':
         return '1과 2/3 × 3 = 5/3 × 3 = 5 ✓';
       case 'fracdiv61_order_swap_trap':
-        return '앞(3)→위! 뒤(5)→아래! 3/5 × 5 = 3 ✓';
+        return '앞3→위, 뒤5→아래! 3/5 × 5 = 3 ✓';
       case 'fracdiv61_num_divisible':
         return '분모 7 고정! 2/7 × 3 = 6/7 ✓';
       case 'fracdiv61_equiv_scale':
@@ -615,15 +707,15 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       case 'fracdiv61_mul_reciprocal':
         return '3/20 × 4 = 12/20 = 3/5 ✓';
       case 'fracdiv61_mul_instead_trap':
-        return '나누는 2는 분모로! 3/10 × 2 = 3/5 ✓';
+        return '나누는 2는 분모! 3/10 × 2 = 3/5 ✓';
       case 'fracdiv61_improper_div_nat':
         return '3/8 × 6 = 18/8 = 9/4 ✓';
       case 'fracdiv61_mixed_div_nat':
         return '2/3 × 4 = 8/3 = 2와 2/3 ✓';
       case 'fracdiv61_mixed_split_trap':
-        return '가분수 13/3 × 1/2 = 2와 1/6 ✓';
+        return '2와 1/6 × 2 = 4와 1/3 ✓';
       case 'fracdiv61_forget_reduce_trap':
-        return '기약분수 약분! 1/4 × 3 = 3/4 = 6/8 ✓';
+        return '1/4 × 3 = 3/4 = 6/8 ✓';
     }
   }, [lessonId]);
 
@@ -660,56 +752,57 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const showFrac = step >= 2;
       const flyT = step === 2 ? easeOutCubic(p * 1.45) : step >= 3 ? 1 : 0;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
       let jRot = 0;
-      let jsX = 0.72;
-      let jsY = 0.72;
+      const jsX = 0.72;
+      const jsY = 0.72;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        jy = 352;
-        jsX = 0.76;
-        jsY = 0.68;
-        armL = [-18, 6];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -12];
         armR = [14, 16];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 142, easeInOutCubic(p < 0.5 ? p * 2 : (1 - p) * 2));
-        jy = 350 - arc * 150;
-        jRot = -18 * arc;
-        armL = [-18, 12];
-        armR = [20, 4];
-        if (arc > 0.12) {
-          legL = [-14, 46];
-          legR = [13, 44];
+        // Stand beside the pizza, slice it into 4 with a pizza cutter, then hold the popped 1/4 wedge!
+        jx = 176;
+        jy = 216;
+        if (!sliced) {
+          const cutSwing = Math.sin((p / 0.34) * Math.PI);
+          jRot = -8;
+          armL = [-28 - cutSwing * 14, -22 + cutSwing * 10];
+          armR = [14, 14];
+          propEl = renderPizzaCutter(jx + (-28 - cutSwing * 14) * jsX, jy + (-22 + cutSwing * 10) * jsY, -45);
+        } else {
+          jRot = -4;
+          armL = [-26, -24];
+          armR = [16, -12];
+          jHappy = true;
         }
-        jHappy = sliced;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 250, arc);
-        jy = 350 - arc * 95;
-        armL = [-12, -4];
-        armR = [14, -4];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Stand below the equation lifting 1 to numerator and locking 4 to denominator
+        jx = 244;
+        jy = 266;
+        if (p < 0.48) {
+          armL = [-14, -26];
+          armR = [14, -26];
+          propEl = renderHeldNumberTile(jx, jy - 28, 1, ORANGE);
+        } else {
+          armL = [-18, -14];
+          armR = [18, -18];
+          propEl = renderHeldNumberTile(jx + 16, jy - 18, 4, BLUE_P);
         }
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -790,6 +883,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           </g>
 
           {renderJollaman(jx, jy, jRot, jsX, jsY, isChampion, false, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
         </g>
       );
     }
@@ -799,7 +893,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const sliceT = step >= 1 ? (step === 1 ? easeOutCubic(p * 1.4) : 1) : 0;
       const moveT = step === 2 ? easeOutCubic(p * 1.35) : step >= 3 ? 1 : 0;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
       let jRot = 0;
       let armL: [number, number] | undefined;
@@ -807,42 +901,40 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
       let jHappy = false;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, 6];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (step === 1) {
-        const sub = (p * 3) % 1;
-        const hopH = Math.sin(sub * Math.PI);
-        jx = lerp(290, 74, easeInOutCubic(p < 0.85 ? p / 0.85 : 1 - (p - 0.85) / 0.15));
-        jy = p < 0.85 ? 210 - hopH * 52 : lerp(210, 350, (p - 0.85) / 0.15);
-        jRot = -12 * hopH;
-        armL = [-16, 6];
-        armR = [18, 2];
-        legL = [-13, 46];
-        legR = [13, 46];
+        // Walk from pizza 3 (x=282) -> pizza 2 (x=180) -> pizza 1 (x=78) slicing each into 4!
+        const walkT = easeInOutCubic(clamp01(p / 0.86));
+        jx = lerp(282, 78, walkT);
+        jy = 204;
+        jRot = -6;
+        const cutBob = Math.sin(p * Math.PI * 6) * 8;
+        armL = [-14, 14];
+        armR = [4, -28 + cutBob * 0.5];
+        legL = [-11, 52];
+        legR = [11, 52];
+        propEl = renderPizzaCutter(jx + 4 * 0.72, jy + (-28 + cutBob * 0.5) * 0.72, -15);
         jHappy = p > 0.3;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 212, arc);
-        jy = 350 - arc * 92;
-        armL = [-14, -4];
-        armR = [14, -4];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Stand beneath the formula box lifting/assembling 3/4!
+        jx = lerp(164, 204, moveT);
+        jy = 362;
+        armL = [-16, -26];
+        armR = [16, -26];
+        if (moveT < 0.75) {
+          propEl = renderHeldNumberTile(jx, jy - 24, '3/4', ORANGE);
         }
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -931,6 +1023,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           </g>
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
         </g>
       );
     }
@@ -941,53 +1034,42 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const showMixed = step >= 2;
       const mixPop = step === 2 ? easeOutCubic(p * 1.45) : step >= 3 ? 1 : 0;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
-      let jRot = 0;
+      const jRot = 0;
       let jStrain = false;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
-      let legL: [number, number] | undefined;
-      let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, 8];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -12];
         armR = [16, 12];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 196, arc);
-        jy = 350 - arc * 105;
-        jStrain = p < 0.7;
-        jHappy = p >= 0.7;
-        armL = [-16, -2];
-        armR = [16, -2];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Lift heavy numerator 5 up onto 3 to form improper 5/3
+        jx = 190;
+        jy = 356;
+        jStrain = p < 0.65;
+        jHappy = p >= 0.65;
+        armL = [-14, -26];
+        armR = [14, -26];
+        if (p < 0.65) {
+          propEl = renderHeldNumberTile(jx, jy - 24, 5, ORANGE);
         }
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 266, arc);
-        jy = 350 - arc * 95;
-        jRot = 10 * arc;
-        armL = [-16, 10];
-        armR = [20, -2];
-        if (arc > 0.15) {
-          legL = [-13, 46];
-          legR = [12, 48];
-        }
+        // Slide the mixed fraction 1과 2/3 into final spot!
+        jx = lerp(222, 266, mixPop);
+        jy = 352;
+        armL = [-16, -26];
+        armR = [16, -24];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1021,6 +1103,18 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
               </text>
             </g>
           ))}
+          {showMixed && (
+            <g opacity={mixPop}>
+              <path d="M 34 114 L 34 106 L 186 106 L 186 114" fill="none" stroke={EMERALD} strokeWidth="2.2" />
+              <text x="110" y="103" textAnchor="middle" className="font-game" fontSize="10" fill={isChampion ? GOLD_SUM : EMERALD}>
+                3개 = 통째 1!
+              </text>
+              <path d="M 202 114 L 202 106 L 298 106 L 298 114" fill="none" stroke={ORANGE} strokeWidth="2.2" />
+              <text x="250" y="103" textAnchor="middle" className="font-game" fontSize="10" fill={ORANGE}>
+                남은 2개 = 2/3!
+              </text>
+            </g>
+          )}
           <text x="180" y="180" textAnchor="middle" className="font-game" fontSize="11.8" fill={isChampion ? '#A7F3D0' : EMERALD}>
             빵 5개(앞) &gt; 사람 3명(뒤) → 1개 넘게 먹어요!
           </text>
@@ -1067,7 +1161,8 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
             )}
           </g>
 
-          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, jStrain, armL, armR, jHappy, legL, legR)}
+          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, jStrain, armL, armR, jHappy)}
+          {propEl}
         </g>
       );
     }
@@ -1088,40 +1183,34 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       let jHappy = false;
 
       if (step === 0) {
-        armL = [-14, 4];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (isTrap) {
         if (p >= 0.25 && p <= 0.72) {
           const arc = Math.sin(((p - 0.25) / 0.47) * Math.PI);
-          jx = lerp(296, 224, arc);
-          jy = lerp(350, 210, arc);
-          jRot = -14 * arc;
-          armL = [-18, 8];
-          armR = [16, 4];
+          jx = lerp(296, 250, arc);
+          jy = lerp(350, 206, arc);
+          jRot = -15 * arc;
+          armL = [-22, -6];
+          armR = [16, 10];
           legL = [-13, 47];
           legR = [13, 47];
+        } else if (p > 0.72) {
+          jHappy = true;
         }
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(296, 272, arc);
-        jy = 350 - arc * 75;
-        armL = [-16, 2];
-        armR = [16, 2];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
-        }
+        // Stand below 3/5 and place 3 on top, 5 on bottom!
+        jx = 196;
+        jy = 342;
+        armL = [-16, -26];
+        armR = [16, -26];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1210,51 +1299,52 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const showAns = step >= 2;
       const gColors = ['#34D399', '#34D399', '#60A5FA', '#60A5FA', '#FBBF24', '#FBBF24', '#F1F5F9'];
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
-      let jRot = 0;
+      const jRot = 0;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
       let jHappy = false;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, -2];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -16];
         armR = [14, 16];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 154, arc);
-        jy = 350 - arc * 150;
-        jRot = -14 * arc;
-        armL = [-18, 6];
-        armR = [18, 4];
-        if (arc > 0.15) {
-          legL = [-13, 47];
-          legR = [13, 47];
+        if (p < 0.56) {
+          // Walk along under the 6 bars dividing them into 3 equal groups of 2/7
+          const sweepT = easeInOutCubic(p / 0.56);
+          jx = lerp(76, 236, sweepT);
+          jy = 204;
+          armL = [-14, 14];
+          armR = [4, -26];
+          legL = [-11, 52];
+          legR = [11, 52];
+          propEl = renderPizzaCutter(jx + 4 * 0.72, jy - 26 * 0.72, -10);
+        } else {
+          // Guard & lock denominator 7 in place
+          jx = 202;
+          jy = 356;
+          armL = [-16, -26];
+          armR = [16, -26];
+          propEl = renderHeldNumberTile(jx, jy - 24, '🔒7', BLUE_P);
         }
         jHappy = grouped;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 272, arc);
-        jy = 350 - arc * 72;
-        armL = [-14, -4];
-        armR = [16, 4];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
-        }
+        // Present 2/7 answer below the equation box
+        jx = 288;
+        jy = 352;
+        armL = [-18, -24];
+        armR = [14, -24];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1329,6 +1419,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           </g>
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
         </g>
       );
     }
@@ -1340,53 +1431,48 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const countSlots = splitTen ? 10 : 5;
       const shadedCount = splitTen ? 6 : 3;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
-      let jRot = 0;
+      const jRot = 0;
       let jStrain = false;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
         jStrain = true;
-        armL = [-16, 10];
-        armR = [16, 10];
+        jy = 350;
+        armL = [-16, -8];
+        armR = [16, -8];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 152, arc);
-        jy = 350 - arc * 154;
-        jRot = -18 * arc;
-        armL = [-18, 4];
-        armR = [18, 4];
-        if (arc > 0.15) {
-          legL = [-14, 46];
-          legR = [14, 46];
-        }
+        // Walk under the 3/5 bar slicing each piece in half (x2 -> 6/10)
+        const sweepT = easeInOutCubic(clamp01(p / 0.85));
+        jx = lerp(68, 206, sweepT);
+        jy = 202;
+        const bob = Math.sin(p * Math.PI * 6) * 8;
+        armL = [-14, 14];
+        armR = [4, -26 + bob * 0.4];
+        legL = [-11, 52];
+        legR = [11, 52];
+        propEl = !splitTen
+          ? renderPizzaCutter(jx + 4 * 0.72, jy + (-26 + bob * 0.4) * 0.72, -15)
+          : renderHeldNumberTile(jx - 16, jy - 18, '×2', BLUE_P);
         jHappy = splitTen;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 272, arc);
-        jy = 350 - arc * 74;
-        armL = [-16, 2];
-        armR = [16, 2];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
-        }
+        // Present final 3/10 answer beneath the equation box
+        jx = 292;
+        jy = 352;
+        armL = [-16, -26];
+        armR = [16, -24];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1467,6 +1553,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           </g>
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, jStrain, armL, armR, jHappy, legL, legR)}
+          {propEl}
         </g>
       );
     }
@@ -1477,51 +1564,53 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const showGridCut = step === 1 ? p >= 0.3 : step >= 2;
       const showAns = step >= 2;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
-      let jRot = 0;
+      const jRot = 0;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, 6];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 244, arc);
-        jy = 350 - arc * 116;
-        jRot = 12 * arc;
-        armL = [-16, -4];
-        armR = [16, -4];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        if (p < 0.45) {
+          // Flip ÷4 into ×1/4 right below the formula box
+          jx = 248;
+          jy = 250;
+          armL = [-16, -26];
+          armR = [16, -26];
+          if (!flipped) {
+            propEl = renderHeldNumberTile(jx, jy - 28, '1/4', VIOLET);
+          }
+        } else {
+          // Slide over under the 5x4 grid pointing out the green 3/20 strip
+          const slideT = easeOutCubic((p - 0.45) / 0.25);
+          jx = lerp(248, 86, slideT);
+          jy = 256;
+          armL = [-14, -24];
+          armR = [14, -24];
+          legL = slideT < 0.9 ? [-11, 52] : undefined;
+          legR = slideT < 0.9 ? [11, 52] : undefined;
         }
         jHappy = flipped;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 260, arc);
-        jy = 350 - arc * 76;
-        armL = [-18, 8];
-        armR = [14, 4];
-        if (arc > 0.15) {
-          legL = [-13, 47];
-          legR = [12, 47];
-        }
+        // Stand cleanly right beside the 3/20 answer box and present it
+        jx = 306;
+        jy = 286;
+        armL = [-24, -10];
+        armR = [16, -18];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1615,6 +1704,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           )}
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
         </g>
       );
     }
@@ -1633,41 +1723,41 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
 
+      let propEl: React.ReactNode = null;
+
       if (step === 0) {
-        armL = [-14, 4];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (isTrap) {
         if (p >= 0.25 && p <= 0.72) {
           const arc = Math.sin(((p - 0.25) / 0.47) * Math.PI);
-          jx = lerp(296, 240, arc);
+          jx = lerp(304, 256, arc);
           jy = lerp(350, 202, arc);
-          jRot = -14 * arc;
-          armL = [-18, 8];
-          armR = [16, 4];
+          jRot = -15 * arc;
+          armL = [-22, -6];
+          armR = [16, 10];
           legL = [-13, 47];
           legR = [13, 47];
+        } else if (p > 0.72) {
+          jHappy = true;
         }
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(296, 272, arc);
-        jy = 350 - arc * 74;
-        armL = [-16, 12];
-        armR = [14, 18];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Guide dividing number 2 into denominator (×1/2) then present 3/10!
+        const slideT = easeInOutCubic(clamp01((p - 0.38) / 0.4));
+        jx = lerp(162, 246, slideT);
+        jy = 356;
+        armL = [-16, -26];
+        armR = [16, -24];
+        if (p < 0.48) {
+          propEl = renderHeldNumberTile(jx, jy - 24, '↓2', BLUE_P);
         }
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1750,6 +1840,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           )}
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, isTrap && p < 0.25, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
           {isTrap && renderBonkFist(jx - 14, jy + 8, 202, 192, p, 0.25, 0.72)}
           {isTrap && renderShatterShards(202, 192, p, 0.56, 0.96)}
         </g>
@@ -1762,52 +1853,58 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const laserProg = step === 2 ? clamp01(p * 1.9) : step >= 3 ? 1 : 0;
       const showAns = step >= 2 && p >= 0.45 ? true : step >= 3;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
       let jRot = 0;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
-      let legL: [number, number] | undefined;
-      let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, 6];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 208, arc);
-        jy = 350 - arc * 100;
-        jRot = -10 * arc;
-        armL = [-16, -2];
-        armR = [16, -2];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Flip ÷ 6 into × 1/6 from beside the equation
+        jx = 256;
+        jy = 228;
+        jRot = -6;
+        armL = [-22, -18];
+        armR = [14, 14];
+        if (p < 0.65) {
+          propEl = renderHeldNumberTile(jx - 18, jy - 16, '1/6', BLUE_P);
         }
         jHappy = true;
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 128, arc);
-        jy = 350 - arc * 88;
-        jRot = -12 * arc;
-        armL = [-16, 4];
-        armR = [20, -6];
-        if (arc > 0.15) {
-          legL = [-13, 47];
-          legR = [13, 47];
+        if (p < 0.58) {
+          // Aim diagonal red X-laser from left side across 9 <-> 6!
+          jx = 44;
+          jy = 228;
+          jRot = 6;
+          armL = [-14, 14];
+          armR = [20, -24];
+          propEl = renderHandLaserBeam(
+            jx + 14,
+            jy - 17,
+            lerp(74, 162, laserProg),
+            lerp(166, 208, laserProg),
+            RED_WARN,
+            laserProg > 0.04 && laserProg < 0.94
+          );
+        } else {
+          // Present final 3/8 circle on the right
+          jx = 310;
+          jy = 226;
+          armL = [-18, -16];
+          armR = [14, -18];
+          jHappy = true;
         }
-        jHappy = showAns;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -1858,12 +1955,12 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
                 )}
 
                 {showAns && (
-                  <g transform="translate(100, 0)">
-                    <text x="-44" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  <g transform="translate(94, 0)">
+                    <text x="-42" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
                       =
                     </text>
-                    <circle cx="8" cy="0" r="38" fill={isChampion ? '#1E293B' : '#ECFDF5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="2.8" />
-                    {renderFrac(8, 0, 3, 8, { scale: 1.2, isChampion })}
+                    <circle cx="8" cy="0" r="35" fill={isChampion ? '#1E293B' : '#ECFDF5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="2.8" />
+                    {renderFrac(8, 0, 3, 8, { scale: 1.18, isChampion })}
                   </g>
                 )}
               </g>
@@ -1878,7 +1975,8 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
               : '2단계: 9↔6 (÷3 → 3, 2) 약분 후 (3×1)/(4×2) = 3/8!'}
           </text>
 
-          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
+          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, false, armL, armR, jHappy)}
         </g>
       );
     }
@@ -1890,64 +1988,62 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const laserProg = step === 2 ? clamp01((p - 0.3) * 1.8) : step >= 3 ? 1 : 0;
       const showAns = step >= 3;
 
-      let jx = 290;
+      let jx = 296;
       let jy = 350;
       let jRot = 0;
       let jStrain = false;
       let jHappy = false;
       let armL: [number, number] | undefined;
       let armR: [number, number] | undefined;
-      let legL: [number, number] | undefined;
-      let legR: [number, number] | undefined;
+      let propEl: React.ReactNode = null;
 
       if (step === 0) {
-        armL = [-18, 6];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (step === 1) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 152, arc);
-        jy = 350 - arc * 105;
-        jStrain = p < 0.6;
-        jHappy = p >= 0.6;
-        armL = [-16, 4];
-        armR = [16, 4];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Transform 2와 2/3 -> 8/3 right beside the equation
+        jx = 266;
+        jy = 226;
+        jStrain = p < 0.55;
+        jHappy = p >= 0.55;
+        armL = [-22, -18];
+        armR = [14, 14];
+        if (p < 0.55) {
+          propEl = renderHeldNumberTile(jx - 18, jy - 16, '8/3', BLUE_P);
         }
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(290, 130, arc);
-        jy = 350 - arc * 92;
-        jRot = -12 * arc;
-        armL = [-16, 4];
-        armR = [20, -6];
-        if (arc > 0.15) {
-          legL = [-13, 47];
-          legR = [13, 47];
+        // Hold ×1/4 cue briefly then aim blue diagonal X-laser 8 <-> 4 from the left side
+        jx = 44;
+        jy = 228;
+        jRot = p < 0.28 ? 0 : 6;
+        armL = p < 0.28 ? [-14, -22] : [-14, 14];
+        armR = p < 0.28 ? [18, -24] : [20, -24];
+        if (p < 0.28) {
+          propEl = renderHeldNumberTile(jx + 14, jy - 22, '×1/4', BLUE_P);
+        } else if (laserProg > 0.04 && laserProg < 0.94) {
+          propEl = renderHandLaserBeam(
+            jx + 14,
+            jy - 17,
+            lerp(74, 162, laserProg),
+            lerp(164, 206, laserProg),
+            BLUE_P,
+            true
+          );
         }
         jHappy = laserProg > 0.5;
       } else if (step === 3) {
-        const hop = Math.sin(p * Math.PI);
-        jx = 292;
-        jy = 350 - hop * 52;
-        armL = [-16, -2];
-        armR = [16, -2];
-        if (hop > 0.2) {
-          legL = [-12, 47];
-          legR = [12, 47];
-        }
+        // Stand beside the 2/3 final circle and present it
+        jx = 310;
+        jy = 226;
+        armL = [-18, -16];
+        armR = [14, -18];
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -2008,12 +2104,12 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
                 )}
 
                 {showAns && (
-                  <g transform="translate(100, 0)">
-                    <text x="-44" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
+                  <g transform="translate(94, 0)">
+                    <text x="-42" y="8" textAnchor="middle" className="font-game" fontSize="24" fill={isChampion ? GOLD_SUM : INK}>
                       =
                     </text>
-                    <circle cx="8" cy="0" r="36" fill={isChampion ? '#1E293B' : '#ECFDF5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="2.8" />
-                    {renderFrac(8, 0, 2, 3, { scale: 1.2, isChampion })}
+                    <circle cx="8" cy="0" r="34" fill={isChampion ? '#1E293B' : '#ECFDF5'} stroke={isChampion ? GOLD_SUM : EMERALD} strokeWidth="2.8" />
+                    {renderFrac(8, 0, 2, 3, { scale: 1.18, isChampion })}
                   </g>
                 )}
               </g>
@@ -2030,7 +2126,8 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
               : '(2×1)/(3×1) = 2/3 깔끔 클리어!'}
           </text>
 
-          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, jStrain, armL, armR, jHappy, legL, legR)}
+          {propEl}
+          {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, false, jStrain, armL, armR, jHappy)}
         </g>
       );
     }
@@ -2049,41 +2146,41 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       let legL: [number, number] | undefined;
       let legR: [number, number] | undefined;
 
+      let propEl: React.ReactNode = null;
+
       if (step === 0) {
-        armL = [-14, 4];
+        jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+        armL = [-22, -14];
         armR = [14, 16];
       } else if (isTrap) {
         if (p >= 0.25 && p <= 0.72) {
           const arc = Math.sin(((p - 0.25) / 0.47) * Math.PI);
-          jx = lerp(296, 238, arc);
+          jx = lerp(304, 252, arc);
           jy = lerp(350, 208, arc);
-          jRot = -14 * arc;
-          armL = [-18, 8];
-          armR = [16, 4];
+          jRot = -15 * arc;
+          armL = [-22, -6];
+          armR = [16, 10];
           legL = [-13, 47];
           legR = [13, 47];
+        } else if (p > 0.72) {
+          jHappy = true;
         }
       } else if (step === 2) {
-        const arc = Math.sin(p * Math.PI);
-        jx = lerp(296, 272, arc);
-        jy = 350 - arc * 78;
-        armL = [-16, 2];
-        armR = [16, 2];
-        if (arc > 0.15) {
-          legL = [-12, 47];
-          legR = [12, 47];
+        // Convert 4과 1/3 -> 13/3 and assemble 13/6 = 2와 1/6 below the equation!
+        const slideT = easeInOutCubic(clamp01(p * 1.4));
+        jx = lerp(110, 272, slideT);
+        jy = 356;
+        armL = [-16, -26];
+        armR = [16, -24];
+        if (p < 0.45) {
+          propEl = renderHeldNumberTile(jx, jy - 24, '13/3', BLUE_P);
         }
         jHappy = true;
       } else {
-        const hop = Math.abs(Math.sin(p * Math.PI * 2));
-        jx = 296;
-        jy = 350 - hop * 24;
+        jx = 300;
+        jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
         armL = [-16, 2];
-        armR = [18, -2];
-        if (hop > 0.25) {
-          legL = [-13, 47];
-          legR = [13, 47];
-        }
+        armR = [18, -8];
       }
 
       return (
@@ -2167,6 +2264,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
           )}
 
           {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, isTrap && p < 0.25, false, armL, armR, jHappy, legL, legR)}
+          {propEl}
           {isTrap && renderBonkFist(jx - 14, jy + 8, 194, 200, p, 0.25, 0.72)}
           {isTrap && renderShatterShards(194, 200, p, 0.56, 0.96)}
         </g>
@@ -2187,42 +2285,59 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
     let legL: [number, number] | undefined;
     let legR: [number, number] | undefined;
 
+    let propEl: React.ReactNode = null;
+
     if (step === 0) {
-      armL = [-14, 4];
+      jy = 350 - Math.abs(Math.sin(p * Math.PI)) * 4;
+      armL = [-22, -14];
       armR = [14, 16];
     } else if (isTrap) {
       if (p >= 0.25 && p <= 0.72) {
         const arc = Math.sin(((p - 0.25) / 0.47) * Math.PI);
-        jx = lerp(296, 286, arc);
+        jx = lerp(304, 290, arc);
         jy = lerp(350, 196, arc);
-        jRot = -14 * arc;
-        armL = [-18, 8];
-        armR = [16, 4];
+        jRot = -15 * arc;
+        armL = [-22, -6];
+        armR = [16, 10];
         legL = [-13, 47];
         legR = [13, 47];
+      } else if (p > 0.72) {
+        jHappy = true;
       }
     } else if (step === 2) {
-      const arc = Math.sin(p * Math.PI);
-      jx = lerp(296, 128, arc);
-      jy = 350 - arc * 96;
-      jRot = -12 * arc;
-      armL = [-16, 4];
-      armR = [20, -6];
-      if (arc > 0.15) {
-        legL = [-13, 47];
-        legR = [13, 47];
+      if (p < 0.58) {
+        // Inspect 6/24 with magnifier and fire reduction laser (÷6)
+        jx = 42;
+        jy = 228;
+        jRot = 6;
+        armL = [-12, -16];
+        armR = [20, -24];
+        propEl = (
+          <>
+            {renderMagnifier(jx - 9, jy - 12)}
+            {renderHandLaserBeam(
+              jx + 14,
+              jy - 17,
+              lerp(58, 94, laserProg),
+              lerp(168, 218, laserProg),
+              RED_WARN,
+              laserProg > 0.04 && laserProg < 0.94
+            )}
+          </>
+        );
+      } else {
+        // Present simplified irreducible fraction 1/4!
+        jx = 288;
+        jy = 226;
+        armL = [-22, -16];
+        armR = [14, -18];
       }
       jHappy = laserProg > 0.5;
     } else {
-      const hop = Math.abs(Math.sin(p * Math.PI * 2));
-      jx = 296;
-      jy = 350 - hop * 24;
+      jx = 300;
+      jy = 346 - Math.abs(Math.sin(p * Math.PI * 3)) * 10;
       armL = [-16, 2];
-      armR = [18, -2];
-      if (hop > 0.25) {
-        legL = [-13, 47];
-        legR = [13, 47];
-      }
+      armR = [18, -8];
     }
 
     return (
@@ -2292,6 +2407,12 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
               crossDenColor: laserProg > 0.25 ? RED_WARN : undefined,
             })}
             {laserProg > 0 && renderLaserLine(-96, -24, -60, 26, RED_WARN, laserProg)}
+            {laserProg > 0.55 && (
+              <>
+                {renderCancelBadge(-78, -50, 1, RED_WARN, '#FEF2F2', 0.95)}
+                {renderCancelBadge(-78, 52, 4, RED_WARN, '#FEF2F2', 0.95)}
+              </>
+            )}
             <text x="-20" y="6" textAnchor="middle" className="font-game" fontSize="16" fill={isChampion ? GOLD_SUM : RED_WARN}>
               ÷ 6 →
             </text>
@@ -2299,13 +2420,14 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
             <text x="92" y="6" textAnchor="middle" className="font-game" fontSize="22" fill={isChampion ? GOLD_SUM : EMERALD}>
               ⭕
             </text>
-            <text x="24" y="62" textAnchor="middle" className="font-game" fontSize="12.5" fill={isChampion ? '#A7F3D0' : EMERALD}>
-              (또는 6÷3=2/8 → 1/4!) 마지막 약분 1초 체크!
+            <text x="24" y="82" textAnchor="middle" className="font-game" fontSize="12.2" fill={isChampion ? '#A7F3D0' : EMERALD}>
+              (또는 6/8 ÷ 3 = 2/8 → 1/4!) 마지막 약분 체크!
             </text>
           </g>
         )}
 
         {renderJollaman(jx, jy, jRot, 0.72, 0.72, isChampion, isTrap && p < 0.25, false, armL, armR, jHappy, legL, legR)}
+        {propEl}
         {isTrap && renderBonkFist(jx - 14, jy + 8, 246, 194, p, 0.25, 0.72)}
         {isTrap && renderShatterShards(246, 194, p, 0.56, 0.96)}
       </g>

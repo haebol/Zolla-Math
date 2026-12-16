@@ -1325,8 +1325,8 @@ export const Graph6ComicScene: React.FC<Graph6ComicSceneProps> = ({
           <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
             멋진 도전자, 여러 그래프 올 클리어!
           </text>
-          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            6-1 여러 가지 그래프 완전 정복!
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="9.6" fill="#334155">
+            6-1 자료와 여러 가지 그래프 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

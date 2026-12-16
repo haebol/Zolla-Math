@@ -48,6 +48,7 @@ const Stickman: React.FC<{
   legR?: [number, number];
   sweat?: boolean;
   strokeColor?: string;
+  bwMode?: boolean;
 }> = ({
   x,
   y,
@@ -60,6 +61,7 @@ const Stickman: React.FC<{
   legR,
   sweat = false,
   strokeColor = INK,
+  bwMode = false,
 }) => {
   const headR = 13.5;
   const isHero = pose === 'hero';
@@ -69,14 +71,17 @@ const Stickman: React.FC<{
   const resolvedArmR: [number, number] = armR ?? [14, 10];
   const resolvedLegL: [number, number] = legL ?? [-9, 50];
   const resolvedLegR: [number, number] = legR ?? [9, 50];
-  const shoeColor = isHero ? '#FACC15' : '#7C3AED';
+  const shoeColor = bwMode ? '#94A3B8' : isHero ? '#FACC15' : '#7C3AED';
+  const bandColor = bwMode ? INK : '#EF4444';
+  const sweatColor = bwMode ? '#E2E8F0' : '#38BDF8';
+  const mouthFill = bwMode ? '#CBD5E1' : '#EF4444';
 
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotate}) scale(${scale})`}>
       {isHero && (
         <polygon
           points="-2,16 -22,34 -13,44 -1,31"
-          fill="#EF4444"
+          fill={bandColor}
           stroke={INK}
           strokeWidth="2"
           strokeLinejoin="round"
@@ -87,7 +92,7 @@ const Stickman: React.FC<{
         <path
           d={`M ${-headR + 1} -6 L ${-headR - 8} -9 Q ${-headR - 11} -6 ${-headR - 9} -2`}
           fill="none"
-          stroke="#EF4444"
+          stroke={bandColor}
           strokeWidth="2.8"
           strokeLinecap="round"
         />
@@ -107,7 +112,7 @@ const Stickman: React.FC<{
         <path
           d={`M ${-headR + 0.5} -5.5 Q 0 -3.5 ${headR - 0.5} -5.5`}
           fill="none"
-          stroke="#EF4444"
+          stroke={bandColor}
           strokeWidth="3.6"
           strokeLinecap="round"
         />
@@ -116,7 +121,7 @@ const Stickman: React.FC<{
       {sweat && (
         <path
           d="M 14 -10 Q 17 -6 15 -2 Q 12 -3 14 -10 Z"
-          fill="#38BDF8"
+          fill={sweatColor}
           stroke={INK}
           strokeWidth="1.2"
         />
@@ -134,7 +139,7 @@ const Stickman: React.FC<{
         <g>
           <path d="M -7 -2 Q -4.5 -5 -2 -2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
           <path d="M 2 -2 Q 4.5 -5 7 -2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-          <path d="M -5 4.5 Q 0 10 5 4.5 Z" fill="#EF4444" stroke={INK} strokeWidth="1.5" />
+          <path d="M -5 4.5 Q 0 10 5 4.5 Z" fill={mouthFill} stroke={INK} strokeWidth="1.5" />
         </g>
       )}
       {pose === 'panic' && (
@@ -143,18 +148,18 @@ const Stickman: React.FC<{
           <circle cx="-4.8" cy="-2" r="1" fill={INK} />
           <circle cx="4.8" cy="-2" r="2.8" fill="#FFFFFF" stroke={INK} strokeWidth="1.6" />
           <circle cx="4.8" cy="-2" r="1" fill={INK} />
-          <ellipse cx="0" cy="6.2" rx="3.2" ry="4" fill="#EF4444" stroke={INK} strokeWidth="1.5" />
+          <ellipse cx="0" cy="6.2" rx="3.2" ry="4" fill={mouthFill} stroke={INK} strokeWidth="1.5" />
         </g>
       )}
       {pose === 'crying' && (
         <g>
           <path d="M -7 -3 L -3.5 -0.5 L -7 2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
           <path d="M 7 -3 L 3.5 -0.5 L 7 2" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-          <path d="M -7 2.5 L -11 12" stroke="#38BDF8" strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M 7 2.5 L 11 12" stroke="#38BDF8" strokeWidth="2.8" strokeLinecap="round" />
-          <circle cx="-11.5" cy="15" r="1.6" fill="#38BDF8" />
-          <circle cx="11.5" cy="15" r="1.6" fill="#38BDF8" />
-          <ellipse cx="0" cy="7.5" rx="3" ry="2.2" fill="#EF4444" />
+          <path d="M -7 2.5 L -11 12" stroke={sweatColor} strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M 7 2.5 L 11 12" stroke={sweatColor} strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="-11.5" cy="15" r="1.6" fill={sweatColor} />
+          <circle cx="11.5" cy="15" r="1.6" fill={sweatColor} />
+          <ellipse cx="0" cy="7.5" rx="3" ry="2.2" fill={mouthFill} />
         </g>
       )}
       {pose === 'strain' && (
@@ -227,6 +232,8 @@ const Frac: React.FC<{
   wholeColor?: string;
   crossNumColor?: string;
   crossDenColor?: string;
+  crossNumRange?: [number, number];
+  crossDenRange?: [number, number];
 }> = ({
   x,
   y,
@@ -240,28 +247,34 @@ const Frac: React.FC<{
   wholeColor = '#047857',
   crossNumColor,
   crossDenColor,
-}) => (
-  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    {whole !== undefined && whole !== '' && (
-      <text x={-barWidth / 2 - 9} y="6" textAnchor="middle" className="font-game" fontSize="20" fill={wholeColor}>
-        {whole}
+  crossNumRange,
+  crossDenRange,
+}) => {
+  const [nX1, nX2] = crossNumRange ?? [-barWidth * 0.34, barWidth * 0.34];
+  const [dX1, dX2] = crossDenRange ?? [-barWidth * 0.34, barWidth * 0.34];
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      {whole !== undefined && whole !== '' && (
+        <text x={-barWidth / 2 - 9} y="6" textAnchor="middle" className="font-game" fontSize="20" fill={wholeColor}>
+          {whole}
+        </text>
+      )}
+      <text x="0" y="-5" textAnchor="middle" className="font-game" fontSize="16" fill={numColor}>
+        {num}
       </text>
-    )}
-    <text x="0" y="-5" textAnchor="middle" className="font-game" fontSize="16" fill={numColor}>
-      {num}
-    </text>
-    {crossNumColor && (
-      <line x1={-barWidth * 0.34} y1="-17" x2={barWidth * 0.34} y2="-3" stroke={crossNumColor} strokeWidth="2.2" strokeLinecap="round" />
-    )}
-    <line x1={-barWidth / 2} y1="0" x2={barWidth / 2} y2="0" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-    <text x="0" y="16" textAnchor="middle" className="font-game" fontSize="16" fill={denColor}>
-      {den}
-    </text>
-    {crossDenColor && (
-      <line x1={-barWidth * 0.34} y1="3" x2={barWidth * 0.34} y2="17" stroke={crossDenColor} strokeWidth="2.2" strokeLinecap="round" />
-    )}
-  </g>
-);
+      {crossNumColor && (
+        <line x1={nX1} y1="-17" x2={nX2} y2="-3" stroke={crossNumColor} strokeWidth="2.2" strokeLinecap="round" />
+      )}
+      <line x1={-barWidth / 2} y1="0" x2={barWidth / 2} y2="0" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <text x="0" y="16" textAnchor="middle" className="font-game" fontSize="16" fill={denColor}>
+        {den}
+      </text>
+      {crossDenColor && (
+        <line x1={dX1} y1="3" x2={dX2} y2="17" stroke={crossDenColor} strokeWidth="2.2" strokeLinecap="round" />
+      )}
+    </g>
+  );
+};
 
 type FracMulTone = 'blue' | 'emerald' | 'gold' | 'hazard' | 'violet';
 
@@ -416,6 +429,7 @@ const FracMulCaptureShell: React.FC<{
           sweat={jollaman.sweat}
           armL={jollaman.armL}
           armR={jollaman.armR}
+          bwMode={bwMode}
         />
       )}
 
@@ -471,14 +485,14 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <path d="M 0 20 L -14 26" stroke={INK} strokeWidth="3" strokeLinecap="round" />
             <line x1="0" y1="36" x2="-7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="36" x2="7" y2="52" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
-            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
-            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="-9" cy="54" rx="5" ry="2.8" fill={isBw ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
+            <ellipse cx="9" cy="54" rx="5" ry="2.8" fill={isBw ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
           </g>
 
           <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
             J-man 포카 도감!
           </text>
-          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
+          <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#EA580C'}>
             오늘도 숫자한테 당하는 J-man 모으기!
           </text>
 
@@ -497,16 +511,17 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
+            const rowColor = isBw ? INK : row.color;
             return (
               <g key={row.tag}>
-                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={row.color} stroke={INK} strokeWidth="1.3" />
-                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={row.color}>
+                <rect x="16" y={ry - 7.5} width="9" height="9" rx="1" fill={rowColor} stroke={INK} strokeWidth="1.3" />
+                <text x="29" y={ry} className="font-game" fontSize="8.8" fill={rowColor}>
                   {row.tag}
                 </text>
                 <text x="76" y={ry} className="font-mono-num font-bold" fontSize="7.4" fill={INK}>
                   {row.rank}
                 </text>
-                <text x="127" y={ry} className="font-body font-bold" fontSize="8.0" fill="#475569">
+                <text x="127" y={ry} className="font-body font-bold" fontSize="8.0" fill={isBw ? INK : '#475569'}>
                   {row.desc}
                 </text>
               </g>
@@ -567,14 +582,40 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           tipBar="분모 4는 잠금! 자연수만 위로 곱해 1과 1/2!"
         >
           <g transform="translate(0, 74)">
-            <Frac x={28} y={0} num={3} den={4} scale={1.06} />
-            <text x="50" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <text x="68" y="8" textAnchor="middle" className="font-game" fontSize="20" fill={isBw ? INK : '#EA580C'}>2</text>
-            <path d="M 68 -12 Q 86 -34 108 -16" fill="none" stroke={isBw ? INK : '#EA580C'} strokeWidth="2" strokeDasharray="3 2" />
-            <text x="86" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac x={116} y={0} num="3×2" den={4} scale={0.98} barWidth={34} />
-            <text x="142" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac x={166} y={0} num={6} den={4} scale={1.02} />
+            <Frac x={22} y={0} num={3} den={4} scale={1.0} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+            <text x="40" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
+            <text x="56" y="7" textAnchor="middle" className="font-game" fontSize="19" fill={isBw ? INK : '#EA580C'}>2</text>
+            <path d="M 56 -12 Q 76 -32 102 -15" fill="none" stroke={isBw ? INK : '#EA580C'} strokeWidth="1.9" strokeDasharray="3 2" />
+            <text x="73" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
+            <Frac
+              x={101}
+              y={0}
+              num="3×2"
+              den={4}
+              scale={0.94}
+              barWidth={32}
+              numColor={isBw ? INK : '#EA580C'}
+              denColor={isBw ? INK : '#1D4ED8'}
+              crossNumColor={isBw ? INK : '#DC2626'}
+              crossDenColor={isBw ? INK : '#DC2626'}
+              crossNumRange={[3, 13]}
+              crossDenRange={[-6, 6]}
+            />
+            <CancelCircle x={109} y={-21} val={1} color="#DC2626" bwMode={isBw} />
+            <CancelCircle x={101} y={22} val={2} color="#DC2626" bwMode={isBw} />
+            <text x="126" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
+            <Frac
+              x={158}
+              y={0}
+              whole={1}
+              num={1}
+              den={2}
+              scale={0.92}
+              barWidth={20}
+              numColor={isBw ? INK : '#059669'}
+              denColor={isBw ? INK : '#059669'}
+              wholeColor={isBw ? INK : '#059669'}
+            />
           </g>
 
           <rect x="14" y="116" width="162" height="58" rx="8" fill="#FFFFFF" stroke={isBw ? INK : '#2563EB'} strokeWidth="2" />
@@ -659,11 +700,24 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <g transform="translate(0, 134)">
             <text x="24" y="8" textAnchor="middle" className="font-game" fontSize="20" fill={isBw ? INK : '#EA580C'}>6</text>
             <text x="42" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <Frac x={64} y={0} num={2} den={3} scale={1.04} />
+            <Frac x={64} y={0} num={2} den={3} scale={1.04} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
             <text x="86" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac x={116} y={0} num="6×2" den={3} scale={0.96} barWidth={34} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#DC2626'} />
-            <CancelCircle x={102} y={-22} val={2} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={128} y={22} val={1} color="#DC2626" bwMode={isBw} />
+            <Frac
+              x={116}
+              y={0}
+              num="6×2"
+              den={3}
+              scale={0.96}
+              barWidth={34}
+              numColor={isBw ? INK : '#EA580C'}
+              denColor={isBw ? INK : '#1D4ED8'}
+              crossNumColor={isBw ? INK : '#DC2626'}
+              crossDenColor={isBw ? INK : '#DC2626'}
+              crossNumRange={[-13, -3]}
+              crossDenRange={[-6, 6]}
+            />
+            <CancelCircle x={103} y={-22} val={2} color="#DC2626" bwMode={isBw} />
+            <CancelCircle x={126} y={22} val={1} color="#DC2626" bwMode={isBw} />
             <text x="144" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
             <circle cx="166" cy="2" r="15" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
             <text x="166" y="9" textAnchor="middle" className="font-game" fontSize="19" fill={isBw ? INK : '#059669'}>4</text>
@@ -690,7 +744,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <text x="42" y="59" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#DC2626'}>
             (1보다 큼 → 커져!)
           </text>
-          <Stickman x={42} y={96} scale={1.12} pose="hero" armL={[-15, 10]} armR={[15, 10]} legL={[-9, 50]} legR={[9, 50]} />
+          <Stickman x={42} y={96} scale={1.12} pose="hero" armL={[-15, 10]} armR={[15, 10]} legL={[-9, 50]} legR={[9, 50]} bwMode={isBw} />
 
           {/* Middle: = 1 (Normal Jollaman) */}
           <text x="120" y="66" textAnchor="middle" className="font-game" fontSize="11.5" fill={isBw ? INK : '#2563EB'}>
@@ -699,7 +753,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <text x="120" y="81" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#2563EB'}>
             (1이면 → 그대로!)
           </text>
-          <Stickman x={120} y={118} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[13, 18]} legL={[-8, 50]} legR={[8, 50]} />
+          <Stickman x={120} y={118} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[13, 18]} legL={[-8, 50]} legR={[8, 50]} bwMode={isBw} />
 
           {/* Right: < 1 (Tiny shrinking Jollaman!) */}
           <text x="196" y="84" textAnchor="middle" className="font-game" fontSize="11.5" fill={isBw ? INK : '#059669'}>
@@ -708,9 +762,9 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <text x="196" y="99" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#059669'}>
             (1보다 작음 → 작아져!)
           </text>
-          <Stickman x={196} y={146} scale={0.54} pose="panic" sweat armL={[-12, 16]} armR={[12, 16]} legL={[-7, 46]} legR={[7, 46]} />
+          <Stickman x={196} y={146} scale={0.54} pose="panic" sweat armL={[-12, 16]} armR={[12, 16]} legL={[-7, 46]} legR={[7, 46]} bwMode={isBw} />
 
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="10.0" fill={INK}>
             <tspan fill={isBw ? INK : '#059669'}>1보다 작은 진분수</tspan> 곱하면 원래 수보다 작아져!
           </text>
         </svg>
@@ -762,13 +816,15 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           </g>
 
           <g transform="translate(0, 152)">
-            <Frac x={34} y={0} num={2} den={3} scale={0.9} />
-            <text x="52" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={70} y={0} num={3} den={4} scale={0.9} />
-            <text x="90" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac x={118} y={0} num="2×3" den="3×4" scale={0.86} barWidth={32} />
-            <text x="144" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac x={166} y={0} num={1} den={2} scale={1.04} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+            <Frac x={22} y={0} num={2} den={3} scale={0.84} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+            <text x="37" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>×</text>
+            <Frac x={52} y={0} num={3} den={4} scale={0.84} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+            <text x="68" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
+            <Frac x={92} y={0} num="2×3" den="3×4" scale={0.82} barWidth={28} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+            <text x="115" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
+            <Frac x={134} y={0} num={6} den={12} scale={0.84} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+            <text x="152" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
+            <Frac x={169} y={0} num={1} den={2} scale={0.96} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
           </g>
         </FracMulCaptureShell>
       );
@@ -828,17 +884,19 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             </text>
           </g>
 
-          <rect x="12" y="102" width="164" height="72" rx="8" fill={isBw ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2" />
-          <text x="94" y="119" textAnchor="middle" className="font-game" fontSize="9.5" fill={isBw ? INK : '#047857'}>
+          <rect x="12" y="100" width="164" height="78" rx="8" fill={isBw ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+          <text x="94" y="116" textAnchor="middle" className="font-game" fontSize="9.5" fill={isBw ? INK : '#047857'}>
             정답: 가분수 변신 뒤 약분!
           </text>
           <g transform="translate(0, 148)">
-            <Frac x={36} y={0} num={3} den={2} scale={0.92} crossNumColor={isBw ? INK : '#DC2626'} />
+            <Frac x={36} y={0} num={3} den={2} scale={0.9} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossNumColor={isBw ? INK : '#DC2626'} />
             <text x="58" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={80} y={0} num={7} den={3} scale={0.92} crossDenColor={isBw ? INK : '#DC2626'} />
+            <Frac x={80} y={0} num={7} den={3} scale={0.9} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossDenColor={isBw ? INK : '#DC2626'} />
             <line x1="30" y1="-12" x2="86" y2="12" stroke={isBw ? INK : '#DC2626'} strokeWidth="2" />
-            <text x="104" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac x={144} y={0} whole={3} num={1} den={2} scale={0.94} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
+            <CancelCircle x={28} y={-20} val={1} color="#DC2626" bwMode={isBw} />
+            <CancelCircle x={88} y={19} val={1} color="#DC2626" bwMode={isBw} />
+            <text x="106" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
+            <Frac x={144} y={0} whole={3} num={1} den={2} scale={0.92} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
           </g>
         </FracMulCaptureShell>
       );
@@ -914,8 +972,9 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <CancelCircle x={14} y={-24} val={1} color="#DC2626" bwMode={isBw} />
             <CancelCircle x={68} y={24} val={3} color="#DC2626" bwMode={isBw} />
 
-            <line x1="74" y1="24" x2="110" y2="-12" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
-            <CancelCircle x={88} y={34} val={1} color="#059669" bwMode={isBw} />
+            <line x1="62" y1="30" x2="74" y2="18" stroke={isBw ? INK : '#059669'} strokeWidth="2" strokeLinecap="round" />
+            <line x1="74" y1="18" x2="108" y2="-12" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+            <CancelCircle x={85} y={28} val={1} color="#059669" bwMode={isBw} />
             <CancelCircle x={112} y={-24} val={1} color="#059669" bwMode={isBw} />
 
             <text x="128" y="5" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
@@ -951,10 +1010,10 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <g transform="translate(46, 66)">
             <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
             <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill={isBw ? INK : '#DC2626'}>
               1관문
             </text>
-            <Frac x={-12} y={10} num={5} den={12} scale={0.78} />
+            <Frac x={-12} y={10} num={5} den={12} scale={0.78} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
             <text x="14" y="14" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
               × 4
             </text>
@@ -963,27 +1022,27 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <g transform="translate(120, 66)">
             <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
             <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill={isBw ? INK : '#DC2626'}>
               2관문
             </text>
-            <Frac x={-14} y={10} whole={1} num={2} den={3} scale={0.72} barWidth={18} />
+            <Frac x={-14} y={10} whole={1} num={2} den={3} scale={0.72} barWidth={18} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} wholeColor={isBw ? INK : '#047857'} />
             <text x="2" y="14" textAnchor="middle" className="font-game" fontSize="9.5" fill={INK}>
               ×
             </text>
-            <Frac x={18} y={10} num={3} den={10} scale={0.72} barWidth={18} />
+            <Frac x={18} y={10} num={3} den={10} scale={0.72} barWidth={18} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
           </g>
 
           <g transform="translate(194, 66)">
             <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
             <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill={isBw ? INK : '#DC2626'}>
               3관문
             </text>
-            <text x="-17" y="14" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
+            <text x="-19" y="14" textAnchor="middle" className="font-game" fontSize="10.0" fill={INK}>
               8×
             </text>
-            <Frac x={2} y={10} num={3} den={4} scale={0.72} barWidth={16} />
-            <text x="20" y="14" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            <Frac x={-1} y={10} num={3} den={4} scale={0.72} barWidth={15} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+            <text x="18" y="14" textAnchor="middle" className="font-game" fontSize="9.2" fill={isBw ? INK : '#DC2626'}>
               ○ 8
             </text>
           </g>
@@ -992,8 +1051,8 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
           <g transform="translate(36, 134) scale(0.76)">
             <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="3" />
             <path d="M 0 -14 C -2 -23, 8 -23, 5 -14" fill="none" stroke={isLightPrint ? INK : '#FACC15'} strokeWidth="2.4" strokeLinecap="round" />
-            <rect x="-13" y="-7" width="26" height="4" rx="1" fill="#EF4444" />
-            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="-13" y="-7" width="26" height="4" rx="1" fill={isBw ? INK : '#EF4444'} />
+            <path d="M -13 -5 L -22 -9 M -13 -3 L -21 -2" stroke={isBw ? INK : '#EF4444'} strokeWidth="2.5" strokeLinecap="round" />
             <circle cx="-4" cy="0" r="1.8" fill={INK} />
             <circle cx="4" cy="0" r="1.8" fill={INK} />
             <path d="M -4 6 Q 0 9 4 6" fill="none" stroke={INK} strokeWidth="1.8" />
@@ -1002,8 +1061,8 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <path d="M 0 21 L -14 29" stroke={bossStroke} strokeWidth="3.2" strokeLinecap="round" />
             <line x1="0" y1="38" x2="-9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
             <line x1="0" y1="38" x2="9" y2="55" stroke={bossStroke} strokeWidth="3.4" strokeLinecap="round" />
-            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={isLightPrint ? INK : '#FFFFFF'} strokeWidth="1.2" />
-            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={isLightPrint ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="-11" cy="57" rx="5.5" ry="3.2" fill={isBw ? '#94A3B8' : '#7C3AED'} stroke={isLightPrint ? INK : '#FFFFFF'} strokeWidth="1.2" />
+            <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill={isBw ? '#94A3B8' : '#7C3AED'} stroke={isLightPrint ? INK : '#FFFFFF'} strokeWidth="1.2" />
           </g>
 
           <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="11.5" fill={bossTextColor}>
@@ -1016,23 +1075,23 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
 
           {/* 1관문: mixed number blank */}
           <g transform="translate(95, 159) scale(0.88)">
-            <rect x="-32" y="-11" width="17" height="22" rx="1.5" fill="#ECFDF5" stroke="#059669" strokeWidth="2" strokeDasharray="3 2" />
-            <rect x="-10" y="-22" width="20" height="18" rx="1.5" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <rect x="-32" y="-11" width="17" height="22" rx="1.5" fill={isBw ? '#F8FAFC' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2" strokeDasharray="3 2" />
+            <rect x="-10" y="-22" width="20" height="18" rx="1.5" fill={isBw ? '#F8FAFC' : '#FFF7ED'} stroke={isBw ? INK : '#EA580C'} strokeWidth="2" strokeDasharray="3 2" />
             <line x1="-13" y1="0" x2="13" y2="0" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-            <rect x="-10" y="4" width="20" height="18" rx="1.5" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+            <rect x="-10" y="4" width="20" height="18" rx="1.5" fill={isBw ? '#F8FAFC' : '#EFF6FF'} stroke={isBw ? INK : '#1D4ED8'} strokeWidth="2" strokeDasharray="3 2" />
           </g>
 
           {/* 2관문: fraction blank */}
           <g transform="translate(145, 159) scale(0.88)">
-            <rect x="-10" y="-22" width="20" height="18" rx="1.5" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <rect x="-10" y="-22" width="20" height="18" rx="1.5" fill={isBw ? '#F8FAFC' : '#FFF7ED'} stroke={isBw ? INK : '#EA580C'} strokeWidth="2" strokeDasharray="3 2" />
             <line x1="-13" y1="0" x2="13" y2="0" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-            <rect x="-10" y="4" width="20" height="18" rx="1.5" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+            <rect x="-10" y="4" width="20" height="18" rx="1.5" fill={isBw ? '#F8FAFC' : '#EFF6FF'} stroke={isBw ? INK : '#1D4ED8'} strokeWidth="2" strokeDasharray="3 2" />
           </g>
 
           {/* 3관문: comparison circle */}
           <g transform="translate(194, 159)">
-            <circle cx="0" cy="0" r="14" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="13" fill="#DC2626">
+            <circle cx="0" cy="0" r="14" fill={isBw ? '#F8FAFC' : '#FFF7ED'} stroke={isBw ? INK : '#EA580C'} strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={isBw ? INK : '#DC2626'}>
               ?
             </text>
           </g>
@@ -1070,7 +1129,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
 
           <polygon
             points="103,28 106,14 114,22 120,12 126,22 134,14 137,28"
-            fill={goldAccent}
+            fill={isBw ? '#E2E8F0' : goldAccent}
             stroke={isLightPrint ? INK : '#FACC15'}
             strokeWidth="1.2"
             strokeLinejoin="round"
@@ -1081,7 +1140,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
 
           {/* Exact Bible Champion Sunglasses Jollaman with gold halo & red hero cape */}
           <g transform="translate(64, 90)">
-            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill="#EF4444" stroke={INK} strokeWidth="1.8" />
+            <path d="M -16 24 Q 0 14 16 24 L 22 36 L -22 36 Z" fill={isBw ? '#CBD5E1' : '#EF4444'} stroke={INK} strokeWidth="1.8" />
             <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke={goldAccent} strokeWidth="3.2" />
             <path d="M 0 -17 C -2 -26, 8 -26, 5 -17" fill="none" stroke={goldAccent} strokeWidth="2.4" strokeLinecap="round" />
             <rect x="-11" y="-5" width="9.5" height="5.5" rx="1.5" fill={INK} />
@@ -1098,7 +1157,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <path d="M 18 -14 C 30 -14, 30 4, 15 4" fill="none" stroke={goldAccent} strokeWidth="3" strokeLinecap="round" />
             <path
               d="M -20 -18 L 20 -18 L 15 8 C 12 16, -12 16, -15 8 Z"
-              fill={isLightPrint ? '#FEF08A' : '#FACC15'}
+              fill={isBw ? '#F1F5F9' : isLightPrint ? '#FEF08A' : '#FACC15'}
               stroke={INK}
               strokeWidth="2.2"
               strokeLinejoin="round"
@@ -1106,20 +1165,20 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
               SSR!
             </text>
-            <rect x="-4" y="13" width="8" height="10" fill={goldAccent} stroke={INK} strokeWidth="1.6" />
-            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={goldAccent} stroke={INK} strokeWidth="1.8" />
+            <rect x="-4" y="13" width="8" height="10" fill={isBw ? '#CBD5E1' : goldAccent} stroke={INK} strokeWidth="1.6" />
+            <rect x="-14" y="23" width="28" height="8" rx="1.5" fill={isBw ? '#CBD5E1' : goldAccent} stroke={INK} strokeWidth="1.8" />
           </g>
 
           {/* Center-lower Master Certificate Box */}
           <rect x="23" y="121" width="198" height="68" rx="4" fill={isLightPrint ? '#CBD5E1' : '#000000'} />
           <rect x="20" y="118" width="198" height="68" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
+          <text x="119" y="138" textAnchor="middle" className="font-game" fontSize="12.5" fill={isBw ? INK : '#1D4ED8'}>
             멋진 도전자, 곱셈 올 클리어!
           </text>
-          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
+          <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill={isBw ? INK : '#334155'}>
             5-2 분수의 곱셈 개념 포카 완전 정복!
           </text>
-          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+          <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill={isBw ? INK : '#DC2626'}>
             ★ J-man수학 공식 마스터 인증 ★
           </text>
 

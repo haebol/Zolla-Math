@@ -894,7 +894,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       : kind === '3-2-3'
       ? '3-2원'
       : kind === '3-2-5'
-      ? '3-2들이와무게'
+      ? '3-2무게와들이'
       : kind === '6-2-4'
       ? '6-2비례식과비례배분'
       : '3-2분수';
@@ -1038,7 +1038,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     { id: '3-2-2', label: '3-2 나눗셈 (4챕터)' },
     { id: '3-2-3', label: '3-2 원 (4챕터)' },
     { id: '3-2-4', label: '3-2 분수 (5챕터)' },
-    { id: '3-2-5', label: '3-2 들이·무게 (4챕터)' },
+    { id: '3-2-5', label: '3-2 무게·들이 (4챕터)' },
     { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
   ];
 

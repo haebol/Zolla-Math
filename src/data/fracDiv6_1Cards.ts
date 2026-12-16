@@ -5,8 +5,8 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     id: 'fracdiv6-1-guide',
     cardCode: '6-1-1-00',
     rarityLabel: 'GUIDE',
-    badgeLabel: '칭찬',
-    memeStat: '히든 완주보상',
+    badgeLabel: '도감',
+    memeStat: '영상 연동 12종 · 총 17장',
     title: '6-1 분수의 나눗셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'fracdiv6_1_guide',
@@ -41,7 +41,7 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '영상 연동 · 만능 규칙 ▲ ÷ ● = ▲ / ●',
-    title: '★핵심★ (자연수) ÷ (자연수) = 분자 ÷ 분모!',
+    title: '(자연수) ÷ (자연수) = 분자 ÷ 분모!',
     themeColor: 'gold',
     sceneType: 'fracdiv6_1_nat_div_nat',
     denominator: 4,
@@ -75,14 +75,14 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '영상 연동 · 3÷5를 5/3으로 뒤집기 함정',
-    title: '주의! 3 ÷ 5 = 5/3?! 분자·분모 순서 함정!',
+    title: '3 ÷ 5 = 5/3?! 분자·분모 순서 함정!',
     themeColor: 'hazard',
     sceneType: 'fracdiv6_1_order_swap_trap',
     denominator: 5,
     numerator: 3,
     whole: 1,
     tipText:
-      '큰 수를 분모에 두는 버릇 때문에 3 ÷ 5를 [[5/3]] ❌ 쓰면 큰일! {{앞 3이 위, 뒤 5가 아래}} → [[3/5]]!',
+      '3 ÷ 5를 [[5/3]] ❌ 쓰면 땡! {{앞(3)이 위, 뒤(5)가 아래}} → [[3/5]]!',
     easyTipText:
       '3개를 5명이 나누면 1개보다 작아야 해! 그래서 [[5/3]]이 아니라 [[3/5]]이 맞아!',
   },
@@ -126,7 +126,7 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '핵심',
     memeStat: '영상 연동 · 만능 ÷자연수 → × 1/자연수',
-    title: '★핵심★ (분수) ÷ (자연수) = × (1 / 자연수)!',
+    title: '(분수) ÷ (자연수) = × (1 / 자연수)!',
     themeColor: 'gold',
     sceneType: 'fracdiv6_1_mul_reciprocal',
     denominator: 5,
@@ -143,14 +143,14 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '영상 연동 · 분수×자연수 뻥튀기 함정',
-    title: '주의! 3/5 ÷ 2 를 3/5 × 2 로 착각하는 함정!',
+    title: '3/5 ÷ 2를 3/5 × 2로 착각하는 함정!',
     themeColor: 'hazard',
     sceneType: 'fracdiv6_1_mul_instead_trap',
     denominator: 5,
     numerator: 3,
     whole: 1,
     tipText:
-      '[[3/5]] ÷ 2를 [[3×2/5]] = [[6/5]] ❌ 하면 2배 커져! 나누는 수 2는 {{분모에 곱해}} [[3/10]]!',
+      '[[3/5]] ÷ 2 = [[3×2/5]] ❌! 나누는 수 2는 {{분모에 곱해}} [[3/10]]!',
     easyTipText:
       '자연수로 나눌수록 몫은 작아져야 해! 그래서 나누는 자연수는 아래(분모)와 곱해!',
   },
@@ -167,7 +167,7 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     numerator: 9,
     whole: 1,
     tipText:
-      '[[9/4]] ÷ 6 = [[9/4]] × [[1/6]]! 곱하기 전 {{9와 6을 3으로 약분}} → [[3/4]] × [[1/2]] = [[3/8]]!',
+      '[[9/4]] × [[1/6]]에서 {{9↔6 (÷3)}} X약분 → [[3/4]] × [[1/2]] = [[3/8]]!',
     easyTipText:
       '× [[1/자연수]]로 바꾼 뒤 계산 전 대각선 약분부터! 9와 6을 3으로 나누면 쉬워!',
   },
@@ -184,7 +184,7 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     numerator: 2,
     whole: 2,
     tipText:
-      '[[2|2/3]] ÷ 4? ①가분수 [[8/3]] ②×[[1/4]] ③{{8↔4 약분}} = [[2/3]]! (무조건 가분수 변신!)',
+      '[[2|2/3]] ÷ 4 = [[8/3]] × [[1/4]]! {{8↔4 약분}} → [[2/3]]!',
     easyTipText:
       '대분수는 ① 가분수 변신 → ② × [[1/자연수]] → ③ 약분! 이 3단계만 지키면 100점!',
   },
@@ -194,14 +194,14 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '영상 연동 · 자연수·분수 따로 나누기 함정',
-    title: '주의! 대분수 자연수·분수 따로 나누기 함정!',
+    title: '대분수 자연수·분수 따로 나누기 함정!',
     themeColor: 'hazard',
     sceneType: 'fracdiv6_1_mixed_split_trap',
     denominator: 3,
     numerator: 1,
     whole: 4,
     tipText:
-      '[[4|1/3]] ÷ 2를 [[2|1/3]] ❌ 하면 분수 [[1/3]]은 안 나눈 셈! {{가분수}} [[13/3]] × [[1/2]] = [[2|1/6]]!',
+      '[[4|1/3]] ÷ 2 = [[2|1/3]] ❌! 꼭 {{가분수}} [[13/3]] × [[1/2]] = [[2|1/6]]!',
     easyTipText:
       '자연수만 나누고 분수 부분은 까먹는 실수 1위! 대분수는 꼭 가분수로 고친 뒤 나눠!',
   },
@@ -211,14 +211,14 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     rarityLabel: '★★★ SR',
     badgeLabel: '함정',
     memeStat: '영상 연동 · 기약분수 약분 깜빡 함정',
-    title: '주의! 약분 깜빡 & 자연수×분모 곱셈 실수!',
+    title: '약분 깜빡 & 자연수×분모 곱셈 실수!',
     themeColor: 'hazard',
     sceneType: 'fracdiv6_1_forget_reduce_trap',
     denominator: 8,
     numerator: 6,
     whole: 1,
     tipText:
-      '[[6/8]] ÷ 3 = [[6/24]]에서 멈추면 {{기약분수 미완성}}! 6으로 약분해 끝까지 [[1/4]]을 쓰자!',
+      '[[6/8]] ÷ 3 = [[6/24]] 멈춤 ❌! 6으로 약분해 {{기약분수}} [[1/4]] 완성!',
     easyTipText:
       '분수 답을 적고 나서 “분모·분자가 더 나눠지나?” 1초만 꼭 확인하는 습관을 들이자!',
   },
@@ -269,7 +269,7 @@ export const INITIAL_FRACDIV6_1_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 4,
     tipText:
-      '① 한 도막 = [[4|1/2]] ÷ 6 = [[9/2]] × [[1/6]] = [[3/4]] m! ② 정사각형 한 변 = [[3/4]] ÷ 4 = [[3/16]] m!',
+      '① 가분수 [[9/2]] m ② 한 도막 = [[9/2]] × [[1/6]] = [[3/4]] m ③ 한 변 = [[3/4]] ÷ 4 = [[3/16]] m!',
     easyTipText:
       '가분수 [[9/2]] × [[1/6]] = [[3/4]] m, 네 변으로 정사각형 만들면 다시 ÷ 4 = [[3/16]] m! 보스 격파!',
   },

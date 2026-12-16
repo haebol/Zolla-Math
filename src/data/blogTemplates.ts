@@ -66,7 +66,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '기초학력 아이들을 위한 한 컷 만화 개념 카드 · 1/2 잉크절약 학습지',
     heroBadge: 'BRAND STORY · 해볼쌤',
     defaultTitle:
-      '[무료 자료] 초등 수학 개념, 외우지 말고 수집하자! 「J-man수학 개념 포토카드」 탄생 이야기 & 활용법',
+      '설명해도 다음 날 잊어버리는 초등 수학 개념, 포토카드로 수집해 볼까? (J-man수학 활용법 & 무료 자료)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다 😊
 
 초등 아이들과 수학을 공부하다 보면, 설명을 여러 번 들어도 다음 날이면 까맣게 잊어버리거나 문제 앞에서 막막해하는 친구들이 정말 많습니다.
@@ -133,7 +133,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '무작정 외우지 않는 ×5 기준점 · 달력 · 꿀잼 치트키 4단계 정복!',
     heroBadge: '2학년 2학기 · 18종',
     defaultTitle:
-      '[초2-2 수학 곱셈구구] 같은 수 더하기에서 2단·3단 리듬 타기까지, 졸라맨 개념포카 첫 수업 기록',
+      '덧셈을 왜 곱셈으로 바꿀까? 초2 구구단 2·3단 리듬 타기 (제이맨 개념포카 첫 수업)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 2학년 2학기 곱셈구구 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -145,7 +145,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '같은 수 더하기에서 곱셈으로! +2 점프 & 369 박수 공략',
         heroCardIds: ['gugu-02', 'gugu-03', 'gugu-04'],
         postTitle:
-          '[초2-2 수학 곱셈구구] 덧셈을 왜 곱셈으로 바꿀까? 2단·3단 리듬 타기 첫 수업 기록',
+          '덧셈을 왜 곱셈으로 바꿀까? 초2 구구단 2·3단 리듬 타기 (제이맨 개념포카 첫 수업)',
         introWorryNote:
           '곱셈구구 단원에서는 앞 단을 무작정 읊기는 하는데, "몇 묶음"이나 "몇 배" 문장을 보고 왜 곱셈식으로 바뀌는지 연결하지 못하는 친구가 많았어요.',
         textbookTopic: '2단·3단 곱셈구구를 알아볼까요',
@@ -211,7 +211,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '4×5=20, 6×5=30 기준점 & 주말 달력으로 익히는 7단',
         heroCardIds: ['gugu-05', 'gugu-06', 'gugu-08'],
         postTitle:
-          '[초2-2 수학 곱셈구구] 다 외우지 말고 ×5 기준점 잡기! 4·5·6·7단 공략 수업 기록',
+          '구구단 6단·7단 자꾸 틀리는 초2 아이, ×5 기준점과 달력으로 뚫어주기',
         textbookTopic: '4단·5단·6단·7단 곱셈구구',
         lessonSubheadings: {
           goal: '오늘의 목표 : ×5 기준점으로 4~7단 벽 넘기',
@@ -274,7 +274,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '8단 끝자리 규칙과 대칭 곱셈표 절반 컷 비법까지',
         heroCardIds: ['gugu-09', 'gugu-10', 'gugu-11'],
         postTitle:
-          '[초2-2 수학 곱셈구구] 9단 매직부터 1 거울·0 블랙홀 함정까지! 8·9단 수업 기록',
+          '9×0=9라고 쓰는 아이, 거울 1과 블랙홀 0 이야기로 잡기 (초등 2학년 8·9단)',
         textbookTopic: '8단·9단 · 1과 0의 곱 · 곱셈표',
         lessonSubheadings: {
           goal: '오늘의 목표 : 8·9단 규칙 찾고 0·1 함정 피하기',
@@ -337,7 +337,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '오이무침(5×2) · 삼겹살(6×6) · 구구콘(9×9=81) 총집합',
         heroCardIds: ['gugu-13', 'gugu-14', 'gugu-16'],
         postTitle:
-          '[초2-2 수학 곱셈구구 완결] 마의 구간 말장난 치트키·보스전 기록 + 수학 개념포카 & 무료 PDF 합본 공개!',
+          '초2 구구단 마의 구간·보스전 한 번에 끝내기 (반짝이 포카앨범 & 무료 PDF 합본)',
         lessonSubheadings: {
           goal: '마의 구간 말장난 치트키로 구구단 최종 보스까지 정복하는 것이 오늘의 목표',
           records: '웃으면서 외우는 마의 구간 치트키와 보스전, 다섯 장의 수업 기록',
@@ -415,7 +415,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '슈퍼마리오 J-man 점프 영상 + 포카 QR 코드 연동! 1~5차시 세로셈부터 0 함정·보스전까지!',
     heroBadge: '3학년 1학기 · 10종',
     defaultTitle:
-      '[초3-1 수학 곱셈] 슈퍼마리오 J-man 점프 영상 & QR 개념포카로 1~5차시 세로셈 완전 정복!',
+      '16×3 올림수 1을 아래에 그냥 쓰는 아이, 점프 영상 QR 포카로 바로 잡기 (초3 곱셈)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 1학기 4단원 「곱셈」(두 자리 수 × 한 자리 수) 단원을 지도하며 고민했던 지점과 수업 흐름을 2편에 걸쳐 기록해 두려 합니다.`,
     chapters: [
       {
@@ -427,7 +427,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '1~5차시 전 카드 영상 QR 탑재 · 받아올림 올리는 순간을 눈으로!',
         heroCardIds: ['mul3_1-02', 'mul3_1-08', 'mul3_1-10'],
         postTitle:
-          '[초3-1 수학 곱셈] 올림수를 아래에 그냥 써버린다고요? 슈퍼마리오 J-man 영상 & QR 개념포카 첫 수업 기록',
+          '16×3 올림수 1을 아래에 그냥 쓰는 아이, 점프 영상 QR 포카로 바로 잡기 (초3 곱셈)',
         postIntro: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 1학기 4단원 「곱셈」 단원을 지도하며 아이들이 가장 자주 막히던 지점과, 새로 심어 둔 **'QR 코드 × 슈퍼마리오 스타일 J-man 움직이는 개념 영상'** 활용 기록을 나눠 보려 합니다.`,
         introWorryNote: `3-1 곱셈 단원에서는 16×3이나 58×4처럼 받아올림이 생기는 순간, **3×6=18의 1을 십의 자리 위로 올리지 않고 아래 답 칸에 냅다 18이라고 적어 버리거나**, 올린 숫자를 아예 잊어버려 틀리는 친구가 정말 많았어요.
 
@@ -506,7 +506,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '0 함정 + 탐정 추리 + 보스 3관문 & QR 연동 무료 PDF 3종 합본',
         heroCardIds: ['mul3_1-03', 'mul3_1-14', 'mul3_1-16'],
         postTitle:
-          '[초3-1 수학 곱셈 완결] 50×4=200 0 함정·빈칸 추리·보스전 기록 + QR 영상 연동 개념포카 무료 PDF 합본 공개!',
+          '초3 곱셈 50×4 0 함정·빈칸 추리 한 번에 끝내기 (QR 영상 연동 & 무료 PDF 합본)',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 3학년 1학기 4단원 「곱셈」의 마지막 2편 완결 기록으로 인사드립니다!
 
 지난 1편에서 소개한 **1~5차시 세로셈 QR 영상**에 이어, 오늘은 시험 단골 오답인 **50×4=200 0 개수 함정**, **빈칸 □ 역추리(4□×3=138)**, **최종 보스 3관문** 수업 기록과 함께 — **스마트폰 QR만 찍으면 슈퍼마리오 J-man 영상으로 바로 연결되는 3-1 곱셈 10종 무료 PDF 합본**을 한 번에 공개합니다!`,
@@ -599,7 +599,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: 'QR 점프 영상 연동! 세×한 도미노 올림부터 두×두 2층 0벽돌·빗금 구분·보스 3관문까지!',
     heroBadge: '3학년 2학기 · 16종',
     defaultTitle:
-      '[초3-2 수학 곱셈] QR 점프 영상 & 2층 0벽돌 개념포카로 (세 자리)×(한 자리)~(두 자리)×(두 자리) 완전 정복!',
+      '30×70을 210으로 쓰는 아이, 0 벽돌 깔기 & QR 점프 영상으로 잡기 (초등 3학년 곱셈)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 2학기 1단원 「곱셈」 전체 흐름(세 자리 수 × 한 자리 수, 몇십 곱하기, 두 자리 수 × 두 자리 수 2층 세로셈)을 3편에 걸쳐 기록해 두려 합니다.`,
     chapters: [
       {
@@ -611,7 +611,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '1~5차시 전 카드 영상 QR 연동 · 123×3부터 24×30까지',
         heroCardIds: ['mul3-03', 'mul3-05', 'mul3-07'],
         postTitle:
-          '[초3-2 수학 곱셈 1편] 세 자리×한 자리 연속 올림과 몇십×몇십 0 자리 지키기 수업 기록 (QR 영상 연동)',
+          '30×70을 210으로 쓰는 아이, 0 벽돌 깔기 & QR 점프 영상으로 잡기 (초등 3학년 곱셈)',
         introWorryNote:
           '3-2 곱셈 전반부에서는 368×4처럼 받아올림이 십·백·천의 자리까지 도미노처럼 이어지거나, 30×70·24×30에서 뒤에 붙는 0의 개수를 하나 빼먹어 틀리는 친구가 정말 많았어요.',
         textbookTopic: '(세 자리 수)×(한 자리 수)와 (몇십)×(몇십), (몇십몇)×(몇십)을 알아볼까요',
@@ -683,7 +683,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '4×13부터 16×12·48×96 & 4칸 넓이 상자 원리까지',
         heroCardIds: ['mul3-11', 'mul3-12', 'mul3-13'],
         postTitle:
-          '[초3-2 수학 곱셈 2편] 2층 세로셈 자리 밀기 해결! 0 벽돌과 4칸 넓이 상자 수업 기록',
+          '두 자리 곱셈 둘째 줄 자리 밀려 틀리는 아이, 0 벽돌과 넓이 상자로 해결하기 (초3 곱셈)',
         introWorryNote:
           '드디어 3학년 2학기 곱셈의 하이라이트인 (두 자리 수)×(두 자리 수)! 둘째 줄을 한 칸 왼쪽에 맞춰 쓰라고만 하면 왜 밀리는지 몰라 일의 자리에 붙여서 더해 버리는 친구들이 정말 많았습니다.',
         textbookTopic: '(몇)×(몇십몇)과 (몇십몇)×(몇십몇)의 세로셈 원리를 알아볼까요',
@@ -755,7 +755,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '304×5 0 함정 + 48×26 빗금 구분 + 92×75 퍼즐 + 무료 PDF 3종',
         heroCardIds: ['mul3-06', 'mul3-carry-tip', 'mul3-15'],
         postTitle:
-          '[초3-2 수학 곱셈 완결] 304×5 함정·빗금 구분·최대 곱 퍼즐 기록 + QR 연동 16종 무료 PDF 합본 공개!',
+          '초3 세 자리·두 자리 곱셈 0 함정·최대 곱 퍼즐 한 번에 끝내기 (QR 영상 연동 & 무료 PDF 합본)',
         introWorryNote:
           '계산이 손에 익은 뒤에도 시험에서 꼭 깎이는 두 문제가 바로 304×5처럼 가운데 0에서 올림을 빠뜨리는 함정과, 48×26처럼 1·2층 올림이 뒤섞이는 문제, 그리고 수 카드 4장으로 가장 큰 곱 만들기 퍼즐입니다.',
         textbookTopic: '가운데 0이 있는 곱셈, 받아올림 구분, 가장 큰 곱 추론과 단원 총정리',
@@ -858,7 +858,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '10원 쪼개기 · 세로셈 내림 · 나머지 규칙 · 중간 0 함정 & 검산 치트키까지!',
     heroBadge: '3학년 2학기 · 15종',
     defaultTitle:
-      '[초3-2 수학 나눗셈] 10원 동전 쪼개기부터 내림 합체 세로셈까지, 졸라맨 개념포카 첫 수업 기록',
+      '52÷2에서 남은 1과 2를 더해 3 쓰는 아이, 10원 동전 합체로 잡기 (초등 3학년 나눗셈)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 나눗셈 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -870,7 +870,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '60÷3 기본 · 50÷2 쪼개기 · 48÷2 · 52÷2 내림 합체까지',
         heroCardIds: ['div-01', 'div-02', 'div-04'],
         postTitle:
-          '[초3-2 수학 나눗셈] 남은 10원 동전을 어떻게 나눌까? 내림 합체 첫 수업 기록',
+          '52÷2에서 남은 1과 2를 더해 3 쓰는 아이, 10원 동전 합체로 잡기 (초등 3학년 나눗셈)',
         introWorryNote:
           '3-2 나눗셈 단원에서는 50÷2나 52÷2처럼 십의 자리에서 1이 남았을 때 그 남은 1을 어떻게 처리해야 할지 막막해하는 친구가 정말 많았어요.',
         textbookTopic: '(몇십)÷(몇)과 (몇십몇)÷(몇)을 알아볼까요',
@@ -944,7 +944,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '60÷3 끝자리 0 사수 · 나머지 뜻 · 나누어떨어진다',
         heroCardIds: ['div-05', 'div-06', 'div-07'],
         postTitle:
-          '[초3-2 수학 나눗셈] 나머지가 나누는 수보다 크면 경광등! 줄맞춤·나머지 수업 기록',
+          '23÷4 나머지를 7로 쓰고 멈추는 아이, 경광등 규칙으로 줄맞춤까지 잡기 (초3 나눗셈)',
         textbookTopic: '나머지가 있는 나눗셈과 줄맞춤',
         lessonSubheadings: {
           goal: '오늘의 목표 : 자리 줄맞춤과 나머지 절대 규칙 익히기',
@@ -1007,7 +1007,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '3층 계단 세로셈 · 못 나누는 자리 0 · 역돌리기 검산 공식',
         heroCardIds: ['div-09', 'div-10', 'div-11'],
         postTitle:
-          '[초3-2 수학 나눗셈] 612÷3=24가 아닌 이유! 중간 0 사수 & 역돌리기 검산 수업 기록',
+          '612÷3을 24라고 적는 아이, 중간 0 사수 & 역돌리기 검산으로 해결하기 (초3 나눗셈)',
         textbookTopic: '(세 자리 수)÷(한 자리 수)와 맞는지 확인하기',
         lessonSubheadings: {
           goal: '오늘의 목표 : 중간 0 함정 피하고 검산으로 스스로 확인하기',
@@ -1062,7 +1062,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '나눗셈 핵심 총정리 + 보스전 3관문 돌파',
         heroCardIds: ['div-13', 'div-14'],
         postTitle:
-          '[초3-2 수학 나눗셈 완결] 보스 3관문·검산 총정리 기록 + 수학 개념포카 & 무료 PDF 합본 공개!',
+          '초3 나눗셈 내림·중간 0·검산 보스전 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
         lessonSubheadings: {
           goal: '내림 합체·중간 0·나머지·검산을 하나로 엮어 나눗셈 보스를 깨는 것이 오늘의 목표',
           records: '최종 보스 3관문과 완주 축하 포카로 마무리한 수업 기록',
@@ -1116,7 +1116,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '중심·반지름·지름부터 성질 3가지 · 컴퍼스 모양 그리기까지 완전 정복!',
     heroBadge: '3학년 2학기 · 14종',
     defaultTitle:
-      '[초3-2 수학 원] 반으로 접어 찾는 지름·원의 중심·반지름! 졸라맨 개념포카 첫 수업 기록',
+      '지름과 반지름 자꾸 거꾸로 쓰는 초3 아이, 종이 원 접기로 한 번에 구별하기',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 원 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -1128,7 +1128,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '교과서 순서 그대로! 지름·중심·반지름 뜻과 함정 컷',
         heroCardIds: ['circle-01', 'circle-02', 'circle-03'],
         postTitle:
-          '[초3-2 수학 원] 용어가 헷갈리는 지름·원의 중심·반지름, 종이 원 접기로 풀어본 첫 수업 기록',
+          '지름과 반지름 자꾸 거꾸로 쓰는 초3 아이, 종이 원 접기로 한 번에 구별하기',
         introWorryNote:
           '원 단원에서는 지름·반지름·원의 중심처럼 비슷한 용어가 한꺼번에 쏟아져서 이름을 서로 거꾸로 기억하거나 중심을 안 지나는 선을 지름이라고 고르는 친구가 많았어요.',
         textbookTopic: '원의 중심, 반지름, 지름을 알아볼까요',
@@ -1194,7 +1194,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '반띵 대칭 · 길이 1등 대장 · 지름 = 반지름 × 2!',
         heroCardIds: ['circle-05', 'circle-06', 'circle-07'],
         postTitle:
-          '[초3-2 수학 원] 반띵·길이 대장·2배 공식까지! 원의 성질 3가지 수업 기록',
+          '지름 주고 반지름 구할 때 자꾸 ×2 하는 아이, 긴 지름·짧은 반지름 구별법 (초3 원)',
         textbookTopic: '원의 성질을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 원의 3가지 성질과 지름·반지름 2배 관계 익히기',
@@ -1249,7 +1249,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '중심 정하기 → 반지름만큼 벌리기 → 침 꽂고 한 바퀴!',
         heroCardIds: ['circle-08', 'circle-09'],
         postTitle:
-          '[초3-2 수학 원] 컴퍼스로 원 그릴 때 절대 지름만큼 벌리지 마세요! 수행평가 대비 수업 기록',
+          '컴퍼스로 원 그릴 때 자꾸 지름만큼 벌리는 아이, 수행평가 실수 잡는 법 (초등 3학년 원)',
         textbookTopic: '컴퍼스를 사용하여 원을 그려 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 컴퍼스 3단계 순서와 반지름 벌리기 사수하기',
@@ -1296,7 +1296,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '중심 4개 찾기 비법과 원 핵심 총정리 정복',
         heroCardIds: ['circle-10', 'circle-12'],
         postTitle:
-          '[초3-2 수학 원 완결] 원으로 모양 그리기·보스 퀴즈 기록 + 수학 개념포카 & 무료 PDF 합본 공개!',
+          '초3 원 용어·성질·모양 작도 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
         lessonSubheadings: {
           goal: '복잡한 원 모양에서 중심을 찾아 작도하고 원 단원 최종 보스를 해결하는 것이 오늘의 목표',
           records: '모양 그리기부터 원 최종 보스까지, 세 장의 수업 기록',
@@ -1358,7 +1358,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '개념 빌드업 흐름으로 묶어 가르치는 5차시 분수 수업 기록 · 최종 완결편 합본 공개',
     heroBadge: '3학년 2학기 · 20종',
     defaultTitle:
-      '[초3-2 수학 분수] 묶음으로 분수 나타내기, 3묶음 중의 2묶음!',
+      '옥수수 묶음 그림만 나오면 낱개부터 세는 아이, 시장놀이 발문으로 잡기 (초등 3학년 분수)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 분수 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -1370,7 +1370,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '',
         heroCardIds: ['frac-sp1', 'frac-sp2-count', 'frac-01'],
         postTitle:
-          '[초3-2 수학 분수] 묶음으로 분수 나타내기, 3묶음 중의 2묶음!',
+          '옥수수 묶음 그림만 나오면 낱개부터 세는 아이, 시장놀이 발문으로 잡기 (초등 3학년 분수)',
         postIntro: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 분수 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
         introWorryNote:
           '분수 단원에서는 자리(분모·분자)를 헷갈리기도 하고, 묶음으로 세는 것을 힘들어하는 친구가 많았어요.',
@@ -1434,7 +1434,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '',
         heroCardIds: ['frac-trap', 'frac-14', 'frac-02'],
         postTitle:
-          '[초3-2 수학 분수] 똑같이 나누기와 단위분수로 연결해 본 ‘전체 중의 분수만큼’ 지도 기록',
+          '초등 3학년이 ‘10의 5분의 3’에서 꼭 멈추는 이유, 단위분수 레고로 풀기 (초3 분수)',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 두 번째 기록에서는 아이들이 문장제에서 가장 막막해하는 "전체의 몇 분의 몇은 얼마인가요?" 수업을 정리해 봅니다.`,
         introWorryNote:
           '공식처럼 "아래로 나누고 위로 곱해"라고만 알려 주면 금방 뒤섞이기 때문에, 똑같이 나누기와 단위분수를 먼저 밟고 넘어가는 흐름이 꼭 필요했어요.',
@@ -1496,7 +1496,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '',
         heroCardIds: ['frac-03', 'frac-04', 'frac-06'],
         postTitle:
-          '[초3-2 수학 분수] 진분수·가분수·1과 같은 분수·대분수, 헷갈리는 이름 구별 수업 기록',
+          '5/5가 왜 가분수인지 헷갈리는 아이, 대두 졸라맨 한 컷으로 구별하기 (초3 분수)',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 세 번째 기록에서는 진분수, 가분수, 대분수처럼 이름이 비슷한 개념들이 한꺼번에 쏟아져 나오는 차시를 정리해 봅니다.`,
         introWorryNote:
           '교과서 정의를 글자로만 외우면 4/4처럼 분자와 분모가 같은 경계 값에서 금세 흔들리기 때문에, 눈으로 크기를 바로 떠올릴 수 있는 이미지가 필요했어요.',
@@ -1567,7 +1567,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroCardIds: ['frac-07', 'frac-08', 'frac-praise'],
         heroPhotoUrl: '/assets/blog-photos/frac-4-fan-enhanced.jpg',
         postTitle:
-          '[초3-2 수학 분수] 대분수와 가분수 서로 바꾸기, 완주 목표로 끝까지 끌고 가 본 수업 기록',
+          '대분수·가분수 바꾸기 자꾸 틀리고 지치는 아이, 분모 고정과 완주 목표로 끌기 (초3 분수)',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 분수 단원 중반부인 대분수↔가분수 변환은 계산 절차가 들어가면서 아이들이 가장 지치기 쉬운 구간이에요.`,
         introWorryNote:
           '조금만 더 버티면 단원 완주 기념 트로피 포카를 모을 수 있다는 성취 목표를 중간에 먼저 보여 주며 수업을 진행한 기록을 남깁니다.',
@@ -1630,7 +1630,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroCardIds: ['frac-09', 'frac-11', 'frac-boss'],
         heroPhotoUrl: '/assets/blog-photos/frac-5-binder-enhanced.jpg',
         postTitle:
-          '[초3-2 수학 분수 완결] 크기 비교·수직선 지도 기록 + 수학 개념포카 & 다이소 포카케이스 실물·무료 PDF 합본 공개!',
+          '초3 분수 크기 비교·수직선 한 번에 끝내기 (다이소 포카케이스 활용 & 무료 PDF 합본)',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 3학년 2학기 분수 단원의 마지막 5편 완결 기록으로 인사드립니다!
 
 오늘은 분수 크기 비교와 수직선 수업 기록뿐만 아니라, 그동안 제가 오랫동안 꿈꿔 오던 "수학 개념을 포토카드 사이즈로 만들어 포카 케이스에 꽂아 수집한다!" 프로젝트를 처음으로 완성해 본 날이에요!
@@ -1720,24 +1720,24 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
 
   '3-2-5': {
     kind: '3-2-5',
-    label: '3-2 들이와 무게 (4챕터)',
-    heroTitle: '3학년 2학기 5단원 들이와 무게 (16종)',
+    label: '3-2 무게와 들이 (4챕터)',
+    heroTitle: '3학년 2학기 5단원 무게와 들이 (16종)',
     heroSubtitle: '1 L=1000 mL · 1 kg=1000 g 받아올림·빌려오기부터 스페셜 길이 나라 J-man까지!',
     heroBadge: '3학년 2학기 · 16종',
     defaultTitle:
-      '[초3-2 수학 들이와 무게] 1 L=1000 mL부터 비커 눈금·받아내림까지! 졸라맨 개념포카 첫 수업 기록',
-    introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 들이와 무게 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
+      '들이 뺄셈에서 1000 대신 100 빌려와 틀리는 아이, +1000 화살표로 잡기 (초등 3학년 무게와 들이)',
+    introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 무게와 들이 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
         chapterNumber: 1,
         title: '1편. 들이 비교 · L와 mL · 비커 눈금 & 덧셈/뺄셈',
         cardIds: ['measure-guide', 'measure-01', 'measure-02', 'measure-03', 'measure-04', 'measure-05'],
-        heroBadge: '3-2 들이·무게 · 1편',
+        heroBadge: '3-2 무게·들이 · 1편',
         heroTitle: '1 L = 1000 mL!\n들이 눈금·받아내림 완전 정복',
         heroSubtitle: '같은 컵 비교부터 비커 눈높이, 1000 mL 빌려오기 함정 탈출',
         heroCardIds: ['measure-02', 'measure-03', 'measure-05'],
         postTitle:
-          '[초3-2 수학 들이와 무게] 100이 아니라 1000 빌려오기! 들이·L와 mL 첫 수업 기록',
+          '들이 뺄셈에서 1000 대신 100 빌려와 틀리는 아이, +1000 화살표로 잡기 (초등 3학년 무게와 들이)',
         introWorryNote:
           '들이 단원에서는 비커 작은 눈금 한 칸의 크기를 잘못 읽거나, 들이 뺄셈에서 1 L를 빌려올 때 습관적으로 10이나 100으로 계산해 틀리는 친구가 정말 많았어요.',
         textbookTopic: '들이를 비교하고 L와 mL로 나타내 볼까요',
@@ -1754,7 +1754,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         cardRecords: {
           'measure-guide': {
             concept:
-              '들이와 무게 16종 + 스페셜 길이 나라 카드까지 전체 흐름을 지도로 먼저 확인했어요.',
+              '무게와 들이 16종 + 스페셜 길이 나라 카드까지 전체 흐름을 지도로 먼저 확인했어요.',
             difficulty:
               '들이 단위와 무게 단위가 뒤섞이면 어떤 단위가 물이고 어떤 게 무게인지 혼동하기 쉽습니다.',
             question:
@@ -1808,18 +1808,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         tipText:
           '빌려오기 화살표 위에 "+1000"을 크게 적고, 비커 옆에는 "1칸=몇 mL"를 먼저 쓰게 하니 자릿수 실수가 눈에 띄게 줄었어요.',
         closingGreeting: `역시 1000을 빌려오는 장면을 졸라맨이 큰 1000 상자를 들고 내려오는 그림으로 보여주니 "아 100이 아니라 1000!" 하고 바로 기억하더라고요.
-교과서 비커 눈금 읽기를 먼저 손으로 짚어가며 해 본 뒤 포카로 복습하니 1편 흐름이 탄탄히 잡혔습니다. 현장에서 들이와 무게를 지도하시는 선생님들께 작은 참고가 되었으면 합니다.`,
+교과서 비커 눈금 읽기를 먼저 손으로 짚어가며 해 본 뒤 포카로 복습하니 1편 흐름이 탄탄히 잡혔습니다. 현장에서 무게와 들이를 지도하시는 선생님들께 작은 참고가 되었으면 합니다.`,
       },
       {
         chapterNumber: 2,
         title: '2편. 무게 비교 · kg·g·t · 저울 눈금 & 덧셈/뺄셈',
         cardIds: ['measure-06', 'measure-07', 'measure-08', 'measure-09', 'measure-10'],
-        heroBadge: '3-2 들이·무게 · 2편',
+        heroBadge: '3-2 무게·들이 · 2편',
         heroTitle: '클립 1g · 물 1kg · 트럭 1t!\n저울 함정 & 무게 계산',
         heroSubtitle: '양팔저울 기울기 · 작은 눈금 계산 · 1 kg = 1000 g 공식',
         heroCardIds: ['measure-06', 'measure-07', 'measure-08'],
         postTitle:
-          '[초3-2 수학 들이와 무게] 클립 1g부터 저울 눈금 함정까지! 무게 계산 수업 기록',
+          '저울 500g 다음 눈금을 510g으로 읽는 아이, 작은 눈금 1칸부터 잡는 법 (초3 무게)',
         textbookTopic: '무게를 재어 보고 덧셈·뺄셈을 해 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : kg·g·t 무게 감각과 저울 눈금 완벽 읽기',
@@ -1885,12 +1885,12 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         chapterNumber: 3,
         title: '3편. 1000 단위 변환 · 솜 1kg vs 쇠 1kg 함정 & 단위 고르기',
         cardIds: ['measure-11', 'measure-13'],
-        heroBadge: '3-2 들이·무게 · 3편',
+        heroBadge: '3-2 무게·들이 · 3편',
         heroTitle: '솜 1kg vs 쇠 1kg?\n단위 변환 · 어림 함정 탈출!',
         heroSubtitle: '크기와 무게 구별하기 + 생수·사과·트럭 알맞은 단위 찾기',
         heroCardIds: ['measure-11', 'measure-13'],
         postTitle:
-          '[초3-2 수학 들이와 무게] 솜 1kg vs 쇠 1kg? 부피 함정 & 단위 고르기 수업 기록',
+          '솜 1kg vs 쇠 1kg에서 쇠를 고르는 아이, 부피 함정 & 3050 mL 변환 잡기 (초3 무게와 들이)',
         textbookTopic: '무게 어림하기와 단위 변환 함정',
         lessonSubheadings: {
           goal: '오늘의 목표 : 크기와 무게 착각 깨고 알맞은 단위 고르기',
@@ -1932,20 +1932,20 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         chapterNumber: 4,
         title: '4편(완결). 스페셜! 길이 나라 J-man · 최종 보스 & 무료 PDF 합본 공개',
         cardIds: ['measure-12', 'measure-14', 'measure-15'],
-        heroBadge: '3-2 들이·무게 · 완결',
+        heroBadge: '3-2 무게·들이 · 완결',
         heroTitle: '스페셜! 길이 나라 J-man\n& 측정 최종 보스 클리어!',
         heroSubtitle: '머리카락 1mm · 자 1cm · 키 1m · 집~학교 1km + 보스전',
         heroCardIds: ['measure-12', 'measure-14', 'measure-15'],
         postTitle:
-          '[초3-2 수학 들이와 무게 완결] 길이 나라 스페셜·보스전 기록 + 수학 개념포카 & 무료 PDF 합본 공개!',
+          '초3 무게와 들이·길이 단위 변환 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
         lessonSubheadings: {
           goal: '길이(mm·cm·m·km)·들이(L·mL)·무게(g·kg·t) 측정 단위를 하나로 연결하는 것이 오늘의 목표',
           records: '스페셜 길이 나라 카드부터 최종 보스까지, 세 장의 수업 기록',
-          share: '다이소 포카케이스 실물 & 3-2 들이와 무게 16종 무료 PDF 합본 다운로드',
-          reflection: '들이와 무게 4편 완결을 마치며',
+          share: '다이소 포카케이스 실물 & 3-2 무게와 들이 16종 무료 PDF 합본 다운로드',
+          reflection: '무게와 들이 4편 완결을 마치며',
         },
         lessonGoal:
-          '이번 단원의 들이·무게뿐 아니라 앞서 배운 길이 단위(10배·100배·1000배)까지 한꺼번에 비교해 보고, 최종 보스 퀴즈와 완주 포카로 측정 영역 전체를 정리하는 것을 목표로 잡았습니다.',
+          '이번 단원의 무게·들이뿐 아니라 앞서 배운 길이 단위(10배·100배·1000배)까지 한꺼번에 비교해 보고, 최종 보스 퀴즈와 완주 포카로 측정 영역 전체를 정리하는 것을 목표로 잡았습니다.',
         lessonGoalConnection:
           '단원평가에 길이와 무게·들이 변환이 섞여 나오면 혼란스러워하는 친구들이 많아, 스페셜 길이 나라 카드와 보스·완주 카드를 나란히 놓고 수업을 마무리했습니다.',
         cardRecords: {
@@ -1955,11 +1955,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
             difficulty:
               '1 m=100 cm와 1 L=1000 mL가 섞이면서 "1 m는 몇 mm?" 또는 "1 km는 몇 m?"를 자주 헷갈립니다.',
             question:
-              '"길이는 cm↔m만 100배고, km↔m는 들이·무게처럼 1000배! 측정 단위 전체를 오늘 한 번에 정리해 보자!"고 묶어 주었어요.',
+              '"길이는 cm↔m만 100배고, km↔m는 무게·들이처럼 1000배! 측정 단위 전체를 오늘 한 번에 정리해 보자!"고 묶어 주었어요.',
           },
           'measure-14': {
             concept:
-              '들이·무게 뺄셈(1000 빌려오기), 눈금 읽기, 솜 vs 쇠 함정까지 한데 모은 최종 보스 퀴즈입니다.',
+              '무게·들이 뺄셈(1000 빌려오기), 눈금 읽기, 솜 vs 쇠 함정까지 한데 모은 최종 보스 퀴즈입니다.',
             difficulty:
               '단위 변환과 저울 눈금이 한 문제에 같이 나오면 당황해서 단위를 바꾸지 않고 계산하곤 합니다.',
             question:
@@ -1967,7 +1967,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
           },
           'measure-15': {
             concept:
-              '3-2 들이와 무게 16종을 모두 모은 아이에게 수여하는 완주 칭찬 포카입니다.',
+              '3-2 무게와 들이 16종을 모두 모은 아이에게 수여하는 완주 칭찬 포카입니다.',
             difficulty:
               '생활 단위 문제가 낯설었던 학생들에게 측정 단원에 대한 자신감을 심어 줍니다.',
             question:
@@ -1975,21 +1975,21 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
           },
         },
         recordTailNote:
-          '길이·들이·무게 단위를 한 판에 정리하며 3-2 들이와 무게 16종을 완주했습니다.',
+          '길이·무게·들이 단위를 한 판에 정리하며 3-2 무게와 들이 16종을 완주했습니다.',
         difficultyTitle: '학생이 겪는 어려움',
         difficultyText:
           '1 m=100 cm와 1 km=1000 m, 1 L=1000 mL, 1 kg=1000 g이 한꺼번에 섞여 나오면 100배와 1000배를 헷갈리고 단위를 바꾸지 않은 채 계산하곤 합니다.',
         tipTitle: '수업에서 던진 핵심 발문',
         tipText:
           '"길이는 cm↔m만 100배, km·L·kg은 모두 1000배! 문제 끝 단위부터 형광펜으로 확인하고 출발하자!"로 측정 영역 전체를 마무리했어요.',
-        closingGreeting: `이렇게 「3학년 2학기 들이와 무게」 네 편 수업 기록과 함께, 3학년용 포카케이스에 쏙 들어가는 16종 무료 PDF 합본까지 공개할 수 있어 기쁩니다.
+        closingGreeting: `이렇게 「3학년 2학기 무게와 들이」 네 편 수업 기록과 함께, 3학년용 포카케이스에 쏙 들어가는 16종 무료 PDF 합본까지 공개할 수 있어 기쁩니다.
 교실과 가정에서 아이들이 생활 속 단위 감각을 재미있게 익히는 데 작은 도움이 되길 바랍니다.`,
       },
     ],
     outroTitle: '다이소 포카케이스 & 무료 PDF 합본 안내',
     outroText: '최종 완결편에서 3종 PDF 합본과 실물 앨범 안내를 함께 제공합니다.',
     hashtags:
-      '#초3수학 #3학년2학기들이와무게 #들이와무게수업기록 #리터밀리리터 #킬로그램그램톤 #길이나라Jman #수학개념포카 #초등수학무료PDF #해볼쌤',
+      '#초3수학 #3학년2학기무게와들이 #무게와들이수업기록 #리터밀리리터 #킬로그램그램톤 #길이나라Jman #수학개념포카 #초등수학무료PDF #해볼쌤',
   },
 
   '6-2-4': {
@@ -1999,7 +1999,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '비의 성질 · 소수·분수 비 간단히 · 외항=내항 · 비례배분 분모 함정 & 둘레÷2까지!',
     heroBadge: '6학년 2학기 · 16종',
     defaultTitle:
-      '[초6-2 수학 비례식과 비례배분] 0 곱하기·덧셈 금지부터 소수·분수 비 1초 컷까지! 졸라맨 개념포카 첫 수업 기록',
+      '비에 같은 수를 더해도 된다고 믿는 초6 아이, 설탕물 맛 비유로 잡기 (비의 성질)',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 6학년 2학기 비례식과 비례배분 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -2011,7 +2011,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '비의 성질(×, ÷) · ×0 블랙홀 금지 · 소수 ×10/×100 · 분모 공배수 곱',
         heroCardIds: ['ratio-01', 'ratio-03', 'ratio-05'],
         postTitle:
-          '[초6-2 수학 비례식과 비례배분] 비에 덧셈하면 맛이 변해요! 비의 성질 & 자연수의 비 첫 수업 기록',
+          '비에 같은 수를 더해도 된다고 믿는 초6 아이, 설탕물 맛 비유로 잡기 (비의 성질)',
         introWorryNote:
           '6-2 비례식 단원에서는 2:3에 똑같이 2를 더해 4:5로 만들어도 같은 비라고 착각하거나, 소수 자릿수가 다른 비(0.5:1.25)에서 앞수만 보고 ×10만 곱해 틀리는 친구가 정말 많았어요.',
         textbookTopic: '비의 성질과 간단한 자연수의 비로 나타내기',
@@ -2093,7 +2093,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '전항·후항·외항·내항 · 무지개 등식 · □ 사냥 2가지 치트키',
         heroCardIds: ['ratio-06', 'ratio-07', 'ratio-09'],
         postTitle:
-          '[초6-2 수학 비례식과 비례배분] 바깥 무지개=안쪽 무지개! 외항의 곱·내항의 곱 & □ 구하기 수업 기록',
+          '비례식 세울 때 가로·세로 자꾸 뒤집어 쓰는 아이, 무지개 등식 & 이름표 루틴 (초6 비례식)',
         textbookTopic: '비례식과 비례식의 성질을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 외항·내항 성질로 □ 구하고 순서 함정 피하기',
@@ -2156,7 +2156,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '묶음 그림 원리 · 전체×(내몫/전체합) · 합계 검산까지',
         heroCardIds: ['ratio-10', 'ratio-11', 'ratio-12'],
         postTitle:
-          '[초6-2 수학 비례식과 비례배분] 2:3 배분 분모는 3이 아니라 2+3=5! 비례배분 함정 탈출 수업 기록',
+          '2:3 비례배분할 때 분모에 3을 써서 틀리는 아이, 2+3=5 묶음 그림으로 잡기 (초6 수학)',
         textbookTopic: '비례배분을 해 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 전체 합(2+3)으로 나누는 비례배분 원리와 검산 익히기',
@@ -2211,7 +2211,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         heroSubtitle: '직사각형 둘레 응용 · 3관문 보스전 · 비례식 마스터 인증',
         heroCardIds: ['ratio-13', 'ratio-14', 'ratio-15'],
         postTitle:
-          '[초6-2 수학 비례식과 비례배분 완결] 직사각형 둘레 ÷2 응용·보스전 기록 + 수학 개념포카 & 무료 PDF 합본 공개!',
+          '초6 비례식·비례배분·직사각형 둘레 응용 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
         lessonSubheadings: {
           goal: '직사각형 둘레 ÷2 함정을 뚫고 6-2 비례식·비례배분 최종 보스를 깨는 것이 오늘의 목표',
           records: '직사각형 둘레 응용부터 최종 보스까지, 세 장의 수업 기록',
@@ -2414,10 +2414,11 @@ export function generateBlogPostText(
       .filter((part) => part.trim().length > 0)
       .join('\n\n');
 
+    const friendlyUnitTitle = unitShortName.replace(/^(\d+)-\d+\s*/, '초$1 ');
     return {
       title:
         ch.postTitle ??
-        `[초${unitShortName} 완결] ${ch.title.replace(/^\d+편(?:\(완결\))?\.\s*/, '')} + 무료 PDF 합본 공개!`,
+        `${friendlyUnitTitle} ${ch.title.replace(/^\d+편(?:\(완결\))?\.\s*/, '')} 한 번에 끝내기 (포카케이스 활용 & 무료 PDF 합본)`,
       body: finaleBody,
     };
   }

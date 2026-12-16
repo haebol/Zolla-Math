@@ -292,10 +292,12 @@ const DecAddVideoFinalCapture: React.FC<{
   orangeRow1Cols?: DecAddColKey[];
   emeraldAnsCols?: DecAddColKey[];
   carries?: DecAddColKey[];
-  borrows?: { col: DecAddColKey; val: string; crossRow1?: boolean }[];
+  borrows?: { col: DecAddColKey; val: string; crossRow1?: boolean; isTenPill?: boolean; extraTenPill?: boolean }[];
+  bibleBorrow?: { col: 'tenth' | 'hund'; midVal: string };
   trailingSlashCols?: ('dot' | 'tenth' | 'hund')[];
   cleanResultLabel?: string;
   trapBanner?: string;
+  showPadlock?: boolean;
   jollaman: {
     variant?: HeroJManVariant;
     pose?: StickPose;
@@ -317,9 +319,11 @@ const DecAddVideoFinalCapture: React.FC<{
   emeraldAnsCols = [],
   carries = [],
   borrows = [],
+  bibleBorrow,
   trailingSlashCols = [],
   cleanResultLabel,
   trapBanner,
+  showPadlock = false,
   jollaman,
   tipBar,
 }) => {
@@ -328,6 +332,14 @@ const DecAddVideoFinalCapture: React.FC<{
   const pal = DA_PALETTE[tone];
   const activeFill = bwMode ? INK : pal.activeFill;
   const hillTop = 186;
+
+  // Shift columns slightly left when showing 2-decimal 1-2-6-08 Bible parabolic arrows so arrows clear Stickman on right
+  const shiftLeftForBible = Boolean(bibleBorrow && showHund);
+  const colX: Record<DecAddColKey, number> = shiftLeftForBible
+    ? { ones: 56, tenth: 96, hund: 128 }
+    : DA_COL_X;
+  const dotX = shiftLeftForBible ? 76 : DA_DOT_X;
+  const opX = shiftLeftForBible ? 28 : DA_OP_X;
 
   const headerY = trapBanner ? 34 : 20;
   const topMarkY = trapBanner ? 56 : 46;
@@ -341,7 +353,7 @@ const DecAddVideoFinalCapture: React.FC<{
     { key: 'tenth', label: '.1' },
     ...(showHund ? [{ key: 'hund' as const, label: '.01' }] : []),
   ];
-  const barRightX = showHund ? 174 : 140;
+  const barRightX = showHund ? (shiftLeftForBible ? 148 : 174) : 140;
 
   const renderCellDigit = (
     col: DecAddColKey,
@@ -352,7 +364,7 @@ const DecAddVideoFinalCapture: React.FC<{
     crossed = false
   ) => {
     if (!digit) return null;
-    const x = DA_COL_X[col];
+    const x = colX[col];
     if (brickVariant) {
       const fill = bwMode ? '#FFFFFF' : brickVariant === 'emerald' ? '#D1FAE5' : '#FFEDD5';
       const stroke = bwMode ? INK : brickVariant === 'emerald' ? EMERALD : ORANGE;
@@ -376,7 +388,7 @@ const DecAddVideoFinalCapture: React.FC<{
           textAnchor="middle"
           className="font-mono-num font-bold"
           fontSize="24"
-          fill={color}
+          fill={crossed ? '#94A3B8' : color}
           stroke="#FFFFFF"
           strokeWidth="3.6"
           paintOrder="stroke"
@@ -384,11 +396,13 @@ const DecAddVideoFinalCapture: React.FC<{
           {digit}
         </text>
         {crossed && (
-          <line x1={x - 9} y1={y - 17} x2={x + 9} y2={y + 2} stroke={bwMode ? INK : RED_WARN} strokeWidth="2.2" strokeLinecap="round" />
+          <line x1={x - 9} y1={y - 2} x2={x + 9} y2={y - 18} stroke={bwMode ? INK : RED_WARN} strokeWidth="2.2" strokeLinecap="round" />
         )}
       </g>
     );
   };
+
+  const arrowColX = bibleBorrow ? colX[bibleBorrow.col] : 0;
 
   return (
     <svg viewBox="0 0 240 230" className="w-full h-full">
@@ -415,16 +429,16 @@ const DecAddVideoFinalCapture: React.FC<{
       {activeCols.map((c) => (
         <g key={`da-hdr-${c.key}`}>
           <line
-            x1={DA_COL_X[c.key]}
+            x1={colX[c.key]}
             y1={headerY + 8}
-            x2={DA_COL_X[c.key]}
+            x2={colX[c.key]}
             y2={hillTop + 4}
             stroke={lightMode ? '#E2E8F0' : 'rgba(255,255,255,0.68)'}
             strokeWidth="1"
             strokeDasharray="3 3"
           />
           <rect
-            x={DA_COL_X[c.key] - 12}
+            x={colX[c.key] - 12}
             y={headerY - 7}
             width="24"
             height="13"
@@ -433,7 +447,7 @@ const DecAddVideoFinalCapture: React.FC<{
             stroke={bwMode ? INK : '#94A3B8'}
             strokeWidth="1.2"
           />
-          <text x={DA_COL_X[c.key]} y={headerY + 2.5} textAnchor="middle" className="font-game" fontSize="7.4" fill={INK}>
+          <text x={colX[c.key]} y={headerY + 2.5} textAnchor="middle" className="font-game" fontSize="7.4" fill={INK}>
             {c.label}
           </text>
         </g>
@@ -441,7 +455,7 @@ const DecAddVideoFinalCapture: React.FC<{
 
       {/* Vertical Decimal Point Alignment Track */}
       <rect
-        x={DA_DOT_X - 7}
+        x={dotX - 7}
         y={headerY + 10}
         width="14"
         height={ansY - headerY}
@@ -451,9 +465,16 @@ const DecAddVideoFinalCapture: React.FC<{
         strokeWidth="1.3"
         strokeDasharray="3 2"
       />
-      <text x={DA_DOT_X} y={headerY + 2.5} textAnchor="middle" className="font-game" fontSize="7.4" fill={bwMode ? INK : RED_WARN}>
+      <text x={dotX} y={headerY + 2.5} textAnchor="middle" className="font-game" fontSize="7.4" fill={bwMode ? INK : RED_WARN}>
         점!
       </text>
+      {showPadlock && (
+        <g transform={`translate(${dotX}, ${topMarkY - 2}) scale(0.55)`}>
+          <path d="M -5 -4 L -5 -9 A 5 5 0 0 1 5 -9 L 5 -4" fill="none" stroke={bwMode ? INK : '#B45309'} strokeWidth="2.8" strokeLinecap="round" />
+          <rect x="-8" y="-4" width="16" height="12" rx="3" fill={bwMode ? '#FFFFFF' : '#FACC15'} stroke={INK} strokeWidth="2" />
+          <circle cx="0" cy="2" r="1.8" fill={INK} />
+        </g>
+      )}
 
       {/* Optional Top Trap Banner */}
       {trapBanner && (
@@ -467,7 +488,7 @@ const DecAddVideoFinalCapture: React.FC<{
 
       {/* Carries */}
       {carries.map((c) => (
-        <g key={`da-c-${c}`} transform={`translate(${DA_COL_X[c]}, ${topMarkY})`}>
+        <g key={`da-c-${c}`} transform={`translate(${colX[c]}, ${topMarkY})`}>
           <circle cx="0" cy="0" r="8" fill={bwMode ? '#FFFFFF' : '#FEF08A'} stroke={bwMode ? INK : ORANGE} strokeWidth="1.6" />
           <text x="0" y="3.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={bwMode ? INK : RED_WARN}>
             1
@@ -475,15 +496,80 @@ const DecAddVideoFinalCapture: React.FC<{
         </g>
       ))}
 
-      {/* Borrows */}
-      {borrows.map((b) => (
-        <g key={`da-b-${b.col}`} transform={`translate(${DA_COL_X[b.col]}, ${topMarkY})`}>
-          <rect x="-10" y="-7.5" width="20" height="14" rx="3" fill={bwMode ? '#FFFFFF' : '#FEF9C3'} stroke={bwMode ? INK : BLUE_P} strokeWidth="1.3" />
-          <text x="0" y="3" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.8" fill={bwMode ? INK : BLUE_P}>
-            {b.val}
-          </text>
-        </g>
-      ))}
+      {/* Borrows (Yellow 10 pill & Red reduced digits) */}
+      {borrows.map((b) => {
+        const bx = colX[b.col];
+        if (b.isTenPill) {
+          return (
+            <g key={`da-b-${b.col}`} transform={`translate(${bx}, ${topMarkY - 2})`}>
+              <rect
+                x="-11"
+                y="-7"
+                width="22"
+                height="13.5"
+                rx="6"
+                fill={bwMode ? '#FFFFFF' : '#FEF08A'}
+                stroke={bwMode ? INK : '#D97706'}
+                strokeWidth="1.4"
+              />
+              <text x="0" y="3" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={bwMode ? INK : '#B45309'}>
+                {b.val}
+              </text>
+            </g>
+          );
+        }
+        if (b.extraTenPill) {
+          return (
+            <g key={`da-b-${b.col}`} transform={`translate(${bx}, ${topMarkY - 1})`}>
+              <g transform="translate(-6, 0)">
+                <rect
+                  x="-9"
+                  y="-6.5"
+                  width="18"
+                  height="12.5"
+                  rx="5.5"
+                  fill={bwMode ? '#FFFFFF' : '#FEF08A'}
+                  stroke={bwMode ? INK : '#D97706'}
+                  strokeWidth="1.3"
+                />
+                <text x="0" y="2.8" textAnchor="middle" className="font-mono-num font-bold" fontSize="8.4" fill={bwMode ? INK : '#B45309'}>
+                  10
+                </text>
+              </g>
+              <text
+                x="10"
+                y="3.5"
+                textAnchor="middle"
+                className="font-mono-num font-bold"
+                fontSize="11"
+                fill={bwMode ? INK : RED_WARN}
+                stroke="#FFFFFF"
+                strokeWidth="2.4"
+                paintOrder="stroke"
+              >
+                {b.val}
+              </text>
+            </g>
+          );
+        }
+        return (
+          <g key={`da-b-${b.col}`} transform={`translate(${bx}, ${topMarkY + 2})`}>
+            <text
+              x="0"
+              y="2.5"
+              textAnchor="middle"
+              className="font-mono-num font-bold"
+              fontSize="11.5"
+              fill={bwMode ? INK : RED_WARN}
+              stroke="#FFFFFF"
+              strokeWidth="2.5"
+              paintOrder="stroke"
+            >
+              {b.val}
+            </text>
+          </g>
+        );
+      })}
 
       {/* Row 1 */}
       {renderCellDigit(
@@ -495,7 +581,7 @@ const DecAddVideoFinalCapture: React.FC<{
         borrows.some((b) => b.col === 'ones' && b.crossRow1)
       )}
       {(row1.tenth !== undefined || row1.hund !== undefined) && (
-        <circle cx={DA_DOT_X} cy={row1Y - 2.5} r="3" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
+        <circle cx={dotX} cy={row1Y - 2.5} r="3" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
       )}
       {renderCellDigit(
         'tenth',
@@ -515,25 +601,83 @@ const DecAddVideoFinalCapture: React.FC<{
       )}
 
       {/* Operator + Row 2 */}
-      <g transform={`translate(${DA_OP_X}, ${row2Y - 7})`}>
+      <g transform={`translate(${opX}, ${row2Y - 7})`}>
         <circle cx="0" cy="0" r="8.5" fill={bwMode ? '#FFFFFF' : '#FEF08A'} stroke={bwMode ? INK : ORANGE} strokeWidth="1.5" />
         <text x="0" y="4.5" textAnchor="middle" className="font-mono-num font-bold" fontSize="14.5" fill={INK}>
           {op}
         </text>
       </g>
       {renderCellDigit('ones', row2Y, row2.ones, INK)}
-      <circle cx={DA_DOT_X} cy={row2Y - 2.5} r="3" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
-      {renderCellDigit('tenth', row2Y, row2.tenth, INK)}
-      {renderCellDigit('hund', row2Y, row2.hund, INK)}
+      <circle cx={dotX} cy={row2Y - 2.5} r="3" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
+      {renderCellDigit('tenth', row2Y, row2.tenth, bibleBorrow?.col === 'tenth' && !bwMode ? BLUE_P : INK)}
+      {renderCellDigit('hund', row2Y, row2.hund, bibleBorrow?.col === 'hund' && !bwMode ? BLUE_P : INK)}
+
+      {/* 1-2-6-08 Bible Blue Downward (-) & Red Upward (+) Parabolic Arrows */}
+      {bibleBorrow && (
+        <g>
+          {/* Blue Downward Arrow (10 -> bottom) */}
+          <path
+            d={`M ${arrowColX + 13} ${topMarkY - 2} C ${arrowColX + 62} ${topMarkY}, ${arrowColX + 62} ${row2Y - 7}, ${arrowColX + 13} ${row2Y - 6}`}
+            fill="none"
+            stroke={bwMode ? INK : BLUE_P}
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <polygon
+            points={`${arrowColX + 9},${row2Y - 6} ${arrowColX + 16},${row2Y - 9.5} ${arrowColX + 16},${row2Y - 2.5}`}
+            fill={bwMode ? INK : BLUE_P}
+          />
+          <g transform={`translate(${arrowColX + 49}, ${(topMarkY + row2Y) / 2 - 4})`}>
+            <circle cx="0" cy="0" r="6" fill={bwMode ? '#FFFFFF' : '#DBEAFE'} stroke={bwMode ? INK : BLUE_P} strokeWidth="1.4" />
+            <text x="0" y="3" textAnchor="middle" className="font-mono-num font-bold" fontSize="10" fill={bwMode ? INK : BLUE_P}>
+              -
+            </text>
+          </g>
+
+          {/* Red Intermediate Digit (10 - below) */}
+          <text
+            x={arrowColX + 30}
+            y={row2Y - 12}
+            textAnchor="middle"
+            className="font-mono-num font-bold"
+            fontSize="14.5"
+            fill={bwMode ? INK : RED_WARN}
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            paintOrder="stroke"
+          >
+            {bibleBorrow.midVal}
+          </text>
+
+          {/* Red Upward Arrow (mid -> top) */}
+          <path
+            d={`M ${arrowColX + 29} ${row2Y - 25} Q ${arrowColX + 26} ${row1Y - 18} ${arrowColX + 13} ${row1Y - 9}`}
+            fill="none"
+            stroke={bwMode ? INK : RED_WARN}
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <polygon
+            points={`${arrowColX + 9},${row1Y - 8} ${arrowColX + 14},${row1Y - 12.5} ${arrowColX + 16},${row1Y - 6}`}
+            fill={bwMode ? INK : RED_WARN}
+          />
+          <g transform={`translate(${arrowColX + 24}, ${row1Y - 15})`}>
+            <circle cx="0" cy="0" r="5.8" fill={bwMode ? '#FFFFFF' : '#FEE2E2'} stroke={bwMode ? INK : RED_WARN} strokeWidth="1.4" />
+            <text x="0" y="2.8" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.5" fill={bwMode ? INK : RED_WARN}>
+              +
+            </text>
+          </g>
+        </g>
+      )}
 
       {/* Horizontal Bar */}
-      <line x1="28" y1={lineY} x2={barRightX} y2={lineY} stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" />
-      <line x1="28" y1={lineY} x2={barRightX} y2={lineY} stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
+      <line x1={shiftLeftForBible ? 18 : 28} y1={lineY} x2={barRightX} y2={lineY} stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" />
+      <line x1={shiftLeftForBible ? 18 : 28} y1={lineY} x2={barRightX} y2={lineY} stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
 
       {/* Answer Row */}
       {renderCellDigit('ones', ansY, ans.ones, activeFill, emeraldAnsCols.includes('ones') ? 'emerald' : undefined)}
       <g opacity={trailingSlashCols.includes('dot') ? 0.45 : 1}>
-        <circle cx={DA_DOT_X} cy={ansY - 2.5} r="3.2" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
+        <circle cx={dotX} cy={ansY - 2.5} r="3.2" fill={bwMode ? INK : RED_WARN} stroke="#FFFFFF" strokeWidth="1" />
       </g>
       <g opacity={trailingSlashCols.includes('tenth') ? 0.45 : 1}>
         {renderCellDigit('tenth', ansY, ans.tenth, activeFill, undefined, trailingSlashCols.includes('tenth'))}
@@ -703,12 +847,13 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="gold"
           op="+"
           showHund
+          showPadlock
           row1={{ ones: '1', tenth: '4', hund: '0' }}
           row2={{ ones: '0', tenth: '2', hund: '5' }}
           ans={{ ones: '1', tenth: '6', hund: '5' }}
           orangeRow1Cols={['hund']}
-          jollaman={{ variant: 'super_stand' }}
-          tipBar="1.40 + 0.25 = 1.65 (소수점 세로 일렬!)"
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="1.40 + 0.25 = 1.65 (소수점 자물쇠 일렬!)"
         />
       );
     }
@@ -721,12 +866,13 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="hazard"
           op="+"
           showHund
+          showPadlock
           row1={{ ones: '1', tenth: '4', hund: '0' }}
           row2={{ ones: '0', tenth: '2', hund: '5' }}
           ans={{ ones: '1', tenth: '6', hund: '5' }}
           orangeRow1Cols={['hund']}
           trapBanner="0.39 ❌ → 1.65 ⭕"
-          jollaman={{ variant: 'karate_kick' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
           tipBar="덧뺄셈은 점 줄맞춤! 곱셈만 오른쪽 끝!"
         />
       );
@@ -734,65 +880,19 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
 
     /* 03: 소수 첫째·둘째 자리 덧셈 기본 */
     case 'decadd_add_basic': {
-      const bw = inkMode === 'bw_worksheet';
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.2" fill={bw ? INK : '#1D4ED8'}>
-            0.24 + 0.35 = 0.01이 몇 개?!
-          </text>
-
-          {/* 100-grid showing 24 blue + 35 green = 59 */}
-          <g transform="translate(16, 36)">
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            {/* 24 squares */}
-            <rect x="0" y="0" width="20" height="100" fill={bw ? '#E2E8F0' : '#93C5FD'} />
-            <rect x="20" y="0" width="10" height="40" fill={bw ? '#E2E8F0' : '#93C5FD'} />
-            {/* 35 squares */}
-            <rect x="20" y="40" width="10" height="60" fill={bw ? '#CBD5E1' : '#6EE7B7'} />
-            <rect x="30" y="0" width="20" height="100" fill={bw ? '#CBD5E1' : '#6EE7B7'} />
-            <rect x="50" y="0" width="10" height="90" fill={bw ? '#CBD5E1' : '#6EE7B7'} />
-            {Array.from({ length: 11 }, (_, i) => (
-              <g key={i}>
-                <line x1={i * 10} y1="0" x2={i * 10} y2="100" stroke={INK} strokeWidth={i === 0 || i === 10 ? 2 : 0.7} />
-                <line x1="0" y1={i * 10} x2="100" y2={i * 10} stroke={INK} strokeWidth={i === 0 || i === 10 ? 2 : 0.7} />
-              </g>
-            ))}
-          </g>
-
-          <rect x="124" y="36" width="104" height="96" rx="4" fill="#FFFFFF" stroke={bw ? INK : '#2563EB'} strokeWidth="2.2" />
-          <text x="176" y="60" textAnchor="middle" className="font-game" fontSize="12.5" fill={bw ? INK : '#2563EB'}>
-            0.24 (24칸)
-          </text>
-          <text x="176" y="82" textAnchor="middle" className="font-game" fontSize="12.5" fill={bw ? INK : '#059669'}>
-            + 0.35 (35칸)
-          </text>
-          <line x1="134" y1="92" x2="218" y2="92" stroke={INK} strokeWidth="2" />
-          <text x="176" y="117" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>
-            = 0.59!
-          </text>
-
-          <rect x="14" y="150" width="166" height="64" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="97" y="174" textAnchor="middle" className="font-game" fontSize="11.2" fill={bw ? INK : '#1D4ED8'}>
-            24 + 35 = 59칸 → 0.59!
-          </text>
-          <text x="97" y="196" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={bw ? INK : '#475569'}>
-            소수점 줄 맞춰 더하고 점 그대로 콕!
-          </text>
-
-          {/* Expressive J-man counting and cheering on the lower right */}
-          <Stickman
-            x={210}
-            y={162}
-            scale={0.64}
-            pose="happy"
-            armL={[-20, 6]}
-            armR={[14, 14]}
-            legL={[-8, 48]}
-            legR={[9, 48]}
-          />
-        </svg>
+        <DecAddVideoFinalCapture
+          inkMode={inkMode}
+          tone="blue"
+          op="+"
+          showHund
+          showPadlock
+          row1={{ ones: '0', tenth: '2', hund: '4' }}
+          row2={{ ones: '0', tenth: '3', hund: '5' }}
+          ans={{ ones: '0', tenth: '5', hund: '9' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="0.24 + 0.35 = 0.59 (소수점 자물쇠 줄맞춤!)"
+        />
       );
     }
 
@@ -804,11 +904,12 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="emerald"
           op="+"
           showHund={false}
+          showPadlock
           row1={{ ones: '0', tenth: '7' }}
           row2={{ ones: '0', tenth: '8' }}
           ans={{ ones: '1', tenth: '5' }}
           carries={['ones']}
-          jollaman={{ variant: 'super_fly' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
           tipBar="0.7 + 0.8 = 1.5 (0.1이 10개 → 자연수 1!)"
         />
       );
@@ -822,13 +923,14 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="emerald"
           op="+"
           showHund
+          showPadlock
           row1={{ ones: '1', tenth: '3', hund: '5' }}
           row2={{ ones: '0', tenth: '6', hund: '5' }}
           ans={{ ones: '2', tenth: '0', hund: '0' }}
           carries={['ones', 'tenth']}
           trailingSlashCols={['dot', 'tenth', 'hund']}
           cleanResultLabel="→ 딱 2!"
-          jollaman={{ variant: 'strange_shield' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
           tipBar="1.35 + 0.65 = 2.00 → 끝 0 삭제해 2!"
         />
       );
@@ -842,17 +944,18 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="emerald"
           op="+"
           showHund
+          showPadlock
           row1={{ ones: '2', tenth: '4', hund: '0' }}
           row2={{ ones: '1', tenth: '3', hund: '7' }}
           ans={{ ones: '3', tenth: '7', hund: '7' }}
           orangeRow1Cols={['hund']}
-          jollaman={{ variant: 'iron_fly' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
           tipBar="2.4 뒤에 0 채워 2.40 + 1.37 = 3.77!"
         />
       );
     }
 
-    /* 07: 소수의 뺄셈과 받아내림 (1.5 - 0.8) */
+    /* 07: 소수의 뺄셈과 받아내림 (1.5 - 0.8 = 0.7, 1-2-6-08 바이블 계산완료 화면) */
     case 'decadd_sub_basic': {
       return (
         <DecAddVideoFinalCapture
@@ -860,21 +963,23 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="blue"
           op="−"
           showHund={false}
+          showPadlock
           row1={{ ones: '1', tenth: '5' }}
           row2={{ ones: '0', tenth: '8' }}
           ans={{ ones: '0', tenth: '7' }}
           emeraldAnsCols={['ones']}
           borrows={[
             { col: 'ones', val: '0', crossRow1: true },
-            { col: 'tenth', val: '15', crossRow1: true },
+            { col: 'tenth', val: '10', isTenPill: true },
           ]}
-          jollaman={{ variant: 'spider_hang' }}
-          tipBar="1.5 − 0.8 = 0.7 (소수점 위 0 꼭 적기!)"
+          bibleBorrow={{ col: 'tenth', midVal: '2' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="1.5 − 0.8 = 0.7 (10−8=2, 2+5=7!)"
         />
       );
     }
 
-    /* 08: 자릿수 다른 소수 뺄셈 (3.2 - 1.45) */
+    /* 08: 자릿수 다른 소수 뺄셈 (3.2 - 1.45 = 1.75, 1-2-6-08 바이블 계산완료 화면) */
     case 'decadd_diff_places_sub': {
       return (
         <DecAddVideoFinalCapture
@@ -882,22 +987,24 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="emerald"
           op="−"
           showHund
+          showPadlock
           row1={{ ones: '3', tenth: '2', hund: '0' }}
           row2={{ ones: '1', tenth: '4', hund: '5' }}
           ans={{ ones: '1', tenth: '7', hund: '5' }}
           orangeRow1Cols={['hund']}
           borrows={[
             { col: 'ones', val: '2', crossRow1: true },
-            { col: 'tenth', val: '11', crossRow1: true },
-            { col: 'hund', val: '10' },
+            { col: 'tenth', val: '1', crossRow1: true, extraTenPill: true },
+            { col: 'hund', val: '10', isTenPill: true },
           ]}
-          jollaman={{ variant: 'strange_dual' }}
-          tipBar="3.20 − 1.45 = 1.75 (0 채워 연쇄 받아내림!)"
+          bibleBorrow={{ col: 'hund', midVal: '5' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="3.20 − 1.45 = 1.75 (0 채워 10 빌림!)"
         />
       );
     }
 
-    /* 09: 3.2 - 1.45에서 5를 그냥 내리면 땡!! */
+    /* 09: 3.2 - 1.45에서 5를 그냥 내리면 땡!! (1-2-6-08 바이블 계산완료 화면) */
     case 'decadd_drop_digit_trap': {
       return (
         <DecAddVideoFinalCapture
@@ -905,23 +1012,25 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="hazard"
           op="−"
           showHund
+          showPadlock
           row1={{ ones: '3', tenth: '2', hund: '0' }}
           row2={{ ones: '1', tenth: '4', hund: '5' }}
           ans={{ ones: '1', tenth: '7', hund: '5' }}
           orangeRow1Cols={['hund']}
           borrows={[
             { col: 'ones', val: '2', crossRow1: true },
-            { col: 'tenth', val: '11', crossRow1: true },
-            { col: 'hund', val: '10' },
+            { col: 'tenth', val: '1', crossRow1: true, extraTenPill: true },
+            { col: 'hund', val: '10', isTenPill: true },
           ]}
+          bibleBorrow={{ col: 'hund', midVal: '5' }}
           trapBanner="1.85 ❌ → 1.75 ⭕"
-          jollaman={{ variant: 'spider_web' }}
-          tipBar="5 그냥 내림 금지! 0−5 꼭 받아내림!"
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="5 그냥 내림 금지! 10−5=5 꼭 계산!"
         />
       );
     }
 
-    /* 10: (자연수) - (소수) 필살기! (3 - 1.45) */
+    /* 10: (자연수) - (소수) 필살기! (3 - 1.45 = 1.55, 1-2-6-08 바이블 계산완료 화면) */
     case 'decadd_whole_minus_dec': {
       return (
         <DecAddVideoFinalCapture
@@ -929,6 +1038,7 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="gold"
           op="−"
           showHund
+          showPadlock
           row1={{ ones: '3', tenth: '0', hund: '0' }}
           row2={{ ones: '1', tenth: '4', hund: '5' }}
           ans={{ ones: '1', tenth: '5', hund: '5' }}
@@ -936,15 +1046,16 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           borrows={[
             { col: 'ones', val: '2', crossRow1: true },
             { col: 'tenth', val: '9', crossRow1: true },
-            { col: 'hund', val: '10' },
+            { col: 'hund', val: '10', isTenPill: true },
           ]}
-          jollaman={{ variant: 'super_fly', flip: true }}
-          tipBar="3.00 − 1.45 = 1.55 (자연수 뒤 .00 마법!)"
+          bibleBorrow={{ col: 'hund', midVal: '5' }}
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="3.00 − 1.45 = 1.55 (3→2·9·10 빌림!)"
         />
       );
     }
 
-    /* 11: 자연수 - 소수 함정! 소수 그대로 붙이지 마! */
+    /* 11: 자연수 - 소수 함정! 소수 그대로 붙이지 마! (1-2-6-08 바이블 계산완료 화면) */
     case 'decadd_whole_sub_trap': {
       return (
         <DecAddVideoFinalCapture
@@ -952,6 +1063,7 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           tone="hazard"
           op="−"
           showHund
+          showPadlock
           row1={{ ones: '3', tenth: '0', hund: '0' }}
           row2={{ ones: '1', tenth: '4', hund: '5' }}
           ans={{ ones: '1', tenth: '5', hund: '5' }}
@@ -959,11 +1071,12 @@ export const DecAddComicScene: React.FC<DecAddComicSceneProps> = ({
           borrows={[
             { col: 'ones', val: '2', crossRow1: true },
             { col: 'tenth', val: '9', crossRow1: true },
-            { col: 'hund', val: '10' },
+            { col: 'hund', val: '10', isTenPill: true },
           ]}
+          bibleBorrow={{ col: 'hund', midVal: '5' }}
           trapBanner="2.45 ❌ → 1.55 ⭕"
-          jollaman={{ variant: 'karate_kick', flip: true }}
-          tipBar="3−1=2에 .45 붙이기 금지! 3.00−1.45!"
+          jollaman={{ pose: 'sunglasses', armL: [-15, 16], armR: [15, -4] }}
+          tipBar="2.45 ❌! 3.00 채워 10 빌려 1.55!"
         />
       );
     }

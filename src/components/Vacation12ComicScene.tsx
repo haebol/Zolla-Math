@@ -273,99 +273,99 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
     }
 
     /* ======================================================================
-       2단원 여러 가지 모양 (1/2) : 상자 · 둥근기둥 · 공 모양
+       3단원 여러 가지 모양 (1/2) : 평면모양 □ · △ · ○ 직관과 특징
        ====================================================================== */
     case 'vac12_shape_1': {
       return (
         <svg viewBox="0 0 240 316" className="w-full h-full">
           <StudioStageBg lightMode={lightMode} />
 
-          {/* 1. 상자 모양 */}
+          {/* 1. 네모 모양 □ */}
           <g transform="translate(20, 22)">
-            <polygon points="8,14 34,14 42,6 16,6" fill="#FDE047" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-            <rect x="8" y="14" width="26" height="24" fill="#FACC15" stroke={INK} strokeWidth="1.8" />
-            <polygon points="34,14 42,6 42,30 34,38" fill="#EAB308" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-            <text x="58" y="18" className="font-game" fontSize="13" fill={INK}>
-              1) 상자 모양
+            <rect x="9" y="6" width="32" height="32" rx="1.5" fill="#FDE047" stroke={INK} strokeWidth="2.2" />
+            <circle cx="9" cy="6" r="2.3" fill="#DC2626" />
+            <circle cx="41" cy="6" r="2.3" fill="#DC2626" />
+            <circle cx="9" cy="38" r="2.3" fill="#DC2626" />
+            <circle cx="41" cy="38" r="2.3" fill="#DC2626" />
+            <text x="56" y="18" className="font-game" fontSize="13" fill={INK}>
+              1) □ 네모 모양
             </text>
-            <text x="58" y="36" className="font-body font-bold" fontSize="9.8" fill={INK}>
-              뾰족뾰족 + 평평! <tspan fill="#059669">쌓기 O</tspan> · <tspan fill="#DC2626">굴리기 X</tspan>
+            <text x="56" y="35" className="font-body font-bold" fontSize="9.8" fill={INK}>
+              곧은 선 <tspan fill="#2563EB">4개</tspan> · 뾰족한 곳 <tspan fill="#DC2626">4군데</tspan>!
             </text>
           </g>
 
-          {/* 2. 둥근기둥 모양 */}
+          {/* 2. 세모 모양 △ */}
           <g transform="translate(20, 96)">
-            <ellipse cx="25" cy="10" rx="14" ry="5.5" fill="#93C5FD" stroke={INK} strokeWidth="1.8" />
-            <path d="M 11 10 L 11 36 A 14 5.5 0 0 0 39 36 L 39 10" fill="#60A5FA" stroke={INK} strokeWidth="1.8" />
-            <ellipse cx="25" cy="10" rx="14" ry="5.5" fill="#BFDBFE" stroke={INK} strokeWidth="1.8" />
-            <path d="M 42 28 Q 49 23 46 34" fill="none" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="2 2" />
-            <text x="58" y="18" className="font-game" fontSize="13" fill={INK}>
-              2) 둥근기둥 모양
+            <polygon points="25,4 6,38 44,38" fill="#93C5FD" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+            <circle cx="25" cy="4" r="2.3" fill="#DC2626" />
+            <circle cx="6" cy="38" r="2.3" fill="#DC2626" />
+            <circle cx="44" cy="38" r="2.3" fill="#DC2626" />
+            <text x="56" y="18" className="font-game" fontSize="13" fill={INK}>
+              2) △ 세모 모양
             </text>
-            <text x="58" y="36" className="font-body font-bold" fontSize="9.8" fill={INK}>
-              세우면 <tspan fill="#059669">쌓기 O</tspan> · 눕히면 <tspan fill="#2563EB">굴리기 O!</tspan>
+            <text x="56" y="35" className="font-body font-bold" fontSize="9.8" fill={INK}>
+              곧은 선 <tspan fill="#2563EB">3개</tspan> · 뾰족한 곳 <tspan fill="#DC2626">3군데</tspan>!
             </text>
           </g>
 
-          {/* 3. 공 모양 */}
+          {/* 3. 동그라미 모양 ○ */}
           <g transform="translate(20, 170)">
-            <circle cx="25" cy="22" r="16" fill="#FCA5A5" stroke={INK} strokeWidth="2" />
-            <path d="M 15 14 Q 25 22 35 14" fill="none" stroke="#DC2626" strokeWidth="1.5" />
-            <path d="M 13 26 Q 25 18 37 26" fill="none" stroke="#DC2626" strokeWidth="1.5" />
-            <path d="M 43 22 Q 49 16 49 28" fill="none" stroke="#DC2626" strokeWidth="1.6" />
-            <text x="58" y="18" className="font-game" fontSize="13" fill={INK}>
-              3) 공 모양
+            <circle cx="25" cy="22" r="17" fill="#FCA5A5" stroke={INK} strokeWidth="2.2" />
+            <path d="M 13 13 A 15 15 0 0 1 37 13" fill="none" stroke="#DC2626" strokeWidth="1.5" strokeDasharray="3 2" />
+            <text x="56" y="18" className="font-game" fontSize="13" fill={INK}>
+              3) ○ 동그라미 모양
             </text>
-            <text x="58" y="36" className="font-body font-bold" fontSize="9.8" fill={INK}>
-              어디로든 떼굴떼굴! (<tspan fill="#DC2626">쌓기 X</tspan>)
+            <text x="56" y="35" className="font-body font-bold" fontSize="9.8" fill={INK}>
+              뾰족한 곳 <tspan fill="#DC2626">0개</tspan>! 둥근 <tspan fill="#059669">굽은 선</tspan>!
             </text>
           </g>
 
           <VacStickman x={206} y={222} scale={0.52} mood="happy" armL={[-15, 8]} armR={[15, 2]} />
 
           <text x="108" y="274" textAnchor="middle" className="font-game" fontSize="10" fill={INK}>
-            가장 높이 쌓기 = 상자 모양 위 + 둥근기둥
+            예) 창문=□ · 삼각김밥=△ · 시계=○
           </text>
-          <text x="108" y="292" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
-            공 모양은 꼭 맨 위에만 올려야 안 굴러!
+          <text x="108" y="292" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
+            네모·세모는 곧은 선! 동그라미는 둥근 선!
           </text>
         </svg>
       );
     }
 
     /* ======================================================================
-       2단원 여러 가지 모양 (2/2) : 평평한 면 vs 굽은 면 · 생활 물건
+       3단원 여러 가지 모양 (2/2) : 물건 본뜨기 · 곧은 선 vs 굽은 선
        ====================================================================== */
     case 'vac12_shape_2': {
       return (
         <svg viewBox="0 0 240 316" className="w-full h-full">
           <StudioStageBg lightMode={lightMode} />
 
-          <text x="16" y="24" className="font-game" fontSize="12.5" fill={INK}>
-            1) 평평한 부분 vs 둥근(굽은) 부분
+          <text x="16" y="24" className="font-game" fontSize="12.2" fill={INK}>
+            1) 물건 대고 본뜨기 &amp; 같은 모양 찾기
           </text>
 
           {[
             {
-              name: '상자 모양',
-              part: '평평한 부분만 있어요!',
-              ex: '주사위 · 우유곽 · 지우개 · 책',
+              name: '□ 네모 (곧은 선 4개)',
+              part: '상자·책·색종이를 대고 따라 그려요!',
+              ex: '크기·색·기울기가 달라도 네모!',
               c: '#D97706',
-              kind: 'flat',
+              kind: 'square',
             },
             {
-              name: '둥근기둥 모양',
-              part: '평평한 부분 + 둥근 부분 둘 다!',
-              ex: '딱풀 · 통조림 · 음료수 캔 · 북',
+              name: '△ 세모 (곧은 선 3개)',
+              part: '삼각자·삼각김밥을 대고 따라 그려요!',
+              ex: '뾰족한 꼭짓점 3개만 맞으면 세모!',
               c: '#2563EB',
-              kind: 'both',
+              kind: 'triangle',
             },
             {
-              name: '공 모양',
-              part: '둥근 부분만 있어요!',
-              ex: '축구공 · 구슬 · 지구본 · 귤',
+              name: '○ 동그라미 (굽은 선)',
+              part: '딱풀·캔 바닥을 대고 따라 그려요!',
+              ex: '찌그러진 달걀(타원)은 동그라미 X!',
               c: '#DC2626',
-              kind: 'round',
+              kind: 'circle',
             },
           ].map((item, idx) => (
             <g key={item.name} transform={`translate(18, ${48 + idx * 54})`}>
@@ -373,45 +373,41 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
               <text x="8" y="3.5" textAnchor="middle" className="font-game" fontSize="10" fill="#FFFFFF">
                 {idx + 1}
               </text>
-              <text x="22" y="4" className="font-game" fontSize="12" fill={INK}>
+              <text x="22" y="4" className="font-game" fontSize="11.5" fill={INK}>
                 {item.name}
               </text>
-              {/* Mini flat / curved indicator icon */}
-              {item.kind === 'flat' && (
-                <rect x="108" y="-6" width="11" height="11" fill="#FDE047" stroke={INK} strokeWidth="1.4" />
+              {item.kind === 'square' && (
+                <rect x="160" y="-7" width="13" height="13" fill="#FDE047" stroke={INK} strokeWidth="1.5" />
               )}
-              {item.kind === 'both' && (
-                <g transform="translate(128, 0)">
-                  <rect x="-12" y="-6" width="10" height="10" fill="#BFDBFE" stroke={INK} strokeWidth="1.4" />
-                  <circle cx="6" cy="-1" r="5" fill="#93C5FD" stroke={INK} strokeWidth="1.4" />
-                </g>
+              {item.kind === 'triangle' && (
+                <polygon points="166.5,-8 159,6 174,6" fill="#93C5FD" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
               )}
-              {item.kind === 'round' && (
-                <circle cx="96" cy="-1" r="5.5" fill="#FCA5A5" stroke={INK} strokeWidth="1.4" />
+              {item.kind === 'circle' && (
+                <circle cx="166.5" cy="-1" r="6.8" fill="#FCA5A5" stroke={INK} strokeWidth="1.5" />
               )}
-              <text x="22" y="21" className="font-game" fontSize="10.2" fill={INK}>
+              <text x="22" y="21" className="font-game" fontSize="9.8" fill={INK}>
                 {item.part}
               </text>
-              <text x="22" y="36" className="font-body font-bold" fontSize="9.8" fill="#475569">
-                예) {item.ex}
+              <text x="22" y="36" className="font-body font-bold" fontSize="9.5" fill="#475569">
+                {item.ex}
               </text>
             </g>
           ))}
 
           <VacStickman x={208} y={188} scale={0.48} mood="sunglasses" armL={[-14, 10]} armR={[13, 4]} />
 
-          <text x="118" y="256" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
-            함정: 뾰족한 원뿔(고깔)은 세 모양 다 아님!
+          <text x="114" y="256" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            함정: 세모를 거꾸로 뒤집어도 여전히 세모(△)!
           </text>
-          <text x="118" y="282" textAnchor="middle" className="font-game" fontSize="10" fill={INK}>
-            잘 굴러가는지 보려면 ‘둥근 부분’ 찾기!
+          <text x="114" y="282" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            모양 분류 기준: 곧은 선 개수 &amp; 뾰족한 곳!
           </text>
         </svg>
       );
     }
 
     /* ======================================================================
-       3단원 덧셈과 뺄셈(1) (1/2) : 받아올림 없는 두 자리 덧셈
+       2단원 덧셈과 뺄셈(1) (1/2) : 받아올림 없는 두 자리 덧셈
        ====================================================================== */
     case 'vac12_as1_1': {
       return (
@@ -494,7 +490,7 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
     }
 
     /* ======================================================================
-       3단원 덧셈과 뺄셈(1) (2/2) : 받아내림 없는 두 자리 뺄셈 + 식 관계
+       2단원 덧셈과 뺄셈(1) (2/2) : 받아내림 없는 두 자리 뺄셈 + 식 관계
        ====================================================================== */
     case 'vac12_as1_2': {
       return (
@@ -571,7 +567,7 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
     }
 
     /* ======================================================================
-       4단원 시계 보기 (1/2) : 시침·분침 구별 & 몇 시(정각)
+       5단원 시계 보기와 규칙 찾기 (1/2) : 시침·분침 구별 & 몇 시(정각)
        ====================================================================== */
     case 'vac12_clock_1': {
       return (
@@ -625,7 +621,7 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
     }
 
     /* ======================================================================
-       4단원 시계 보기 (2/2) : 몇 시 30분 읽기 (시침 가운데 함정!)
+       5단원 시계 보기와 규칙 찾기 (2/2) : 몇 시 30분 + 물체·무늬·수 규칙
        ====================================================================== */
     case 'vac12_clock_2': {
       return (
@@ -633,57 +629,62 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
           <StudioStageBg lightMode={lightMode} />
 
           {/* Clock showing 3시 30분 with highlighted 3~4 wedge & external labels */}
-          <g transform="translate(88, 96)">
-            <circle cx="0" cy="0" r="64" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
-            {/* Highlighted sector between 3 and 4 */}
-            <path d="M 0 0 L 58 0 A 58 58 0 0 1 50.2 29 Z" fill="#FEE2E2" />
+          <g transform="translate(86, 82)">
+            <circle cx="0" cy="0" r="58" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+            <path d="M 0 0 L 52 0 A 52 52 0 0 1 45 26 Z" fill="#FEE2E2" />
             {Array.from({ length: 12 }).map((_, idx) => {
               const ang = ((idx + 1) * 30 - 90) * (Math.PI / 180);
               return (
-                <text key={idx} x={Math.cos(ang) * 49} y={Math.sin(ang) * 49 + 4} textAnchor="middle" className="font-mono-num font-bold" fontSize="11.8" fill={idx + 1 === 6 ? '#2563EB' : idx + 1 === 3 || idx + 1 === 4 ? '#DC2626' : INK}>
+                <text key={idx} x={Math.cos(ang) * 44} y={Math.sin(ang) * 44 + 3.8} textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={idx + 1 === 6 ? '#2563EB' : idx + 1 === 3 || idx + 1 === 4 ? '#DC2626' : INK}>
                   {idx + 1}
                 </text>
               );
             })}
-            {/* Long minute hand -> 6 */}
-            <line x1="0" y1="0" x2="0" y2="41" stroke="#2563EB" strokeWidth="3" strokeLinecap="round" />
-            {/* Short hour hand -> halfway between 3 & 4 (105 deg) */}
-            <line x1="0" y1="0" x2="29" y2="7.8" stroke="#DC2626" strokeWidth="4.6" strokeLinecap="round" />
-            <circle cx="0" cy="0" r="4.2" fill={INK} />
+            <line x1="0" y1="0" x2="0" y2="37" stroke="#2563EB" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="0" y1="0" x2="26" y2="7" stroke="#DC2626" strokeWidth="4.2" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="4" fill={INK} />
           </g>
 
           {/* External callouts outside circle */}
-          <text x="164" y="88" className="font-game" fontSize="10.2" fill="#DC2626">짧은 바늘:</text>
-          <text x="164" y="102" className="font-game" fontSize="10.8" fill="#DC2626">3과 4 사이!</text>
-          <line x1="160" y1="96" x2="124" y2="104" stroke="#DC2626" strokeWidth="1.8" />
-          <polygon points="121,105 128,107 126,100" fill="#DC2626" />
+          <text x="158" y="74" className="font-game" fontSize="10" fill="#DC2626">짧은 바늘:</text>
+          <text x="158" y="88" className="font-game" fontSize="10.5" fill="#DC2626">3과 4 사이!</text>
+          <line x1="154" y1="82" x2="119" y2="90" stroke="#DC2626" strokeWidth="1.8" />
+          <polygon points="116,91 123,93 121,86" fill="#DC2626" />
 
-          <text x="164" y="138" className="font-game" fontSize="10.5" fill="#2563EB">긴 바늘 = 6</text>
-          <text x="164" y="153" className="font-game" fontSize="10.5" fill="#2563EB">(30분!)</text>
-          <path d="M 160 144 Q 126 148 96 138" fill="none" stroke="#2563EB" strokeWidth="1.8" />
-          <polygon points="93,137 100,136 98,143" fill="#2563EB" />
+          <text x="158" y="122" className="font-game" fontSize="10.2" fill="#2563EB">긴 바늘 = 6</text>
+          <text x="158" y="136" className="font-game" fontSize="10.2" fill="#2563EB">(30분!)</text>
+          <path d="M 154 128 Q 120 132 94 121" fill="none" stroke="#2563EB" strokeWidth="1.8" />
+          <polygon points="91,120 98,119 96,126" fill="#2563EB" />
 
-          <text x="120" y="196" textAnchor="middle" className="font-game" fontSize="15.5" fill={INK}>
+          <text x="120" y="166" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
             3과 4 사이 → <tspan fill="#DC2626">3시 30분</tspan>!
           </text>
-
-          <VacStickman x={208} y={232} scale={0.5} mood="panic" armL={[-14, 10]} armR={[14, 10]} sweat />
-
-          <text x="104" y="236" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            시침이 딱 가운데! 앞 숫자를 읽어!
+          <text x="120" y="187" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            함정: 12와 1 사이는 12시 30분! (앞 숫자 읽기!)
           </text>
-          <text x="104" y="260" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            함정: 12와 1 사이는 12시 30분!
+
+          <line x1="16" y1="202" x2="224" y2="202" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="3 3" />
+
+          <VacStickman x={208} y={240} scale={0.48} mood="happy" armL={[-14, 10]} armR={[14, 4]} />
+
+          <text x="16" y="224" className="font-game" fontSize="11.2" fill="#7C3AED">
+            규칙 찾기: 무늬 · 수 배열 규칙!
           </text>
-          <text x="104" y="284" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
-            (1시 30분 아니야! 12 다음이 1!)
+          <text x="16" y="248" className="font-game" fontSize="10.2" fill={INK}>
+            • 무늬: <tspan fill="#2563EB">□ △ ○</tspan> □ △ ○ (되풀이!)
+          </text>
+          <text x="16" y="272" className="font-game" fontSize="10.2" fill={INK}>
+            • 수 규칙: <tspan className="font-mono-num" fill="#DC2626">2 → 4 → 6 → 8</tspan> (+2씩!)
+          </text>
+          <text x="104" y="294" textAnchor="middle" className="font-game" fontSize="9.5" fill="#475569">
+            달력·수 배열표에서도 규칙을 찾아요!
           </text>
         </svg>
       );
     }
 
     /* ======================================================================
-       5단원 덧셈과 뺄셈(2) (1/2) : 10의 보수 & 세 수의 덧셈·뺄셈
+       4단원 덧셈과 뺄셈(2) (1/2) : 10의 보수 & 세 수의 덧셈·뺄셈
        ====================================================================== */
     case 'vac12_as2_1': {
       return (
@@ -757,7 +758,7 @@ export const Vacation12ComicScene: React.FC<Vacation12ComicSceneProps> = ({
     }
 
     /* ======================================================================
-       5단원 덧셈과 뺄셈(2) (2/2) : 모으기·가르기 & □ 빈칸 식 완성
+       4단원 덧셈과 뺄셈(2) (2/2) : 모으기·가르기 & □ 빈칸 식 완성
        ====================================================================== */
     case 'vac12_as2_2': {
       return (

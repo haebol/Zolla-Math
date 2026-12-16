@@ -10,6 +10,7 @@ export type MulLessonId =
   | 'mul_2by1_carry_ones'
   | 'mul_2by1_double_carry'
   | 'mul_3by_tens_zeros'
+  | 'mul_3by_tens_143x20'
   | 'mul_3by2_shift_trap'
   | 'mul_3by_bonus_zero_trap';
 
@@ -147,6 +148,17 @@ const EXTRA_MUL_LESSONS: readonly MulLessonConfig[] = [
     numA: 240,
     numB: 30,
     summary: '뒤의 0 두 개를 먼저 일·십 자리에 깔고, 남은 24×3을 3×4=12(올림 1), 3×2+1=7로 완성해요!',
+    cardBgClass: 'bg-sky-50',
+    btnBgClass: 'bg-sky-600 hover:bg-sky-700 text-white',
+  },
+  {
+    id: 'mul_3by_tens_143x20',
+    badge: '4-1 1차시 · (세 자리 수) × (몇십)',
+    title: '143 × 20 (0이 1개 → 0 먼저!)',
+    problemLabel: '143 × 20 = 2860',
+    numA: 143,
+    numB: 20,
+    summary: '20의 0 한 개를 먼저 일의 자리에 깔고, 143×2=286을 한 칸 왼쪽 십·백·천 자리에 채워 2860을 완성해요!',
     cardBgClass: 'bg-sky-50',
     btnBgClass: 'bg-sky-600 hover:bg-sky-700 text-white',
   },

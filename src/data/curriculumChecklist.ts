@@ -22,22 +22,22 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   // 1-1 (5)
   { code: '1-1-1', grade: '1', semester: '1', semesterLabel: '1-1', title: '9까지의 수', domain: '연산', side: 'left' },
   { code: '1-1-2', grade: '1', semester: '1', semesterLabel: '1-1', title: '여러 가지 모양', domain: '도형', side: 'left' },
-  { code: '1-1-3', grade: '1', semester: '1', semesterLabel: '1-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
+  { code: '1-1-3', unitId: '1-1-3', grade: '1', semester: '1', semesterLabel: '1-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
   { code: '1-1-4', grade: '1', semester: '1', semesterLabel: '1-1', title: '비교하기', domain: '측정', side: 'left' },
   { code: '1-1-5', grade: '1', semester: '1', semesterLabel: '1-1', title: '50까지의 수', domain: '연산', side: 'left' },
 
   // 1-2 (6)
   { code: '1-2-1', grade: '1', semester: '2', semesterLabel: '1-2', title: '100까지의 수', domain: '연산', side: 'left' },
-  { code: '1-2-2', grade: '1', semester: '2', semesterLabel: '1-2', title: '여러 가지 모양', domain: '도형', side: 'left' },
-  { code: '1-2-3', unitId: '1-2-3', grade: '1', semester: '2', semesterLabel: '1-2', title: '덧셈과 뺄셈(1)', domain: '연산', side: 'left' },
-  { code: '1-2-4', unitId: '1-2-4', grade: '1', semester: '2', semesterLabel: '1-2', title: '시계 보기', domain: '측정', side: 'left' },
-  { code: '1-2-5', grade: '1', semester: '2', semesterLabel: '1-2', title: '덧셈과 뺄셈(2)', domain: '연산', side: 'left' },
+  { code: '1-2-2', unitId: '1-2-2', grade: '1', semester: '2', semesterLabel: '1-2', title: '덧셈과 뺄셈(1)', domain: '연산', side: 'left' },
+  { code: '1-2-3', grade: '1', semester: '2', semesterLabel: '1-2', title: '여러 가지 모양', domain: '도형', side: 'left' },
+  { code: '1-2-4', unitId: '1-2-4', grade: '1', semester: '2', semesterLabel: '1-2', title: '덧셈과 뺄셈(2)', domain: '연산', side: 'left' },
+  { code: '1-2-5', unitId: '1-2-5', grade: '1', semester: '2', semesterLabel: '1-2', title: '시계 보기와 규칙 찾기', domain: '측정', side: 'left' },
   { code: '1-2-6', unitId: '1-2-6', grade: '1', semester: '2', semesterLabel: '1-2', title: '덧셈과 뺄셈(3)', domain: '연산', side: 'left' },
 
   // 2-1 (6)
   { code: '2-1-1', grade: '2', semester: '1', semesterLabel: '2-1', title: '세 자리 수', domain: '연산', side: 'left' },
   { code: '2-1-2', grade: '2', semester: '1', semesterLabel: '2-1', title: '여러 가지 도형', domain: '도형', side: 'left' },
-  { code: '2-1-3', grade: '2', semester: '1', semesterLabel: '2-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
+  { code: '2-1-3', unitId: '2-1-3', grade: '2', semester: '1', semesterLabel: '2-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
   { code: '2-1-4', grade: '2', semester: '1', semesterLabel: '2-1', title: '길이 재기', domain: '측정', side: 'left' },
   { code: '2-1-5', grade: '2', semester: '1', semesterLabel: '2-1', title: '분류하기', domain: '자료·규칙', side: 'left' },
   { code: '2-1-6', grade: '2', semester: '1', semesterLabel: '2-1', title: '곱셈', domain: '연산', side: 'left' },
@@ -51,7 +51,7 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '2-2-6', grade: '2', semester: '2', semesterLabel: '2-2', title: '규칙 찾기', domain: '자료·규칙', side: 'left' },
 
   // 3-1 (7: 3-1-5 길이/시간 분리 포함)
-  { code: '3-1-1', grade: '3', semester: '1', semesterLabel: '3-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
+  { code: '3-1-1', unitId: '3-1-1', grade: '3', semester: '1', semesterLabel: '3-1', title: '덧셈과 뺄셈', domain: '연산', side: 'left' },
   { code: '3-1-2', grade: '3', semester: '1', semesterLabel: '3-1', title: '평면도형', domain: '도형', side: 'left' },
   { code: '3-1-3', unitId: '3-1-3', grade: '3', semester: '1', semesterLabel: '3-1', title: '나눗셈', domain: '연산', side: 'left' },
   { code: '3-1-4', unitId: '3-1-4', grade: '3', semester: '1', semesterLabel: '3-1', title: '곱셈', domain: '연산', side: 'left' },
@@ -64,7 +64,7 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '3-2-2', unitId: '3-2-2', grade: '3', semester: '2', semesterLabel: '3-2', title: '나눗셈', domain: '연산', side: 'left' },
   { code: '3-2-3', unitId: '3-2-3', grade: '3', semester: '2', semesterLabel: '3-2', title: '원', domain: '도형', side: 'left' },
   { code: '3-2-4', unitId: '3-2-4', grade: '3', semester: '2', semesterLabel: '3-2', title: '분수', domain: '연산', side: 'left' },
-  { code: '3-2-5', unitId: '3-2-5', grade: '3', semester: '2', semesterLabel: '3-2', title: '들이와 무게', domain: '측정', side: 'left' },
+  { code: '3-2-5', unitId: '3-2-5', grade: '3', semester: '2', semesterLabel: '3-2', title: '무게와 들이', domain: '측정', side: 'left' },
   { code: '3-2-6', unitId: '3-2-6', grade: '3', semester: '2', semesterLabel: '3-2', title: '자료와 그림그래프', domain: '자료·규칙', side: 'left' },
 
   // ===== RIGHT COLUMN: 4~6학년 (36단원) =====
@@ -73,7 +73,7 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '4-1-2', unitId: '4-1-2', grade: '4', semester: '1', semesterLabel: '4-1', title: '각도', domain: '도형', side: 'right' },
   { code: '4-1-3', unitId: '4-1-3', grade: '4', semester: '1', semesterLabel: '4-1', title: '곱셈과 나눗셈', domain: '연산', side: 'right' },
   { code: '4-1-4', unitId: '4-1-4', grade: '4', semester: '1', semesterLabel: '4-1', title: '평면도형의 이동', domain: '도형', side: 'right' },
-  { code: '4-1-5', grade: '4', semester: '1', semesterLabel: '4-1', title: '막대그래프', domain: '자료·규칙', side: 'right' },
+  { code: '4-1-5', grade: '4', semester: '1', semesterLabel: '4-1', title: '자료와 막대그래프', domain: '자료·규칙', side: 'right' },
   { code: '4-1-6', grade: '4', semester: '1', semesterLabel: '4-1', title: '규칙 찾기', domain: '자료·규칙', side: 'right' },
 
   // 4-2 (6)
@@ -81,13 +81,13 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '4-2-2', unitId: '4-2-2', grade: '4', semester: '2', semesterLabel: '4-2', title: '삼각형', domain: '도형', side: 'right' },
   { code: '4-2-3', unitId: '4-2-3', grade: '4', semester: '2', semesterLabel: '4-2', title: '소수의 덧셈과 뺄셈', domain: '연산', side: 'right' },
   { code: '4-2-4', unitId: '4-2-4', grade: '4', semester: '2', semesterLabel: '4-2', title: '사각형', domain: '도형', side: 'right' },
-  { code: '4-2-5', grade: '4', semester: '2', semesterLabel: '4-2', title: '꺾은선그래프', domain: '자료·규칙', side: 'right' },
+  { code: '4-2-5', grade: '4', semester: '2', semesterLabel: '4-2', title: '자료와 꺾은선그래프', domain: '자료·규칙', side: 'right' },
   { code: '4-2-6', grade: '4', semester: '2', semesterLabel: '4-2', title: '다각형', domain: '도형', side: 'right' },
 
   // 5-1 (6)
   { code: '5-1-1', unitId: '5-1-1', grade: '5', semester: '1', semesterLabel: '5-1', title: '자연수의 혼합 계산', domain: '연산', side: 'right' },
   { code: '5-1-2', unitId: '5-1-2', grade: '5', semester: '1', semesterLabel: '5-1', title: '약수와 배수', domain: '연산', side: 'right' },
-  { code: '5-1-3', unitId: '5-1-3', grade: '5', semester: '1', semesterLabel: '5-1', title: '규칙과 대응', domain: '자료·규칙', side: 'right' },
+  { code: '5-1-3', unitId: '5-1-3', grade: '5', semester: '1', semesterLabel: '5-1', title: '대응 관계', domain: '자료·규칙', side: 'right' },
   { code: '5-1-4', unitId: '5-1-4', grade: '5', semester: '1', semesterLabel: '5-1', title: '약분과 통분', domain: '연산', side: 'right' },
   { code: '5-1-5', unitId: '5-1-5', grade: '5', semester: '1', semesterLabel: '5-1', title: '분수의 덧셈과 뺄셈', domain: '연산', side: 'right' },
   { code: '5-1-6', unitId: '5-1-6', grade: '5', semester: '1', semesterLabel: '5-1', title: '다각형 둘레와 넓이', domain: '측정', side: 'right' },
@@ -105,7 +105,7 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '6-1-2', unitId: '6-1-2', grade: '6', semester: '1', semesterLabel: '6-1', title: '각기둥과 각뿔', domain: '도형', side: 'right' },
   { code: '6-1-3', unitId: '6-1-3', grade: '6', semester: '1', semesterLabel: '6-1', title: '소수의 나눗셈', domain: '연산', side: 'right' },
   { code: '6-1-4', unitId: '6-1-4', grade: '6', semester: '1', semesterLabel: '6-1', title: '비와 비율', domain: '자료·규칙', side: 'right' },
-  { code: '6-1-5', unitId: '6-1-5', grade: '6', semester: '1', semesterLabel: '6-1', title: '여러 가지 그래프', domain: '자료·규칙', side: 'right' },
+  { code: '6-1-5', unitId: '6-1-5', grade: '6', semester: '1', semesterLabel: '6-1', title: '자료와 여러 가지 그래프', domain: '자료·규칙', side: 'right' },
   { code: '6-1-6', unitId: '6-1-6', grade: '6', semester: '1', semesterLabel: '6-1', title: '직육면체 부피·겉넓이', domain: '측정', side: 'right' },
 
   // 6-2 (6)
@@ -113,7 +113,7 @@ export const CURRICULUM_UNIT_SLOTS: readonly CurriculumUnitSlot[] = [
   { code: '6-2-2', unitId: '6-2-2', grade: '6', semester: '2', semesterLabel: '6-2', title: '소수의 나눗셈', domain: '연산', side: 'right' },
   { code: '6-2-3', unitId: '6-2-3', grade: '6', semester: '2', semesterLabel: '6-2', title: '공간과 입체', domain: '도형', side: 'right' },
   { code: '6-2-4', unitId: '6-2-4', grade: '6', semester: '2', semesterLabel: '6-2', title: '비례식과 비례배분', domain: '자료·규칙', side: 'right' },
-  { code: '6-2-5', unitId: '6-2-5', grade: '6', semester: '2', semesterLabel: '6-2', title: '원의 둘레와 넓이', domain: '측정', side: 'right' },
+  { code: '6-2-5', unitId: '6-2-5', grade: '6', semester: '2', semesterLabel: '6-2', title: '원의 넓이', domain: '측정', side: 'right' },
   { code: '6-2-6', unitId: '6-2-6', grade: '6', semester: '2', semesterLabel: '6-2', title: '원기둥·원뿔·구', domain: '도형', side: 'right' },
 ];
 
