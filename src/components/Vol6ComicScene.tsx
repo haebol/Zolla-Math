@@ -222,40 +222,6 @@ export const Vol6ComicScene: React.FC<Vol6ComicSceneProps> = ({
       );
     }
 
-    case 'vol6_prereq_area_cube': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 직사각형 넓이 &amp; 마주 보는 3쌍!
-          </text>
-
-          <rect x="14" y="34" width="100" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="64" y="52" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">1. 직사각형 넓이</text>
-          <rect x="30" y="64" width="68" height="40" fill="#DBEAFE" stroke={INK} strokeWidth="1.8" />
-          <text x="64" y="88" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">가로 × 세로</text>
-          <text x="64" y="130" textAnchor="middle" className="font-game" fontSize="9.5" fill={INK}>(단위: cm², m²)</text>
-
-          <rect x="126" y="34" width="100" height="114" rx="2" fill="#ECFDF5" stroke="#047857" strokeWidth="2" />
-          <text x="176" y="52" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">2. 직육면체 3쌍</text>
-          <g transform="translate(176, 86)">
-            <polygon points="-24,-12 12,-12 24,-22 -12,-22" fill="#FDE047" stroke={INK} strokeWidth="1.6" />
-            <rect x="-24" y="-12" width="36" height="24" fill="#93C5FD" stroke={INK} strokeWidth="1.6" />
-            <polygon points="12,-12 24,-22 24,2 12,12" fill="#FCA5A5" stroke={INK} strokeWidth="1.6" />
-          </g>
-          <text x="176" y="130" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">마주 보는 2면 합동!</text>
-
-          <rect x="14" y="160" width="212" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="182" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            한 밑면 넓이에 높이를 곱하면 → 부피!
-          </text>
-          <text x="120" y="200" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">
-            3쌍의 면 넓이를 2배씩 더하면 → 겉넓이!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 부피의 뜻 & 쌓기나무 비교 */
     case 'vol6_volume_compare': {
       return (

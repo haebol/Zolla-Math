@@ -1,6 +1,5 @@
 import React from 'react';
 import { EpisodeSceneType, PrintInkMode } from '../types/card';
-import { HeroJMan, HeroJManVariant } from './HeroJManVariants';
 
 interface FracMulComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -276,61 +275,6 @@ const Frac: React.FC<{
   );
 };
 
-type FracMulTone = 'blue' | 'emerald' | 'gold' | 'hazard' | 'violet';
-
-const FM_PALETTE: Record<
-  FracMulTone,
-  {
-    skyBg: string;
-    rayFill: string;
-    hillBack: string;
-    hillFront: string;
-    barStroke: string;
-    barText: string;
-  }
-> = {
-  blue: {
-    skyBg: '#BAE6FD',
-    rayFill: '#E0F2FE',
-    hillBack: '#86EFAC',
-    hillFront: '#4ADE80',
-    barStroke: '#2563EB',
-    barText: '#1E40AF',
-  },
-  emerald: {
-    skyBg: '#BAE6FD',
-    rayFill: '#E0F2FE',
-    hillBack: '#86EFAC',
-    hillFront: '#4ADE80',
-    barStroke: '#059669',
-    barText: '#065F46',
-  },
-  gold: {
-    skyBg: '#BAE6FD',
-    rayFill: '#E0F2FE',
-    hillBack: '#86EFAC',
-    hillFront: '#4ADE80',
-    barStroke: '#D97706',
-    barText: '#92400E',
-  },
-  hazard: {
-    skyBg: '#FED7AA',
-    rayFill: '#FFEDD5',
-    hillBack: '#86EFAC',
-    hillFront: '#4ADE80',
-    barStroke: '#EA580C',
-    barText: '#9A3412',
-  },
-  violet: {
-    skyBg: '#DDD6FE',
-    rayFill: '#EDE9FE',
-    hillBack: '#86EFAC',
-    hillFront: '#4ADE80',
-    barStroke: '#7C3AED',
-    barText: '#4C1D95',
-  },
-};
-
 const CancelCircle: React.FC<{
   x: number;
   y: number;
@@ -346,108 +290,121 @@ const CancelCircle: React.FC<{
   </g>
 );
 
-const FracMulCaptureShell: React.FC<{
-  inkMode: PrintInkMode;
-  tone: FracMulTone;
-  trapBanner?: string;
-  headerChip?: string;
-  jollaman: {
-    variant?: HeroJManVariant;
-    pose?: StickPose;
-    flip?: boolean;
-    sweat?: boolean;
-    armL?: [number, number];
-    armR?: [number, number];
-    x?: number;
-    y?: number;
-    scale?: number;
-  };
-  tipBar: string;
+const SpeechBubble: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  tailX?: number;
+  tailY?: number;
+  tailSide?: 'bottom' | 'top' | 'left';
+  shadowColor?: string;
+  strokeColor?: string;
   children: React.ReactNode;
-}> = ({ inkMode, tone, trapBanner, headerChip, jollaman, tipBar, children }) => {
-  const lightMode = inkMode !== 'full';
-  const bwMode = inkMode === 'bw_worksheet';
-  const pal = FM_PALETTE[tone];
-  const hillTop = 186;
-
+}> = ({
+  x,
+  y,
+  w,
+  h,
+  tailX = x + w / 2,
+  tailY = y + h + 8,
+  tailSide,
+  shadowColor = INK,
+  strokeColor = INK,
+  children,
+}) => {
+  const side = tailSide ?? (tailY < y ? 'top' : 'bottom');
+  const tx = Math.max(x + 12, Math.min(x + w - 12, tailX));
+  const ty = Math.max(y + 8, Math.min(y + h - 8, tailY));
+  const edgeY = side === 'top' ? y : y + h;
   return (
-    <svg viewBox="0 0 240 230" className="w-full h-full">
-      <rect x="0" y="0" width="240" height="230" fill={lightMode ? '#FFFFFF' : pal.skyBg} />
-
-      <g opacity={lightMode ? '0.5' : '0.68'}>
-        <polygon points="120,104 0,0 44,0" fill={lightMode ? '#F8FAFC' : pal.rayFill} />
-        <polygon points="120,104 88,0 144,0" fill={lightMode ? '#F8FAFC' : pal.rayFill} />
-        <polygon points="120,104 190,0 240,0 240,34" fill={lightMode ? '#F8FAFC' : pal.rayFill} />
-        <polygon points="120,104 240,68 240,122" fill={lightMode ? '#F8FAFC' : pal.rayFill} />
-        <polygon points="120,104 0,68 0,122" fill={lightMode ? '#F8FAFC' : pal.rayFill} />
-      </g>
-
-      <path
-        d={`M 0 ${hillTop} Q 72 ${hillTop - 7} 145 ${hillTop - 1} T 240 ${hillTop - 4} L 240 230 L 0 230 Z`}
-        fill={lightMode ? '#F1F5F9' : pal.hillBack}
-      />
-      <path
-        d={`M 0 ${hillTop + 10} Q 110 ${hillTop + 5} 240 ${hillTop + 9} L 240 230 L 0 230 Z`}
-        fill={lightMode ? '#E2E8F0' : pal.hillFront}
-      />
-
-      {trapBanner && (
-        <g transform="translate(10, 7)">
-          <rect x="0" y="0" width="164" height="19" rx="4" fill={bwMode ? '#FFFFFF' : '#FEE2E2'} stroke={bwMode ? INK : '#DC2626'} strokeWidth="1.5" />
-          <text x="82" y="12.5" textAnchor="middle" className="font-game" fontSize="8.8" fill={bwMode ? INK : '#DC2626'}>
-            {trapBanner}
-          </text>
-        </g>
-      )}
-
-      {!trapBanner && headerChip && (
-        <g transform="translate(12, 8)">
-          <rect x="0" y="0" width="160" height="19" rx="9" fill="#FFFFFF" stroke={bwMode ? INK : pal.barStroke} strokeWidth="1.5" />
-          <text x="80" y="12.5" textAnchor="middle" className="font-game" fontSize="9.2" fill={bwMode ? INK : pal.barText}>
-            {headerChip}
-          </text>
-        </g>
-      )}
-
-      {children}
-
-      {jollaman.variant ? (
-        <HeroJMan
-          variant={jollaman.variant}
-          x={jollaman.x ?? 206}
-          y={jollaman.y ?? 138}
-          scale={jollaman.scale ?? 0.62}
-          flip={jollaman.flip}
-          bwMode={bwMode}
-        />
+    <g>
+      <rect x={x + 2} y={y + 2} width={w} height={h} rx="4" fill={shadowColor} />
+      <rect x={x} y={y} width={w} height={h} rx="4" fill="#FFFFFF" stroke={strokeColor} strokeWidth="2" />
+      {side === 'left' ? (
+        <>
+          <polygon
+            points={`${x},${ty - 4.5} ${x},${ty + 4.5} ${tailX},${tailY}`}
+            fill="#FFFFFF"
+            stroke={strokeColor}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <line x1={x} y1={ty - 3.5} x2={x} y2={ty + 3.5} stroke="#FFFFFF" strokeWidth="2.8" />
+        </>
       ) : (
-        <Stickman
-          x={jollaman.x ?? 206}
-          y={jollaman.y ?? 138}
-          scale={jollaman.scale ?? 0.64}
-          pose={jollaman.pose ?? 'sunglasses'}
-          sweat={jollaman.sweat}
-          armL={jollaman.armL}
-          armR={jollaman.armR}
-          bwMode={bwMode}
-        />
+        <>
+          <polygon
+            points={`${tx - 5},${edgeY} ${tx + 5},${edgeY} ${tailX},${tailY}`}
+            fill="#FFFFFF"
+            stroke={strokeColor}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <line x1={tx - 4} y1={edgeY} x2={tx + 4} y2={edgeY} stroke="#FFFFFF" strokeWidth="2.8" />
+        </>
       )}
-
-      {(() => {
-        const tipFontSize = tipBar.length > 32 ? 7.9 : tipBar.length > 27 ? 8.5 : 9.2;
-        return (
-          <g transform="translate(10, 198)">
-            <rect x="1.5" y="1.5" width="220" height="23" rx="4" fill={lightMode ? '#CBD5E1' : INK} />
-            <rect x="0" y="0" width="220" height="23" rx="4" fill="#FFFFFF" stroke={bwMode ? INK : pal.barStroke} strokeWidth="1.8" />
-            <text x="110" y="14.5" textAnchor="middle" className="font-game" fontSize={tipFontSize} fill={bwMode ? INK : pal.barText}>
-              {tipBar}
-            </text>
-          </g>
-        );
-      })()}
-    </svg>
+      {children}
+    </g>
   );
 };
+
+const OrzJMan: React.FC<{ x: number; y: number; scale?: number; bwMode?: boolean }> = ({
+  x,
+  y,
+  scale = 1,
+  bwMode = false,
+}) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <line x1="4" y1="-24" x2="4" y2="-13" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
+    <line x1="10" y1="-26" x2="10" y2="-14" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
+    <line x1="16" y1="-23" x2="16" y2="-12" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M 8 8 L 4 17 L 13 17" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+    <ellipse cx="15" cy="17" rx="3.8" ry="2.2" fill={bwMode ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.1" />
+    <path d="M 11 7 L 7 16 L 17 16" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    <ellipse cx="19" cy="16" rx="4" ry="2.3" fill={bwMode ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
+    <path d="M 11 7 Q 1 -1 -10 4" fill="none" stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
+    <path d="M -8 5 L -5 17" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="-5" cy="17.5" r="2.5" fill="#FFFFFF" stroke={INK} strokeWidth="1.3" />
+    <path d="M -11 4 L -15 17" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+    <circle cx="-15" cy="17.5" r="2.7" fill="#FFFFFF" stroke={INK} strokeWidth="1.3" />
+    <g transform="translate(-20, 2)">
+      <circle cx="0" cy="0" r="10.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+      <LoopHair x={0} y={-10.5} />
+      <path d="M -5.5 -2.5 L -2.5 -0.5 L -5.5 1.5" fill="none" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M 5.5 -2.5 L 2.5 -0.5 L 5.5 1.5" fill="none" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
+      <ellipse cx="-6" cy="4.5" rx="1.4" ry="2.2" fill={bwMode ? '#94A3B8' : '#38BDF8'} />
+      <ellipse cx="0" cy="5.5" rx="2.6" ry="2" fill={bwMode ? INK : '#EF4444'} />
+    </g>
+  </g>
+);
+
+const SkeletonJMan: React.FC<{ x: number; y: number; scale?: number; bwMode?: boolean }> = ({
+  x,
+  y,
+  scale = 0.72,
+  bwMode = false,
+}) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <path d="M -14 -24 L -6 -16 L -12 -14 L -4 -6" fill="none" stroke={bwMode ? INK : '#FACC15'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="0" cy="0" r="13" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+    <LoopHair x={0} y={-13} />
+    <circle cx="-4.5" cy="-1.5" r="2.6" fill={INK} />
+    <circle cx="4.5" cy="-1.5" r="2.6" fill={INK} />
+    <line x1="-5" y1="6" x2="5" y2="6" stroke={INK} strokeWidth="1.6" />
+    <line x1="-2" y1="4" x2="-2" y2="8" stroke={INK} strokeWidth="1.2" />
+    <line x1="2" y1="4" x2="2" y2="8" stroke={INK} strokeWidth="1.2" />
+    <line x1="0" y1="13" x2="0" y2="39" stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
+    <line x1="-8" y1="20" x2="8" y2="20" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+    <line x1="-7" y1="26" x2="7" y2="26" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+    <line x1="-6" y1="32" x2="6" y2="32" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M -8 20 L -20 12 M 8 20 L 20 12" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+    <line x1="0" y1="39" x2="-9" y2="55" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    <line x1="0" y1="39" x2="9" y2="55" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+    <ellipse cx="-11" cy="56" rx="5" ry="2.8" fill={bwMode ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
+    <ellipse cx="11" cy="56" rx="5" ry="2.8" fill={bwMode ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
+  </g>
+);
 
 export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
   sceneType,
@@ -471,7 +428,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
       ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F8FAFC')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
 
           {/* Header with Exact Bible Mini Mascot Jollaman */}
           <g transform="translate(28, 28) scale(0.7)">
@@ -489,7 +446,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             <ellipse cx="9" cy="54" rx="5" ry="2.8" fill={isBw ? '#94A3B8' : '#7C3AED'} stroke={INK} strokeWidth="1.2" />
           </g>
 
-          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
             J-man 포카 도감!
           </text>
           <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#EA580C'}>
@@ -498,9 +455,9 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
 
           {/* 1. Order bar */}
           <rect x="12" y="54" width="220" height="30" rx="2" fill={shadowInk} />
-          <rect x="10" y="52" width="220" height="30" rx="2" fill={isLightPrint ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 미리약분 → 진·대분수 곱 → 완주
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={isLightPrint ? '#FFFFFF' : '#FDE047'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            1.미리약분 → 2.진분수 → 3.대분수 → 4.보스
           </text>
 
           {/* 2. Role & Rarity Table */}
@@ -534,238 +491,300 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
     /* 01. [핵심] 분수의 곱셈에서 약분이 필요한 이유! */
     case 'fracmul_why_cancel_mul': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="gold"
-          headerChip="곱하기 전 미리 X 약분!"
-          jollaman={{ variant: 'iron_fly', x: 206, y: 138, scale: 0.6 }}
-          tipBar="미리 약분하면 40/180 돌덩이도 깃털 2/9!"
-        >
-          <rect x="12" y="34" width="166" height="24" rx="6" fill={isBw ? '#FFFFFF' : '#F1F5F9'} stroke={isBw ? INK : '#94A3B8'} strokeWidth="1.4" />
-          <text x="95" y="50" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#64748B'}>
-            그냥 곱하면 40/180 거대 돌덩이 ❌
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          {/* Top left card: Orz J-man crushed under giant 40/180 boulder */}
+          <rect x="13" y="17" width="104" height="68" rx="4" fill={shadowInk} />
+          <rect x="10" y="14" width="104" height="68" rx="4" fill="#FFFFFF" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.2" />
+          <text x="62" y="29" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#DC2626'}>
+            그냥 곱하면 돌덩이ㅠ
           </text>
-
-          <g transform="translate(0, 108)">
-            <Frac x={34} y={0} num={5} den={12} scale={1.06} barWidth={26} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
-            <text x="58" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <Frac x={82} y={0} num={8} den={15} scale={1.06} barWidth={26} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
-
-            <line x1="28" y1="-12" x2="88" y2="12" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.2" />
-            <CancelCircle x={22} y={-24} val={1} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={92} y={24} val={3} color="#DC2626" bwMode={isBw} />
-
-            <line x1="88" y1="-12" x2="28" y2="12" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.2" />
-            <CancelCircle x={92} y={-24} val={2} color="#2563EB" bwMode={isBw} />
-            <CancelCircle x={22} y={24} val={3} color="#2563EB" bwMode={isBw} />
-
-            <text x="114" y="6" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>=</text>
-            <circle cx="146" cy="0" r="22" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.4" />
-            <Frac x={146} y={0} num={2} den={9} scale={1.08} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
-          </g>
-
-          <text x="94" y="168" textAnchor="middle" className="font-game" fontSize="10.2" fill={isBw ? INK : '#047857'}>
-            (1 × 2) / (3 × 3) = 깃털 1초 컷!!
+          <path d="M 60 72 Q 84 36 108 72 Z" fill={isBw ? '#E2E8F0' : '#94A3B8'} stroke={INK} strokeWidth="2" />
+          <text x="84" y="64" textAnchor="middle" className="font-mono-num font-bold" fontSize="10" fill={INK}>
+            40/180
           </text>
-        </FracMulCaptureShell>
+          <OrzJMan x={44} y={62} scale={0.76} bwMode={isBw} />
+
+          {/* Top right card: Cool J-man holding featherweight 2/9 */}
+          <rect x="129" y="17" width="104" height="68" rx="4" fill={shadowInk} />
+          <rect x="126" y="14" width="104" height="68" rx="4" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
+          <text x="178" y="29" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#059669'}>
+            미리 X약분 = 깃털!
+          </text>
+          <Stickman x={152} y={44} scale={0.56} pose="sunglasses" armL={[-13, 24]} armR={[18, 6]} bwMode={isBw} />
+          <circle cx="201" cy="56" r="20" fill="#FFFFFF" stroke={isBw ? INK : '#059669'} strokeWidth="2.4" />
+          <Frac x={201} y={56} num={2} den={9} scale={0.96} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+
+          {/* Full-width giant X-cancel arena card */}
+          <rect x="13" y="99" width="218" height="84" rx="5" fill={shadowInk} />
+          <rect x="10" y="96" width="218" height="84" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <Frac x={44} y={138} num={5} den={12} scale={1.16} barWidth={26} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
+          <text x="74" y="144" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>×</text>
+          <Frac x={104} y={138} num={8} den={15} scale={1.16} barWidth={26} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
+
+          <line x1="36" y1="124" x2="112" y2="152" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.6" />
+          <CancelCircle x={32} y={110} val={1} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={116} y={168} val={3} color="#DC2626" bwMode={isBw} />
+
+          <line x1="112" y1="124" x2="36" y2="152" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.6" />
+          <CancelCircle x={116} y={110} val={2} color="#2563EB" bwMode={isBw} />
+          <CancelCircle x={32} y={168} val={3} color="#2563EB" bwMode={isBw} />
+
+          <text x="148" y="144" textAnchor="middle" className="font-game" fontSize="17" fill={INK}>=</text>
+          <circle cx="190" cy="138" r="24" fill={isLightPrint ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.6" />
+          <Frac x={190} y={138} num={2} den={9} scale={1.18} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#B45309'}>
+            곱하기 전 미리 X약분! (1×2)/(3×3) = 1초 컷!
+          </text>
+        </svg>
       );
     }
 
     /* 02. (진분수) × (자연수) 계산법 */
     case 'fracmul_frac_times_whole': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="blue"
-          headerChip="자연수 2는 분자 위로 점프!"
-          jollaman={{ variant: 'super_fly', x: 206, y: 138, scale: 0.6 }}
-          tipBar="분모 4는 잠금! 자연수만 위로 곱해 1과 1/2!"
-        >
-          <g transform="translate(0, 74)">
-            <Frac x={22} y={0} num={3} den={4} scale={1.0} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
-            <text x="40" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <text x="56" y="7" textAnchor="middle" className="font-game" fontSize="19" fill={isBw ? INK : '#EA580C'}>2</text>
-            <path d="M 56 -12 Q 76 -32 102 -15" fill="none" stroke={isBw ? INK : '#EA580C'} strokeWidth="1.9" strokeDasharray="3 2" />
-            <text x="73" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac
-              x={101}
-              y={0}
-              num="3×2"
-              den={4}
-              scale={0.94}
-              barWidth={32}
-              numColor={isBw ? INK : '#EA580C'}
-              denColor={isBw ? INK : '#1D4ED8'}
-              crossNumColor={isBw ? INK : '#DC2626'}
-              crossDenColor={isBw ? INK : '#DC2626'}
-              crossNumRange={[3, 13]}
-              crossDenRange={[-6, 6]}
-            />
-            <CancelCircle x={109} y={-21} val={1} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={101} y={22} val={2} color="#DC2626" bwMode={isBw} />
-            <text x="126" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac
-              x={158}
-              y={0}
-              whole={1}
-              num={1}
-              den={2}
-              scale={0.92}
-              barWidth={20}
-              numColor={isBw ? INK : '#059669'}
-              denColor={isBw ? INK : '#059669'}
-              wholeColor={isBw ? INK : '#059669'}
-            />
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.2" fill={isBw ? INK : '#1D4ED8'}>
+            자연수 2는 분자 위로 점프!!
+          </text>
+
+          {/* Top bar card: 3/4 + 3/4 */}
+          <rect x="13" y="33" width="218" height="48" rx="4" fill={shadowInk} />
+          <rect x="10" y="30" width="218" height="48" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <g transform="translate(22, 38)">
+            {[0, 1, 2, 3].map((i) => (
+              <rect key={`a-${i}`} x={i * 22} y="0" width="20" height="20" rx="2" fill={i < 3 ? (isBw ? '#CBD5E1' : '#FB923C') : '#FFFFFF'} stroke={INK} strokeWidth="1.6" />
+            ))}
+            <text x="98" y="15" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>+</text>
+            {[0, 1, 2, 3].map((i) => (
+              <rect key={`b-${i}`} x={110 + i * 22} y="0" width="20" height="20" rx="2" fill={i < 3 ? (isBw ? '#CBD5E1' : '#60A5FA') : '#FFFFFF'} stroke={INK} strokeWidth="1.6" />
+            ))}
+            <text x="98" y="34" textAnchor="middle" className="font-game" fontSize="10" fill={isBw ? INK : '#1D4ED8'}>
+              3/4을 2번 더한 것 = 3/4 × 2!
+            </text>
           </g>
 
-          <rect x="14" y="116" width="162" height="58" rx="8" fill="#FFFFFF" stroke={isBw ? INK : '#2563EB'} strokeWidth="2" />
-          <text x="95" y="135" textAnchor="middle" className="font-game" fontSize="10" fill={isBw ? INK : '#1D4ED8'}>
-            3/4을 2번 더한 것과 똑같아!
+          {/* Bottom podium card */}
+          <rect x="13" y="95" width="218" height="88" rx="5" fill={shadowInk} />
+          <rect x="10" y="92" width="218" height="88" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="184" y="109" width="39" height="54" rx="4" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
+
+          <Stickman x={34} y={134} scale={0.66} pose="happy" armL={[-13, 20]} armR={[18, 4]} bwMode={isBw} />
+
+          <Frac x={66} y={138} num={3} den={4} scale={1.04} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <text x="85" y="143" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
+          <text x="100" y="145" textAnchor="middle" className="font-game" fontSize="21" fill={isBw ? INK : '#EA580C'}>2</text>
+          <path d="M 100 124 Q 120 96 144 114" fill="none" stroke={isBw ? INK : '#EA580C'} strokeWidth="2.4" strokeDasharray="3 2" />
+          <text x="115" y="143" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+
+          <Frac
+            x={144}
+            y={138}
+            num="3×2"
+            den={4}
+            scale={0.98}
+            barWidth={34}
+            numColor={isBw ? INK : '#EA580C'}
+            denColor={isBw ? INK : '#1D4ED8'}
+            crossNumColor={isBw ? INK : '#DC2626'}
+            crossDenColor={isBw ? INK : '#DC2626'}
+            crossNumRange={[3, 14]}
+            crossDenRange={[-6, 6]}
+          />
+          <CancelCircle x={156} y={110} val={1} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={144} y={168} val={2} color="#DC2626" bwMode={isBw} />
+          <text x="172" y="143" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <Frac x={209} y={138} whole={1} num={1} den={2} scale={0.94} barWidth={16} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#1E40AF'}>
+            분모 4는 잠금! 자연수만 위로 곱해 1과 1/2!
           </text>
-          <Frac x={44} y={156} num={3} den={4} scale={0.78} />
-          <text x="64" y="160" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>+</text>
-          <Frac x={84} y={156} num={3} den={4} scale={0.78} />
-          <text x="106" y="160" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
-          <Frac x={138} y={156} whole={1} num={1} den={2} scale={0.86} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
-        </FracMulCaptureShell>
+        </svg>
       );
     }
 
     /* 03. 자연수를 분모에 곱하면 절대 땡! */
     case 'fracmul_whole_denom_trap': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="hazard"
-          trapBanner="6/8 · 3/8 ❌ → 분모 출입금지!"
-          jollaman={{ pose: 'punch', x: 206, y: 138, scale: 0.64 }}
-          tipBar="통분 아니야! 자연수는 무조건 위(분자)에만!"
-        >
-          <g transform="translate(0, 72)">
-            <Frac x={34} y={0} num={3} den={4} scale={1.08} />
-            <text x="58" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <text x="76" y="8" textAnchor="middle" className="font-game" fontSize="20" fill={isBw ? INK : '#EA580C'}>2</text>
-            <text x="98" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac x={122} y={0} num={6} den={4} scale={1.02} />
-            <text x="142" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac x={166} y={0} whole={1} num={1} den={2} scale={0.94} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
-          </g>
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <rect x="14" y="114" width="158" height="60" rx="8" fill={isBw ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2" />
-          <text x="93" y="134" textAnchor="middle" className="font-game" fontSize="10.2" fill={isBw ? INK : '#DC2626'}>
-            분모 4는 절대 잠금! (6/8 · 3/8 땡!)
+          {/* Hazard warning top stripe */}
+          <rect x="0" y="0" width="240" height="8" fill={isLightPrint ? '#E2E8F0' : '#DC2626'} />
+          {!isLightPrint &&
+            Array.from({ length: 12 }).map((_, i) => (
+              <polygon key={i} points={`${i * 22},0 ${i * 22 + 10},0 ${i * 22 + 4},8 ${i * 22 - 6},8`} fill="#FACC15" />
+            ))}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="28" textAnchor="middle" className="font-game" fontSize="13.5" fill={isBw ? INK : '#B91C1C'}>
+            함정! <tspan fill={INK}>3/4 × 2</tspan> 분모 출입금지!!
           </text>
-          <text x="93" y="156" textAnchor="middle" className="font-game" fontSize="11" fill={isBw ? INK : '#047857'}>
-            정답: (3×2)/4 = 6/4 = 1과 1/2 ⭕
+
+          {/* Left WRONG card */}
+          <rect x="13" y="42" width="102" height="140" rx="5" fill={shadowInk} />
+          <rect x="10" y="39" width="102" height="140" rx="5" fill="#FFFFFF" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.4" />
+          <rect x="16" y="45" width="90" height="18" rx="3" fill={isBw ? INK : '#DC2626'} />
+          <text x="61" y="58" textAnchor="middle" className="font-game" fontSize="10" fill="#FFFFFF">
+            분모 곱하기 ❌
           </text>
-        </FracMulCaptureShell>
+          <SkeletonJMan x={42} y={108} scale={0.7} bwMode={isBw} />
+          <Frac x={88} y={96} num={6} den={8} scale={0.96} numColor={isBw ? INK : '#DC2626'} denColor={isBw ? INK : '#DC2626'} />
+          <Frac x={88} y={136} num={3} den={8} scale={0.96} numColor={isBw ? INK : '#DC2626'} denColor={isBw ? INK : '#DC2626'} />
+          <line x1="68" y1="78" x2="106" y2="152" stroke={isBw ? INK : '#DC2626'} strokeWidth="3.2" strokeLinecap="round" />
+          <text x="61" y="171" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#B91C1C'}>
+            분모에 곱해 찌릿ㅠ
+          </text>
+
+          {/* Right CORRECT card */}
+          <rect x="129" y="42" width="102" height="140" rx="5" fill={shadowInk} />
+          <rect x="126" y="39" width="102" height="140" rx="5" fill={isLightPrint ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.4" />
+          <rect x="132" y="45" width="90" height="18" rx="3" fill={isBw ? INK : '#059669'} />
+          <text x="177" y="58" textAnchor="middle" className="font-game" fontSize="10" fill="#FFFFFF">
+            분자에만 ×2 ⭕
+          </text>
+          <Stickman x={150} y={106} scale={0.66} pose="sunglasses" armL={[-13, 24]} armR={[18, 8]} bwMode={isBw} />
+          <Frac x={200} y={96} num="3×2" den={4} scale={0.94} barWidth={32} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <rect x="175" y="122" width="48" height="36" rx="3" fill="#FFFFFF" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+          <Frac x={204} y={140} whole={1} num={1} den={2} scale={0.92} barWidth={16} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
+          <text x="177" y="171" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#047857'}>
+            🔒 분모 4 잠금!
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#B91C1C'}>
+            통분 아니야! 자연수는 무조건 위(분자)에만!
+          </text>
+        </svg>
       );
     }
 
     /* 04. (자연수) × (진분수) 뜻과 계산 */
     case 'fracmul_whole_times_frac': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="blue"
-          headerChip="‘6의 2/3’ = 3묶음 중 2묶음!"
-          jollaman={{ variant: 'super_stand', x: 206, y: 138, scale: 0.62 }}
-          tipBar="순서 바꿔 2/3 × 6 해도 약분 뒤 똑같이 4!"
-        >
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.2" fill={isBw ? INK : '#047857'}>
+            6 × 2/3 = 3묶음 중 2묶음!
+          </text>
+
+          {/* 3 bold shadow bundles */}
           {[0, 1, 2].map((g) => {
-            const gx = 14 + g * 54;
+            const gx = 12 + g * 75;
             const taken = g < 2;
             return (
-              <g key={g} transform={`translate(${gx}, 38)`}>
+              <g key={g} transform={`translate(${gx}, 30)`}>
+                <rect x="3" y="3" width="66" height="48" rx="6" fill={shadowInk} />
                 <rect
                   x="0"
                   y="0"
-                  width="48"
-                  height="38"
-                  rx="7"
+                  width="66"
+                  height="48"
+                  rx="6"
                   fill={taken ? (isBw ? '#F1F5F9' : '#DBEAFE') : '#FFFFFF'}
                   stroke={taken ? (isBw ? INK : '#2563EB') : '#94A3B8'}
-                  strokeWidth={taken ? 2 : 1.4}
+                  strokeWidth={taken ? 2.4 : 1.6}
                   strokeDasharray={taken ? 'none' : '3 2'}
                 />
-                <circle cx="15" cy="17" r="6.5" fill={taken ? (isBw ? '#CBD5E1' : '#FB923C') : '#E2E8F0'} stroke={INK} strokeWidth="1.3" />
-                <circle cx="33" cy="17" r="6.5" fill={taken ? (isBw ? '#CBD5E1' : '#FB923C') : '#E2E8F0'} stroke={INK} strokeWidth="1.3" />
-                <text x="24" y="34" textAnchor="middle" className="font-game" fontSize="8" fill={taken ? (isBw ? INK : '#1D4ED8') : '#94A3B8'}>
+                <circle cx="20" cy="20" r="8" fill={taken ? (isBw ? '#CBD5E1' : '#FB923C') : '#E2E8F0'} stroke={INK} strokeWidth="1.6" />
+                <circle cx="46" cy="20" r="8" fill={taken ? (isBw ? '#CBD5E1' : '#FB923C') : '#E2E8F0'} stroke={INK} strokeWidth="1.6" />
+                <text x="33" y="42" textAnchor="middle" className="font-game" fontSize="9.8" fill={taken ? (isBw ? INK : '#1D4ED8') : '#94A3B8'}>
                   {taken ? `${g + 1}묶음` : '패스'}
                 </text>
               </g>
             );
           })}
 
-          <g transform="translate(0, 134)">
-            <text x="24" y="8" textAnchor="middle" className="font-game" fontSize="20" fill={isBw ? INK : '#EA580C'}>6</text>
-            <text x="42" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <Frac x={64} y={0} num={2} den={3} scale={1.04} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
-            <text x="86" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <Frac
-              x={116}
-              y={0}
-              num="6×2"
-              den={3}
-              scale={0.96}
-              barWidth={34}
-              numColor={isBw ? INK : '#EA580C'}
-              denColor={isBw ? INK : '#1D4ED8'}
-              crossNumColor={isBw ? INK : '#DC2626'}
-              crossDenColor={isBw ? INK : '#DC2626'}
-              crossNumRange={[-13, -3]}
-              crossDenRange={[-6, 6]}
-            />
-            <CancelCircle x={103} y={-22} val={2} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={126} y={22} val={1} color="#DC2626" bwMode={isBw} />
-            <text x="144" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <circle cx="166" cy="2" r="15" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
-            <text x="166" y="9" textAnchor="middle" className="font-game" fontSize="19" fill={isBw ? INK : '#059669'}>4</text>
-          </g>
-        </FracMulCaptureShell>
+          {/* Giant equation podium card */}
+          <rect x="13" y="95" width="218" height="88" rx="5" fill={shadowInk} />
+          <rect x="10" y="92" width="218" height="88" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <Stickman x={34} y={134} scale={0.68} pose="happy" armL={[-13, 20]} armR={[19, 6]} bwMode={isBw} />
+
+          <text x="64" y="145" textAnchor="middle" className="font-game" fontSize="22" fill={isBw ? INK : '#EA580C'}>6</text>
+          <text x="82" y="143" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
+          <Frac x={102} y={138} num={2} den={3} scale={1.06} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <text x="122" y="143" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <Frac
+            x={152}
+            y={138}
+            num="6×2"
+            den={3}
+            scale={1.0}
+            barWidth={34}
+            numColor={isBw ? INK : '#EA580C'}
+            denColor={isBw ? INK : '#1D4ED8'}
+            crossNumColor={isBw ? INK : '#DC2626'}
+            crossDenColor={isBw ? INK : '#DC2626'}
+            crossNumRange={[-14, -3]}
+            crossDenRange={[-6, 6]}
+          />
+          <CancelCircle x={138} y={109} val={2} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={162} y={168} val={1} color="#DC2626" bwMode={isBw} />
+          <text x="182" y="143" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>=</text>
+          <circle cx="206" cy="138" r="18" fill={isLightPrint ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.6" />
+          <text x="206" y="146" textAnchor="middle" className="font-game" fontSize="22" fill={isBw ? INK : '#059669'}>4</text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#047857'}>
+            순서 바꿔 2/3 × 6 해도 약분 뒤 똑같이 4!
+          </text>
+        </svg>
       );
     }
 
     /* 05. 곱하는 수의 크기별 결과 어림하기! (>1, =1, <1) */
     case 'fracmul_size_compare': {
+      const dark = !isLightPrint;
+      const strokeC = dark ? '#FFFFFF' : INK;
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <line x1="0" y1="184" x2="240" y2="184" stroke={INK} strokeWidth="2.2" />
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#0F172A' : '#FFFFFF'} />
+          <line x1="0" y1="186" x2="240" y2="186" stroke={dark ? '#334155' : INK} strokeWidth="2.4" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill={isBw ? INK : '#B45309'}>
-            곱한다고 다 커지나? 1을 기준으로 봐!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill={dark ? '#FDE047' : '#B45309'}>
+            곱한다고 다 커지나? 1이 기준!
           </text>
 
-          {/* Left: > 1 (Giant Jollaman!) */}
-          <text x="42" y="44" textAnchor="middle" className="font-game" fontSize="11.5" fill={isBw ? INK : '#DC2626'}>
-            6 × 3/2 = 9
+          {/* Left: > 1 (Giant J-man!) */}
+          <rect x="8" y="34" width="68" height="32" rx="4" fill={dark ? '#7F1D1D' : '#FEE2E2'} stroke={dark ? '#FCA5A5' : '#DC2626'} strokeWidth="1.8" />
+          <text x="42" y="48" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#FEF08A' : '#DC2626'}>
+            6×3/2 = 9
           </text>
-          <text x="42" y="59" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#DC2626'}>
-            (1보다 큼 → 커져!)
+          <text x="42" y="61" textAnchor="middle" className="font-game" fontSize="9.2" fill={dark ? '#FFFFFF' : '#DC2626'}>
+            &gt;1 → 커져!
           </text>
-          <Stickman x={42} y={96} scale={1.12} pose="hero" armL={[-15, 10]} armR={[15, 10]} legL={[-9, 50]} legR={[9, 50]} bwMode={isBw} />
+          <Stickman x={42} y={102} scale={1.12} pose="hero" armL={[-15, 10]} armR={[15, 10]} legL={[-9, 50]} legR={[9, 50]} strokeColor={strokeC} bwMode={isBw} />
 
-          {/* Middle: = 1 (Normal Jollaman) */}
-          <text x="120" y="66" textAnchor="middle" className="font-game" fontSize="11.5" fill={isBw ? INK : '#2563EB'}>
-            6 × 1 = 6
+          {/* Middle: = 1 (Normal J-man) */}
+          <rect x="86" y="56" width="68" height="32" rx="4" fill={dark ? '#1E3A8A' : '#DBEAFE'} stroke={dark ? '#93C5FD' : '#2563EB'} strokeWidth="1.8" />
+          <text x="120" y="70" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#FFFFFF' : '#2563EB'}>
+            6×1 = 6
           </text>
-          <text x="120" y="81" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#2563EB'}>
-            (1이면 → 그대로!)
+          <text x="120" y="83" textAnchor="middle" className="font-game" fontSize="9.2" fill={dark ? '#BFDBFE' : '#2563EB'}>
+            =1 → 그대로!
           </text>
-          <Stickman x={120} y={118} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[13, 18]} legL={[-8, 50]} legR={[8, 50]} bwMode={isBw} />
+          <Stickman x={120} y={122} scale={0.84} pose="sunglasses" armL={[-13, 18]} armR={[13, 18]} legL={[-8, 50]} legR={[8, 50]} strokeColor={strokeC} bwMode={isBw} />
 
-          {/* Right: < 1 (Tiny shrinking Jollaman!) */}
-          <text x="196" y="84" textAnchor="middle" className="font-game" fontSize="11.5" fill={isBw ? INK : '#059669'}>
-            6 × 1/2 = 3
+          {/* Right: < 1 (Tiny shrinking J-man!) */}
+          <rect x="164" y="80" width="68" height="32" rx="4" fill={dark ? '#064E3B' : '#DCFCE7'} stroke={dark ? '#6EE7B7' : '#059669'} strokeWidth="1.8" />
+          <text x="198" y="94" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#6EE7B7' : '#059669'}>
+            6×1/2 = 3
           </text>
-          <text x="196" y="99" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#059669'}>
-            (1보다 작음 → 작아져!)
+          <text x="198" y="107" textAnchor="middle" className="font-game" fontSize="9.2" fill={dark ? '#FFFFFF' : '#059669'}>
+            &lt;1 → 작아져!
           </text>
-          <Stickman x={196} y={146} scale={0.54} pose="panic" sweat armL={[-12, 16]} armR={[12, 16]} legL={[-7, 46]} legR={[7, 46]} bwMode={isBw} />
+          <Stickman x={198} y={150} scale={0.54} pose="panic" sweat armL={[-12, 16]} armR={[12, 16]} legL={[-7, 46]} legR={[7, 46]} strokeColor={strokeC} bwMode={isBw} />
 
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="10.0" fill={INK}>
-            <tspan fill={isBw ? INK : '#059669'}>1보다 작은 진분수</tspan> 곱하면 원래 수보다 작아져!
+          <text x="120" y="213" textAnchor="middle" className="font-game" fontSize="10.8" fill={dark ? '#F8FAFC' : INK}>
+            <tspan fill={dark ? '#6EE7B7' : '#059669'}>1보다 작은 진분수</tspan> 곱하면 원래 수보다 작아져!
           </text>
         </svg>
       );
@@ -774,14 +793,14 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
     /* 06. (진분수) × (진분수) 넓이 그림 원리 */
     case 'fracmul_area_model': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="emerald"
-          headerChip="2/3 × 3/4 → 겹친 밭 6칸!"
-          jollaman={{ variant: 'strange_shield', x: 206, y: 138, scale: 0.6 }}
-          tipBar="전체 12칸 중 겹친 6칸 = 6/12 = 1/2!"
-        >
-          <g transform="translate(38, 48)">
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          {/* Area model card */}
+          <rect x="13" y="16" width="146" height="100" rx="5" fill={shadowInk} />
+          <rect x="10" y="13" width="146" height="100" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <g transform="translate(44, 34)">
             {Array.from({ length: 3 }).map((_, r) =>
               Array.from({ length: 4 }).map((__, c) => {
                 const in23 = r < 2;
@@ -797,195 +816,268 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
                 return (
                   <rect
                     key={`${r}-${c}`}
-                    x={c * 24}
+                    x={c * 25}
                     y={r * 22}
-                    width="24"
+                    width="25"
                     height="22"
                     fill={fill}
                     stroke={INK}
-                    strokeWidth="1.5"
+                    strokeWidth="1.6"
                   />
                 );
               })
             )}
-            <path d="M -4 1 L -8 1 L -8 43 L -4 43" fill="none" stroke={isBw ? INK : '#2563EB'} strokeWidth="1.8" />
-            <Frac x={-20} y={22} num={2} den={3} scale={0.72} barWidth={16} numColor={isBw ? INK : '#2563EB'} denColor={isBw ? INK : '#2563EB'} />
-            <text x="48" y="-5" textAnchor="middle" className="font-game" fontSize="9.2" fill={isBw ? INK : '#EA580C'}>
+            <path d="M -4 1 L -8 1 L -8 43 L -4 43" fill="none" stroke={isBw ? INK : '#2563EB'} strokeWidth="2" />
+            <Frac x={-20} y={22} num={2} den={3} scale={0.76} barWidth={16} numColor={isBw ? INK : '#2563EB'} denColor={isBw ? INK : '#2563EB'} />
+            <text x="50" y="-6" textAnchor="middle" className="font-game" fontSize="10" fill={isBw ? INK : '#EA580C'}>
               가로 3/4
             </text>
           </g>
 
-          <g transform="translate(0, 152)">
-            <Frac x={22} y={0} num={2} den={3} scale={0.84} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
-            <text x="37" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>×</text>
-            <Frac x={52} y={0} num={3} den={4} scale={0.84} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
-            <text x="68" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
-            <Frac x={92} y={0} num="2×3" den="3×4" scale={0.82} barWidth={28} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
-            <text x="115" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
-            <Frac x={134} y={0} num={6} den={12} scale={0.84} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
-            <text x="152" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>=</text>
-            <Frac x={169} y={0} num={1} den={2} scale={0.96} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
-          </g>
-        </FracMulCaptureShell>
+          {/* J-man pointing directly at the 6 overlapping green squares */}
+          <Stickman x={196} y={48} scale={0.72} pose="sunglasses" armL={[-19, 6]} armR={[13, 24]} bwMode={isBw} />
+          <rect x="163" y="92" width="68" height="21" rx="3" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke={isBw ? INK : '#059669'} strokeWidth="1.8" />
+          <text x="197" y="106" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#047857'}>
+            겹친 6/12!
+          </text>
+
+          {/* Bottom giant equation card */}
+          <rect x="13" y="129" width="218" height="54" rx="5" fill={shadowInk} />
+          <rect x="10" y="126" width="218" height="54" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="190" y="131" width="33" height="44" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+
+          <Frac x={28} y={153} num={2} den={3} scale={0.94} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <text x="46" y="158" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
+          <Frac x={64} y={153} num={3} den={4} scale={0.94} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <text x="83" y="158" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <Frac x={110} y={153} num="2×3" den="3×4" scale={0.9} barWidth={30} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} />
+          <text x="136" y="158" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <Frac x={158} y={153} num={6} den={12} scale={0.94} barWidth={22} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+          <text x="180" y="158" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <Frac x={206} y={153} num={1} den={2} scale={1.06} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#047857'}>
+            분모끼리 × 분모, 분자끼리 × 분자 = 1/2!
+          </text>
+        </svg>
       );
     }
 
     /* 07. 위·아래 대각선 약분 치트키! */
     case 'fracmul_cross_cancel': {
+      const dark = !isLightPrint;
+      const titleC = dark ? '#FDE047' : '#047857';
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="emerald"
-          headerChip="위↔아래 대각선 X 레이저 약분!"
-          jollaman={{ variant: 'strange_dual', x: 206, y: 138, scale: 0.6 }}
-          tipBar="위↔아래면 대각선 OK! 옆줄 약분은 절대 땡!"
-        >
-          <g transform="translate(0, 96)">
-            <Frac x={44} y={0} num={4} den={9} scale={1.2} barWidth={28} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
-            <text x="76" y="7" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>×</text>
-            <Frac x={108} y={0} num={3} den={8} scale={1.2} barWidth={28} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#1E293B' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#475569' : INK} strokeWidth="2.2" />
 
-            <line x1="36" y1="-16" x2="116" y2="16" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.4" />
-            <CancelCircle x={32} y={-32} val={1} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={120} y={32} val={2} color="#DC2626" bwMode={isBw} />
-
-            <line x1="116" y1="-16" x2="36" y2="16" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.4" />
-            <CancelCircle x={120} y={-32} val={1} color="#2563EB" bwMode={isBw} />
-            <CancelCircle x={32} y={32} val={3} color="#2563EB" bwMode={isBw} />
-
-            <text x="136" y="7" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>=</text>
-            <circle cx="164" cy="0" r="20" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
-            <Frac x={164} y={0} num={1} den={6} scale={1.12} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
-          </g>
-
-          <text x="94" y="168" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#DC2626'}>
-            옆줄(분자끼리·분모끼리) 약분은 절대 금지!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.2" fill={titleC}>
+            위↔아래 대각선 X 레이저 약분!
           </text>
-        </FracMulCaptureShell>
+
+          <Stickman x={34} y={96} scale={0.72} pose="hero" armL={[-13, 25]} armR={[20, 6]} strokeColor={dark ? '#FDE047' : INK} bwMode={isBw} />
+
+          {/* White arcade X-cancel box */}
+          <rect x="70" y="42" width="162" height="110" rx="5" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="67" y="39" width="162" height="110" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <Frac x={96} y={96} num={4} den={9} scale={1.12} barWidth={24} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
+          <text x="122" y="102" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>×</text>
+          <Frac x={148} y={96} num={3} den={8} scale={1.12} barWidth={24} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
+
+          <line x1="88" y1="80" x2="156" y2="112" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.6" />
+          <CancelCircle x={84} y={64} val={1} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={160} y={128} val={2} color="#DC2626" bwMode={isBw} />
+
+          <line x1="156" y1="80" x2="88" y2="112" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.6" />
+          <CancelCircle x={160} y={64} val={1} color="#2563EB" bwMode={isBw} />
+          <CancelCircle x={84} y={128} val={3} color="#2563EB" bwMode={isBw} />
+
+          <text x="176" y="102" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>=</text>
+          <circle cx="204" cy="96" r="19" fill={isLightPrint ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.4" />
+          <Frac x={204} y={96} num={1} den={6} scale={1.06} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+
+          {/* Bottom warning pill */}
+          <rect x="20" y="162" width="200" height="22" rx="4" fill={dark ? '#991B1B' : '#FEE2E2'} stroke={dark ? '#FCA5A5' : '#DC2626'} strokeWidth="1.8" />
+          <text x="120" y="177" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#FFFFFF' : '#DC2626'}>
+            옆줄(분자끼리·분모끼리) 약분은 절대 땡!
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={dark ? '#F8FAFC' : '#047857'}>
+            대각선 위↔아래 약분 후 곱 = <tspan fill={dark ? '#6EE7B7' : '#059669'}>1/6</tspan>!
+          </text>
+        </svg>
       );
     }
 
     /* 08. 대분수 곱셈 함정! 따로 곱하면 땡! */
     case 'fracmul_mixed_split_trap': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="hazard"
-          trapBanner="2와 1/6 ❌ → 가분수 변신!"
-          jollaman={{ pose: 'punch', x: 206, y: 138, scale: 0.64 }}
-          tipBar="따로 쪼개 곱하면 땡! 무조건 가분수로 변신!"
-        >
-          <g transform="translate(0, 62)">
-            <Frac x={44} y={0} whole={1} num={1} den={2} scale={0.94} />
-            <text x="72" y="6" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>×</text>
-            <Frac x={108} y={0} whole={2} num={1} den={3} scale={0.94} />
-            <text x="148" y="6" textAnchor="middle" className="font-game" fontSize="11" fill={isBw ? INK : '#DC2626'}>
-              쪼개기 ❌
-            </text>
-          </g>
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <rect x="12" y="100" width="164" height="78" rx="8" fill={isBw ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2" />
-          <text x="94" y="116" textAnchor="middle" className="font-game" fontSize="9.5" fill={isBw ? INK : '#047857'}>
-            정답: 가분수 변신 뒤 약분!
+          {/* Hazard warning top stripe */}
+          <rect x="0" y="0" width="240" height="8" fill={isLightPrint ? '#E2E8F0' : '#DC2626'} />
+          {!isLightPrint &&
+            Array.from({ length: 12 }).map((_, i) => (
+              <polygon key={i} points={`${i * 22},0 ${i * 22 + 10},0 ${i * 22 + 4},8 ${i * 22 - 6},8`} fill="#FACC15" />
+            ))}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="28" textAnchor="middle" className="font-game" fontSize="12.5" fill={isBw ? INK : '#B91C1C'}>
+            함정! <tspan fill={INK}>1과 1/2 × 2와 1/3</tspan>
           </text>
-          <g transform="translate(0, 148)">
-            <Frac x={36} y={0} num={3} den={2} scale={0.9} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossNumColor={isBw ? INK : '#DC2626'} />
-            <text x="58" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={80} y={0} num={7} den={3} scale={0.9} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossDenColor={isBw ? INK : '#DC2626'} />
-            <line x1="30" y1="-12" x2="86" y2="12" stroke={isBw ? INK : '#DC2626'} strokeWidth="2" />
-            <CancelCircle x={28} y={-20} val={1} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={88} y={19} val={1} color="#DC2626" bwMode={isBw} />
-            <text x="106" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-            <Frac x={144} y={0} whole={3} num={1} den={2} scale={0.92} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
-          </g>
-        </FracMulCaptureShell>
+
+          {/* Left WRONG card */}
+          <rect x="13" y="42" width="102" height="140" rx="5" fill={shadowInk} />
+          <rect x="10" y="39" width="102" height="140" rx="5" fill="#FFFFFF" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.4" />
+          <rect x="16" y="45" width="90" height="18" rx="3" fill={isBw ? INK : '#DC2626'} />
+          <text x="61" y="58" textAnchor="middle" className="font-game" fontSize="10" fill="#FFFFFF">
+            따로 쪼개기 ❌
+          </text>
+          <Frac x={68} y={96} whole={2} num={1} den={6} scale={1.0} numColor={isBw ? INK : '#DC2626'} denColor={isBw ? INK : '#DC2626'} wholeColor={isBw ? INK : '#DC2626'} />
+          <line x1="34" y1="74" x2="90" y2="116" stroke={isBw ? INK : '#DC2626'} strokeWidth="3.2" strokeLinecap="round" />
+          <OrzJMan x={66} y={146} scale={0.78} bwMode={isBw} />
+          <text x="61" y="172" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#B91C1C'}>
+            2와 1/6 대참사ㅠ
+          </text>
+
+          {/* Right CORRECT card */}
+          <rect x="129" y="42" width="102" height="140" rx="5" fill={shadowInk} />
+          <rect x="126" y="39" width="102" height="140" rx="5" fill={isLightPrint ? '#FFFFFF' : '#ECFDF5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.4" />
+          <rect x="132" y="45" width="90" height="18" rx="3" fill={isBw ? INK : '#059669'} />
+          <text x="177" y="58" textAnchor="middle" className="font-game" fontSize="10" fill="#FFFFFF">
+            가분수 변신 ⭕
+          </text>
+          <Stickman x={144} y={108} scale={0.58} pose="sunglasses" armL={[-13, 24]} armR={[16, 8]} bwMode={isBw} />
+          <Frac x={174} y={96} num={3} den={2} scale={0.88} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossNumColor={isBw ? INK : '#DC2626'} />
+          <text x="192" y="101" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>×</text>
+          <Frac x={210} y={96} num={7} den={3} scale={0.88} barWidth={20} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} crossDenColor={isBw ? INK : '#DC2626'} />
+          <CancelCircle x={170} y={74} val={1} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={212} y={118} val={1} color="#DC2626" bwMode={isBw} />
+          <rect x="174" y="130" width="48" height="32" rx="3" fill="#FFFFFF" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+          <Frac x={204} y={146} whole={3} num={1} den={2} scale={0.88} barWidth={16} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} wholeColor={isBw ? INK : '#059669'} />
+          <text x="177" y="172" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#047857'}>
+            정답 3과 1/2!
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={isBw ? INK : '#B91C1C'}>
+            대분수는 무조건 가분수 변신 후 X약분!
+          </text>
+        </svg>
       );
     }
 
     /* 09. 대분수의 곱셈 3단계 마스터! */
     case 'fracmul_mixed_steps': {
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="emerald"
-          headerChip="대분수 곱셈 3단계 필살 공식!"
-          jollaman={{ variant: 'karate_kick', x: 206, y: 138, scale: 0.6 }}
-          tipBar="① 가분수 변신 → ② X약분 → ③ 곱셈 = 3!"
-        >
-          <g transform="translate(12, 46)">
-            <rect x="0" y="-10" width="44" height="17" rx="4" fill={isBw ? '#FFFFFF' : '#FFEDD5'} stroke={isBw ? INK : '#EA580C'} strokeWidth="1.4" />
-            <text x="22" y="2" textAnchor="middle" className="font-game" fontSize="8.6" fill={isBw ? INK : '#EA580C'}>① 변신</text>
-            <Frac x={72} y={0} whole={2} num={1} den={4} scale={0.86} />
-            <text x="98" y="5" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>×</text>
-            <Frac x={130} y={0} whole={1} num={1} den={3} scale={0.86} />
-          </g>
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <g transform="translate(12, 104)">
-            <rect x="0" y="-10" width="44" height="17" rx="4" fill={isBw ? '#FFFFFF' : '#DBEAFE'} stroke={isBw ? INK : '#2563EB'} strokeWidth="1.4" />
-            <text x="22" y="2" textAnchor="middle" className="font-game" fontSize="8.6" fill={isBw ? INK : '#2563EB'}>② X약분</text>
-            <Frac x={74} y={0} num={9} den={4} scale={1.0} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
-            <text x="102" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={130} y={0} num={4} den={3} scale={1.0} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
-            <line x1="68" y1="12" x2="136" y2="-12" stroke={isBw ? INK : '#2563EB'} strokeWidth="2" />
-            <CancelCircle x={62} y={20} val={1} color="#2563EB" bwMode={isBw} />
-            <CancelCircle x={140} y={-20} val={1} color="#2563EB" bwMode={isBw} />
-            <line x1="68" y1="-12" x2="136" y2="12" stroke={isBw ? INK : '#DC2626'} strokeWidth="2" />
-            <CancelCircle x={62} y={-20} val={3} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={140} y={20} val={1} color="#DC2626" bwMode={isBw} />
-          </g>
+          {/* Step 1 conversion ribbon card */}
+          <rect x="13" y="19" width="218" height="50" rx="4" fill={shadowInk} />
+          <rect x="10" y="16" width="218" height="50" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="18" y="45" textAnchor="start" className="font-game" fontSize="10.4" fill={isBw ? INK : '#EA580C'}>
+            ①변신:
+          </text>
+          <Frac x={74} y={41} whole={2} num={1} den={4} scale={0.86} barWidth={18} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} wholeColor={INK} />
+          <text x="94" y="46" textAnchor="middle" className="font-game" fontSize="12.5" fill={INK}>×</text>
+          <Frac x={118} y={41} whole={1} num={1} den={3} scale={0.86} barWidth={18} numColor={isBw ? INK : '#EA580C'} denColor={isBw ? INK : '#1D4ED8'} wholeColor={INK} />
+          <text x="142" y="46" textAnchor="middle" className="font-game" fontSize="14" fill={isBw ? INK : '#059669'}>
+            →
+          </text>
+          <Frac x={166} y={41} num={9} den={4} scale={0.94} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
+          <text x="186" y="46" textAnchor="middle" className="font-game" fontSize="12.5" fill={isBw ? INK : '#059669'}>×</text>
+          <Frac x={206} y={41} num={4} den={3} scale={0.94} barWidth={20} numColor={isBw ? INK : '#059669'} denColor={isBw ? INK : '#059669'} />
 
-          <g transform="translate(12, 160)">
-            <rect x="0" y="-10" width="44" height="17" rx="4" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="1.4" />
-            <text x="22" y="2" textAnchor="middle" className="font-game" fontSize="8.6" fill={isBw ? INK : '#059669'}>③ 곱셈</text>
-            <Frac x={80} y={0} num="3×1" den="1×1" scale={0.86} barWidth={30} />
-            <text x="112" y="5" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <circle cx="136" cy="0" r="14" fill={isBw ? '#FFFFFF' : '#D1FAE5'} stroke={isBw ? INK : '#059669'} strokeWidth="2.2" />
-            <text x="136" y="6" textAnchor="middle" className="font-game" fontSize="18" fill={isBw ? INK : '#059669'}>3</text>
-          </g>
-        </FracMulCaptureShell>
+          {/* Bottom Punch Arena card */}
+          <rect x="13" y="81" width="218" height="104" rx="5" fill={shadowInk} />
+          <rect x="10" y="78" width="218" height="104" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          {!isLightPrint && (
+            <polygon points="58,120 63,110 68,120 77,124 68,130 64,141 58,131 48,127" fill="#FEF08A" stroke="#EA580C" strokeWidth="1.2" />
+          )}
+          <text x="58" y="99" textAnchor="middle" className="font-game" fontSize="10.2" fill={isBw ? INK : '#DC2626'}>
+            ② X약분 팡!
+          </text>
+          <Stickman x={34} y={124} scale={0.7} pose="punch" armL={[-14, 18]} armR={[24, 14]} bwMode={isBw} />
+
+          <Frac x={108} y={132} num={9} den={4} scale={1.12} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
+          <text x="134" y="138" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>×</text>
+          <Frac x={160} y={132} num={4} den={3} scale={1.12} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
+
+          <line x1="100" y1="146" x2="168" y2="118" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.4" />
+          <CancelCircle x={94} y={164} val={1} color="#2563EB" bwMode={isBw} />
+          <CancelCircle x={172} y={98} val={1} color="#2563EB" bwMode={isBw} />
+          <line x1="100" y1="118" x2="168" y2="146" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.4" />
+          <CancelCircle x={94} y={98} val={3} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={172} y={164} val={1} color="#DC2626" bwMode={isBw} />
+
+          <text x="184" y="138" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>=</text>
+          <circle cx="208" cy="132" r="18" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke={isBw ? INK : '#059669'} strokeWidth="2.6" />
+          <text x="208" y="140" textAnchor="middle" className="font-game" fontSize="22" fill={isBw ? INK : '#059669'}>3</text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.8" fill={isBw ? INK : '#B45309'}>
+            ① 가분수 변신 → ② X약분 → ③ 곱셈 = 3!
+          </text>
+        </svg>
       );
     }
 
     /* 10. 세 분수의 곱셈 — 한 줄 도미노 약분 쇼! */
     case 'fracmul_three_fractions': {
+      const dark = !isLightPrint;
+      const titleC = dark ? '#FDE047' : '#5B21B6';
       return (
-        <FracMulCaptureShell
-          inkMode={inkMode}
-          tone="violet"
-          headerChip="세 분수 한 줄 도미노 약분 쇼!"
-          jollaman={{ variant: 'spider_web', x: 206, y: 138, scale: 0.6 }}
-          tipBar="한 줄로 세워 위·아래 도미노 약분하면 1초 컷!"
-        >
-          <g transform="translate(0, 96)">
-            <Frac x={24} y={0} num={3} den={4} scale={0.98} barWidth={22} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
-            <text x="44" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={64} y={0} num={8} den={9} scale={0.98} barWidth={22} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
-            <text x="84" y="5" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
-            <Frac x={104} y={0} num={3} den={5} scale={0.98} barWidth={22} crossNumColor={isBw ? INK : '#059669'} />
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#1E293B' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#475569' : INK} strokeWidth="2.2" />
 
-            {/* Slashes & badges */}
-            <line x1="18" y1="12" x2="70" y2="-12" stroke={isBw ? INK : '#2563EB'} strokeWidth="2" />
-            <CancelCircle x={14} y={24} val={1} color="#2563EB" bwMode={isBw} />
-            <CancelCircle x={70} y={-24} val={2} color="#2563EB" bwMode={isBw} />
-
-            <line x1="18" y1="-12" x2="70" y2="12" stroke={isBw ? INK : '#DC2626'} strokeWidth="2" />
-            <CancelCircle x={14} y={-24} val={1} color="#DC2626" bwMode={isBw} />
-            <CancelCircle x={68} y={24} val={3} color="#DC2626" bwMode={isBw} />
-
-            <line x1="62" y1="30" x2="74" y2="18" stroke={isBw ? INK : '#059669'} strokeWidth="2" strokeLinecap="round" />
-            <line x1="74" y1="18" x2="108" y2="-12" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
-            <CancelCircle x={85} y={28} val={1} color="#059669" bwMode={isBw} />
-            <CancelCircle x={112} y={-24} val={1} color="#059669" bwMode={isBw} />
-
-            <text x="128" y="5" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
-            <circle cx="156" cy="0" r="19" fill={isBw ? '#FFFFFF' : '#EDE9FE'} stroke={isBw ? INK : '#7C3AED'} strokeWidth="2.2" />
-            <Frac x={156} y={0} num={2} den={5} scale={1.04} numColor={isBw ? INK : '#5B21B6'} denColor={isBw ? INK : '#5B21B6'} />
-          </g>
-
-          <text x="92" y="168" textAnchor="middle" className="font-game" fontSize="9.8" fill={isBw ? INK : '#5B21B6'}>
-            (1×2×1) / (1×1×5) = 2/5 완성!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.2" fill={titleC}>
+            세 분수 한 줄 세워 도미노 약분!
           </text>
-        </FracMulCaptureShell>
+
+          <Stickman x={30} y={102} scale={0.66} pose="sunglasses" armL={[-13, 24]} armR={[19, 8]} strokeColor={dark ? '#FDE047' : INK} bwMode={isBw} />
+
+          {/* White arcade domino card */}
+          <rect x="61" y="43" width="171" height="114" rx="5" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="58" y="40" width="171" height="114" rx="5" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <Frac x={80} y={100} num={3} den={4} scale={0.98} barWidth={20} crossNumColor={isBw ? INK : '#DC2626'} crossDenColor={isBw ? INK : '#2563EB'} />
+          <text x="99" y="105" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
+          <Frac x={118} y={100} num={8} den={9} scale={0.98} barWidth={20} crossNumColor={isBw ? INK : '#2563EB'} crossDenColor={isBw ? INK : '#DC2626'} />
+          <text x="137" y="105" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>×</text>
+          <Frac x={156} y={100} num={3} den={5} scale={0.98} barWidth={20} crossNumColor={isBw ? INK : '#059669'} />
+
+          <line x1="74" y1="112" x2="124" y2="88" stroke={isBw ? INK : '#2563EB'} strokeWidth="2.2" />
+          <CancelCircle x={74} y={132} val={1} color="#2563EB" bwMode={isBw} />
+          <CancelCircle x={122} y={68} val={2} color="#2563EB" bwMode={isBw} />
+
+          <line x1="74" y1="88" x2="124" y2="112" stroke={isBw ? INK : '#DC2626'} strokeWidth="2.2" />
+          <CancelCircle x={74} y={68} val={1} color="#DC2626" bwMode={isBw} />
+          <CancelCircle x={116} y={132} val={3} color="#DC2626" bwMode={isBw} />
+
+          <line x1="110" y1="138" x2="122" y2="126" stroke={isBw ? INK : '#059669'} strokeWidth="2" strokeLinecap="round" />
+          <line x1="122" y1="126" x2="160" y2="88" stroke={isBw ? INK : '#059669'} strokeWidth="2" />
+          <CancelCircle x={138} y={142} val={1} color="#059669" bwMode={isBw} />
+          <CancelCircle x={160} y={68} val={1} color="#059669" bwMode={isBw} />
+
+          <text x="178" y="105" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>=</text>
+          <circle cx="205" cy="100" r="19" fill={isLightPrint ? '#FFFFFF' : '#EDE9FE'} stroke={isBw ? INK : '#7C3AED'} strokeWidth="2.4" />
+          <Frac x={205} y={100} num={2} den={5} scale={1.06} numColor={isBw ? INK : '#5B21B6'} denColor={isBw ? INK : '#5B21B6'} />
+
+          {/* Bottom glowing summary pill */}
+          <rect x="24" y="164" width="192" height="20" rx="4" fill={dark ? '#4C1D95' : '#EDE9FE'} stroke={dark ? '#C4B5FD' : '#7C3AED'} strokeWidth="1.8" />
+          <text x="120" y="178" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#FFFFFF' : '#5B21B6'}>
+            (1×2×1) / (1×1×5) = 2/5 한 번에!
+          </text>
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.6" fill={dark ? '#F8FAFC' : '#5B21B6'}>
+            세 분수도 위↔아래 짝끼리 도미노 X약분!
+          </text>
+        </svg>
       );
     }
 
@@ -1176,7 +1268,7 @@ export const FracMulComicScene: React.FC<FracMulComicSceneProps> = ({
             멋진 도전자, 곱셈 올 클리어!
           </text>
           <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill={isBw ? INK : '#334155'}>
-            5-2 분수의 곱셈 개념 포카 완전 정복!
+            5-2 분수의 곱셈 13장 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill={isBw ? INK : '#DC2626'}>
             ★ J-man수학 공식 마스터 인증 ★

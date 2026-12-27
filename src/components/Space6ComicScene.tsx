@@ -241,34 +241,6 @@ export const Space6ComicScene: React.FC<Space6ComicSceneProps> = ({
       );
     }
 
-    case 'space6_prereq_cube_views': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 위 · 앞 · 옆 방향 약속!
-          </text>
-
-          <rect x="14" y="34" width="212" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <MiniCube x={92} y={88} s={20} />
-          <MiniCube x={112} y={88} s={20} />
-          <MiniCube x={92} y={68} s={20} top="#FDE047" front="#FEF08A" side="#FACC15" />
-
-          <text x="114" y="49" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">↓ 위 (수직 아래로!)</text>
-          <text x="112" y="134" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">↑ 앞 (기준 화살표!)</text>
-          <text x="186" y="92" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">← 오른쪽 옆</text>
-
-          <rect x="14" y="158" width="212" height="52" rx="2" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="120" y="180" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            항상 화살표가 가리키는 방향이 ‘앞’!
-          </text>
-          <text x="120" y="198" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">
-            내 몸을 ‘앞’ 화살표 자리에 놓고 왼쪽/오른쪽을 보자!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 숨은 쌓기나무 */
     case 'space6_hidden_block': {
       return (

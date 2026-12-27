@@ -18,6 +18,13 @@ interface MulLessonShortsPlayerProps {
   isModal?: boolean;
   previewMode?: boolean;
   previewPaused?: boolean;
+  bareStage?: boolean;
+  externalPlaying?: boolean;
+  externalSoundEnabled?: boolean;
+  holdAtEnd?: boolean;
+  onAnimationEnd?: () => void;
+  replayToken?: number;
+  globalEnglish?: boolean;
 }
 
 interface LessonStepMeta {
@@ -49,6 +56,13 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
   isModal = false,
   previewMode = false,
   previewPaused = false,
+  bareStage = false,
+  externalPlaying,
+  externalSoundEnabled,
+  holdAtEnd = false,
+  onAnimationEnd,
+  replayToken = 0,
+  globalEnglish = false,
 }) => {
   const config = getMulLessonConfig(lessonId);
 
@@ -64,6 +78,13 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
         isModal={isModal}
         previewMode={previewMode}
         previewPaused={previewPaused}
+        bareStage={bareStage}
+        externalPlaying={externalPlaying}
+        externalSoundEnabled={externalSoundEnabled}
+        holdAtEnd={holdAtEnd}
+        onAnimationEnd={onAnimationEnd}
+        replayToken={replayToken}
+        globalEnglish={globalEnglish}
       />
     );
   }
@@ -76,6 +97,13 @@ export const MulLessonShortsPlayer: React.FC<MulLessonShortsPlayerProps> = ({
       isModal={isModal}
       previewMode={previewMode}
       previewPaused={previewPaused}
+      bareStage={bareStage}
+      externalPlaying={externalPlaying}
+      externalSoundEnabled={externalSoundEnabled}
+      holdAtEnd={holdAtEnd}
+      onAnimationEnd={onAnimationEnd}
+      replayToken={replayToken}
+      globalEnglish={globalEnglish}
     />
   );
 };
@@ -87,6 +115,13 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
   isModal = false,
   previewMode = false,
   previewPaused = false,
+  bareStage = false,
+  externalPlaying,
+  externalSoundEnabled,
+  holdAtEnd = false,
+  onAnimationEnd,
+  replayToken = 0,
+  globalEnglish = false,
 }) => {
   const config = getMulLessonConfig(lessonId);
 
@@ -97,23 +132,30 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
   const [blinkOn, setBlinkOn] = useState<boolean>(true);
   const [animProgress, setAnimProgress] = useState<number>(0);
 
-  const effectiveSound = soundEnabled && !previewMode;
-  const effectivePlaying = isPlaying && !previewPaused;
+  const effectiveSound =
+    externalSoundEnabled !== undefined ? externalSoundEnabled : soundEnabled && !previewMode;
+  const effectivePlaying =
+    externalPlaying !== undefined ? externalPlaying : isPlaying && !previewPaused;
 
   const animAudioCueRef = useRef<Set<string>>(new Set());
   const animProgressRef = useRef<number>(0);
   const pendingSeekProgressRef = useRef<number | null>(null);
   const lastAnimStepKeyRef = useRef<string>('');
+  const onAnimationEndRef = useRef<(() => void) | undefined>(onAnimationEnd);
+  onAnimationEndRef.current = onAnimationEnd;
+  const endedFiredRef = useRef<boolean>(false);
 
-  // Reset step when switching lessonId
+  // Reset step when switching lessonId or triggering replayToken
   useEffect(() => {
     pendingSeekProgressRef.current = 0;
     animProgressRef.current = 0;
     lastAnimStepKeyRef.current = '';
+    animAudioCueRef.current.clear();
+    endedFiredRef.current = false;
     setStep(previewMode ? 1 : 0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [lessonId, previewMode]);
+  }, [lessonId, previewMode, replayToken]);
 
   const stepsMeta = useMemo<LessonStepMeta[]>(() => {
     switch (lessonId) {
@@ -307,7 +349,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       : slowMode
       ? baseMs * 1.8
       : baseMs;
-    const holdMs = previewMode
+    const baseHoldMs = previewMode
       ? 120
       : step === 0
       ? 200
@@ -318,6 +360,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       : slowMode
       ? 900
       : 450;
+    const holdMs = isFinalStep && holdAtEnd ? Math.max(baseHoldMs, 1000) : baseHoldMs;
 
     let rafId = 0;
     let holdTimer: number | null = null;
@@ -336,6 +379,15 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
     };
 
     const scheduleAdvance = () => {
+      if (isFinalStep && holdAtEnd) {
+        if (!endedFiredRef.current) {
+          holdTimer = window.setTimeout(() => {
+            endedFiredRef.current = true;
+            onAnimationEndRef.current?.();
+          }, holdMs);
+        }
+        return;
+      }
       holdTimer = window.setTimeout(() => {
         pendingSeekProgressRef.current = 0;
         animProgressRef.current = 0;
@@ -589,7 +641,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (holdTimer !== null) window.clearTimeout(holdTimer);
     };
-  }, [step, effectivePlaying, previewMode, slowMode, effectiveSound, lessonId, maxStep]);
+  }, [step, effectivePlaying, previewMode, slowMode, effectiveSound, lessonId, maxStep, holdAtEnd, replayToken]);
 
   const is2by1CarryTrapLesson =
     lessonId === 'mul_2by1_carry_ones' || lessonId === 'mul_2by1_double_carry';
@@ -695,10 +747,10 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       return render3byTens143x20Scene(step, p, isChampion);
     }
     if (lessonId === 'mul_3by2_shift_trap') {
-      return render3by2ShiftTrapScene(step, p, isChampion, blinkOn);
+      return render3by2ShiftTrapScene(step, p, isChampion, blinkOn, globalEnglish);
     }
     if (lessonId === 'mul_3by_bonus_zero_trap') {
-      return render3byBonusZeroTrapScene(step, p, isChampion);
+      return render3byBonusZeroTrapScene(step, p, isChampion, globalEnglish);
     }
     if (lessonId === 'mul_1by2_split') {
       return render1by2SplitScene(step, p, isChampion);
@@ -721,7 +773,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
         if (effectiveSound) cartoonAudio.unlock();
       }}
       className={
-        previewMode
+        bareStage || previewMode
           ? 'w-full h-full flex items-center justify-center'
           : isModal
           ? 'w-full flex flex-col items-center'
@@ -729,7 +781,7 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       }
     >
       {/* Top Header (standalone editor only) */}
-      {!isModal && !previewMode && (
+      {!isModal && !previewMode && !bareStage && (
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-900">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -784,31 +836,31 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
       {/* Single-Column 3:4 Lesson Shorts Stage — Tap anywhere to toggle Play/Pause */}
       <div
         className={
-          previewMode
+          bareStage || previewMode
             ? 'w-full h-full flex items-center justify-center'
             : isModal
             ? 'w-full flex flex-col items-center gap-1.5'
             : 'flex flex-col items-center gap-2.5'
         }
         style={
-          isModal && !previewMode
+          isModal && !previewMode && !bareStage
             ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
             : undefined
         }
       >
         <div
-          role={previewMode ? undefined : 'button'}
-          tabIndex={previewMode ? undefined : 0}
+          role={previewMode || bareStage ? undefined : 'button'}
+          tabIndex={previewMode || bareStage ? undefined : 0}
           aria-label={
-            previewMode
+            previewMode || bareStage
               ? undefined
               : isPlaying
               ? '화면 눌러 일시정지'
               : '화면 눌러 재생'
           }
-          onClick={previewMode ? undefined : handleToggleStagePlay}
+          onClick={previewMode || bareStage ? undefined : handleToggleStagePlay}
           onKeyDown={
-            previewMode
+            previewMode || bareStage
               ? undefined
               : (e) => {
                   if (e.key === ' ' || e.key === 'Enter') {
@@ -818,12 +870,12 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
                 }
           }
           className={
-            previewMode
+            previewMode || bareStage
               ? 'relative w-full max-h-full aspect-[3/4] overflow-hidden bg-sky-300'
               : 'relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none'
           }
         >
-          {!isPlaying && !previewMode && (
+          {!isPlaying && !previewMode && !bareStage && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
               <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
@@ -875,21 +927,25 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
               </g>
             )}
 
-            <text
-              x="332"
-              y="26"
-              textAnchor="end"
-              className="font-mono-num font-bold"
-              fontSize="10.5"
-              fill={isChampion ? '#94A3B8' : '#0369A1'}
-            >
-              haebolclass
-            </text>
-            <g transform="translate(343, 21) scale(0.3)">
-              <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-            </g>
+            {!bareStage && (
+              <g>
+                <text
+                  x="332"
+                  y="26"
+                  textAnchor="end"
+                  className="font-mono-num font-bold"
+                  fontSize="10.5"
+                  fill={isChampion ? '#94A3B8' : '#0369A1'}
+                >
+                  haebolclass
+                </text>
+                <g transform="translate(343, 21) scale(0.3)">
+                  <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                </g>
+              </g>
+            )}
 
             {/* Green Grass Hill */}
             <path
@@ -903,7 +959,11 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
 
             {/* Place-Value Rails & Headers */}
             {(lessonId === 'mul_3by_bonus_zero_trap'
-              ? (['만', '천', '백', '십', '일'] as const)
+              ? globalEnglish
+                ? (['10K', '1K', 'H', 'T', 'O'] as const)
+                : (['만', '천', '백', '십', '일'] as const)
+              : globalEnglish
+              ? (['1K', 'H', 'T', 'O'] as const)
               : (['천', '백', '십', '일'] as const)
             ).map((label, idx, arr) => {
               const colXArr = arr.length === 5 ? COL_X_5 : COL_X;
@@ -966,25 +1026,27 @@ const SpecializedMulLessonCanvas: React.FC<MulLessonShortsPlayerProps> = ({
 
             {renderSceneSvg()}
 
-            {/* Bottom TIP Bar */}
-            <g transform="translate(12, 438)">
-              <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
-              <text
-                x="168"
-                y="20"
-                textAnchor="middle"
-                className="font-game"
-                fontSize={activeMeta.tipBar.length > 44 ? '9.2' : activeMeta.tipBar.length > 38 ? '9.8' : '10.5'}
-                fill={GOLD_SUM}
-              >
-                {activeMeta.tipBar}
-              </text>
-            </g>
+            {/* Bottom TIP Bar (hidden in bareStage shorts mode) */}
+            {!bareStage && (
+              <g transform="translate(12, 438)">
+                <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
+                <text
+                  x="168"
+                  y="20"
+                  textAnchor="middle"
+                  className="font-game"
+                  fontSize={activeMeta.tipBar.length > 44 ? '9.2' : activeMeta.tipBar.length > 38 ? '9.8' : '10.5'}
+                  fill={GOLD_SUM}
+                >
+                  {activeMeta.tipBar}
+                </text>
+              </g>
+            )}
           </svg>
         </div>
 
         {/* Single-row Compact Control Bar only (no step tiles below) */}
-        {!previewMode && (
+        {!previewMode && !bareStage && (
           <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
             <ShortsCompactControlBar
               progress01={globalProgress01}
@@ -3876,7 +3938,8 @@ function render3by2ShiftTrapScene(
   step: number,
   p: number,
   isChampion: boolean,
-  blinkOn: boolean
+  blinkOn: boolean,
+  globalEnglish = false
 ) {
   // 1F: 213 × 4 = 852 (shown cleanly at [백=152, 십=214, 일=276])
   // Step 1: Wrong 2F '426' drops unshifted into [백, 십, 일] -> "= 1278 ❌" alarm!
@@ -4081,8 +4144,8 @@ function render3by2ShiftTrapScene(
                 strokeDasharray="4 3"
               />
               <rect x="92" y="18" width="176" height="24" rx="5" fill="#FEE2E2" stroke={RED_2F} strokeWidth="2" />
-              <text x="180" y="34" textAnchor="middle" className="font-game" fontSize="11.5" fill={RED_2F}>
-                852+426 = 1278 ❌ 안 밀면 땡!
+              <text x="180" y="34" textAnchor="middle" className="font-game" fontSize="11" fill={RED_2F}>
+                {globalEnglish ? '852+426 = 1278 ❌ Missing 0!' : '852+426 = 1278 ❌ 안 밀면 땡!'}
               </text>
             </g>
           )}
@@ -4201,7 +4264,12 @@ function render3by2ShiftTrapScene(
 // ============================================================================
 // SCENE 9: 4-1-3 6차시 (250 × 40 = 10000) — [함정] 0이 2개가 아니라 4개!! (5열 만~일)
 // ============================================================================
-function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolean) {
+function render3byBonusZeroTrapScene(
+  step: number,
+  p: number,
+  isChampion: boolean,
+  globalEnglish = false
+) {
   // 5 columns: COL_X_5 = [74(만), 126(천), 178(백), 230(십), 282(일)]
   const zero1Taken = (step === 1 && p >= 0.16) || step >= 2;
   const zero2Taken = (step === 1 && p >= 0.62) || step >= 2;
@@ -4500,7 +4568,7 @@ function render3byBonusZeroTrapScene(step: number, p: number, isChampion: boolea
           <path d={`M ${COL_X_5[3] - 16} 298 L ${COL_X_5[3] - 16} 304 L ${COL_X_5[4] + 16} 304 L ${COL_X_5[4] + 16} 298`} fill="none" stroke="#FCA5A5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           <rect x="223" y="309" width="66" height="19" rx="4" fill="#0F172A" stroke="#FCA5A5" strokeWidth="1.6" />
           <text x="256" y="322" textAnchor="middle" className="font-game" fontSize="9.8" fill="#FCA5A5">
-            원래 00
+            {globalEnglish ? '0s kept' : '원래 00'}
           </text>
         </g>
       )}

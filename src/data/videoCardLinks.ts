@@ -10,6 +10,14 @@ import { FRAC_DIV6_1_CURRICULUM_LESSONS, FracDiv6_1LessonId } from './fracDiv6_1
 import { AddSubLessonId } from '../components/AddSubShortsPlayer';
 import { AddSubExtraLessonId } from '../components/AddSubExtraShortsPlayer';
 import { AddSubEarlyLessonId } from '../components/AddSubEarlyShortsPlayer';
+import { RED_FRAC5_CURRICULUM_LESSONS, RedFrac5LessonId } from '../components/RedFrac5ShortsPlayer';
+import { FRAC_ADD4_CURRICULUM_LESSONS, FracAdd4LessonId } from '../components/FracAdd4ShortsPlayer';
+import { MIXED5_CURRICULUM_LESSONS, Mixed5LessonId } from '../components/Mixed5ShortsPlayer';
+import { DIVMUL5_CURRICULUM_LESSONS, DivMul5LessonId } from '../components/DivMul5ShortsPlayer';
+import { FRACADD5_CURRICULUM_LESSONS, FracAdd5LessonId } from '../components/FracAdd5ShortsPlayer';
+import { FRACDIV6_2_CURRICULUM_LESSONS, FracDiv6_2LessonId } from '../components/FracDiv6_2ShortsPlayer';
+import { FRACDEC3_CURRICULUM_LESSONS, FracDec3LessonId } from '../components/FracDec3ShortsPlayer';
+import { RATIO6_CURRICULUM_LESSONS, Ratio6LessonId } from '../components/Ratio6ShortsPlayer';
 import { resolveCardIdFromVideoQuery } from '../utils/videoQr';
 
 export type CardVideoTarget =
@@ -33,6 +41,14 @@ export type CardVideoTarget =
   | { kind: 'add_sub_lesson'; lessonId: AddSubLessonId }
   | { kind: 'add_sub_extra_lesson'; lessonId: AddSubExtraLessonId }
   | { kind: 'add_sub_early_lesson'; lessonId: AddSubEarlyLessonId }
+  | { kind: 'red_frac5_lesson'; lessonId: RedFrac5LessonId }
+  | { kind: 'frac_add4_lesson'; lessonId: FracAdd4LessonId }
+  | { kind: 'mixed5_lesson'; lessonId: Mixed5LessonId }
+  | { kind: 'divmul5_lesson'; lessonId: DivMul5LessonId }
+  | { kind: 'fracadd5_lesson'; lessonId: FracAdd5LessonId }
+  | { kind: 'fracdiv6_2_lesson'; lessonId: FracDiv6_2LessonId }
+  | { kind: 'fracdec3_lesson'; lessonId: FracDec3LessonId }
+  | { kind: 'ratio6_lesson'; lessonId: Ratio6LessonId }
   | {
       kind: 'div_bible';
       dividend: number;
@@ -510,14 +526,6 @@ const LINKS_LIST: readonly CardVideoLink[] = [
     title: '36 ÷ 4 (틀린 몫 경광등!)',
     bridgeNote: '36÷4에 몫 8을 적으면 왜 나머지 경광등이 울리는지 직접 체험해요.',
     target: { kind: 'div_bible', dividend: 36, divisor: 4, lockedTitle: '36 ÷ 4 (틀린 몫 경광등)' },
-  },
-  {
-    cardId: 'div3_1-16',
-    unitId: '3-1-3',
-    badgeText: '보스 영상',
-    title: '56 ÷ 8 (보스전 1단계)',
-    bridgeNote: '보스 문제 56÷8=7의 세로셈 몫 찾기와 금빛 검산을 바로 확인해요.',
-    target: { kind: 'div_bible', dividend: 56, divisor: 8, lockedTitle: '56 ÷ 8 (보스 1단계)', suppressUnderQTrap: true },
   },
 
   // =========================================================================
@@ -1239,6 +1247,489 @@ const LINKS_LIST: readonly CardVideoLink[] = [
     bridgeNote: '아래 5에서 위 3을 거꾸로 빼 32 쓰면 꿀밤! 못 빼면 10 빌려 28 완성!',
     target: { kind: 'add_sub_extra_lesson', lessonId: 'sub2_1_43minus15_vert' },
   },
+
+  // =========================================================================
+  // 5-1-4 약분과 통분
+  // =========================================================================
+  {
+    cardId: 'redfrac5-02',
+    unitId: '5-1-4',
+    badgeText: '2차시 영상',
+    title: '1/3 = 2/6 = 3/9 (위·아래 같은 수 ×)',
+    bridgeNote: '1/3에 ×2·×3 붙인 순간 경광등! 꿀밤으로 ×2를 ×3으로 고쳐 1/3에서 바로 3/9 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_equiv_mul' },
+  },
+  {
+    cardId: 'redfrac5-02b',
+    unitId: '5-1-4',
+    badgeText: '3차시 영상',
+    title: '12/20 = 6/10 = 3/5 (위·아래 같은 수 ÷)',
+    bridgeNote: '12/20에 ÷0 붙인 순간 경광등! 꿀밤으로 ÷0을 ÷4로 고쳐 12/20에서 바로 3/5 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_equiv_div' },
+  },
+  {
+    cardId: 'redfrac5-05',
+    unitId: '5-1-4',
+    badgeText: '6차시 영상',
+    title: '12/18 = 6/9 = 2/3 (기약분수 만들기)',
+    bridgeNote: '힌트 팻말 보고 ÷2 약분! 6/9에서 끝난 줄 알았는데 쌍 경고등 "끝이 아냐!!" → ÷3으로 2/3 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_irreducible' },
+  },
+  {
+    cardId: 'redfrac5-05b',
+    unitId: '5-1-4',
+    badgeText: '7차시 영상',
+    title: '12/18 → ÷6 한 방 컷 = 2/3',
+    bridgeNote: '12와 18의 최대공약수 6으로 한 번에! UFO ÷6 빔으로 6/9를 건너뛰고 바로 2/3 기약분수 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_reduce_gcd' },
+  },
+  {
+    cardId: 'redfrac5-08',
+    unitId: '5-1-4',
+    badgeText: '11차시 영상',
+    title: '(1/3, 3/5) → X자 통분 → (5/15, 9/15)',
+    bridgeNote: '노란 큰 X 두고 공통분모 15 강조! 5 자리 실수 수정 후 쌍 경고등 "끝이 아냐!!" → 3×3=9 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_common_denom_lcm' },
+  },
+  {
+    cardId: 'redfrac5-08b',
+    unitId: '5-1-4',
+    badgeText: '12차시 영상',
+    title: '(1/8, 1/12) → ㄴ자 최소공배수 통분',
+    bridgeNote: '8×12=96은 너무 커! 4)8 12/2 3 최소공배수 24로 통분하고, 분자 안 곱하면 경광등 꿀밤!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_common_denom_smart_lcm' },
+  },
+  {
+    cardId: 'redfrac5-10',
+    unitId: '5-1-4',
+    badgeText: '10차시 영상',
+    title: '두 분수 크기 비교 (통분 → 아기 분자 시소 대결)',
+    bridgeNote: '분모가 다르면 비교 불가! 최소공배수 24로 통분한 뒤 9/24와 10/24를 시소로 비교해요.',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_compare_two' },
+  },
+  {
+    cardId: 'redfrac5-12',
+    unitId: '5-1-4',
+    badgeText: '16차시 영상',
+    title: '분수 → 소수로 고치기 (3/5=0.6 · 1/4=0.25)',
+    bridgeNote: '분모와 분자에 짝꿍 수(×2, ×25)를 곱해 분모를 10·100으로 만든 뒤 소수로 변신해요.',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_frac_dec_convert' },
+  },
+  {
+    cardId: 'redfrac5-12b',
+    unitId: '5-1-4',
+    badgeText: '17차시 영상',
+    title: '소수 → 분수로 고치기 (0.4=2/5 · 0.75=3/4)',
+    bridgeNote: '소수점 뒤 칸 수만큼 0을 붙여 분모 10·100 분수로 만들고, 끝까지 약분해 기약분수로 완성해요.',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_dec_to_frac' },
+  },
+
+  // =========================================================================
+  // 4-2-1 분수의 덧셈과 뺄셈 — 과정지식 쇼츠 영상 7편
+  // =========================================================================
+  {
+    cardId: 'fracadd-04',
+    unitId: '4-2-1',
+    badgeText: '4차시 영상',
+    title: '2/5 + 1/5 = 3/5 (진분수 덧셈 · 분모 고정)',
+    bridgeNote: '분모까지 더해 3/10 쓰면 피자 조각이 반토막 경광등! 분모 5는 이름표로 두고 분자 2+1=3만 더해요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_proper_add' },
+  },
+  {
+    cardId: 'fracadd-06',
+    unitId: '4-2-1',
+    badgeText: '6차시 영상',
+    title: '3/4 + 2/4 = 5/4 = 1과 1/4 (합이 1 넘는 덧셈)',
+    bridgeNote: '5/4 대두 가분수로 멈추면 경광등! 4/4를 1판으로 합체해 자연수 자리로 올리고 남은 1/4을 붙여요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_proper_carry' },
+  },
+  {
+    cardId: 'fracadd-08',
+    unitId: '4-2-1',
+    badgeText: '8차시 영상',
+    title: '1과 3/5 + 2와 4/5 = 4와 2/5 (대분수 덧셈 2가지)',
+    bridgeNote: '3과 7/5에서 멈추면 경광등! ① 따로 더해 받아올림, ② 둘 다 가분수로 바꿔 더하기 두 방법을 익혀요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_add' },
+  },
+  {
+    cardId: 'fracadd-10',
+    unitId: '4-2-1',
+    badgeText: '10차시 영상',
+    title: '3 − 1/4 = 2와 3/4 (자연수 − 진분수)',
+    bridgeNote: '3과 1/4이나 3/4 쓰면 경광등! 3에서 1만 쪼개 4/4로 바꾸고 남은 자연수 2를 꼭 챙겨 2와 3/4를 만들어요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_whole_sub' },
+  },
+  {
+    cardId: 'fracadd-13',
+    unitId: '4-2-1',
+    badgeText: '13차시 영상',
+    title: '3과 1/4 − 1과 3/4 = 1과 2/4 (대분수 받아내림)',
+    bridgeNote: '거꾸로 3−1=2 빼면 경광등! 자연수 3을 2로 줄이고 빌려온 4/4를 분자 1에 더해 2와 5/4로 만든 뒤 빼요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_borrow' },
+  },
+  {
+    cardId: 'fracadd-14',
+    unitId: '4-2-1',
+    badgeText: '14차시 영상',
+    title: '13/4 − 7/4 = 6/4 = 1과 2/4 (가분수 한 방 뺄셈)',
+    bridgeNote: '분자 +1을 빼먹고 12/4 쓰면 경광등! 곱하고 더해(3×4+1=13) 가분수로 바꾼 뒤 실수 없이 분자끼리 빼요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_sub_improper' },
+  },
+  {
+    cardId: 'fracadd-15',
+    unitId: '4-2-1',
+    badgeText: '15차시 영상',
+    title: '1과 2/5 + □ = 3과 1/5 (빈칸 □ 거꾸로 추리)',
+    bridgeNote: '더하기 빈칸 □에 둘을 또 더하면 경광등! 거꾸로 받아내림 뺄셈(2와 6/5 − 1과 2/5)으로 1과 4/5를 찾아요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_compare_blank' },
+  },
+
+  // =========================================================================
+  // 5-1-1 자연수의 혼합 계산 — 과정지식 쇼츠 영상 6편
+  // =========================================================================
+  {
+    cardId: 'mixed5-02',
+    unitId: '5-1-1',
+    badgeText: '2차시 영상',
+    title: '15 − 6 + 4 = 13 (덧·뺄 앞부터 차례대로)',
+    bridgeNote: '6+4=10 유혹에 낚여 15−10=5 쓰면 경광등! 괄호 없는 덧·뺄은 동갑내기라 왼쪽부터 차례대로 계산해요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_add_sub_order' },
+  },
+  {
+    cardId: 'mixed5-06',
+    unitId: '5-1-1',
+    badgeText: '6차시 영상',
+    title: '24 ÷ 6 × 2 = 8 (전국 오답 1위! 곱·나 앞부터)',
+    bridgeNote: '6×2=12 먼저 풀면 24÷12=2 참사! 곱·나도 동갑내기라 앞(24÷6=4)부터 차례대로 풀어요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_mul_div_trap' },
+  },
+  {
+    cardId: 'mixed5-08',
+    unitId: '5-1-1',
+    badgeText: '8차시 영상',
+    title: '10 + 4 × 3 = 22 (곱·나 우선권)',
+    bridgeNote: '앞부터 14×3=42 쓰면 경광등! 곱셈(×)·나눗셈(÷)은 덧·뺄보다 윗등급이라 먼저 계산해요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_priority_mul_over_add' },
+  },
+  {
+    cardId: 'mixed5-11',
+    unitId: '5-1-1',
+    badgeText: '11차시 영상',
+    title: '28 − (3+5)×2 + 12÷4 = 15 (사칙연산 3계명)',
+    bridgeNote: '긴 식도 ①괄호(3+5=8) ②곱·나(16, 3) ③덧·뺄 앞부터 번호만 매기면 실수 제로!',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_four_ops_no_bracket' },
+  },
+  {
+    cardId: 'mixed5-12',
+    unitId: '5-1-1',
+    badgeText: '12차시 영상',
+    title: '36 ÷ {2 × (7−4)} = 6 (소괄호 → 중괄호)',
+    bridgeNote: '양파 껍질 벗기듯 안쪽 소괄호(7−4=3) → 중괄호{2×3=6} → 바깥 36÷6=6 순서로 탈출해요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_nested_brackets' },
+  },
+  {
+    cardId: 'mixed5-13',
+    unitId: '5-1-1',
+    badgeText: '13차시 영상',
+    title: '(12 + 8) ÷ 4 = 5 (한 식 합칠 때 괄호 방패)',
+    bridgeNote: '괄호를 빼먹으면 12+8÷4=14 대참사! 먼저 합치는 (12+8)에 괄호 방패를 꼭 씌워요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_drop_bracket_trap' },
+  },
+
+  // =========================================================================
+  // 5-1-2 약수와 배수 — 과정지식 쇼츠 영상 6편
+  // =========================================================================
+  {
+    cardId: 'divmul5-03',
+    unitId: '5-1-2',
+    badgeText: '3차시 영상',
+    title: '12의 약수 짝꿍 무지개 (1×12, 2×6, 3×4)',
+    bridgeNote: '하나씩 세다 3, 4를 빠뜨리면 경광등! 양쪽 곱셈 짝꿍 무지개로 연결해 6개를 빠짐없이 찾아요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_divisor_pairs' },
+  },
+  {
+    cardId: 'divmul5-05',
+    unitId: '5-1-2',
+    badgeText: '5차시 영상',
+    title: '1과 자기 자신 함정 (8의 약수·배수 단골)',
+    bridgeNote: '8의 배수를 16부터 쓰면 8×1 누락 경광등! 1은 모든 수의 약수, 자기 자신은 최대 약수이자 최소 배수예요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_self_one_trap' },
+  },
+  {
+    cardId: 'divmul5-09',
+    unitId: '5-1-2',
+    badgeText: '9차시 영상',
+    title: '18과 24의 최대공약수 ㄴ자 1초 컷 (2×3=6)',
+    bridgeNote: '2만 나누고 멈추면 9, 12에 공약수 3이 남아요! 서로소까지 나눈 뒤 왼쪽 줄만 곱해 6 완성!',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_gcd_ladder' },
+  },
+  {
+    cardId: 'divmul5-12',
+    unitId: '5-1-2',
+    badgeText: '12차시 영상',
+    title: '18과 24의 최소공배수 L라인 (2×3×3×4=72)',
+    bridgeNote: '왼쪽만 곱하면 최대공약수 6! 왼쪽 기둥과 아래(3, 4)까지 L자로 싹 다 곱해 72를 만들어요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_lcm_ladder' },
+  },
+  {
+    cardId: 'divmul5-14',
+    unitId: '5-1-2',
+    badgeText: '14차시 영상',
+    title: '문장제 판별: 나누기(최대공약수) vs 만나기(최소공배수)',
+    bridgeNote: '나누어 주는데 최소공배수를 쓰면 커져서 땡! 쪼개면 최대공약수, 만나면 최소공배수!',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_word_problem_trap' },
+  },
+  {
+    cardId: 'divmul5-15',
+    unitId: '5-1-2',
+    badgeText: '15차시 영상',
+    title: '세 수(12, 18, 24) ㄴ자 주의점 (최대공약수 6, 최소공배수 72)',
+    bridgeNote: '최대공약수는 셋 다 나눠질 때까지만, 최소공배수는 둘만(2, 4) 나눠져도 한 층 더 나누고 3은 그대로 내려요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_three_numbers' },
+  },
+
+  // =========================================================================
+  // 5-1-5 분수의 덧셈과 뺄셈 — 과정지식 쇼츠 영상 7편
+  // =========================================================================
+  {
+    cardId: 'fracadd5-02',
+    unitId: '5-1-5',
+    badgeText: '2차시 영상',
+    title: '1/2 + 1/3 = 3/6 + 2/6 = 5/6 (통분 덧셈)',
+    bridgeNote: '통분 안 하고 분모끼리 더해 2/5 쓰면 대참사! 최소공배수 6으로 통분한 뒤 3/6+2/6=5/6 완성해요.',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_proper_sum_lt1' },
+  },
+  {
+    cardId: 'fracadd5-05',
+    unitId: '5-1-5',
+    badgeText: '5차시 영상',
+    title: '1/4 + 7/12 = 10/12 → 5/6 (약분 깜빡 함정)',
+    bridgeNote: '10/12에서 멈추면 아까운 감점! ÷2로 약분해 기약분수 5/6까지 마무리해요.',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_no_reduce_trap' },
+  },
+  {
+    cardId: 'fracadd5-08',
+    unitId: '5-1-5',
+    badgeText: '8차시 영상',
+    title: '1 3/4 + 2 2/3 = 4와 5/12 (대분수 받아올림)',
+    bridgeNote: '3과 17/12에서 멈추면 경광등! 17/12를 1과 5/12로 나눠 자연수에 +1 올려 4와 5/12 완성!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_mixed_add_carry' },
+  },
+  {
+    cardId: 'fracadd5-09',
+    unitId: '5-1-5',
+    badgeText: '9차시 영상',
+    title: '3/4 − 2/3 = 9/12 − 8/12 = 1/12 (이분모 뺄셈)',
+    bridgeNote: '분모까지 빼서 1/1 쓰면 경광등! 최소공배수 12로 통분해 분자만 9−8=1, 정답은 1/12!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_proper_sub' },
+  },
+  {
+    cardId: 'fracadd5-13',
+    unitId: '5-1-5',
+    badgeText: '13차시 영상',
+    title: '2 1/6 − 1 5/6 = 2/6 = 1/3 (받아내림 10 함정)',
+    bridgeNote: '습관처럼 10 빌려 11/6 만들면 대참사! 자연수 1은 6/6이므로 1+6=7/6 → 2/6=1/3!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_borrow_10_trap' },
+  },
+  {
+    cardId: 'fracadd5-14',
+    unitId: '5-1-5',
+    badgeText: '14차시 영상',
+    title: '1/2 + 1/3 − 1/4 = 7/12 (세 분수 한 방 통분)',
+    bridgeNote: '세 분모(2,3,4) 최소공배수 12로 한 번에 통분해 6+4−3 = 7/12 클리어!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_three_fractions' },
+  },
+  {
+    cardId: 'fracadd5-15',
+    unitId: '5-1-5',
+    badgeText: '15차시 영상',
+    title: '잘못 계산한 식 역산 (□=1/2 → 바른 답 1/6)',
+    bridgeNote: '□에서 멈추면 오답! ① 거꾸로 빼서 □=1/2 → ② 원래 식 1/2−1/3=1/6까지 끝!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_reverse_box' },
+  },
+
+  // =========================================================================
+  // 6-2-1 분수의 나눗셈 — 과정지식 쇼츠 영상 7편 (순수 연산 완결!)
+  // =========================================================================
+  {
+    cardId: 'fracdiv-05',
+    unitId: '6-2-1',
+    badgeText: '5차시 영상',
+    title: '5/8 ÷ 3/8 = 5÷3 = 1과 2/3 (분모 지우개)',
+    bridgeNote: '분모가 같을 땐 분모 지우개로 쓱 지우고 분자끼리 5÷3=5/3 바로 끝!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_same_denom' },
+  },
+  {
+    cardId: 'fracdiv-06',
+    unitId: '6-2-1',
+    badgeText: '6차시 영상',
+    title: '3/4 ÷ 2/5 = 15/20 ÷ 8/20 = 15/8 (통분 나눗셈)',
+    bridgeNote: '분모가 다르면 최소공배수 20으로 통분해 분자÷분자(15÷8)로 계산해요.',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_diff_denom_common' },
+  },
+  {
+    cardId: 'fracdiv-07',
+    unitId: '6-2-1',
+    badgeText: '7차시 영상',
+    title: '왜 ÷ 2/5 = × 5/2 일까요? (역수 원리)',
+    bridgeNote: '÷ 2/5는 2칸 중 1칸(×1/2) 후 5칸(×5)! 합쳐서 한 방에 × 5/2 뒤집기!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_why_reciprocal' },
+  },
+  {
+    cardId: 'fracdiv-09',
+    unitId: '6-2-1',
+    badgeText: '9차시 영상',
+    title: '앞 분수 뒤집기 함정 (÷ 뒤만 물구나무!)',
+    bridgeNote: '앞의 3/4까지 4/3 뒤집으면 대참사! 앞 수는 고정하고 ÷ 뒤의 2/5만 뒤집어 곱해요.',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_flip_front_trap' },
+  },
+  {
+    cardId: 'fracdiv-10',
+    unitId: '6-2-1',
+    badgeText: '10차시 영상',
+    title: '3/8 ÷ 3/4 = 3/8 × 4/3 = 1/2 (뒤집고 약분!)',
+    bridgeNote: '÷ 살아있을 때 약분 금지! × 4/3으로 뒤집은 뒤 대각선 약분해 1/2 완성!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_cancel_after_flip' },
+  },
+  {
+    cardId: 'fracdiv-12',
+    unitId: '6-2-1',
+    badgeText: '12차시 영상',
+    title: '2 1/2 ÷ 1 1/4 = 2 (대분수 3단계 마스터)',
+    bridgeNote: '① 가분수 변신 → ② × 뒤집기 → ③ X자 약분 3단계로 깔끔하게 2 완성!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_mixed_steps' },
+  },
+  {
+    cardId: 'fracdiv-15',
+    unitId: '6-2-1',
+    badgeText: '15차시 영상',
+    title: '3/4 ÷ 9/8 × 3/5 = 2/5 (혼합 한 줄 약분)',
+    bridgeNote: '÷ 뒤의 9/8만 뒤집고 × 3/5는 그대로 둔 채 한 줄 약분해 2/5 클리어!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_chain_ops' },
+  },
+  // 3-1-6 분수와 소수 — 쇼츠 영상 7편
+  {
+    cardId: 'fracdec3-05',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '색칠한 부분 vs 남은 부분 함정',
+    bridgeNote: '3칸이 색칠되어 있어도 "색칠하지 않은 부분"을 물으면 3/4이 아니라 1/4!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_shaded_trap' },
+  },
+  {
+    cardId: 'fracdec3-04',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '분수 읽기와 쓰기 (밑→위!)',
+    bridgeNote: '아래(분모 5)에서 위(분자 3)로 "5분의 3"!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_read_write' },
+  },
+  {
+    cardId: 'fracdec3-06',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '전체 1을 채우는 짝꿍 분수',
+    bridgeNote: '2/5 + 3/5 = 5/5 = 1!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_complement' },
+  },
+  {
+    cardId: 'fracdec3-10',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '단위분수 크기 비교 함정 (1/2 > 1/8)',
+    bridgeNote: '많이 나눌수록 조각이 작아져요! 분모 작을수록 큰 수!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_unit_compare_trap' },
+  },
+  {
+    cardId: 'fracdec3-11',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '소수의 탄생 1/10 = 0.1',
+    bridgeNote: '10칸 중 1칸은 0.1, 6칸은 0.6!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_decimal_birth' },
+  },
+  {
+    cardId: 'fracdec3-14',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '자연수 + 소수 합체 (1.4 cm)',
+    bridgeNote: '자연수 1과 소수 0.4를 합치면 1.4!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_whole_decimal' },
+  },
+  {
+    cardId: 'fracdec3-15',
+    unitId: '3-1-6',
+    badgeText: '영상',
+    title: '소수 크기 비교 함정 (0.9 vs 1.2)',
+    bridgeNote: '소수점 앞 자연수부터 비교하면 0 < 1, 즉 0.9 < 1.2!',
+    target: { kind: 'fracdec3_lesson', lessonId: 'fracdec3_decimal_compare_trap' },
+  },
+  // 6-1-4 비와 비율 — 쇼츠 영상 4편
+  {
+    cardId: 'ratiorate6-05',
+    unitId: '6-1-4',
+    badgeText: '영상',
+    title: '“5에 대한 3의 비” 순서 함정',
+    bridgeNote: '“~에 대한”이 붙은 5가 기준량(뒤쪽)! 3 : 5!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_order_trap' },
+  },
+  {
+    cardId: 'ratiorate6-08',
+    unitId: '6-1-4',
+    badgeText: '영상',
+    title: '비율 = 비교하는 양 ÷ 기준량',
+    bridgeNote: '전체 20명 중 8명의 비율 = 8÷20 = 2/5 = 0.4!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_rate_reverse_trap' },
+  },
+  {
+    cardId: 'ratiorate6-09',
+    unitId: '6-1-4',
+    badgeText: '영상',
+    title: '백분율(%) = 비율 × 100!',
+    bridgeNote: '3/5 = 0.6 → 0.6 × 100 = 60%!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_percent_convert' },
+  },
+  {
+    cardId: 'ratiorate6-13',
+    unitId: '6-1-4',
+    badgeText: '영상',
+    title: '소금물 진하기 분모 함정',
+    bridgeNote: '분모는 물+소금 전체(200g)! 30/200×100 = 15%!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_concentration_trap' },
+  },
+  // 6-2-4 비례식과 비례배분 — 쇼츠 영상 4편
+  {
+    cardId: 'ratio-03',
+    unitId: '6-2-4',
+    badgeText: '영상',
+    title: '비의 성질 (×0 · 덧셈 금지!)',
+    bridgeNote: '0이 아닌 같은 수 곱하기·나누기만 성립! 2:3 = 8:12!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_prop_zero_trap' },
+  },
+  {
+    cardId: 'ratio-05',
+    unitId: '6-2-4',
+    badgeText: '영상',
+    title: '소수·분수의 비 → 자연수의 비',
+    bridgeNote: '공배수 ×6을 양쪽에 곱해 1/2 : 1/3 = 3 : 2!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_simple_decimal_frac' },
+  },
+  {
+    cardId: 'ratio-07',
+    unitId: '6-2-4',
+    badgeText: '영상',
+    title: '외항의 곱 = 내항의 곱!',
+    bridgeNote: '외항(2×6=12) = 내항(3×4=12)!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_outer_inner_eq' },
+  },
+  {
+    cardId: 'ratio-12',
+    unitId: '6-2-4',
+    badgeText: '영상',
+    title: '비례배분 분모 합치기 함정',
+    bridgeNote: '20×2/5=8! 분모에 2+3=5를 꼭 넣자!',
+    target: { kind: 'ratio6_lesson', lessonId: 'ratio6_alloc_denom_trap' },
+  },
 ];
 
 const CARD_VIDEO_LINK_MAP = new Map<string, CardVideoLink>(
@@ -1247,6 +1738,10 @@ const CARD_VIDEO_LINK_MAP = new Map<string, CardVideoLink>(
 
 export function getVideoLinkForCard(cardId: string): CardVideoLink | null {
   return CARD_VIDEO_LINK_MAP.get(cardId) ?? null;
+}
+
+export function getVideoLinksForUnit(unitId: UnitId): CardVideoLink[] {
+  return LINKS_LIST.filter((item) => item.unitId === unitId);
 }
 
 export function getVideoLinkForQueryParam(rawCode: string | null): CardVideoLink | null {
@@ -1354,12 +1849,92 @@ export function getUnitLessonShorts(unitId: UnitId): UnitLessonShortItem[] {
     }));
   }
 
+  if (unitId === '5-1-4') {
+    return RED_FRAC5_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'red_frac5_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '4-2-1') {
+    return FRAC_ADD4_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'frac_add4_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '5-1-1') {
+    return MIXED5_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'mixed5_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '5-1-2') {
+    return DIVMUL5_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'divmul5_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '5-1-5') {
+    return FRACADD5_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'fracadd5_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '6-2-1') {
+    return FRACDIV6_2_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'fracdiv6_2_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '3-1-6') {
+    return FRACDEC3_CURRICULUM_LESSONS.map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'fracdec3_lesson', lessonId: l.id },
+    }));
+  }
+
+  if (unitId === '6-1-4' || unitId === '6-2-4') {
+    return RATIO6_CURRICULUM_LESSONS.filter((l) => l.unitTag === unitId).map((l, idx) => ({
+      id: l.id,
+      shortLabel: `차시 ${idx + 1}`,
+      problemLabel: l.problemLabel,
+      title: l.title,
+      target: { kind: 'ratio6_lesson', lessonId: l.id },
+    }));
+  }
+
   return [];
 }
 
 export interface VideoCatalogItem {
   id: string;
-  unitTag: '1-1-3' | '1-2-2' | '1-2-4' | '1-2-6' | '2-1-3' | '3-1-1' | '3-2-1' | '3-2-2' | '3-1' | '4-1-3' | '4-2-3' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-2-2';
+  unitTag: '1-1-3' | '1-2-2' | '1-2-4' | '1-2-6' | '2-1-3' | '3-1-1' | '3-1-6' | '3-2-1' | '3-2-2' | '3-1' | '4-1-3' | '4-2-1' | '4-2-3' | '5-1-1' | '5-1-2' | '5-1-4' | '5-1-5' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-1-4' | '6-2-1' | '6-2-2' | '6-2-4';
   category: 'bible' | 'lesson' | 'card';
   opType: 'mul' | 'div' | 'add' | 'sub';
   badge: string;
@@ -2266,5 +2841,533 @@ export const VIDEO_CATALOG: readonly VideoCatalogItem[] = [
       pinpointVariant: 'end_zero_dark_alert',
     },
   },
+  {
+    id: 'cat_514_equiv_mul',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-4 ②',
+    equation: '1/3 = 2/6 = 3/9',
+    answerHint: '위·아래 같은 수 ×',
+    title: '1/3 = 2/6 = 3/9 (같은 분수 ① 곱하기)',
+    summary: '1/3에 ×2·×3 붙인 순간 경광등! 꿀밤으로 ×2를 ×3으로 고쳐 1/3에서 바로 3/9 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_equiv_mul' },
+  },
+  {
+    id: 'cat_514_equiv_div',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-4 ③',
+    equation: '12/20 = 6/10 = 3/5',
+    answerHint: '위·아래 같은 수 ÷',
+    title: '12/20 = 6/10 = 3/5 (같은 분수 ② 나누기)',
+    summary: '12/20에 ÷0 붙인 순간 경광등! 꿀밤으로 ÷0을 ÷4로 고쳐 12/20에서 바로 3/5 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_equiv_div' },
+  },
+  {
+    id: 'cat_514_irreducible',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-4 ⑥',
+    equation: '12/18 = 6/9 = 2/3',
+    answerHint: '끝까지 ÷2 → ÷3',
+    title: '12/18 = 6/9 = 2/3 (기약분수 만들기)',
+    summary: '힌트 팻말 보고 ÷2로 약분! 6/9에서 끝난 줄 알았는데 쌍 경고등 "끝이 아냐!!" → ÷3으로 2/3 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_irreducible' },
+  },
+  {
+    id: 'cat_514_reduce_gcd',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-4 ⑦',
+    equation: '12/18 → 2/3',
+    answerHint: '최대공약수 ÷6',
+    title: '12/18 → ÷6 한 방 컷 = 2/3',
+    summary: '12와 18의 최대공약수 6으로 한 번에! UFO ÷6 빔으로 6/9를 건너뛰고 바로 2/3 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_reduce_gcd' },
+  },
+  {
+    id: 'cat_514_common_denom_lcm',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-4 ⑪',
+    equation: '1/3, 3/5 → 5/15, 9/15',
+    answerHint: '분모 곱 X자',
+    title: '(1/3, 3/5) → X자 통분 → (5/15, 9/15)',
+    summary: '노란 큰 X 두고 15 강조! 5 자리 실수 수정 후 쌍 경고등 "끝이 아냐!!" → 3×3=9로 통분 완성!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_common_denom_lcm' },
+  },
+  {
+    id: 'cat_514_common_denom_smart_lcm',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-4 ⑫',
+    equation: '1/8, 1/12 → 3/24, 2/24',
+    answerHint: '최소공배수 24',
+    title: '(1/8, 1/12) → ㄴ자 최소공배수 통분',
+    summary: '8×12=96은 너무 커! 4)8 12/2 3으로 최소공배수 24를 찾고, 분자 안 곱하면 경광등 꿀밤!',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_common_denom_smart_lcm' },
+  },
+  {
+    id: 'cat_514_compare_two',
+    unitTag: '5-1-4',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-4 ⑩',
+    equation: '3/8 < 5/12',
+    answerHint: '9/24 < 10/24',
+    title: '두 분수의 크기 비교 (통분 → 아기 분자 시소 대결)',
+    summary: '분모가 다르면 최소공배수로 통분한 뒤 9/24와 10/24의 아기 분자 시소로 승부를 가려요.',
+    target: { kind: 'red_frac5_lesson', lessonId: 'redfrac5_compare_two' },
+  },
+  {
+    id: 'cat_421_proper_add',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'add',
+    badge: '4-2-1 ④',
+    equation: '2/5 + 1/5 = 3/5',
+    answerHint: '분모 고정!',
+    title: '2/5 + 1/5 = 3/5 (진분수 덧셈)',
+    summary: '분모까지 더해 3/10 쓰면 피자 조각이 반토막 경광등! 분모 5는 이름표로 두고 분자 2+1=3만 더해요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_proper_add' },
+  },
+  {
+    id: 'cat_421_proper_carry',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'add',
+    badge: '4-2-1 ⑥',
+    equation: '3/4 + 2/4 = 5/4',
+    answerHint: '1과 1/4',
+    title: '3/4 + 2/4 = 5/4 = 1과 1/4 (합이 1 넘는 덧셈)',
+    summary: '5/4 대두 가분수로 멈추면 경광등! 4/4를 1판으로 합체해 자연수 자리로 올리고 남은 1/4을 붙여요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_proper_carry' },
+  },
+  {
+    id: 'cat_421_mixed_add',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'add',
+    badge: '4-2-1 ⑧',
+    equation: '1 3/5 + 2 4/5',
+    answerHint: '4와 2/5',
+    title: '1과 3/5 + 2와 4/5 = 4와 2/5 (대분수 덧셈 2가지)',
+    summary: '① 따로 더해 받아올림, ② 둘 다 가분수로 바꿔 더하기 두 방법을 한 번에 익혀요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_add' },
+  },
+  {
+    id: 'cat_421_whole_sub',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '4-2-1 ⑩',
+    equation: '3 − 1/4 = 2 3/4',
+    answerHint: '1 → 4/4',
+    title: '3 − 1/4 = 2와 3/4 (자연수 − 진분수)',
+    summary: '3에서 1만 쪼개 4/4로 바꾸고 남은 자연수 2를 꼭 챙겨 2와 3/4를 만들어요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_whole_sub' },
+  },
+  {
+    id: 'cat_421_mixed_borrow',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '4-2-1 ⑬',
+    equation: '3 1/4 − 1 3/4',
+    answerHint: '1과 2/4',
+    title: '3과 1/4 − 1과 3/4 = 1과 2/4 (대분수 받아내림)',
+    summary: '거꾸로 3−1=2 빼면 경광등! 3을 2로 줄이고 빌려온 4/4를 분자 1에 더해 2와 5/4로 만든 뒤 빼요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_borrow' },
+  },
+  {
+    id: 'cat_421_mixed_sub_improper',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '4-2-1 ⑭',
+    equation: '13/4 − 7/4 = 6/4',
+    answerHint: '1과 2/4',
+    title: '13/4 − 7/4 = 6/4 = 1과 2/4 (가분수 한 방 뺄셈)',
+    summary: '분자 +1을 빼먹고 12/4 쓰면 경광등! 곱하고 더해(3×4+1=13) 가분수로 바꾼 뒤 실수 없이 빼요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_mixed_sub_improper' },
+  },
+  {
+    id: 'cat_421_compare_blank',
+    unitTag: '4-2-1',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '4-2-1 ⑮',
+    equation: '1 2/5 + □ = 3 1/5',
+    answerHint: '□ = 1과 4/5',
+    title: '1과 2/5 + □ = 3과 1/5 (빈칸 □ 거꾸로 추리)',
+    summary: '더하기 빈칸 □에 둘을 또 더하면 경광등! 거꾸로 받아내림 뺄셈으로 1과 4/5를 찾아요.',
+    target: { kind: 'frac_add4_lesson', lessonId: 'fracadd4_compare_blank' },
+  },
+  {
+    id: 'cat_511_add_sub_order',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-1 ②',
+    equation: '15 − 6 + 4 = 13',
+    answerHint: '앞부터 차례대로!',
+    title: '15 − 6 + 4 = 13 (덧·뺄 앞부터 순서)',
+    summary: '6+4=10 유혹에 낚여 15−10=5 쓰면 경광등! 동갑내기 덧·뺄은 왼쪽부터 풀어요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_add_sub_order' },
+  },
+  {
+    id: 'cat_511_mul_div_trap',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-1 ⑥',
+    equation: '24 ÷ 6 × 2 = 8',
+    answerHint: '24 ÷ 12 = 2 ❌',
+    title: '24 ÷ 6 × 2 = 8 (전국 오답 1위!)',
+    summary: '6×2=12 먼저 풀면 대참사! 곱·나도 동갑내기라 앞(24÷6=4)부터 차례대로 풀어요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_mul_div_trap' },
+  },
+  {
+    id: 'cat_511_priority_mul_over_add',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-1 ⑧',
+    equation: '10 + 4 × 3 = 22',
+    answerHint: '×가 윗등급!',
+    title: '10 + 4 × 3 = 22 (곱셈·나눗셈 우선권)',
+    summary: '앞부터 14×3=42 쓰면 경광등! 왕관 쓴 ×, ÷를 덧·뺄보다 먼저 계산해요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_priority_mul_over_add' },
+  },
+  {
+    id: 'cat_511_four_ops_no_bracket',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-1 ⑪',
+    equation: '28−(3+5)×2+12÷4',
+    answerHint: '= 15',
+    title: '사칙연산 순서 3계명 (①괄호 ②곱·나 ③덧·뺄)',
+    summary: '아무리 긴 식도 순서 번호(①, ②, ③)만 매기면 실수 제로로 클리어해요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_four_ops_no_bracket' },
+  },
+  {
+    id: 'cat_511_nested_brackets',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-1 ⑫',
+    equation: '36÷{2×(7−4)} = 6',
+    answerHint: '( ) → { }',
+    title: '소괄호( ) → 중괄호{ } 겹괄호 탈출',
+    summary: '양파 껍질 벗기듯 안쪽 소괄호(7−4=3) → 중괄호{2×3=6} → 36÷6=6 순서로 풀어요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_nested_brackets' },
+  },
+  {
+    id: 'cat_511_drop_bracket_trap',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-1 ⑬',
+    equation: '(12 + 8) ÷ 4 = 5',
+    answerHint: '괄호 방패 필수!',
+    title: '한 식 합칠 때 ( ) 괄호 방패',
+    summary: '괄호를 빼먹으면 12+8÷4=14 대참사! 먼저 합치는 (12+8)에 방패를 씌워요.',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_drop_bracket_trap' },
+  },
+  {
+    id: 'cat_511_boss',
+    unitTag: '5-1-1',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '5-1-1 ⑯',
+    equation: '30 − □ × 4 = 10',
+    answerHint: '□ = 5',
+    title: '[최종 보스] 30 − □ × 4 = 10 역산',
+    summary: '먼저 곱할 [□×4]를 한 덩어리로 묶으면 30−20=10 → □=20÷4=5 보스 격파!',
+    target: { kind: 'mixed5_lesson', lessonId: 'mixed5_boss' },
+  },
+  {
+    id: 'cat_512_divisor_pairs',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-2 ③',
+    equation: '12 = 1×12 · 2×6 · 3×4',
+    answerHint: '약수 6개',
+    title: '약수 짝꿍 무지개 (12의 약수 빠짐없이)',
+    summary: '하나씩 세다 3, 4를 빠뜨리면 경광등! 곱셈 짝꿍 무지개로 연결해 6개를 완성해요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_divisor_pairs' },
+  },
+  {
+    id: 'cat_512_self_one_trap',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-2 ⑤',
+    equation: '8의 배수: 8, 16, 24…',
+    answerHint: '자기 자신 포함!',
+    title: '[오답 1위] 1과 자기 자신은 단골 손님!',
+    summary: '8의 배수를 16부터 쓰면 8×1 누락! 1은 모든 수의 약수, 8은 최대 약수이자 최소 배수예요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_self_one_trap' },
+  },
+  {
+    id: 'cat_512_gcd_ladder',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-2 ⑨',
+    equation: 'GCD(18, 24) = 2×3',
+    answerHint: '= 6',
+    title: '최대공약수 ㄴ자 1초 컷 (왼쪽 기둥)',
+    summary: '서로소(3, 4)까지 나눈 뒤 왼쪽 기둥 숫자만 쏙 곱해 2×3=6을 완성해요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_gcd_ladder' },
+  },
+  {
+    id: 'cat_512_lcm_ladder',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-2 ⑫',
+    equation: 'LCM(18, 24) = 72',
+    answerHint: 'L라인 전체 곱!',
+    title: '최소공배수 ㄴ자 L라인 전체 곱하기',
+    summary: '왼쪽 기둥(2×3)과 맨 아래(3×4)까지 L자로 싹 다 곱해 72를 만들어요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_lcm_ladder' },
+  },
+  {
+    id: 'cat_512_word_problem_trap',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-2 ⑭',
+    equation: '나누기 vs 만나기',
+    answerHint: 'GCD vs LCM',
+    title: '[문장제 판별] 똑같이 나누기 vs 다시 만나기',
+    summary: '쪼개고 나누면 작아지니 최대공약수(GCD), 커져서 만나면 최소공배수(LCM)!',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_word_problem_trap' },
+  },
+  {
+    id: 'cat_512_three_numbers',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'div',
+    badge: '5-1-2 ⑮',
+    equation: '12, 18, 24 (ㄴ자)',
+    answerHint: 'GCD=6, LCM=72',
+    title: '세 수 ㄴ자 나눗셈 (GCD vs LCM 차이)',
+    summary: 'GCD는 셋 다 나눠질 때까지만, LCM은 둘만 나눠져도 끝까지 내려요.',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_three_numbers' },
+  },
+  {
+    id: 'cat_512_boss',
+    unitTag: '5-1-2',
+    category: 'lesson',
+    opType: 'mul',
+    badge: '5-1-2 ⑯',
+    equation: '24×16cm 타일 보스',
+    answerHint: '자르기 8 · 붙이기 48',
+    title: '[최종 보스] 자르기(GCD) vs 붙이기(LCM)',
+    summary: '잘라내면 작아지니 GCD(8cm), 이어 붙이면 커지니 LCM(48cm) 보스 격파!',
+    target: { kind: 'divmul5_lesson', lessonId: 'divmul5_boss' },
+  },
+  {
+    id: 'cat_515_proper_sum_lt1',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-5 ②',
+    equation: '1/2 + 1/3 = 5/6',
+    answerHint: '3/6 + 2/6',
+    title: '이분모 진분수 덧셈 (통분 2스텝)',
+    summary: '분모끼리 더해 2/5 쓰면 대참사! 최소공배수 6으로 통분한 뒤 3/6+2/6=5/6 완성해요.',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_proper_sum_lt1' },
+  },
+  {
+    id: 'cat_515_no_reduce_trap',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-5 ⑤',
+    equation: '1/4 + 7/12 = 10/12',
+    answerHint: '약분 → 5/6',
+    title: '[함정] 계산 끝내고 약분 깜빡 감점!',
+    summary: '10/12에서 멈추면 아까운 감점! ÷2 약분으로 기약분수 5/6까지 완성해요.',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_no_reduce_trap' },
+  },
+  {
+    id: 'cat_515_mixed_add_carry',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-5 ⑧',
+    equation: '1 3/4 + 2 2/3',
+    answerHint: '= 4와 5/12',
+    title: '받아올림 있는 대분수 덧셈',
+    summary: '17/12를 1과 5/12로 나눠 자연수 3에 +1 올려 4와 5/12를 완성해요.',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_mixed_add_carry' },
+  },
+  {
+    id: 'cat_515_proper_sub',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '5-1-5 ⑨',
+    equation: '3/4 − 2/3 = 1/12',
+    answerHint: '9/12 − 8/12',
+    title: '이분모 진분수 뺄셈 (통분 → 분자 빼기)',
+    summary: '최소공배수 12로 통분한 뒤 분자끼리만 9−8=1, 정답은 1/12!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_proper_sub' },
+  },
+  {
+    id: 'cat_515_borrow_10_trap',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '5-1-5 ⑬',
+    equation: '2 1/6 − 1 5/6',
+    answerHint: '1+6=7/6 → 1/3',
+    title: '[대참사 함정] 받아내림 10 빌리기 ❌!',
+    summary: '11/6 쓰면 대참사! 자연수 1은 6/6이므로 7/6으로 만든 뒤 빼고 약분해 1/3!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_borrow_10_trap' },
+  },
+  {
+    id: 'cat_515_three_fractions',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'add',
+    badge: '5-1-5 ⑭',
+    equation: '1/2 + 1/3 − 1/4',
+    answerHint: '= 7/12',
+    title: '세 분수의 덧셈·뺄셈 (12 한 방 통분)',
+    summary: '세 분모의 최소공배수 12로 한 번에 통분해 6+4−3 = 7/12 클리어!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_three_fractions' },
+  },
+  {
+    id: 'cat_515_reverse_box',
+    unitTag: '5-1-5',
+    category: 'lesson',
+    opType: 'sub',
+    badge: '5-1-5 ⑮',
+    equation: '□ + 1/3 = 5/6',
+    answerHint: '바른 답 1/6',
+    title: '[도전] 잘못 계산한 식 바로잡기 (□ 역산)',
+    summary: '① 거꾸로 빼서 □=1/2 찾기 → ② 원래 식 1/2−1/3 = 1/6까지 끝!',
+    target: { kind: 'fracadd5_lesson', lessonId: 'fracadd5_reverse_box' },
+  },
+  {
+    id: 'cat_621_same_denom',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑤',
+    equation: '5/8 ÷ 3/8 = 5/3',
+    answerHint: '1과 2/3',
+    title: '동분모 분수 나눗셈 (분모 지우개 쓱싹)',
+    summary: '분모가 같으면 분모는 지우개로 지우고 분자끼리만 5÷3 = 5/3 = 1과 2/3!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_same_denom' },
+  },
+  {
+    id: 'cat_621_diff_denom_common',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑥',
+    equation: '3/4 ÷ 2/5 = 15/8',
+    answerHint: '1과 7/8',
+    title: '이분모 나눗셈 (통분 → 분자÷분자)',
+    summary: '최소공배수 20으로 통분해 15/20 ÷ 8/20 = 15÷8 = 1과 7/8!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_diff_denom_common' },
+  },
+  {
+    id: 'cat_621_why_reciprocal',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑦',
+    equation: '÷ 2/5 = × 5/2',
+    answerHint: '역수 원리!',
+    title: '왜 ÷ 분수는 × 뒤집기일까요?',
+    summary: '2칸 중 1칸(×1/2)을 구하고 5칸(×5) 곱하면 한 방에 × 5/2 뒤집기!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_why_reciprocal' },
+  },
+  {
+    id: 'cat_621_flip_front_trap',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑨',
+    equation: '3/4 ÷ 2/5',
+    answerHint: '3/4 × 5/2',
+    title: '[함정] 앞 분수까지 뒤집으면 대참사!',
+    summary: '앞 수 3/4는 절대 고정! 물구나무서는 건 ÷ 뒤의 2/5만!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_flip_front_trap' },
+  },
+  {
+    id: 'cat_621_cancel_after_flip',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑩',
+    equation: '3/8 ÷ 3/4 = 1/2',
+    answerHint: '뒤집고 X약분!',
+    title: '[함정] ÷ 상태에서 성급한 약분 금지!',
+    summary: '먼저 × 4/3으로 뒤집은 뒤 대각선 약분해 1/2 완성!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_cancel_after_flip' },
+  },
+  {
+    id: 'cat_621_mixed_steps',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑫',
+    equation: '2 1/2 ÷ 1 1/4 = 2',
+    answerHint: '변신→뒤집→약분',
+    title: '대분수의 나눗셈 3단계 마스터',
+    summary: '가분수 변신(5/2÷5/4) → 뒤집어 곱하기(5/2×4/5) → X약분 = 2!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_mixed_steps' },
+  },
+  {
+    id: 'cat_621_chain_ops',
+    unitTag: '6-2-1',
+    category: 'lesson',
+    opType: 'div',
+    badge: '6-2-1 ⑮',
+    equation: '3/4 ÷ 9/8 × 3/5',
+    answerHint: '= 2/5',
+    title: '세 분수 ÷·× 혼합 한 줄 약분',
+    summary: '÷ 뒤의 9/8만 뒤집고 × 3/5는 그대로! 한 줄 약분으로 2/5 클리어!',
+    target: { kind: 'fracdiv6_2_lesson', lessonId: 'fracdiv6_2_chain_ops' },
+  },
+  ...FRACDEC3_CURRICULUM_LESSONS.map((l, idx): VideoCatalogItem => ({
+    id: `cat_${l.id}`,
+    unitTag: '3-1-6',
+    category: 'lesson',
+    opType: 'div',
+    badge: `3-1-6 ${idx + 1}`,
+    equation: l.problemLabel,
+    answerHint: '',
+    title: l.title,
+    summary: l.summary,
+    target: { kind: 'fracdec3_lesson', lessonId: l.id },
+  })),
+  ...RATIO6_CURRICULUM_LESSONS.map((l, idx): VideoCatalogItem => ({
+    id: `cat_${l.id}`,
+    unitTag: l.unitTag,
+    category: 'lesson',
+    opType: 'div',
+    badge: `${l.unitTag} ${idx + 1}`,
+    equation: l.problemLabel,
+    answerHint: '',
+    title: l.title,
+    summary: l.summary,
+    target: { kind: 'ratio6_lesson', lessonId: l.id },
+  })),
 ];
 

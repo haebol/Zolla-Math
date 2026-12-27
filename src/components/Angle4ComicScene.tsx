@@ -287,60 +287,6 @@ export const Angle4ComicScene: React.FC<Angle4ComicSceneProps> = ({
       );
     }
 
-    case 'angle4_prereq_ray_right': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          {/* Left Card: Vertex + 2 Rays */}
-          <rect x="10" y="10" width="118" height="145" rx="2" fill={shadowInk} />
-          <rect x="8" y="8" width="118" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="67" y="24" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            ① 각의 구성 요소
-          </text>
-
-          {/* Angle diagram */}
-          <line x1="28" y1="115" x2="114" y2="115" stroke={colBlue} strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="28" y1="115" x2="96" y2="54" stroke={colBlue} strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M 54 115 A 26 26 0 0 0 47 97" fill="none" stroke={colRed} strokeWidth="2.2" />
-          <circle cx="28" cy="115" r="4.2" fill={colRed} stroke={INK} strokeWidth="1.2" />
-
-          <text x="80" y="62" className="font-game" fontSize="9.5" fill={colBlue}>각의 변</text>
-          <text x="86" y="130" className="font-game" fontSize="9.5" fill={colBlue}>각의 변</text>
-          <text x="48" y="143" textAnchor="middle" className="font-game" fontSize="9.5" fill={colRed}>
-            각의 꼭짓점 (점 ㄱ)
-          </text>
-
-          {/* Right Card: Right Angle 90 deg */}
-          <rect x="134" y="10" width="98" height="145" rx="2" fill={shadowInk} />
-          <rect x="132" y="8" width="98" height="145" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <text x="181" y="24" textAnchor="middle" className="font-game" fontSize="10.5" fill={colAmber}>
-            ② 직각 = 90°
-          </text>
-
-          <line x1="150" y1="115" x2="215" y2="115" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
-          <line x1="150" y1="115" x2="150" y2="48" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
-          <rect x="150" y="99" width="16" height="16" fill={hlBg('#FDE68A')} stroke={colRed} strokeWidth="2" />
-          <text x="186" y="88" textAnchor="middle" className="font-game" fontSize="13" fill={colRed}>
-            90°
-          </text>
-          <text x="181" y="139" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            종이 2번 접은 각!
-          </text>
-
-          {/* Bottom Strip */}
-          <rect x="8" y="162" width="224" height="58" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <Stickman x={34} y={176} scale={0.56} pose="happy" />
-          <text x="138" y="185" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            한 점에서 그은 두 반직선 = 각!
-          </text>
-          <text x="138" y="204" textAnchor="middle" className="font-body font-bold" fontSize="9.2" fill={colBlue}>
-            직각 표시(ㄱ자 네모)가 보이면 무조건 90°!
-          </text>
-        </svg>
-      );
-    }
-
     /* 2. [함정] 변이 길다고 각이 큰 건 아니다! */
     case 'angle4_prereq_side_len_trap': {
       return (

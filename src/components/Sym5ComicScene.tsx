@@ -222,50 +222,6 @@ export const Sym5ComicScene: React.FC<Sym5ComicSceneProps> = ({
       );
     }
 
-    case 'sym5_prereq_circle_tri': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 삼각형 180° &amp; 컴퍼스 길이!
-          </text>
-
-          <rect x="14" y="34" width="100" height="106" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <polygon points="64,46 30,104 98,104" fill="#DBEAFE" stroke={INK} strokeWidth="2" />
-          <text x="64" y="68" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
-            60°
-          </text>
-          <text x="46" y="99" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
-            50°
-          </text>
-          <text x="82" y="99" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
-            70°
-          </text>
-          <text x="64" y="126" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">
-            세 각 합 = 180°!
-          </text>
-
-          <rect x="126" y="34" width="100" height="106" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <line x1="176" y1="48" x2="156" y2="98" stroke={INK} strokeWidth="2.4" />
-          <line x1="176" y1="48" x2="196" y2="98" stroke={INK} strokeWidth="2.4" />
-          <circle cx="176" cy="46" r="4" fill="#FACC15" stroke={INK} strokeWidth="1.6" />
-          <path d="M 156 98 A 24 24 0 0 0 196 98" fill="none" stroke="#DC2626" strokeWidth="1.8" strokeDasharray="3 2" />
-          <text x="176" y="126" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
-            컴퍼스로 길이 복사!
-          </text>
-
-          <Stickman x={52} y={176} scale={0.72} pose="happy" />
-          <rect x="86" y="156" width="140" height="54" rx="2" fill="#FEFCE8" stroke={INK} strokeWidth="2.2" />
-          <text x="156" y="179" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            각도 계산 + 길이 옮기기로
-          </text>
-          <text x="156" y="197" textAnchor="middle" className="font-game" fontSize="10.2" fill="#1D4ED8">
-            합동·대칭 도형을 똑같이 그려!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 합동의 뜻 */
     case 'sym5_congruence_def': {
       return (

@@ -222,36 +222,6 @@ export const Cuboid5ComicScene: React.FC<Cuboid5ComicSceneProps> = ({
       );
     }
 
-    case 'cuboid5_prereq_rect_sq': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 직사각형 vs 정사각형!
-          </text>
-
-          <rect x="14" y="34" width="100" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="64" y="52" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">직사각형</text>
-          <rect x="30" y="66" width="68" height="42" fill="#DBEAFE" stroke={INK} strokeWidth="2" />
-          <rect x="30" y="66" width="7" height="7" fill="none" stroke="#EF4444" strokeWidth="1.4" />
-          <text x="64" y="130" textAnchor="middle" className="font-game" fontSize="9.5" fill={INK}>네 각 모두 직각!</text>
-
-          <rect x="126" y="34" width="100" height="114" rx="2" fill="#ECFDF5" stroke="#047857" strokeWidth="2.2" />
-          <text x="176" y="52" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">정사각형</text>
-          <rect x="152" y="64" width="48" height="48" fill="#A7F3D0" stroke={INK} strokeWidth="2" />
-          <text x="176" y="130" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">4각 직각 + 4변 같다!</text>
-
-          <rect x="14" y="160" width="212" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="182" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            직사각형 6장 조립 → 직육면체!
-          </text>
-          <text x="120" y="200" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">
-            정사각형 6장 조립 → 정육면체!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 직육면체 뜻과 6·12·8 */
     case 'cuboid5_cuboid_def': {
       return (

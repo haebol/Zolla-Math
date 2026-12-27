@@ -241,50 +241,6 @@ export const Tri4ComicScene: React.FC<Tri4ComicSceneProps> = ({
       );
     }
 
-    case 'tri4_prereq_angle_180': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
-            세 각 합 = 180° &amp; 예·직·둔각!
-          </text>
-
-          <rect x="14" y="45" width="212" height="86" rx="2" fill={INK} />
-          <rect x="11" y="42" width="212" height="86" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <polygon points="117,52 58,108 176,108" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="117" y="75" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            ○°
-          </text>
-          <text x="82" y="102" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-            △°
-          </text>
-          <text x="152" y="102" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
-            □°
-          </text>
-          <text x="117" y="124" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
-            ○ + △ + □ = <tspan fill="#1D4ED8">180°</tspan> !!
-          </text>
-
-          <Stickman x={48} y={145} scale={0.86} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="86" y="142" width="142" height="40" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <text x="157" y="159" textAnchor="middle" className="font-game" fontSize="10.8" fill="#B45309">
-            예각(&lt;90°) · 직각(=90°)
-          </text>
-          <text x="157" y="176" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            둔각(90° 초과 ~ 180° 미만)!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            4-1 각도 실력이 그대로 삼각형 무기가 돼!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 이등변삼각형 정의 */
     case 'tri4_isosceles_def': {
       return (

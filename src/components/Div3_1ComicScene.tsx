@@ -222,41 +222,6 @@ export const Div3_1ComicScene: React.FC<Div3_1ComicSceneProps> = ({
       );
     }
 
-    case 'div3_1_prereq_gugu_sub': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 여러 번 빼기(−) → 나눗셈(÷)!
-          </text>
-
-          <rect x="16" y="34" width="208" height="86" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="57" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
-            12 − 4 − 4 − 4 = 0
-          </text>
-          <text x="120" y="77" textAnchor="middle" className="font-game" fontSize="10.2" fill="#475569">
-            (4를 똑같이 3번 뺐더니 0이 됐다!)
-          </text>
-          <path d="M 120 84 L 120 98" stroke={INK} strokeWidth="2" />
-          <text x="120" y="113" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            12 ÷ 4 = 3! (구구단: 4×3=12)
-          </text>
-
-          <Stickman x={52} y={168} scale={0.78} pose="happy" armR={[18, 4]} />
-          <rect x="86" y="138" width="140" height="68" rx="2" fill="#FEFCE8" stroke={INK} strokeWidth="2.2" />
-          <text x="156" y="160" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            더하기 여러 번 = 곱하기(×)
-          </text>
-          <text x="156" y="180" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            빼기 여러 번 = 나누기(÷)!
-          </text>
-          <text x="156" y="197" textAnchor="middle" className="font-game" fontSize="9.2" fill="#475569">
-            둘은 정반대 단짝 친구!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 똑같이 나누기 (등분제) */
     case 'div3_1_equal_share': {
       return (

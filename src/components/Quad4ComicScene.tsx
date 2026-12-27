@@ -241,55 +241,6 @@ export const Quad4ComicScene: React.FC<Quad4ComicSceneProps> = ({
       );
     }
 
-    case 'quad4_prereq_right_angle': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="11" width="218" height="26" rx="2" fill={INK} />
-          <rect x="10" y="8" width="218" height="26" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="26" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
-            직각(90°)이 모든 사각형의 열쇠!
-          </text>
-
-          {/* Rect */}
-          <rect x="18" y="48" width="96" height="60" fill={softBg('#DBEAFE')} stroke="#1D4ED8" strokeWidth="2.4" />
-          <polyline points="18,60 30,60 30,48" fill="none" stroke="#DC2626" strokeWidth="2" />
-          <polyline points="102,48 102,60 114,60" fill="none" stroke="#DC2626" strokeWidth="2" />
-          <text x="66" y="82" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            직사각형
-          </text>
-          <text x="66" y="126" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            네 각 모두 90°!
-          </text>
-
-          {/* Square */}
-          <rect x="144" y="46" width="66" height="66" fill={softBg('#D1FAE5')} stroke="#047857" strokeWidth="2.4" />
-          <polyline points="144,58 156,58 156,46" fill="none" stroke="#DC2626" strokeWidth="2" />
-          <text x="177" y="84" textAnchor="middle" className="font-game" fontSize="12.5" fill="#047857">
-            정사각형
-          </text>
-          <text x="177" y="128" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            네 각 90° + 네 변 같음!
-          </text>
-
-          <Stickman x={52} y={145} scale={0.88} pose="sunglasses" armL={[-13, 18]} armR={[16, 10]} />
-          <rect x="90" y="142" width="138" height="42" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="159" y="160" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            ㄱ 표시 = 직각(90°)!
-          </text>
-          <text x="159" y="176" textAnchor="middle" className="font-game" fontSize="10.5" fill="#475569">
-            4학년에선 대각선·평행까지 배워!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            3학년 직각 기억이 4학년 사각형으로 이어진다!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 수직과 수선 */
     case 'quad4_perp_meaning': {
       return (

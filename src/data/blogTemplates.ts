@@ -1,12 +1,13 @@
 import { ConceptCard, UnitId } from '../types/card';
 import { UNIT_METADATA } from './gugudanCards';
 
-export type BlogPostKind = 'intro' | '2-2-2' | '3-1-4' | '3-2-1' | '3-2-2' | '3-2-3' | '3-2-4' | '3-2-5' | '4-1-3' | '6-2-4';
+export type BlogPostKind = 'intro' | '2-2-2' | '3-1-4' | '3-2-1' | '3-2-2' | '3-2-3' | '3-2-4' | '3-2-5' | '4-1-3' | '5-1-1' | '5-1-2' | '5-1-4' | '5-1-5' | '5-2-2' | '6-1-1' | '6-2-1' | '6-2-4';
 
 interface CardLessonRecord {
   concept: string;
   difficulty: string;
   question: string;
+  oneLineNote?: string;
 }
 
 export interface BlogChapterTemplate {
@@ -62,11 +63,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
   intro: {
     kind: 'intro',
     label: 'J-man수학 소개글',
-    heroTitle: '외우다 지치는 수학은 끝! J-man수학 개념 포카',
+    heroTitle: '초등 수학 개념 포카\n만화로 한 번에 정리',
     heroSubtitle: '기초학력 아이들을 위한 한 컷 만화 개념 카드 · 1/2 잉크절약 학습지',
     heroBadge: 'BRAND STORY · 해볼쌤',
     defaultTitle:
-      '설명해도 다음 날 잊어버리는 초등 수학 개념, 포토카드로 수집해 볼까? (J-man수학 활용법 & 무료 자료)',
+      '초등 수학 개념을 포토카드에 담은 이유, 수업 중 활용 방법까지 | J-man수학 소개',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다 😊
 
 초등 아이들과 수학을 공부하다 보면, 설명을 여러 번 들어도 다음 날이면 까맣게 잊어버리거나 문제 앞에서 막막해하는 친구들이 정말 많습니다.
@@ -133,7 +134,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '무작정 외우지 않는 ×5 기준점 · 달력 · 꿀잼 치트키 4단계 정복!',
     heroBadge: '2학년 2학기 · 18종',
     defaultTitle:
-      '덧셈을 왜 곱셈으로 바꿀까? 초2 구구단 2·3단 리듬 타기 (제이맨 개념포카 첫 수업)',
+      '[수학개념] 곱셈의 뜻과 2·3단, 리듬 타기 지도 팁 | 초2-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 2학년 2학기 곱셈구구 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -141,18 +142,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 곱셈의 뜻과 2·3단 (원리 & 리듬 타기)',
         cardIds: ['gugu-01', 'gugu-02', 'gugu-03', 'gugu-04'],
         heroBadge: '2-2 곱셈구구 · 1편',
-        heroTitle: '몇 묶음·몇 배 = 곱셈!\n2단과 3단 리듬 타기',
+        heroTitle: '곱셈의 뜻 · 2·3단\n+2, +3 리듬 꿀팁',
         heroSubtitle: '같은 수 더하기에서 곱셈으로! +2 점프 & 369 박수 공략',
         heroCardIds: ['gugu-02', 'gugu-03', 'gugu-04'],
         postTitle:
-          '덧셈을 왜 곱셈으로 바꿀까? 초2 구구단 2·3단 리듬 타기 (제이맨 개념포카 첫 수업)',
+          '[수학개념] 곱셈의 뜻과 2·3단, 리듬 타기 지도 팁 | 초2-2',
         introWorryNote:
           '곱셈구구 단원에서는 앞 단을 무작정 읊기는 하는데, "몇 묶음"이나 "몇 배" 문장을 보고 왜 곱셈식으로 바뀌는지 연결하지 못하는 친구가 많았어요.',
         textbookTopic: '2단·3단 곱셈구구를 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 곱셈의 뜻과 2·3단 리듬 잡기',
           records: '졸라맨과 아이들이 리듬을 타며 익힌 첫 수업 장면!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -207,16 +208,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. ×5 기준점 & 달력 공략 (4·5·6·7단)',
         cardIds: ['gugu-05', 'gugu-06', 'gugu-07', 'gugu-08'],
         heroBadge: '2-2 곱셈구구 · 2편',
-        heroTitle: '×5 기준점 하나면 충분!\n4단·5단·6단·7단 공략',
+        heroTitle: '4·5·6·7단 곱셈구구\n×5 기준점 · 달력 꿀팁',
         heroSubtitle: '4×5=20, 6×5=30 기준점 & 주말 달력으로 익히는 7단',
         heroCardIds: ['gugu-05', 'gugu-06', 'gugu-08'],
         postTitle:
-          '구구단 6단·7단 자꾸 틀리는 초2 아이, ×5 기준점과 달력으로 뚫어주기',
+          '[수학개념] 4·5·6·7단 곱셈구구, ×5 기준점과 달력 팁 | 초2-2',
         textbookTopic: '4단·5단·6단·7단 곱셈구구',
         lessonSubheadings: {
           goal: '오늘의 목표 : ×5 기준점으로 4~7단 벽 넘기',
           records: '기준점과 달력으로 풀어본 네 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -270,16 +271,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. 끝자리 패턴 · 0·1 함정 · 곱셈표 (8·9단)',
         cardIds: ['gugu-09', 'gugu-10', 'gugu-11', 'gugu-12'],
         heroBadge: '2-2 곱셈구구 · 3편',
-        heroTitle: '1씩 커지고 줄어드는 9단 매직!\n거울 보는 1과 블랙홀 0',
+        heroTitle: '8·9단과 0·1의 곱\n×0 블랙홀 함정 주의',
         heroSubtitle: '8단 끝자리 규칙과 대칭 곱셈표 절반 컷 비법까지',
         heroCardIds: ['gugu-09', 'gugu-10', 'gugu-11'],
         postTitle:
-          '9×0=9라고 쓰는 아이, 거울 1과 블랙홀 0 이야기로 잡기 (초등 2학년 8·9단)',
+          '[수학개념] 8·9단 곱셈구구, 0·1 함정 구별 팁 | 초2-2',
         textbookTopic: '8단·9단 · 1과 0의 곱 · 곱셈표',
         lessonSubheadings: {
           goal: '오늘의 목표 : 8·9단 규칙 찾고 0·1 함정 피하기',
           records: '규칙과 함정이 한눈에 보이는 네 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -333,11 +334,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편(완결). 마의 구간 꿀잼 치트키 & 최종 보스 + 무료 PDF 합본 공개',
         cardIds: ['gugu-13', 'gugu-14', 'gugu-15', 'gugu-16', 'gugu-17'],
         heroBadge: '2-2 곱셈구구 · 완결',
-        heroTitle: '나보다 더 어이없는 구구단 아는 사람\n마의 구간 치트키와 보스전!',
+        heroTitle: '구구단 마의 구간\n말장난 치트키 꿀팁',
         heroSubtitle: '오이무침(5×2) · 삼겹살(6×6) · 구구콘(9×9=81) 총집합',
         heroCardIds: ['gugu-13', 'gugu-14', 'gugu-16'],
         postTitle:
-          '초2 구구단 마의 구간·보스전 한 번에 끝내기 (반짝이 포카앨범 & 무료 PDF 합본)',
+          '[수학개념] 곱셈구구 마의 구간, 말장난 암기 팁 (PDF 합본) | 초2-2',
         lessonSubheadings: {
           goal: '마의 구간 말장난 치트키로 구구단 최종 보스까지 정복하는 것이 오늘의 목표',
           records: '웃으면서 외우는 마의 구간 치트키와 보스전, 다섯 장의 수업 기록',
@@ -415,7 +416,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '슈퍼마리오 J-man 점프 영상 + 포카 QR 코드 연동! 1~5차시 세로셈부터 0 함정·보스전까지!',
     heroBadge: '3학년 1학기 · 10종',
     defaultTitle:
-      '16×3 올림수 1을 아래에 그냥 쓰는 아이, 점프 영상 QR 포카로 바로 잡기 (초3 곱셈)',
+      '[수학개념] 두 자리 수 곱셈, 받아올림 위치 지도 팁 | 초3-1',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 1학기 4단원 「곱셈」(두 자리 수 × 한 자리 수) 단원을 지도하며 고민했던 지점과 수업 흐름을 2편에 걸쳐 기록해 두려 합니다.`,
     chapters: [
       {
@@ -423,11 +424,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 1~5차시 세로셈 정복 — 슈퍼마리오 J-man 점프 영상 & QR 포카 수업',
         cardIds: ['mul3_1-02', 'mul3_1-05', 'mul3_1-07', 'mul3_1-08', 'mul3_1-10'],
         heroBadge: '3-1 곱셈 · 1편',
-        heroTitle: '점프하고 꿀밤 때리는 J-man!\nQR 찍으면 움직이는 세로셈',
+        heroTitle: '두 자리 × 한 자리\n올림 위치 실수 함정',
         heroSubtitle: '1~5차시 전 카드 영상 QR 탑재 · 받아올림 올리는 순간을 눈으로!',
         heroCardIds: ['mul3_1-02', 'mul3_1-08', 'mul3_1-10'],
         postTitle:
-          '16×3 올림수 1을 아래에 그냥 쓰는 아이, 점프 영상 QR 포카로 바로 잡기 (초3 곱셈)',
+          '[수학개념] 두 자리 수 곱셈, 받아올림 위치 지도 팁 | 초3-1',
         postIntro: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 1학기 4단원 「곱셈」 단원을 지도하며 아이들이 가장 자주 막히던 지점과, 새로 심어 둔 **'QR 코드 × 슈퍼마리오 스타일 J-man 움직이는 개념 영상'** 활용 기록을 나눠 보려 합니다.`,
         introWorryNote: `3-1 곱셈 단원에서는 16×3이나 58×4처럼 받아올림이 생기는 순간, **3×6=18의 1을 십의 자리 위로 올리지 않고 아래 답 칸에 냅다 18이라고 적어 버리거나**, 올린 숫자를 아예 잊어버려 틀리는 친구가 정말 많았어요.
 
@@ -436,7 +437,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         lessonSubheadings: {
           goal: '오늘의 목표 : QR 영상으로 1~5차시 세로셈 받아올림 원리 잡기',
           records: '슈퍼마리오 J-man 점프 영상과 함께한 1~5차시 다섯 장의 수업 기록!',
-          share: '1~5차시 QR 개념포카 미리보기 PNG & 영상 활용 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모 (QR + 움직이는 J-man 효과!)',
           operationTitle: '함께 활용할 수 있는 해볼수학연산',
         },
@@ -502,11 +503,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편(완결). 50×4=200 0 함정 · 빈칸 추리 · 보스 3관문 + QR 개념포카 무료 PDF 합본 공개',
         cardIds: ['mul3_1-03', 'mul3_1-14', 'mul3_1-16', 'mul3_1-17'],
         heroBadge: '3-1 곱셈 · 완결',
-        heroTitle: '50×4=200 함정·빈칸 추리!\nQR 영상 포카 PDF 완결판',
+        heroTitle: '50×4 · 빈칸 추론\n끝자리 0 개수 함정',
         heroSubtitle: '0 함정 + 탐정 추리 + 보스 3관문 & QR 연동 무료 PDF 3종 합본',
         heroCardIds: ['mul3_1-03', 'mul3_1-14', 'mul3_1-16'],
         postTitle:
-          '초3 곱셈 50×4 0 함정·빈칸 추리 한 번에 끝내기 (QR 영상 연동 & 무료 PDF 합본)',
+          '[수학개념] 몇십×몇 곱셈, 0 하나 챙기기 팁 (PDF 합본) | 초3-1',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 3학년 1학기 4단원 「곱셈」의 마지막 2편 완결 기록으로 인사드립니다!
 
 지난 1편에서 소개한 **1~5차시 세로셈 QR 영상**에 이어, 오늘은 시험 단골 오답인 **50×4=200 0 개수 함정**, **빈칸 □ 역추리(4□×3=138)**, **최종 보스 3관문** 수업 기록과 함께 — **스마트폰 QR만 찍으면 슈퍼마리오 J-man 영상으로 바로 연결되는 3-1 곱셈 10종 무료 PDF 합본**을 한 번에 공개합니다!`,
@@ -599,7 +600,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: 'QR 점프 영상 연동! 세×한 도미노 올림부터 두×두 2층 0벽돌·빗금 구분·보스 3관문까지!',
     heroBadge: '3학년 2학기 · 16종',
     defaultTitle:
-      '30×70을 210으로 쓰는 아이, 0 벽돌 깔기 & QR 점프 영상으로 잡기 (초등 3학년 곱셈)',
+      '[수학개념] 세 자리×한 자리 곱셈, 0 벽돌 깔기 팁 | 초3-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 3학년 2학기 1단원 「곱셈」 전체 흐름(세 자리 수 × 한 자리 수, 몇십 곱하기, 두 자리 수 × 두 자리 수 2층 세로셈)을 3편에 걸쳐 기록해 두려 합니다.`,
     chapters: [
       {
@@ -607,18 +608,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 1~5차시 — 세 자리×한 자리 도미노 올림 & 0 깔기 QR 영상 수업',
         cardIds: ['mul3-03', 'mul3-04', 'mul3-05', 'mul3-07', 'mul3-10'],
         heroBadge: '3-2 곱셈 · 1편',
-        heroTitle: '세×한 도미노 올림부터\n몇십×몇십 0 먼저 깔기!',
+        heroTitle: '세 자리 × 한 자리\n몇십 곱셈 0 깔기 꿀팁',
         heroSubtitle: '1~5차시 전 카드 영상 QR 연동 · 123×3부터 24×30까지',
         heroCardIds: ['mul3-03', 'mul3-05', 'mul3-07'],
         postTitle:
-          '30×70을 210으로 쓰는 아이, 0 벽돌 깔기 & QR 점프 영상으로 잡기 (초등 3학년 곱셈)',
+          '[수학개념] 세 자리×한 자리 곱셈, 0 벽돌 깔기 팁 | 초3-2',
         introWorryNote:
           '3-2 곱셈 전반부에서는 368×4처럼 받아올림이 십·백·천의 자리까지 도미노처럼 이어지거나, 30×70·24×30에서 뒤에 붙는 0의 개수를 하나 빼먹어 틀리는 친구가 정말 많았어요.',
         textbookTopic: '(세 자리 수)×(한 자리 수)와 (몇십)×(몇십), (몇십몇)×(몇십)을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : QR 영상으로 세×한 연속 올림 & 몇십 0 깔기 완성하기',
           records: '점프하는 J-man 영상과 함께한 1~5차시 다섯 장의 수업 기록',
-          share: '1~5차시 개념포카 미리보기 PNG & 영상 QR 활용 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '1편 수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -679,18 +680,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 6~9차시 & 넓이 상자 — 2층 세로셈(0 벽돌!) 완전 정복',
         cardIds: ['mul3-08', 'mul3-11', 'mul3-12', 'mul3-13', 'mul3-area'],
         heroBadge: '3-2 곱셈 · 2편',
-        heroTitle: '2층엔 0 벽돌 쿵!\n두 자리×두 자리 세로셈',
+        heroTitle: '두 자리 × 두 자리\n2층 0 벽돌 자리 꿀팁',
         heroSubtitle: '4×13부터 16×12·48×96 & 4칸 넓이 상자 원리까지',
         heroCardIds: ['mul3-11', 'mul3-12', 'mul3-13'],
         postTitle:
-          '두 자리 곱셈 둘째 줄 자리 밀려 틀리는 아이, 0 벽돌과 넓이 상자로 해결하기 (초3 곱셈)',
+          '[수학개념] 두 자리×두 자리 곱셈, 2층 자리 맞춤 팁 | 초3-2',
         introWorryNote:
           '드디어 3학년 2학기 곱셈의 하이라이트인 (두 자리 수)×(두 자리 수)! 둘째 줄을 한 칸 왼쪽에 맞춰 쓰라고만 하면 왜 밀리는지 몰라 일의 자리에 붙여서 더해 버리는 친구들이 정말 많았습니다.',
         textbookTopic: '(몇)×(몇십몇)과 (몇십몇)×(몇십몇)의 세로셈 원리를 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 2층 0 벽돌의 이유를 넓이 상자와 세로셈으로 이해하기',
           records: '한 줄 세로셈부터 2층 48×96까지, 다섯 장의 수업 기록',
-          share: '2층 세로셈 포카 미리보기 PNG & 영상 QR 복습',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '2편 수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -751,11 +752,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편(완결). 0 함정 · 빗금(/) 구분 · 최대 곱 퍼즐 · 보스 3관문 & 무료 PDF 합본',
         cardIds: ['mul3-guide', 'mul3-06', 'mul3-carry-tip', 'mul3-15', 'mul3-16', 'mul3-17'],
         heroBadge: '3-2 곱셈 · 완결',
-        heroTitle: '올림 빗금·최대 곱 퍼즐!\n3-2 곱셈 보스 & PDF 완결',
+        heroTitle: '304×5 · 최대 곱 퍼즐\n가운데 0 · 빗금 함정',
         heroSubtitle: '304×5 0 함정 + 48×26 빗금 구분 + 92×75 퍼즐 + 무료 PDF 3종',
         heroCardIds: ['mul3-06', 'mul3-carry-tip', 'mul3-15'],
         postTitle:
-          '초3 세 자리·두 자리 곱셈 0 함정·최대 곱 퍼즐 한 번에 끝내기 (QR 영상 연동 & 무료 PDF 합본)',
+          '[수학개념] 곱셈 가운데 0 함정, 올림 빗금 구분 팁 (PDF 합본) | 초3-2',
         introWorryNote:
           '계산이 손에 익은 뒤에도 시험에서 꼭 깎이는 두 문제가 바로 304×5처럼 가운데 0에서 올림을 빠뜨리는 함정과, 48×26처럼 1·2층 올림이 뒤섞이는 문제, 그리고 수 카드 4장으로 가장 큰 곱 만들기 퍼즐입니다.',
         textbookTopic: '가운데 0이 있는 곱셈, 받아올림 구분, 가장 큰 곱 추론과 단원 총정리',
@@ -858,7 +859,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '10원 쪼개기 · 세로셈 내림 · 나머지 규칙 · 중간 0 함정 & 검산 치트키까지!',
     heroBadge: '3학년 2학기 · 15종',
     defaultTitle:
-      '52÷2에서 남은 1과 2를 더해 3 쓰는 아이, 10원 동전 합체로 잡기 (초등 3학년 나눗셈)',
+      '[수학개념] 두 자리 수 나눗셈, 내림 합체 지도 팁 | 초3-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 나눗셈 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -866,18 +867,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. (몇십)÷(몇) · (몇십몇)÷(몇) 기본과 내림 합체',
         cardIds: ['div-guide', 'div-01', 'div-02', 'div-03', 'div-04'],
         heroBadge: '3-2 나눗셈 · 1편',
-        heroTitle: '10원 동전 쪼개고\n내림 합체로 세로셈 정복!',
+        heroTitle: '(몇십몇) ÷ (한 자리)\n내림 합체 10원 꿀팁',
         heroSubtitle: '60÷3 기본 · 50÷2 쪼개기 · 48÷2 · 52÷2 내림 합체까지',
         heroCardIds: ['div-01', 'div-02', 'div-04'],
         postTitle:
-          '52÷2에서 남은 1과 2를 더해 3 쓰는 아이, 10원 동전 합체로 잡기 (초등 3학년 나눗셈)',
+          '[수학개념] 두 자리 수 나눗셈, 내림 합체 지도 팁 | 초3-2',
         introWorryNote:
           '3-2 나눗셈 단원에서는 50÷2나 52÷2처럼 십의 자리에서 1이 남았을 때 그 남은 1을 어떻게 처리해야 할지 막막해하는 친구가 정말 많았어요.',
         textbookTopic: '(몇십)÷(몇)과 (몇십몇)÷(몇)을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 내림 합체 세로셈 감각 세우기',
           records: '동전 쪼개기와 내림으로 풀어본 첫 수업 장면!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -940,16 +941,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 세로셈 자리 줄맞춤 · 나머지 규칙 (< 나누는 수)',
         cardIds: ['div-05', 'div-06', 'div-07', 'div-08'],
         heroBadge: '3-2 나눗셈 · 2편',
-        heroTitle: '나머지 < 나누는 수!\n줄맞춤 & 0 함정 탈출',
+        heroTitle: '나머지가 있는 나눗셈\n나머지 크기 · 0 함정',
         heroSubtitle: '60÷3 끝자리 0 사수 · 나머지 뜻 · 나누어떨어진다',
         heroCardIds: ['div-05', 'div-06', 'div-07'],
         postTitle:
-          '23÷4 나머지를 7로 쓰고 멈추는 아이, 경광등 규칙으로 줄맞춤까지 잡기 (초3 나눗셈)',
+          '[수학개념] 나눗셈의 나머지, 나누는 수보다 작기 | 초3-2',
         textbookTopic: '나머지가 있는 나눗셈과 줄맞춤',
         lessonSubheadings: {
           goal: '오늘의 목표 : 자리 줄맞춤과 나머지 절대 규칙 익히기',
           records: '경광등 함정으로 바로 잡은 네 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1003,16 +1004,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. (세 자리)÷(한 자리) · 중간 0 함정 & 검산 치트키',
         cardIds: ['div-09', 'div-10', 'div-11'],
         heroBadge: '3-2 나눗셈 · 3편',
-        heroTitle: '612÷3=24 아님! 204!\n중간 0 사수 & 검산 마법',
+        heroTitle: '세 자리 ÷ 한 자리\n중간 0 · 검산 꿀팁',
         heroSubtitle: '3층 계단 세로셈 · 못 나누는 자리 0 · 역돌리기 검산 공식',
         heroCardIds: ['div-09', 'div-10', 'div-11'],
         postTitle:
-          '612÷3을 24라고 적는 아이, 중간 0 사수 & 역돌리기 검산으로 해결하기 (초3 나눗셈)',
+          '[수학개념] 세 자리 수 나눗셈, 중간 0과 검산 팁 | 초3-2',
         textbookTopic: '(세 자리 수)÷(한 자리 수)와 맞는지 확인하기',
         lessonSubheadings: {
           goal: '오늘의 목표 : 중간 0 함정 피하고 검산으로 스스로 확인하기',
           records: '세 자리 나눗셈과 검산 마법을 다룬 세 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1058,11 +1059,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편(완결). 최종 보스 3관문 & 완주 + 무료 PDF 합본 공개',
         cardIds: ['div-13', 'div-14'],
         heroBadge: '3-2 나눗셈 · 완결',
-        heroTitle: '중간 0 · 나머지 · 검산!\n나눗셈 최종 보스 클리어',
+        heroTitle: '3학년 2학기 나눗셈\n함정 3종 총정리',
         heroSubtitle: '나눗셈 핵심 총정리 + 보스전 3관문 돌파',
         heroCardIds: ['div-13', 'div-14'],
         postTitle:
-          '초3 나눗셈 내림·중간 0·검산 보스전 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
+          '[수학개념] 나눗셈 총정리, 3단계 체크리스트 (PDF 합본) | 초3-2',
         lessonSubheadings: {
           goal: '내림 합체·중간 0·나머지·검산을 하나로 엮어 나눗셈 보스를 깨는 것이 오늘의 목표',
           records: '최종 보스 3관문과 완주 축하 포카로 마무리한 수업 기록',
@@ -1116,7 +1117,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '중심·반지름·지름부터 성질 3가지 · 컴퍼스 모양 그리기까지 완전 정복!',
     heroBadge: '3학년 2학기 · 14종',
     defaultTitle:
-      '지름과 반지름 자꾸 거꾸로 쓰는 초3 아이, 종이 원 접기로 한 번에 구별하기',
+      '[수학개념] 원의 중심·지름·반지름, 용어 구별 팁 | 초3-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 원 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -1124,18 +1125,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 원을 알아볼까요 (지름 · 원의 중심 · 반지름)',
         cardIds: ['circle-01', 'circle-02', 'circle-03', 'circle-04'],
         heroBadge: '3-2 원 · 1편',
-        heroTitle: '반으로 접으면 지름!\n중심 ㅇ · 반지름 1초 구별',
+        heroTitle: '원의 중심·반지름·지름\n중심 안 지나는 선 함정',
         heroSubtitle: '교과서 순서 그대로! 지름·중심·반지름 뜻과 함정 컷',
         heroCardIds: ['circle-01', 'circle-02', 'circle-03'],
         postTitle:
-          '지름과 반지름 자꾸 거꾸로 쓰는 초3 아이, 종이 원 접기로 한 번에 구별하기',
+          '[수학개념] 원의 중심·지름·반지름, 용어 구별 팁 | 초3-2',
         introWorryNote:
           '원 단원에서는 지름·반지름·원의 중심처럼 비슷한 용어가 한꺼번에 쏟아져서 이름을 서로 거꾸로 기억하거나 중심을 안 지나는 선을 지름이라고 고르는 친구가 많았어요.',
         textbookTopic: '원의 중심, 반지름, 지름을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 지름·원의 중심·반지름 정확히 구별하기',
           records: '종이 원 접기와 졸라맨 포카로 익힌 첫 수업 장면!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1190,16 +1191,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 원의 성질을 알아볼까요 (3대 핵심 성질)',
         cardIds: ['circle-05', 'circle-06', 'circle-07'],
         heroBadge: '3-2 원 · 2편',
-        heroTitle: '둘로 나누고 가장 길다!\n원의 성질 3가지 공식',
+        heroTitle: '원의 성질 3가지\n지름·반지름 ×2 ÷2 함정',
         heroSubtitle: '반띵 대칭 · 길이 1등 대장 · 지름 = 반지름 × 2!',
         heroCardIds: ['circle-05', 'circle-06', 'circle-07'],
         postTitle:
-          '지름 주고 반지름 구할 때 자꾸 ×2 하는 아이, 긴 지름·짧은 반지름 구별법 (초3 원)',
+          '[수학개념] 원의 성질, 지름과 반지름 관계 팁 | 초3-2',
         textbookTopic: '원의 성질을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 원의 3가지 성질과 지름·반지름 2배 관계 익히기',
           records: '세 가지 성질을 그림으로 묶어 본 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1245,16 +1246,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. 컴퍼스를 사용하여 원을 그려 볼까요',
         cardIds: ['circle-08', 'circle-09'],
         heroBadge: '3-2 원 · 3편',
-        heroTitle: '컴퍼스로 원 그리기!\n절대 지름만큼 벌리지 마!',
+        heroTitle: '컴퍼스로 원 그리기\n지름만큼 벌리는 함정',
         heroSubtitle: '중심 정하기 → 반지름만큼 벌리기 → 침 꽂고 한 바퀴!',
         heroCardIds: ['circle-08', 'circle-09'],
         postTitle:
-          '컴퍼스로 원 그릴 때 자꾸 지름만큼 벌리는 아이, 수행평가 실수 잡는 법 (초등 3학년 원)',
+          '[수학개념] 컴퍼스로 원 그리기, 반지름 먼저 찾기 | 초3-2',
         textbookTopic: '컴퍼스를 사용하여 원을 그려 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 컴퍼스 3단계 순서와 반지름 벌리기 사수하기',
           records: '컴퍼스 함정을 집중 연습한 두 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1292,11 +1293,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편(완결). 원으로 모양 그리기 & 최종 보스 + 무료 PDF 합본 공개',
         cardIds: ['circle-10', 'circle-12', 'circle-13'],
         heroBadge: '3-2 원 · 완결',
-        heroTitle: '꽃잎 모양 작도부터\n원 최종 보스까지!',
+        heroTitle: '원으로 모양 그리기\n중심 점 찾기 꿀팁',
         heroSubtitle: '중심 4개 찾기 비법과 원 핵심 총정리 정복',
         heroCardIds: ['circle-10', 'circle-12'],
         postTitle:
-          '초3 원 용어·성질·모양 작도 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
+          '[수학개념] 원으로 모양 그리기, 중심 점 찾기 팁 (PDF 합본) | 초3-2',
         lessonSubheadings: {
           goal: '복잡한 원 모양에서 중심을 찾아 작도하고 원 단원 최종 보스를 해결하는 것이 오늘의 목표',
           records: '모양 그리기부터 원 최종 보스까지, 세 장의 수업 기록',
@@ -1358,7 +1359,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '개념 빌드업 흐름으로 묶어 가르치는 5차시 분수 수업 기록 · 최종 완결편 합본 공개',
     heroBadge: '3학년 2학기 · 20종',
     defaultTitle:
-      '옥수수 묶음 그림만 나오면 낱개부터 세는 아이, 시장놀이 발문으로 잡기 (초등 3학년 분수)',
+      '[수학개념] 묶음의 분수, 낱개가 아닌 묶음 세기 | 초3-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 분수 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -1366,11 +1367,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 분수·분자·분모와 개수 세기 → 묶음의 분수',
         cardIds: ['frac-sp1', 'frac-sp2-count', 'frac-01'],
         heroBadge: '3-2 분수 · 1편',
-        heroTitle: '분수로 나타내기 (묶음으로 세기)',
+        heroTitle: '분수로 나타내기\n낱개 아닌 묶음 꿀팁',
         heroSubtitle: '',
         heroCardIds: ['frac-sp1', 'frac-sp2-count', 'frac-01'],
         postTitle:
-          '옥수수 묶음 그림만 나오면 낱개부터 세는 아이, 시장놀이 발문으로 잡기 (초등 3학년 분수)',
+          '[수학개념] 묶음의 분수, 낱개가 아닌 묶음 세기 | 초3-2',
         postIntro: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 분수 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
         introWorryNote:
           '분수 단원에서는 자리(분모·분자)를 헷갈리기도 하고, 묶음으로 세는 것을 힘들어하는 친구가 많았어요.',
@@ -1378,7 +1379,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         lessonSubheadings: {
           goal: '오늘의 목표 : 분수로 나타내기 (묶음)',
           records: '졸라맨과 학생들의 첫 만남!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
           operationTitle: '함께 활용할 수 있는 해볼수학연산',
         },
@@ -1430,11 +1431,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 똑같이 나누기와 단위분수로 풀어본 ‘전체 중의 분수만큼’',
         cardIds: ['frac-trap', 'frac-14', 'frac-02'],
         heroBadge: '3-2 분수 · 2편',
-        heroTitle: '분수만큼은 얼마 (10의 3/5)',
+        heroTitle: '전체의 분수만큼\n똑같이 나누기 함정',
         heroSubtitle: '',
         heroCardIds: ['frac-trap', 'frac-14', 'frac-02'],
         postTitle:
-          '초등 3학년이 ‘10의 5분의 3’에서 꼭 멈추는 이유, 단위분수 레고로 풀기 (초3 분수)',
+          '[수학개념] 전체의 분수만큼, 단위분수로 연결하기 | 초3-2',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 두 번째 기록에서는 아이들이 문장제에서 가장 막막해하는 "전체의 몇 분의 몇은 얼마인가요?" 수업을 정리해 봅니다.`,
         introWorryNote:
           '공식처럼 "아래로 나누고 위로 곱해"라고만 알려 주면 금방 뒤섞이기 때문에, 똑같이 나누기와 단위분수를 먼저 밟고 넘어가는 흐름이 꼭 필요했어요.',
@@ -1442,7 +1443,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         lessonSubheadings: {
           goal: '오늘의 목표 : 똑같이 나눈 한 묶음에서 분수만큼 구하기',
           records: '세 단계로 이어 붙인 졸라맨 개념포카 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
           operationTitle: '함께 활용할 수 있는 해볼수학연산',
         },
@@ -1492,11 +1493,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. 진분수·가분수·1과 같은 분수·대분수 구별 수업',
         cardIds: ['frac-03', 'frac-04', 'frac-05', 'frac-06'],
         heroBadge: '3-2 분수 · 3편',
-        heroTitle: '진분수 · 가분수 · 대분수 알기',
+        heroTitle: '진분수·가분수·대분수\n5/5 경계 구별 꿀팁',
         heroSubtitle: '',
         heroCardIds: ['frac-03', 'frac-04', 'frac-06'],
         postTitle:
-          '5/5가 왜 가분수인지 헷갈리는 아이, 대두 졸라맨 한 컷으로 구별하기 (초3 분수)',
+          '[수학개념] 진분수와 가분수, 분자·분모 크기 비교 | 초3-2',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 세 번째 기록에서는 진분수, 가분수, 대분수처럼 이름이 비슷한 개념들이 한꺼번에 쏟아져 나오는 차시를 정리해 봅니다.`,
         introWorryNote:
           '교과서 정의를 글자로만 외우면 4/4처럼 분자와 분모가 같은 경계 값에서 금세 흔들리기 때문에, 눈으로 크기를 바로 떠올릴 수 있는 이미지가 필요했어요.',
@@ -1504,7 +1505,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         lessonSubheadings: {
           goal: '오늘의 목표 : 분수의 네 가지 모습을 기준으로 구별하기',
           records: '네 장의 졸라맨 포카로 정리한 분수의 이름과 기준',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
           operationTitle: '함께 활용할 수 있는 해볼수학연산',
         },
@@ -1562,12 +1563,12 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편. 대분수 ↔ 가분수 변신 & 완주 트로피 동기부여 수업',
         cardIds: ['frac-07', 'frac-08', 'frac-praise'],
         heroBadge: '3-2 분수 · 4편',
-        heroTitle: '대분수와 가분수\n변환하기',
+        heroTitle: '대분수 ↔ 가분수 변환\n분모 고정 핵심 꿀팁',
         heroSubtitle: '',
         heroCardIds: ['frac-07', 'frac-08', 'frac-praise'],
         heroPhotoUrl: '/assets/blog-photos/frac-4-fan-enhanced.jpg',
         postTitle:
-          '대분수·가분수 바꾸기 자꾸 틀리고 지치는 아이, 분모 고정과 완주 목표로 끌기 (초3 분수)',
+          '[수학개념] 대분수·가분수 변환, 분모 고정 지도 팁 | 초3-2',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 분수 단원 중반부인 대분수↔가분수 변환은 계산 절차가 들어가면서 아이들이 가장 지치기 쉬운 구간이에요.`,
         introWorryNote:
           '조금만 더 버티면 단원 완주 기념 트로피 포카를 모을 수 있다는 성취 목표를 중간에 먼저 보여 주며 수업을 진행한 기록을 남깁니다.',
@@ -1575,7 +1576,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         lessonSubheadings: {
           goal: '오늘의 목표 : 분모 고정 변환 원리 익히고 완주 동기 세우기',
           records: '두 가지 변환과 완주 보상으로 이어진 수업 장면',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
           operationTitle: '함께 활용할 수 있는 해볼수학연산',
         },
@@ -1625,12 +1626,12 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '5편(완결). 크기 비교·수직선 총정리 & 수학 개념포카 완성형 + PDF 합본 최초 공개',
         cardIds: ['frac-09', 'frac-10', 'frac-boss', 'frac-11', 'frac-12', 'frac-13'],
         heroBadge: '3-2 분수 · 완결',
-        heroTitle: '크기 비교 · 수직선\n(완결)',
+        heroTitle: '분수 크기 비교·수직선\n1 넘는 수직선 함정',
         heroSubtitle: '',
         heroCardIds: ['frac-09', 'frac-11', 'frac-boss'],
         heroPhotoUrl: '/assets/blog-photos/frac-5-binder-enhanced.jpg',
         postTitle:
-          '초3 분수 크기 비교·수직선 한 번에 끝내기 (다이소 포카케이스 활용 & 무료 PDF 합본)',
+          '[수학개념] 분수 크기 비교, 수직선 1 넘는 함정 (PDF 합본) | 초3-2',
         postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 3학년 2학기 분수 단원의 마지막 5편 완결 기록으로 인사드립니다!
 
 오늘은 분수 크기 비교와 수직선 수업 기록뿐만 아니라, 그동안 제가 오랫동안 꿈꿔 오던 "수학 개념을 포토카드 사이즈로 만들어 포카 케이스에 꽂아 수집한다!" 프로젝트를 처음으로 완성해 본 날이에요!
@@ -1725,7 +1726,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '1 L=1000 mL · 1 kg=1000 g 받아올림·빌려오기부터 스페셜 길이 나라 J-man까지!',
     heroBadge: '3학년 2학기 · 16종',
     defaultTitle:
-      '들이 뺄셈에서 1000 대신 100 빌려와 틀리는 아이, +1000 화살표로 잡기 (초등 3학년 무게와 들이)',
+      '[수학개념] 들이의 덧셈·뺄셈, 1000mL 받아내림 팁 | 초3-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 3학년 2학기 무게와 들이 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -1733,18 +1734,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 들이 비교 · L와 mL · 비커 눈금 & 덧셈/뺄셈',
         cardIds: ['measure-guide', 'measure-01', 'measure-02', 'measure-03', 'measure-04', 'measure-05'],
         heroBadge: '3-2 무게·들이 · 1편',
-        heroTitle: '1 L = 1000 mL!\n들이 눈금·받아내림 완전 정복',
+        heroTitle: '들이 L · mL 계산\n1000 빌려오기 함정',
         heroSubtitle: '같은 컵 비교부터 비커 눈높이, 1000 mL 빌려오기 함정 탈출',
         heroCardIds: ['measure-02', 'measure-03', 'measure-05'],
         postTitle:
-          '들이 뺄셈에서 1000 대신 100 빌려와 틀리는 아이, +1000 화살표로 잡기 (초등 3학년 무게와 들이)',
+          '[수학개념] 들이의 덧셈·뺄셈, 1000mL 받아내림 팁 | 초3-2',
         introWorryNote:
           '들이 단원에서는 비커 작은 눈금 한 칸의 크기를 잘못 읽거나, 들이 뺄셈에서 1 L를 빌려올 때 습관적으로 10이나 100으로 계산해 틀리는 친구가 정말 많았어요.',
         textbookTopic: '들이를 비교하고 L와 mL로 나타내 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 1 L=1000 mL 단위 감각과 받아내림 익히기',
           records: '비커 눈금과 1000 빌려오기로 풀어본 첫 수업 장면!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1815,16 +1816,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 무게 비교 · kg·g·t · 저울 눈금 & 덧셈/뺄셈',
         cardIds: ['measure-06', 'measure-07', 'measure-08', 'measure-09', 'measure-10'],
         heroBadge: '3-2 무게·들이 · 2편',
-        heroTitle: '클립 1g · 물 1kg · 트럭 1t!\n저울 함정 & 무게 계산',
+        heroTitle: '무게 kg · g · t 계산\n저울 1칸 눈금 함정',
         heroSubtitle: '양팔저울 기울기 · 작은 눈금 계산 · 1 kg = 1000 g 공식',
         heroCardIds: ['measure-06', 'measure-07', 'measure-08'],
         postTitle:
-          '저울 500g 다음 눈금을 510g으로 읽는 아이, 작은 눈금 1칸부터 잡는 법 (초3 무게)',
+          '[수학개념] 무게와 저울 읽기, 눈금 1칸 값 찾기 | 초3-2',
         textbookTopic: '무게를 재어 보고 덧셈·뺄셈을 해 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : kg·g·t 무게 감각과 저울 눈금 완벽 읽기',
           records: '양팔저울과 눈금 함정으로 풀어본 다섯 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1886,16 +1887,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. 1000 단위 변환 · 솜 1kg vs 쇠 1kg 함정 & 단위 고르기',
         cardIds: ['measure-11', 'measure-13'],
         heroBadge: '3-2 무게·들이 · 3편',
-        heroTitle: '솜 1kg vs 쇠 1kg?\n단위 변환 · 어림 함정 탈출!',
+        heroTitle: '무게·들이 단위 변환\n솜 1kg vs 쇠 1kg 함정',
         heroSubtitle: '크기와 무게 구별하기 + 생수·사과·트럭 알맞은 단위 찾기',
         heroCardIds: ['measure-11', 'measure-13'],
         postTitle:
-          '솜 1kg vs 쇠 1kg에서 쇠를 고르는 아이, 부피 함정 & 3050 mL 변환 잡기 (초3 무게와 들이)',
+          '[수학개념] 무게 어림과 단위 변환, 솜 1kg vs 쇠 1kg | 초3-2',
         textbookTopic: '무게 어림하기와 단위 변환 함정',
         lessonSubheadings: {
           goal: '오늘의 목표 : 크기와 무게 착각 깨고 알맞은 단위 고르기',
           records: '단위 변환과 실생활 어림을 다룬 두 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -1933,11 +1934,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편(완결). 스페셜! 길이 나라 J-man · 최종 보스 & 무료 PDF 합본 공개',
         cardIds: ['measure-12', 'measure-14', 'measure-15'],
         heroBadge: '3-2 무게·들이 · 완결',
-        heroTitle: '스페셜! 길이 나라 J-man\n& 측정 최종 보스 클리어!',
+        heroTitle: '길이·들이·무게 단위\n100배 vs 1000배 꿀팁',
         heroSubtitle: '머리카락 1mm · 자 1cm · 키 1m · 집~학교 1km + 보스전',
         heroCardIds: ['measure-12', 'measure-14', 'measure-15'],
         postTitle:
-          '초3 무게와 들이·길이 단위 변환 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
+          '[수학개념] 길이·들이·무게 총정리, 100배·1000배 구분 (PDF 합본) | 초3-2',
         lessonSubheadings: {
           goal: '길이(mm·cm·m·km)·들이(L·mL)·무게(g·kg·t) 측정 단위를 하나로 연결하는 것이 오늘의 목표',
           records: '스페셜 길이 나라 카드부터 최종 보스까지, 세 장의 수업 기록',
@@ -1999,48 +2000,40 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '10배 원리·세×두 0함정부터 두 자리 나눗셈 어림 몫·일의 자리 0 함정·QR 점프 영상까지!',
     heroBadge: '4학년 1학기 · 14종',
     defaultTitle:
-      '250×40을 1000으로 쓰는 초4 아이, 태어나는 0까지 챙기는 세로셈 포카로 잡기 (세 자리×두 자리)',
+      '[수학개념] 세 자리 수 곱셈, 받아올림 위치 지도 팁 | 초4-1',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 4학년 1학기 3단원 「곱셈과 나눗셈」 전체 흐름(세 자리 수 × 두 자리 수, 두 자리 수로 나누기, 어림 몫 조절, 끝자리 0 함정)을 3편에 걸쳐 기록해 두려 합니다.`,
     chapters: [
       {
         chapterNumber: 1,
-        title: '1편. 세 자리×두 자리 — 10배 원리, 0 함정 & 가운데 0 올림 생존',
-        cardIds: ['muldiv4-01', 'muldiv4-02', 'muldiv4-06', 'muldiv4-03', 'muldiv4-04', 'muldiv4-05'],
+        title: '1편. 세 자리×두 자리 — 몇십 곱셈 · 0 함정 · 연속 올림 · 가운데 0 (핵심 4종)',
+        cardIds: ['muldiv4-02', 'muldiv4-06', 'muldiv4-04', 'muldiv4-05'],
         heroBadge: '4-1 곱셈과 나눗셈 · 1편',
-        heroTitle: '250×40은 0이 4개!\n가운데 0에서도 올림 2 생존',
-        heroSubtitle: '10배 원리 · 1~3차시 세×두 · 끝0/가운데0 함정 QR 영상 연동',
-        heroCardIds: ['muldiv4-01', 'muldiv4-06', 'muldiv4-05'],
+        heroTitle: '세 자리 × 두 자리\n0 개수 · 가운데 0 함정',
+        heroSubtitle: '10배 원리·0 개수·연속 올림·가운데 0까지 핵심 4장 QR 영상 연동',
+        heroCardIds: ['muldiv4-02', 'muldiv4-06', 'muldiv4-05'],
         postTitle:
-          '250×40을 1000으로 쓰는 초4 아이, 태어나는 0까지 챙기는 세로셈 포카로 잡기 (세 자리×두 자리)',
+          '[수학개념] 세 자리 수 곱셈, 받아올림 위치 지도 팁 | 초4-1',
         introWorryNote:
           '4학년 큰 곱셈에서는 250×40처럼 원래 있는 0 두 개만 세서 1000으로 쓰거나, 304×26에서 0×6=0이라며 앞선 받아올림 2를 지워 버리는 실수가 정말 자주 나와요.',
         textbookTopic: '(세 자리 수)×(몇십)과 (세 자리 수)×(두 자리 수)를 계산해 볼까요',
         lessonSubheadings: {
-          goal: '오늘의 목표 : 10배 원리·줄맞춤·0 함정 2종까지 세×두 세로셈 완성하기',
-          records: 'QR 움직이는 영상과 함께한 곱셈 여섯 장의 수업 기록',
-          share: '곱셈 파트 개념포카 미리보기 PNG & 영상 QR 활용 안내',
+          goal: '오늘의 목표 : 핵심 4장 QR 영상으로 세×두 0 함정과 받아올림 완성하기',
+          records: 'QR 움직이는 영상과 함께한 곱셈 핵심 네 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '1편 곱셈 수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
-          '143×20을 143×2의 10배 원리로 이해하고, 250×40에서 25×4=100이 만드는 추가 0 두 개를 구분하며, 213×23·248×37·304×26에서 2층 0 벽돌과 가운데 0 올림 생존 규칙을 정확히 익히는 것을 목표로 잡았습니다.',
+          '143×20에서 10배 원리(143×2=286→2860)를 잡고, 250×40에서 25×4=100이 만드는 추가 0 두 개를 구분하며, 248×37의 2층 0 벽돌·색깔별 연속 올림과 304×26의 가운데 0 올림 생존 규칙까지 핵심 4장으로 정확히 익히는 것을 목표로 잡았습니다.',
         lessonGoalConnection:
-          '1~3차시와 함정 카드 우측 하단 QR을 스캔하면 J-man이 직접 점프하며 오답 경광등을 울리고 올바른 자릿수를 짚어 주는 쇼츠 영상이 바로 재생됩니다.',
+          '곱셈 파트 6장 중 수업에서 아이들이 꼭 멈추는 핵심 4장(02·03·05·06번)만 골라 집중 수업했습니다. 4장 모두 우측 하단 QR을 스캔하면 J-man이 점프하며 경광등을 울리고 자릿수를 짚어 주는 쇼츠 영상이 바로 재생됩니다.',
         cardRecords: {
-          'muldiv4-01': {
-            concept:
-              '143×20은 먼저 143×2=286을 계산한 뒤 ×10배 해서 2860이 되는 원리입니다. 교과서 274×6=1644 → 274×60=16440과 짝지어 10배 감각을 먼저 잡습니다.',
-            difficulty:
-              '무작정 세로셈 0부터 내리다 보면 왜 286이 2860으로 커지는지 원리를 놓치기 쉽습니다.',
-            question:
-              '"143×2를 계산한 뒤 10배만 하면 끝! 오른쪽 빈칸에 0 하나 붙는 이유를 설명해 볼까?"라고 먼저 짚었어요.',
-          },
           'muldiv4-02': {
             concept:
-              '143×20 세로셈 1차시! 2×3=6을 일의 자리에 쓰면 경광등이 울리고, 먼저 일의 자리에 0을 내린 뒤 143×2=286을 한 칸 왼쪽에 채워 2860을 만듭니다.',
+              '143×20 세로셈 1차시! 먼저 143×2=286을 구한 뒤 10배 원리에 따라 일의 자리에 0 벽돌을 내리고 286을 한 칸 왼쪽에 채워 2860을 만듭니다.',
             difficulty:
-              '20의 0을 내리지 않고 2×3=6을 일의 자리 답 칸에 그대로 적는 오답이 가장 많습니다.',
+              '20의 0을 내리지 않고 2×3=6을 일의 자리 답 칸에 그대로 적거나, 왜 ×10배가 되는지 감을 놓치는 경우가 많습니다.',
             question:
-              '"QR 영상 켰지? 0 먼저 안 내리고 6 쓰니까 경광등 울리지! 0부터 깔고 2×3=6을 십의 자리에 놓자!"라고 확인했어요.',
+              '"143×2=286의 10배니까 일의 자리에 0부터 먼저 깔고 2×3=6을 십의 자리에 놓아야 경광등이 안 울리지!"라고 확인했어요.',
           },
           'muldiv4-06': {
             concept:
@@ -2050,21 +2043,13 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
             question:
               '"거미줄에 걸린 J-man이 1000 아냐? 묻고 있지! 25×4=100에서 태어난 0 둘 + 원래 0 둘 = 10000!" 하고 색깔로 구분해 줬어요.',
           },
-          'muldiv4-03': {
-            concept:
-              '213×23은 올림 없이 1층 639 + 2층 4260(0 벽돌!) = 4899를 완성하는 세×두 2차시 기본기입니다.',
-            difficulty:
-              '2층 계산을 한 칸 왼쪽으로 밀지 않고 일의 자리에 맞춰 써서 답이 1065로 줄어드는 경우가 많습니다.',
-            question:
-              '"2층은 20을 곱하는 거니까 일의 자리에 0 벽돌 먼저! 그다음 2×3=6부터 차근차근!" 하며 자리 줄맞춤을 다졌어요.',
-          },
           'muldiv4-04': {
             concept:
-              '248×37은 1층 1736(파랑 올림) + 2층 7440(빨강 올림) + 덧셈 올림 1(금)까지 색깔별로 구분해 9176을 구하는 3차시 카드입니다.',
+              '248×37은 2층(×30) 일의 자리 0 벽돌로 자리를 맞춘 뒤, 1층 1736(파랑 올림) + 2층 7440(빨강 올림) + 덧셈 올림 1(금)까지 색깔별로 구분해 9176을 구하는 3차시 카드입니다.',
             difficulty:
-              '1층 올림수와 2층 올림수가 겹쳐 어느 층 올림인지 헷갈려 덧셈 단계에서 자주 틀립니다.',
+              '2층 자리를 한 칸 왼쪽으로 밀지 않거나, 1층 올림수와 2층 올림수가 겹쳐 덧셈 단계에서 자주 틀립니다.',
             question:
-              '"1층 올림은 아래, 2층 올림은 위! 그리고 마지막 더하기 올림 1은 금색으로 따로 챙기자!"라고 색깔 루틴을 잡았어요.',
+              '"2층 일의 자리 0 벽돌부터 세우고, 1층 올림은 파랑·2층 올림은 빨강·마지막 더하기 올림 1은 금색으로 따로 챙기자!"라고 색깔 루틴을 잡았어요.',
           },
           'muldiv4-05': {
             concept:
@@ -2075,6 +2060,8 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
               '"0×6=0이어도 위에 있던 올림 2가 0+2=2로 살아남지! 0을 만날수록 올림수를 더 크게 동그라미 치자!"라고 강조했어요.',
           },
         },
+        recordTailNote:
+          '※ 이번 글에서는 핵심 4장(02·03·05·06번)을 중심으로 소개했으며, 10배 원리(01번)와 올림 없는 기본 세로셈(04번)을 포함한 14종 전체 카드는 3편 완결 무료 PDF 합본에서 모두 확인하실 수 있습니다.',
         difficultyTitle: '학생이 겪는 어려움',
         difficultyText:
           '250×40의 0 개수 누락(1000 오답), 2층 세로셈 줄맞춤 실수, 304×26 가운데 0 올림 생략, 1·2층 받아올림 혼동이 집중적으로 발생합니다.',
@@ -2084,27 +2071,27 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
       },
       {
         chapterNumber: 2,
-        title: '2편. 두 자리 수로 나누기 — 어림 몫 줄이기 & 몫의 자리 찾기 (4~7차시)',
-        cardIds: ['muldiv4-09', 'muldiv4-07', 'muldiv4-10', 'muldiv4-12'],
+        title: '2편. 두÷두 어림 몫 & 세÷몇십 자리 찾기 (보스·완주 포카 미리보기)',
+        cardIds: ['muldiv4-09', 'muldiv4-07', 'muldiv4-16', 'muldiv4-17'],
         heroBadge: '4-1 곱셈과 나눗셈 · 2편',
-        heroTitle: '12→10 어림 후 몫 줄이기!\n600÷25는 60÷25부터!',
-        heroSubtitle: '4~7차시 나눗셈 전 카드 QR 영상 연동 · 어림·자리·음영 집중 훈련',
-        heroCardIds: ['muldiv4-09', 'muldiv4-10', 'muldiv4-12'],
+        heroTitle: '두÷두 · 세÷몇십 나눗셈\n어림 몫 조절 · 자리 꿀팁',
+        heroSubtitle: '4~5차시 나눗셈 QR 영상 연동 · 보스·완주 포카 미리보기',
+        heroCardIds: ['muldiv4-09', 'muldiv4-07', 'muldiv4-16'],
         postTitle:
-          '53÷12에서 몫 5를 쓰고 멈추는 초4 아이, 어림 몫 줄이기 QR 영상으로 잡기 (두 자리 나눗셈)',
+          '[수학개념] 두 자리 수 나눗셈, 어림하기가 핵심 | 초4-1',
         introWorryNote:
-          '두 자리 수로 나누기 시작하는 4차시부터는 아이들이 12를 10으로 어림해 몫 5를 썼다가 12×5=60이 53보다 커지면 그대로 멈추거나, 세 자리÷두 자리에서 몫을 십의 자리에 쓸지 일의 자리에 쓸지 헷갈려 해요.',
-        textbookTopic: '두 자리 수로 나누는 나눗셈의 몫을 어림하고 세로셈 자리를 맞춰 볼까요',
+          '두 자리 수로 나누기 시작하는 4·5차시부터는 아이들이 12를 10으로 어림해 몫 5를 썼다가 12×5=60이 53보다 커지면 그대로 멈추거나, 461÷90에서 앞 두 자리 46<90인데도 몫을 십의 자리에 써서 50…11로 적는 실수가 잦아요.',
+        textbookTopic: '(두 자리 수)÷(두 자리 수)와 (세 자리 수)÷(몇십)을 계산해 볼까요',
         lessonSubheadings: {
-          goal: '오늘의 목표 : 어림 몫 조절(53÷12)부터 몫 두 자리(600÷25)까지 세로셈 마스터',
-          records: 'QR 애니메이션과 함께한 나눗셈 4~7차시 수업 기록',
-          share: '4~7차시 나눗셈 개념포카 미리보기 PNG & 영상 QR 안내',
+          goal: '오늘의 목표 : 어림 몫 조절(53÷12)과 세÷몇십 자리 찾기(461÷90) 잡기',
+          records: 'QR 나눗셈 영상과 함께한 4·5차시 기록 (보스·완주 포카 미리보기)',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '2편 나눗셈 수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
-          '53÷12에서 어림 몫이 크면 1 줄여 다시 계산하고, 461÷90·259÷32에서는 앞 두 자리 크기 비교로 몫이 일의 자리임을 확정하며, 600÷25에서는 25·60 부분 나눗셈(25×20=500)으로 두 자리 몫 24를 구하는 것을 목표로 잡았습니다.',
+          '53÷12에서 어림 몫이 크면 1 줄여 다시 계산하고, 461÷90에서는 앞 두 자리 크기 비교(46<90)로 몫이 일의 자리에 놓이는 이유를 확정하며, 단원 끝에 도전할 최종 보스(12번)·완주 보상 포카(13번) 이미지로 학습 동기를 세우는 것을 목표로 잡았습니다.',
         lessonGoalConnection:
-          '4~7차시 네 장 모두 카드 우측 하단 QR로 연결되어, 몫을 잘못된 자리에 썼을 때 경광등이 울리고 J-man이 직접 몫 숫자를 옮겨 주는 장면을 눈으로 확인하며 익혔습니다.',
+          '4·5차시 두 장은 카드 우측 하단 QR로 연결되어 잘못된 몫 자리를 바로 잡아 주고, 보스와 완주 포카도 미리 살짝 보여 주며 다음 3편 완결까지 끝까지 달려갈 수 있도록 구성했습니다.',
         cardRecords: {
           'muldiv4-09': {
             concept:
@@ -2120,8 +2107,58 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
             difficulty:
               '90×5=450까지는 구해 놓고 몫 5를 십의 자리(4 위나 6 위)에 적어 50…11로 틀리곤 합니다.',
             question:
-              '"46 안에 90이 한 번이라도 들어가니? 아니지! 그럼 1의 자리 1 위에 5를 딱 올려야지!"라고 자리 기준을 잡아 줬어요.',
+              '"46 안에 90이 한 번이라도 들어가니? 아니지! 그럼 일의 자리 1 위에 5를 딱 올려야지!"라고 자리 기준을 잡아 줬어요.',
           },
+          'muldiv4-16': {
+            concept: '',
+            difficulty: '',
+            question: '',
+            oneLineNote:
+              '세×두(348×26)와 세÷두(864÷36)를 한 판에 묶은 2관문 보스 카드예요. 3편 완결 내용까지 배우고 나면 멋지게 도전할 최종 관문입니다.',
+          },
+          'muldiv4-17': {
+            concept: '',
+            difficulty: '',
+            question: '',
+            oneLineNote:
+              '4-1 곱셈과 나눗셈 14종 도감을 끝까지 모은 친구들에게 건네는 히든 완주 보상 포카도 미리 살짝 공개합니다.',
+          },
+        },
+        difficultyTitle: '학생이 겪는 어려움',
+        difficultyText:
+          '53÷12에서 어림한 몫이 클 때 1 줄여 재계산하는 절차와, 461÷90에서 앞 두 자리 비교(46<90)로 몫이 일의 자리임을 정하는 판단에서 자주 막힙니다.',
+        tipTitle: '수업에서 던진 핵심 발문',
+        tipText:
+          '"53보다 커지면 몫 1 줄이기!"와 "앞 두 자리 46<90이면 일의 자리에 몫 쓰기!" 두 기준으로 4·5차시 기본기를 잡고 보스·완주 포카를 목표로 예고했어요.',
+        closingGreeting: `두 자리 수 나눗셈 첫 시간부터 보스와 완주 포카 이미지를 미리 보여 주니 아이들이 "다음 시간까지 다 모아서 꼭 깨볼래요!" 하며 눈을 반짝이더라고요.
+다음 마지막 3편 완결에서는 본격적인 (세 자리 수)÷(두 자리 수) 6·7차시와 728÷36 끝자리 0 함정, 그리고 14종 전체 무료 PDF 합본까지 공개하겠습니다!`,
+      },
+      {
+        chapterNumber: 3,
+        title: '3편(완결). 세 자리÷두 자리 몫 자리 · 728÷36 끝자리 0 함정 + 무료 PDF 합본',
+        cardIds: ['muldiv4-10', 'muldiv4-12', 'muldiv4-13'],
+        heroBadge: '4-1 곱셈과 나눗셈 · 완결',
+        heroTitle: '세 자리 ÷ 두 자리\n몫 자리 · 끝자리 0 함정',
+        heroSubtitle: '6~7차시 세÷두 몫 한 자리·두 자리 + 일의 자리 0 함정 & 무료 PDF 3종',
+        heroCardIds: ['muldiv4-10', 'muldiv4-12', 'muldiv4-13'],
+        postTitle:
+          '[수학개념] 세 자리 수 나눗셈, 일의 자리 가리기 (PDF 합본) | 초4-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 4학년 1학기 3단원 「곱셈과 나눗셈」의 마지막 3편 완결 기록으로 인사드립니다!
+
+이번 완결편에서는 아이들이 가장 많이 헷갈려 하는 **(세 자리 수)÷(두 자리 수) 몫 자리 결정(6·7차시)**과 시험 단골 오답 1위인 **728÷36 몫의 일의 자리 0 함정** 수업 기록과 함께 — **QR 영상이 모두 탑재된 4-1 곱셈과 나눗셈 14종 무료 PDF 3종 합본**을 공개합니다!`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 4-1 곱셈과 나눗셈 개념포카 14종 & QR 스캔 모습]
+도감 표지 1장 + 10배 원리 1장 + 1~7차시·함정 10장(전부 ▶ 영상 QR 탑재) + 보스·완주 2장 = 총 14종을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.`,
+        lessonSubheadings: {
+          goal: '세÷두 몫 한 자리·두 자리 구별부터 끝자리 0 사수까지 완벽 정리',
+          records: '6·7차시 세÷두 핵심부터 일의 자리 0 함정까지, 마지막 세 장의 수업 기록',
+          share: 'QR 영상 연동! 4-1 곱셈과 나눗셈 14종 무료 PDF 합본 다운로드',
+          reflection: '4-1 곱셈과 나눗셈 3편 완결을 마치며',
+        },
+        lessonGoal:
+          '259÷32에서는 앞 두 자리 25<32로 몫이 한 자리임을, 600÷25에서는 60≥25로 몫이 두 자리(24)임을 먼저 가려낸 뒤, 728÷36에서 내려온 8이 36보다 작아도 일의 자리 0을 채워 몫 20·나머지 8을 지키는 것을 목표로 잡았습니다.',
+        lessonGoalConnection:
+          '6·7차시와 끝자리 0 함정 카드 모두 우측 하단 QR 영상으로 연결되어 있으며, 특히 728÷36은 검산(36×2+8=80 vs 36×20+8=728)으로 아이 스스로 일의 자리 0의 중요성을 깨닫게 마무리했습니다.',
+        cardRecords: {
           'muldiv4-10': {
             concept:
               '259÷32(6차시): 32→30 어림, 앞 두 자리 25<32이므로 일의 자리에 몫 8! 32×8=256을 빼서 나머지 3을 구합니다.',
@@ -2138,40 +2175,6 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
             question:
               '"파란 음영 25랑 60만 먼저 가려 봐! 60÷25=2(실제 25×20=500)를 빼면 100이 남고, 100÷25=4니까 몫은 24!" 하고 연결해 줬어요.',
           },
-        },
-        difficultyTitle: '학생이 겪는 어려움',
-        difficultyText:
-          '어림한 몫이 클 때 1 줄여 재계산하는 절차와, 앞 두 자리 크기 비교(46<90, 25<32 vs 60≥25)로 몫이 한 자리인지 두 자리인지 정하는 판단에서 자주 막힙니다.',
-        tipTitle: '수업에서 던진 핵심 발문',
-        tipText:
-          '"앞 두 자리가 나누는 수보다 크면 십의 자리부터, 작으면 일의 자리에!" 기준 하나로 5·6·7차시 몫 자리 실수를 깔끔하게 잡았어요.',
-      },
-      {
-        chapterNumber: 3,
-        title: '3편(완결). 728÷36 일의 자리 0 함정 · 보스 2관문 + QR 개념포카 무료 PDF 합본',
-        cardIds: ['muldiv4-13', 'muldiv4-16', 'muldiv4-17'],
-        heroBadge: '4-1 곱셈과 나눗셈 · 완결',
-        heroTitle: '728÷36=2?! 일의 자리 0 사수!\n4-1 곱셈·나눗셈 14종 PDF 완결',
-        heroSubtitle: '끝자리 0 함정 QR 영상 · 보스 2관문 · 완주 포카 & 무료 PDF 3종 합본',
-        heroCardIds: ['muldiv4-13', 'muldiv4-16', 'muldiv4-17'],
-        postTitle:
-          '초4 곱셈과 나눗셈 728÷36 끝자리 0 함정 한 번에 끝내기 (QR 영상 연동 & 무료 PDF 합본)',
-        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 4학년 1학기 3단원 「곱셈과 나눗셈」의 마지막 3편 완결 기록으로 인사드립니다!
-
-이번 완결편에서는 시험 단골 오답 1위인 **728÷36 몫의 일의 자리 0 함정**과 **최종 보스 2관문**, **완주 포카** 수업 기록과 함께 — **QR 영상이 모두 탑재된 4-1 곱셈과 나눗셈 14종 무료 PDF 3종 합본**을 공개합니다!`,
-        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 4-1 곱셈과 나눗셈 개념포카 14종 & QR 스캔 모습]
-도감 표지 1장 + 10배 원리 1장 + 1~7차시·함정 10장(전부 ▶ 영상 QR 탑재) + 보스·완주 2장 = 총 14종을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.`,
-        lessonSubheadings: {
-          goal: '몫의 끝자리 0 사수·보스 2관문·완주 포카로 4-1 곱셈과 나눗셈 완전 정복',
-          records: '끝자리 0 함정부터 최종 보스·완주까지, 마지막 세 장의 수업 기록',
-          share: 'QR 영상 연동! 4-1 곱셈과 나눗셈 14종 무료 PDF 합본 다운로드',
-          reflection: '4-1 곱셈과 나눗셈 3편 완결을 마치며',
-        },
-        lessonGoal:
-          '728÷36에서 72÷36=2 뒤 내려온 8이 36보다 작아도 멈추지 않고 일의 자리 0을 채워 몫 20·나머지 8을 지킨 뒤, 348×26과 864÷36 최종 보스 2관문을 통과해 단원을 완성하는 것을 목표로 잡았습니다.',
-        lessonGoalConnection:
-          '특히 728÷36은 검산(36×2+8=80 vs 36×20+8=728)으로 아이 스스로 오답을 눈치채게 하여, 시험장에서 절대 일의 자리 0을 빼먹지 않도록 마무리했습니다.',
-        cardRecords: {
           'muldiv4-13': {
             concept:
               '728÷36에서 십의 자리 몫 2를 쓰고 72를 뺀 뒤 내려온 8<36! 못 나눈다고 멈추면 몫이 2가 되지만, 일의 자리에 0을 쿵! 채워야 20…8이 됩니다.',
@@ -2180,31 +2183,15 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
             question:
               '"QR 영상에서 검정 화면에 경광등 2개 울렸지? 36×2+8=80밖에 안 돼! 일의 자리가 비었으니 0 채워서 36×20+8=728 확인하자!"라고 짚었어요.',
           },
-          'muldiv4-16': {
-            concept:
-              '1관문 348×26=9048(세×두 연속 올림) + 2관문 864÷36=24(세÷두 두 자리 몫)을 한 판에 묶은 최종 보스 2관문 카드입니다.',
-            difficulty:
-              '곱셈의 받아올림과 나눗셈의 어림 몫 조절을 번갈아 풀면 집중력이 흐트러져 1관문 또는 2관문에서 계산 실수가 나오기 쉽습니다.',
-            question:
-              '"1관문은 1층 2088+2층 6960 줄맞춤, 2관문은 86÷36=2부터 차례로! 두 관문 다 검산까지 끝내 보자!"라며 도전의식을 북돋웠어요.',
-          },
-          'muldiv4-17': {
-            concept:
-              '4학년 1학기 큰 곱셈과 나눗셈 14장 도감을 모두 모은 학생에게 수여하는 히든 완주 보상 포카입니다.',
-            difficulty:
-              '세 자리 곱셈과 두 자리 나눗셈은 4학년 1학기 연산 고비이지만, 14장 카드를 한 장씩 모으며 성취감을 느낄 수 있습니다.',
-            question:
-              '"14장 다 모았다! 이제 어림하고 검산하는 습관까지 챙겼으니 어떤 큰 수 계산도 거뜬해!" 하며 완주를 축하해 주었어요.',
-          },
         },
         recordTailNote:
-          '일의 자리 0 함정과 최종 보스 2관문까지 통과하며 4-1 곱셈과 나눗셈 14종 도감을 모두 완주했습니다.',
+          '2편에서 미리 보았던 최종 보스(12번)와 완주 포카(13번)까지 포함된 4-1 곱셈과 나눗셈 14종 전체 도감은 아래 무료 PDF 합본에서 바로 출력해 활용하실 수 있습니다.',
         difficultyTitle: '학생이 겪는 어려움',
         difficultyText:
-          '728÷36에서 8<36일 때 몫의 일의 자리 0을 빠뜨려 2…8로 적는 실수가 가장 치명적입니다.',
+          '앞 두 자리 크기 비교(25<32 vs 60≥25)로 몫이 한 자리인지 두 자리인지 정하는 판단과, 728÷36에서 8<36일 때 몫의 일의 자리 0을 빠뜨려 2…8로 적는 실수가 가장 흔합니다.',
         tipTitle: '수업에서 던진 핵심 발문',
         tipText:
-          '"내려온 수가 나누는 수보다 작아도 일의 자리 0은 꼭 쿵! 그리고 36×20+8=728로 무조건 확인!" 루틴으로 단원을 완결했어요.',
+          '"앞 두 자리가 크거나 같으면 십의 자리부터, 작으면 일의 자리부터!" · "내려온 수가 작아도 일의 자리 0은 꼭 쿵! 그리고 검산으로 확인!" 루틴으로 단원을 완결했어요.',
         customOutroText: `**🎁 「4-1 곱셈과 나눗셈 14종」 QR 영상 연동 전체 PDF 합본**
 인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **1~7차시 및 함정 3종(총 10편) 영상 QR 코드**가 함께 생성되어, 집에서도 카메라만 비추면 J-man 점프·경광등 쇼츠를 바로 복습할 수 있습니다.
 
@@ -2229,6 +2216,1968 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
       '#초4수학 #4학년1학기곱셈과나눗셈 #세자리곱하기두자리 #두자리수나눗셈 #어림몫 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
   },
 
+  '5-1-1': {
+    kind: '5-1-1',
+    label: '5-1 혼합 계산 (4챕터)',
+    heroTitle: '5학년 1학기 1단원 자연수의 혼합 계산 (17종)',
+    heroSubtitle: '동갑내기 앞부터 · 곱·나 왕관 · 24÷6×2 함정 · 겹괄호 · □ 역산 QR 6편 & 17종 도감!',
+    heroBadge: 'J-man수학 · 5-1 · 17종',
+    defaultTitle:
+      '[수학개념] 15−6+4, 6+4 먼저 풀면 땡! | 초5-1',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 5학년 1학기 첫 단원 「자연수의 혼합 계산」은 중학교까지 이어지는 **계산 순서 습관**의 출발점입니다. 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 엮어 17종 도감을 4편으로 정리했습니다.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 덧·뺄 동갑내기 앞부터 · 괄호 ( ) 1등 · 6+4 유혹 함정',
+        cardIds: ['mixed5-02', 'mixed5-03', 'mixed5-04'],
+        heroBadge: '5-1 혼합 계산 · 1편',
+        heroTitle: '덧·뺄은 왼쪽부터!\n6+4 유혹 절대 ❌',
+        heroSubtitle: '앞부터 차례대로(02 QR) · 괄호 1등(03) · 뒤 6+4 함정(04)',
+        heroCardIds: ['mixed5-02', 'mixed5-03', 'mixed5-04'],
+        postTitle:
+          '[수학개념] 15−6+4, 6+4 먼저 풀면 땡! | 초5-1',
+        introWorryNote:
+          '혼합 계산 첫 시간에는 15 − 6 + 4에서 6 + 4 = 10이 예쁘다고 뒤부터 먼저 더해 15 − 10 = 5로 틀리는 오답이 정말 많이 터집니다. 제이맨이 경광등을 맞으며 첫 단추를 확실히 채워 주는 3장으로 출발해요.',
+        textbookTopic: '덧셈과 뺄셈이 섞여 있는 식을 계산해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 덧·뺄은 동갑내기라 왼쪽부터, 괄호 ( )가 있으면 무조건 1등!',
+          records: '제이맨의 "6+4 먼저" 경광등과 함께한 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 덧·뺄 혼합 계산 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '괄호가 없는 덧·뺄셈 식은 **동갑내기라 앞(왼쪽)부터 차례대로** 계산하고(02번 QR), 괄호 **( )**가 있으면 그 안을 최우선 왕관 1등으로 계산하며(03번), 6+4=10 유혹을 물리칩니다(04번).',
+        lessonGoalConnection:
+          '02번 QR 영상은 15 − 6 + 4에서 6+4=10 유혹에 넘어갔다가 경광등이 울리고, 왼쪽 다리 ① 15 − 6 = 9 → ② 9 + 4 = 13으로 완성하는 흐름을 한눈에 보여 줍니다.',
+        cardRecords: {
+          'mixed5-02': {
+            concept:
+              '덧·뺄셈만 섞여 있을 땐 동갑내기! 무조건 **앞(왼쪽)부터 차례대로** ① 15 − 6 = 9 ② 9 + 4 = **13**! (02번 QR 영상 연동!)',
+            difficulty:
+              '뒤에 있는 6 + 4 = 10처럼 10을 만드는 깔끔한 숫자가 보이면 무의식적으로 뒤부터 묶어 계산합니다.',
+            question:
+              '"괄호 없는 덧·뺄은 동갑내기 줄 서기야! 맨 앞부터 ① 15−6=9, 그다음 ② 9+4=13! 순서 번호부터 적고 출발하자!"라고 짚어 줬어요.',
+          },
+          'mixed5-03': {
+            concept:
+              '15 − (6 + 4): 괄호 **( )**는 최우선 왕관! ① 괄호 안 6 + 4 = 10 먼저 ② 15 − 10 = 5! 괄호 하나에 답이 13에서 **5**로 변신합니다.',
+            difficulty:
+              '괄호가 있는 걸 보고도 습관처럼 앞부터 15 − 6 = 9를 계산해 13을 적어 버립니다.',
+            question:
+              '"괄호 ( )가 보이면 일단 형광펜으로 동그라미! 괄호는 무조건 1등이야!"라고 각인했어요.',
+          },
+          'mixed5-04': {
+            concept:
+              '오답 함정: 15 − 6 + 4에서 6+4=10이 예뻐 보여도 괄호가 없으면 절대 먼저 더하면 안 돼요! 15−10=5 ❌ → 9+4=13 ⭕!',
+            difficulty:
+              '괄호가 없는데도 머릿속에 보이지 않는 괄호를 임의로 쳐서 계산해 버립니다.',
+            question:
+              '"영상 속 제이맨이 6+4에 홀렸다가 딱지 맞았지? 종이 위에 진짜 괄호 ( )가 없으면 절대 짝꿍 묶지 마!"라고 정리했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 덧·뺄 순서 핵심 3장(02·03·04번)을 정리했으며, 02번 교과서 정의 카드는 원문 확인 후 채워 넣을 예정이고 전체 17종은 4편 완결 무료 PDF 합본에 담겨 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '괄호가 없는데도 10 만들기 유혹(6+4=10)에 넘어가 뒤부터 계산하거나, 반대로 진짜 괄호 ( )를 놓치고 앞부터 계산합니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"덧·뺄은 동갑내기, 왼쪽부터!" · "10 짝꿍 유혹에 속지 마!" · "괄호 ( )가 나타나면 무조건 1등 왕관!"',
+        closingGreeting: `특히 02번 영상의 "동갑내기 왼쪽부터" 비유 덕분에 아이들이 뒤부터 푸는 실수가 눈에 띄게 줄었습니다.
+다음 2편에서는 전국 오답 1위 **24 ÷ 6 × 2 함정**과 **곱·나 우선권 왕관**을 깨부수러 갑니다.`,
+        operationNote:
+          '덧·뺄 혼합 계산 순서를 손으로 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. 전국 오답 1위 24÷6×2 · 곱·나 윗등급 왕관 · 14×3=42 참사',
+        cardIds: ['mixed5-06', 'mixed5-08', 'mixed5-10'],
+        heroBadge: '5-1 혼합 계산 · 2편',
+        heroTitle: '24÷6×2 = 8!\n곱·나 윗등급 왕관',
+        heroSubtitle: '전국 오답 1위(06 QR) · 곱·나 우선권(08 QR) · 14×3 함정(10)',
+        heroCardIds: ['mixed5-06', 'mixed5-08', 'mixed5-10'],
+        postTitle:
+          '[수학개념] 전국 오답 1위 24÷6×2, 답은 2가 아니라 8! | 초5-1',
+        introWorryNote:
+          '어른도 방심하면 틀리는 전국 오답 1위가 바로 24 ÷ 6 × 2입니다. 곱셈이 나눗셈보다 세 보인다는 착각 때문에 24 ÷ 12 = 2를 쓰는 실수와, 10 + 4 × 3을 앞부터 14 × 3 = 42로 푸는 실수를 함께 잡아 줘요.',
+        textbookTopic: '곱셈과 나눗셈이 섞여 있는 식 / 덧·뺄셈과 곱·나눗셈이 섞여 있는 식',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 곱·나 동갑내기 왼쪽부터 & 덧·뺄보다 곱·나 먼저!',
+          records: '제이맨의 "24÷12=2 · 14×3=42" 경광등과 함께한 2편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 곱·나 혼합 계산 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '곱셈과 나눗셈도 동갑내기라 24 ÷ 6 × 2는 앞부터 **8**임을 깨닫고(06번 QR), 덧·뺄셈과 섞이면 곱·나눗셈이 **윗등급 왕관**이라 먼저 계산하며(08번 QR), 10 + 4 × 3 = 42 함정을 물리칩니다(10번).',
+        lessonGoalConnection:
+          '06번과 08번 QR 영상 모두 "경광등 빡!" 반전을 써서 **동갑내기(앞부터)** vs **윗등급(×·÷ 먼저)** 서열 규칙을 한 방에 정리해 줍니다.',
+        cardRecords: {
+          'mixed5-06': {
+            concept:
+              '전국 오답 1위: 24 ÷ 6 × 2! 뒤의 6 × 2 = 12부터 풀면 24 ÷ 12 = 2 ❌ 참사! 곱·나는 동갑내기라 앞 ① 24 ÷ 6 = 4 → ② 4 × 2 = 8 ⭕! (06번 QR 영상 연동!)',
+            difficulty:
+              '구구단으로 익숙한 6 × 2 = 12에 눈이 먼저 쏠려 나눗셈을 건너뛰고 뒤부터 곱합니다.',
+            question:
+              '"곱셈(×)과 나눗셈(÷)도 동갑내기야! 뒤가 더 쉬워 보여도 무조건 왼쪽 24 ÷ 6 = 4부터!"라고 못 박았어요.',
+          },
+          'mixed5-08': {
+            concept:
+              '10 + 4 × 3: 곱셈(×)과 나눗셈(÷)은 덧·뺄셈보다 **윗등급 왕관**! 괄호가 없어도 ① 4 × 3 = 12 먼저 ② 10 + 12 = 22! (08번 QR 영상 연동!)',
+            difficulty:
+              '02번과 06번의 "왼쪽부터"만 외웠다가 10 + 4 × 3까지 앞부터 14 × 3 = 42로 풀어 버립니다.',
+            question:
+              '"동갑내기일 때만 왼쪽부터! 곱하기·나누기가 더하기·빼기랑 섞이면 **왕관 쓴 곱·나가 1등**이야!"라고 서열을 구분해 줬어요.',
+          },
+          'mixed5-10': {
+            concept:
+              '오답 함정: 10 + 4 × 3에서 앞의 10 + 4 = 14부터 더해 14 × 3 = 42 ❌ 하면 완전 오답! 먼저 4 × 3 = 12, 앞의 10을 그대로 내려 10 + 12 = 22 ⭕!',
+            difficulty:
+              '곱셈을 먼저 해야 한다는 건 아는데, 앞의 10 +를 내릴 때 순서나 숫자를 놓쳐 계산이 꼬입니다.',
+            question:
+              '"안 계산한 앞 숫자 10 +는 그대로 밑줄로 복사해 내려와! 그래야 10 + 12 = 22가 깔끔하게 보여!"라고 지도했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 핵심 3장(06·08·10번)을 다뤘으며, 05·07·09번까지 포함된 전체 17종은 완결편 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '24÷6×2에서 뒤 6×2를 먼저 해 2를 쓰거나, 반대로 10+4×3에서 앞 10+4를 먼저 해 42를 쓰는 서열 혼동이 가장 많이 일어납니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"곱·나도 동갑내기, 왼쪽부터!" · "덧·뺄 vs 곱·나 대결에선 곱·나가 윗등급 왕관!" · "안 계산한 숫자는 그대로 밑으로 복사!"',
+        closingGreeting: `이제 아이들이 문제를 보자마자 "동갑내기냐, 왕관이 있냐?"부터 따지며 스스로 번호를 매깁니다.
+다음 3편에서는 **사칙연산 순서 3계명 · 소괄호 ( )와 중괄호 { } 양파 탈출 · 괄호 방패 함정**을 만나겠습니다.`,
+        operationNote:
+          '곱·나 우선권 혼합 계산을 손으로 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. 사칙연산 3계명 · 소괄호/중괄호 양파 탈출 · 괄호 방패 함정',
+        cardIds: ['mixed5-11', 'mixed5-12', 'mixed5-13'],
+        heroBadge: '5-1 혼합 계산 · 3편',
+        heroTitle: '①괄호 ②곱·나 ③덧·뺄\n( ) 괄호 방패 필수!',
+        heroSubtitle: '사칙연산 3계명(11 QR) · 겹괄호(12 QR) · 괄호 누락 함정(13 QR)',
+        heroCardIds: ['mixed5-11', 'mixed5-12', 'mixed5-13'],
+        postTitle:
+          '[수학개념] 긴 식도 번호 매기면 끝! 괄호 방패 공식 | 초5-1',
+        introWorryNote:
+          '식이 길어지고 소괄호 ( )에 중괄호 { }까지 등장하면 아이들이 보기만 해도 겁을 먹습니다. 하지만 순서 번호를 먼저 매기고 양파 껍질 벗기듯 안쪽부터 풀면 긴 식도 정말 단순해져요.',
+        textbookTopic: '덧셈, 뺄셈, 곱셈, 나눗셈이 섞여 있는 식을 계산해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : ①괄호 ②곱·나 ③덧·뺄 3계명과 괄호 방패 세우기',
+          records: '제이맨의 긴 식·겹괄호·괄호 누락 경광등과 함께한 3편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 사칙연산·겹괄호 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '긴 식에 **① 괄호 → ② 곱·나 → ③ 덧·뺄** 번호를 매겨 풀고(11번 QR), 양파 껍질 벗기듯 ( ) → { } 안쪽부터 탈출하며(12번 QR), 문장제를 한 식으로 합칠 때 **( ) 괄호 방패**를 빠뜨리지 않습니다(13번 QR).',
+        lessonGoalConnection:
+          '11·12·13번 세 편 모두 QR 영상이 연동되어 있어, 번호 매기기·양파 탈출·괄호 방패 장면을 스마트폰으로 즉시 복습할 수 있습니다.',
+        cardRecords: {
+          'mixed5-11': {
+            concept:
+              '사칙연산 3계명: 28 − (3 + 5) × 2 + 12 ÷ 4 → ① 괄호 3+5=8 ② 곱·나 8×2=16, 12÷4=3 ③ 덧·뺄 앞부터 28 − 16 + 3 = 15! (11번 QR 영상 연동!)',
+            difficulty:
+              '계산을 바로 시작하다 중간에 순서를 잃고 이미 쓴 숫자를 또 계산하거나 빼먹습니다.',
+            question:
+              '"연필로 바로 풀지 말고 식 밑에 **①, ②, ③ 번호 다리**부터 그려! 번호만 적으면 절반은 이미 맞힌 거야!"라고 습관화했어요.',
+          },
+          'mixed5-12': {
+            concept:
+              '겹괄호 탈출: 36 ÷ {2 × (7 − 4)} → ① 제일 안쪽 소괄호 7 − 4 = 3 ② 중괄호 2 × 3 = 6 ③ 바깥 36 ÷ 6 = 6! (12번 QR 영상 연동!)',
+            difficulty:
+              '바깥의 36 ÷ 2부터 뜯으려 하다 막히거나, 안쪽 값을 구한 뒤 중괄호 기호를 잘못 벗깁니다.',
+            question:
+              '"양파 껍질처럼 **제일 안쪽 소괄호 ( )부터 톡!** 다음 중괄호 { }, 마지막 바깥!"이라고 단계별로 내려 쓰게 했어요.',
+          },
+          'mixed5-13': {
+            concept:
+              '괄호 누락 함정: "사탕 12개와 8개를 합쳐 4명에게 똑같이 나누기" → 12 + 8 ÷ 4 = 14 ❌ 경광등! 먼저 합친 **(12 + 8)**에 괄호 방패를 씌워 (12 + 8) ÷ 4 = 5 ⭕! (13번 QR 영상 연동!)',
+            difficulty:
+              '말로 읽은 순서대로 12 + 8 ÷ 4라고만 적고 괄호를 빼먹어, 나눗셈이 먼저 계산되는 뜻으로 바뀌어 버립니다.',
+            question:
+              '"먼저 합쳐야 하는 덧·뺄셈에는 **괄호 방패 ( )**를 꼭 씌워 줘! 안 그러면 나누기 왕관이 8 ÷ 4를 먼저 채어가 버려!"라고 짚어 줬어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 QR 핵심 3장(11·12·13번)을 다뤘으며, 12번 교과서 정의 카드는 원문 확인 후 채워 넣을 예정이고 전체 17종은 완결편 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '긴 식에서 번호 없이 바로 풀다 계산이 꼬이고, 겹괄호 바깥부터 건드리거나, 문장제 식에서 ( ) 괄호를 빼먹어 뜻이 바뀌는 오류가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"① 괄호 → ② 곱·나 → ③ 덧·뺄 번호 다리!" · "소괄호 ( ) → 중괄호 { } 양파 탈출!" · "먼저 할 덧·뺄엔 괄호 방패 ( )!"',
+        closingGreeting: `세 편 연속 QR 영상 덕분에 이제는 아이들이 긴 식을 봐도 겁내지 않고 먼저 ①②③ 번호부터 그립니다.
+다음 마지막 4편(완결)에서는 **두 식 합치기 2스텝 · 괄호 위치 대결 · □ 역산 최종 보스**와 **17종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '괄호가 포함된 긴 혼합 계산을 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 두 식 합치기 · 괄호 위치 대결 · □ 역산 보스 + 17종 무료 PDF',
+        cardIds: ['mixed5-14', 'mixed5-15', 'mixed5-16'],
+        heroBadge: '5-1 혼합 계산 · 완결',
+        heroTitle: '두 식 합치기 · □ 역산\n혼합 계산 보스 완결!',
+        heroSubtitle: '두 식 합치기(14) · 괄호 위치(15) · □ 역산 보스(16) + 17종 PDF 3종',
+        heroCardIds: ['mixed5-14', 'mixed5-15', 'mixed5-16'],
+        postTitle:
+          '[수학개념] □ 역산 보스까지 완결! (17종 PDF) | 초5-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 5학년 1학기 1단원 「자연수의 혼합 계산」의 마지막 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **두 식 합치기 2스텝(14번)**, **괄호 위치 크기 비교(15번)**, **□ 역산 최종 보스(16번)**를 마무리하고 **17종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 5-1 자연수의 혼합 계산 개념포카 17종 & QR 스캔 모습]
+도감 설명서(00번) + 앞부터 규칙·곱나 우선권·함정 4종·괄호·한 식 합치기·보스·완주 인증(02~17번) = **총 17종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 6종(02·06·08·11·12·13번)**을 스마트폰으로 찍으면 제이맨의 6+4 함정·24÷6×2·곱나 왕관·3계명·겹괄호·괄호 방패 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '두 식 합치기부터 □ 역산 보스까지 5-1-1 완결',
+          records: '한 식·괄호 비교·최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 5-1 자연수의 혼합 계산 17종 무료 PDF 합본 다운로드',
+          reflection: '5-1 자연수의 혼합 계산 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '앞 식의 답 자리에 **(앞 식)**을 통째로 갈아 끼워 한 식으로 합치고(14번), 괄호 위치에 따른 크기 역전을 직접 비교하며(15번), 30 − □ × 4 = 10을 **[□ × 4] 덩어리 묶기**로 거꾸로 풀어냅니다(16번).',
+        lessonGoalConnection:
+          '16번 보스의 "먼저 곱하는 덩어리 묶기"는 5-1-5의 **□ 역산 2스텝**과 중학교 방정식까지 그대로 이어지는 강력한 사고 무기입니다.',
+        cardRecords: {
+          'mixed5-14': {
+            concept:
+              '두 식 합치기 2스텝: ① 100 − 70 = 30, ② 30 ÷ 5 = 6 → 둘째 식의 30 자리에 첫째 식 **(100 − 70)**을 괄호와 함께 쏙! → (100 − 70) ÷ 5 = 6!',
+            difficulty:
+              '두 식을 합칠 때 100 − 70 ÷ 5처럼 괄호를 빼먹거나 두 식의 순서를 거꾸로 붙입니다.',
+            question:
+              '"둘째 식의 30을 지우고 그 자리에 **(앞 식)을 통째로 갈아 끼워!** 방패 괄호 ( )도 같이!"라고 알려 줬어요.',
+          },
+          'mixed5-15': {
+            concept:
+              '괄호 위치 대결: ① 12 + 8 × 3 = 12 + 24 = 36 vs ② (12 + 8) × 3 = 20 × 3 = 60! 같은 숫자·기호라도 **괄호 위치**에 따라 값이 크게 역전됩니다.',
+            difficulty:
+              '숫자와 기호가 똑같으니까 답도 비슷할 거라 어림해 크기 비교를 틀리곤 합니다.',
+            question:
+              '"큰 수 3을 8에만 곱할까, (12+8) 전체에 곱할까? 둘 다 끝까지 계산해서 비교해 보자!"라고 이끌었어요.',
+          },
+          'mixed5-16': {
+            concept:
+              '최종 보스 30 − □ × 4 = 10: 먼저 곱하는 **[□ × 4]**를 한 덩어리로 묶으면 30 − 덩어리 = 10 → 덩어리 = 20 → □ = 20 ÷ 4 = 5!',
+            difficulty:
+              '앞에 있는 30 − □부터 먼저 떼어내려다 식이 완전히 폭발해 버립니다.',
+            question:
+              '"곱하기가 먼저니까 [□×4]를 딱 묶어 덩어리로 봐! 마지막 계산(30 − 덩어리 = 10)부터 거꾸로 풀면 □=5 1초 컷! 이제 17번 완주 인증 카드 챙겨 가자!"라며 마무리했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 필살·도전·보스 3장(14·15·16번)을 다뤘으며, 00번(도감 설명서)·17번(완주 인증)까지 담긴 **5-1 자연수의 혼합 계산 전체 17종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '두 식을 합칠 때 (앞 식) 괄호를 빠뜨리고, 괄호 위치 대결을 눈대중으로 찍으며, □ 역산에서 [□×4] 덩어리를 무시한 채 앞의 30−□부터 풉니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"앞 식 답 자리에 (앞 식) 통째로 갈아 끼우기!" · "괄호 위치 바뀌면 둘 다 계산해서 비교!" · "[□×4] 덩어리 묶고 마지막부터 거꾸로!"',
+        customOutroText: `**🎁 「5-1 자연수의 혼합 계산 17종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 6종(02·06·08·11·12·13번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 6+4 함정·24÷6×2·곱나 왕관·3계명·겹괄호·괄호 방패 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_5-1자연수의혼합계산_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 17장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_5-1자연수의혼합계산_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_5-1자연수의혼합계산_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 순서 번호·괄호 방패·□ 역산을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(02·06·08·11·12·13번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 「5-1 자연수의 혼합 계산」 17종 도감을 완결했습니다.
+여기서 몸에 밴 **계산 순서 번호 매기기** 습관이 2단원 약수·배수, 4단원 약분·통분, 5단원 분수 덧·뺄셈까지 든든한 무기가 되길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(6종)이 포함된 17종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초5수학 #5학년1학기자연수의혼합계산 #계산순서 #괄호계산 #24나누기6곱하기2 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '5-1-2': {
+    kind: '5-1-2',
+    label: '5-1 약수와 배수 (4챕터)',
+    heroTitle: '5학년 1학기 2단원 약수와 배수 (17종)',
+    heroSubtitle: '곱셈 짝꿍 무지개 · ㄴ자 최대공약수 · L라인 최소공배수 · 문장제 QR 6편 & 17종 도감!',
+    heroBadge: 'J-man수학 · 5-1 · 17종',
+    defaultTitle:
+      '[수학개념] 약수 짝꿍 무지개와 1·자기 자신 함정 | 초5-1',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 5학년 1학기 2단원 「약수와 배수」는 바로 뒤 **대표단원 「5-1 약분과 통분」**의 **공약수로 다이어트(약분)**·**엄마옷 맞추기(통분)**를 움직이는 진짜 엔진입니다. 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 엮어 17종 도감을 4편으로 정리했습니다.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 약수 곱셈 짝꿍 무지개 · 1과 자기 자신 함정 · 약수와 배수 관계',
+        cardIds: ['divmul5-03', 'divmul5-05', 'divmul5-06'],
+        heroBadge: '5-1 약수와 배수 · 1편',
+        heroTitle: '약수 짝꿍 무지개!\n1과 자기 자신 체크',
+        heroSubtitle: '곱셈 짝꿍(03 QR) · 1·자기 자신 함정(05 QR) · 12=3×4 관계(06)',
+        heroCardIds: ['divmul5-03', 'divmul5-05', 'divmul5-06'],
+        postTitle:
+          '[수학개념] 약수 짝꿍 무지개와 1·자기 자신 함정 | 초5-1',
+        introWorryNote:
+          '약수와 배수 첫 시간에는 약수를 띄엄띄엄 세다 가운데 짝(3, 4)을 빼먹거나, 8의 배수를 16부터 적어 자기 자신(8×1=8)을 놓치는 실수가 가장 많이 나옵니다. 제이맨이 경광등을 맞으며 잡아 주는 핵심 3장으로 출발해요.',
+        textbookTopic: '약수와 배수를 찾아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 곱셈 짝꿍 무지개로 약수 빠짐없이 찾고, 1과 자기 자신 각인하기',
+          records: '제이맨의 짝 누락·16 시작 경광등과 함께한 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 약수·배수 기초 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '12 = 1×12 = 2×6 = 3×4 곱셈 짝꿍 무지개로 약수를 빠짐없이 찾고(03번 QR), 1은 모든 수의 약수·자기 자신은 최대 약수이자 최소 배수(×1)임을 각인한 뒤(05번 QR), 12 = 3 × 4 한 줄에서 약수와 배수의 양방향 관계를 읽어 냅니다(06번).',
+        lessonGoalConnection:
+          '03·05번 QR 영상은 "3, 4 빠뜨리면 경광등!"·"배수를 16부터 쓰면 경광등!" 장면을 직접 보여 주며, 약수와 배수의 첫 단추를 확실히 채워 줍니다.',
+        cardRecords: {
+          'divmul5-03': {
+            concept:
+              '12의 약수 찾기: 1×12, 2×6, 3×4! 양쪽 끝에서 짝꿍을 2개씩 묶으면 하나도 안 빠지고 **1, 2, 3, 4, 6, 12** 6개 완성! (03번 QR 영상 연동!)',
+            difficulty:
+              '1, 2, 6, 12처럼 머릿속에 먼저 떠오르는 수만 적다 가운데 짝꿍 3과 4를 자주 누락합니다.',
+            question:
+              '"1부터 차례대로 짝꿍을 찾아 무지개 다리로 연결해 봐! 3×4까지 만나면 더 찾을 필요 없이 끝!"이라고 짚어 줬어요.',
+          },
+          'divmul5-05': {
+            concept:
+              '오답 1위 함정: ① **1**은 모든 수의 약수! ② **자기 자신**은 가장 큰 약수이자 가장 작은 배수(×1)! 8의 배수 첫 번째는 16이 아니라 **8**! (05번 QR 영상 연동!)',
+            difficulty:
+              '배수를 "2배, 3배…"로 떠올려 1배(자기 자신)를 건너뛰거나, 약수를 적을 때 1이나 자기 자신을 슬쩍 빼먹습니다.',
+            question:
+              '"영상 속 제이맨이 8의 배수를 16부터 썼다가 경광등 맞았지? 8×1=8부터 시작! 약수는 1과 자기 자신 양끝 문지기부터 챙기자!"라고 각인했어요.',
+          },
+          'divmul5-06': {
+            concept:
+              '곱셈식 **12 = 3 × 4** 하나만 보면, 큰 수 **12**는 3과 4의 **배수**, 작은 수 **3과 4**는 12의 **약수**! 양방향 관계가 한눈에 보입니다.',
+            difficulty:
+              '"12는 3의 약수"처럼 큰 수와 작은 수의 주어를 거꾸로 말해 O/X 문제에서 흔들립니다.',
+            question:
+              '"큰 수 12가 배수(커진 수), 작은 수 3·4가 약수(나누어 주는 수)! 문장이 헷갈리면 12 = 3 × 4 위에 크게/작게 화살표를 그려 보자!"라고 정리했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 약수·배수 기초 핵심 3장(03·05·06번)을 정리했으며, 02·04번 교과서 정의 카드는 원문 확인 후 채워 넣을 예정이고 전체 17종은 4편 완결 무료 PDF 합본에 담겨 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '약수를 순서 없이 찾다 3·4를 빼먹거나, 배수를 1배 대신 2배부터 시작하고, "12는 3의 ○○"에서 약수·배수를 반대로 말하는 실수가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"약수는 양끝 짝꿍 무지개!" · "1은 모든 수의 약수, 자기 자신은 첫 번째 배수(×1)!" · "12=3×4에서 큰 수=배수, 작은 수=약수!"',
+        closingGreeting: `곱셈 짝꿍 무지개로 약수를 찾게 하니 "아! 두 개씩 짝으로 나와서 안 까먹어요!"라며 아이들의 표정이 확 밝아졌습니다.
+다음 2편에서는 4단원 약분(공약수로 다이어트)의 핵심 무기 **최대공약수 ㄴ자 1초 컷**을 만나러 갑니다.`,
+        operationNote:
+          '약수와 배수 기초를 손으로 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. 공약수 = 최대공약수 약수 · ㄴ자 왼쪽 줄 1초 컷',
+        cardIds: ['divmul5-07', 'divmul5-08', 'divmul5-09'],
+        heroBadge: '5-1 약수와 배수 · 2편',
+        heroTitle: '최대공약수 ㄴ자!\n왼쪽 줄만 쏙 곱하기',
+        heroSubtitle: '공약수·최대공약수(07) · 성질 치트키(08) · ㄴ자 1초 컷(09 QR)',
+        heroCardIds: ['divmul5-07', 'divmul5-08', 'divmul5-09'],
+        postTitle:
+          '[수학개념] 최대공약수 ㄴ자, 왼쪽 줄만 곱하면 끝! | 초5-1',
+        introWorryNote:
+          '거꾸로 나눗셈(ㄴ자)을 배운 직후 아이들이 가장 자주 빠지는 함정은 18과 24를 2로만 나누고 9, 12에서 멈추는 것입니다. 9와 12에 숨어 있는 공약수 3을 끝까지 찾아내는 연습이 핵심이에요.',
+        textbookTopic: '공약수와 최대공약수를 구해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 최대공약수로 공약수를 자동 완성하고, ㄴ자 왼쪽 줄만 곱하기',
+          records: '제이맨의 "2에서 멈춤" 경광등과 함께한 2편 최대공약수 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 최대공약수 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '공통 약수 중 가장 큰 수 **최대공약수**의 뜻을 익히고(07번), 공약수는 곧 **최대공약수의 약수**라는 성질(08번)을 넘어, ㄴ자 나눗셈에서 서로소가 나올 때까지 나눈 뒤 **왼쪽 줄만 곱해**(09번 QR) 4단원 약분 다이어트 무기를 완성합니다.',
+        lessonGoalConnection:
+          '09번 QR 영상은 18과 24를 2로만 나누고 끝냈다가 울리는 경광등과, 3으로 한 번 더 나눠 서로소(3, 4)를 만든 뒤 왼쪽 기둥 2×3=6만 곱하는 장면을 한눈에 보여 줍니다.',
+        cardRecords: {
+          'divmul5-07': {
+            concept:
+              '12의 약수와 18의 약수에 공통으로 들어 있는 **1, 2, 3, 6**이 공약수, 그중 가장 큰 **6**이 최대공약수! 4단원 **약분(공약수로 다이어트)**의 핵심 무기입니다.',
+            difficulty:
+              '두 수의 약수를 나열하다 한두 개를 빼먹어 최대공약수를 실제보다 작게 찾곤 합니다.',
+            question:
+              '"공약수는 공통 약수, 최대공약수는 그중 대장! 이 대장 하나만 찾으면 4단원 약분에서 한 방에 끝판왕 기약분수로 다이어트할 수 있어!"라고 연결했어요.',
+          },
+          'divmul5-08': {
+            concept:
+              '핵심 성질: 두 수의 **공약수 = 최대공약수의 약수**! 최대공약수가 12라면 따로 두 수를 다 구할 필요 없이 12의 약수 **1, 2, 3, 4, 6, 12**가 곧 모든 공약수!',
+            difficulty:
+              '"최대공약수가 12일 때 공약수를 모두 구하세요"라는 문제에서 두 수를 모른다고 막막해합니다.',
+            question:
+              '"두 수를 몰라도 괜찮아! 대장(최대공약수)의 약수를 다 불러오면 그게 바로 모든 공약수 자동 완성이야!"라고 짚어 줬어요.',
+          },
+          'divmul5-09': {
+            concept:
+              'ㄴ자 1초 컷: 18과 24를 ÷2(9, 12) → ÷3(3, 4) 서로소까지 나눈 뒤, **왼쪽 줄만 곱하기(2×3 = 6)**! (09번 QR 영상 연동!)',
+            difficulty:
+              '2로 한 번 나누고 9, 12에서 멈춰버리거나, 왼쪽 줄뿐 아니라 아래 3, 4까지 곱해 최소공배수 72를 적어 버립니다.',
+            question:
+              '"아래 두 수가 1 말고는 더 못 나눠질 때(서로소)까지 끝까지! 그리고 최대공약수는 왼쪽 기둥만 쏙 곱하기!"라고 강조했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 공약수·최대공약수 핵심 3장(07·08·09번)을 다뤘으며, 전체 17종은 완결편 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          'ㄴ자 나눗셈에서 9와 12처럼 공약수가 남았는데도 중간에 멈추거나, 최대공약수를 구하면서 아래 수까지 곱해 버리는 실수가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"두 수의 공약수 = 최대공약수의 약수!" · "ㄴ자 아래가 서로소가 될 때까지 끝까지 나누기!" · "최대공약수는 왼쪽 기둥만 곱!"',
+        closingGreeting: `이제 아이들이 최대공약수를 구할 때마다 "아, 4단원 약분 다이어트 무기!"라며 신나게 ㄴ자를 그립니다.
+다음 3편에서는 4단원 통분(엄마옷 맞추기)의 엔진 **최소공배수 L라인 곱**과 **최대공배수·최소공약수 낚시 함정**을 깨부숩니다.`,
+        operationNote:
+          '최대공약수 ㄴ자 계산을 충분히 익히고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. 공배수 = 최소공배수 배수 · L라인 곱 · 유령 문제 낚시',
+        cardIds: ['divmul5-11', 'divmul5-12', 'divmul5-13'],
+        heroBadge: '5-1 약수와 배수 · 3편',
+        heroTitle: '최소공배수 L라인!\n유령 낚시 절대 ❌',
+        heroSubtitle: '공배수 성질(11) · L라인 전체 곱(12 QR) · 유령 함정(13)',
+        heroCardIds: ['divmul5-11', 'divmul5-12', 'divmul5-13'],
+        postTitle:
+          '[수학개념] 최소공배수 L라인 곱과 유령 문제 낚시 | 초5-1',
+        introWorryNote:
+          '최대공약수를 막 익힌 직후라서, 최소공배수를 구하랬는데 왼쪽 줄만 곱해 6을 쓰는 헷갈림이 꼭 나옵니다. 거기다 "최대공배수를 구하라"는 말장난 OX 유령 문제까지 함께 정리했어요.',
+        textbookTopic: '공배수와 최소공배수를 구해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 최소공배수 L라인 전체 곱하기 & 유령 문제 OX 즉시 간파',
+          records: '제이맨의 "왼쪽만 곱함" 경광등과 함께한 3편 최소공배수 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 최소공배수 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '공배수는 곧 **최소공배수의 배수**임을 알고(11번), ㄴ자에서 왼쪽 기둥과 아래 수까지 **L자 모양으로 싹 다 곱해** 최소공배수를 구하며(12번 QR), 최대공배수(없음)·최소공약수(무조건 1) 낚시를 간파합니다(13번).',
+        lessonGoalConnection:
+          '12번 QR 영상에서는 왼쪽만 곱해 6을 썼다가 경광등이 울리고, L라인에 불이 켜지며 2×3×3×4 = 72가 완성되는 장면을 시각적으로 각인시켜 줍니다.',
+        cardRecords: {
+          'divmul5-11': {
+            concept:
+              '핵심 성질: **공배수 = 최소공배수의 배수**! 최소공배수가 12면 공배수는 12, 24, 36… 두 번째, 세 번째 공배수는 ×2, ×3만 곱하면 끝!',
+            difficulty:
+              '두 번째 공배수를 구하라는 문제에서 두 수의 배수를 처음부터 끝없이 나열하다 시간을 다 씁니다.',
+            question:
+              '"막내(최소공배수) 12만 찾으면 둘째는 12×2=24, 셋째는 12×3=36! 4단원 통분 엄마옷 맞추기도 이 최소공배수가 일등 공신이야!"라고 이어 줬어요.',
+          },
+          'divmul5-12': {
+            concept:
+              'ㄴ자 **L라인 전체 곱**: 18과 24를 나눈 뒤, 최소공배수는 욕심쟁이라 왼쪽(2×3) × 아래(3×4) = **72** 싹 다 곱하기! (12번 QR 영상 연동!)',
+            difficulty:
+              '최대공약수와 헷갈려 왼쪽 줄만 곱하고 멈추거나, 아래 3과 4 중 하나를 빠뜨립니다.',
+            question:
+              '"최대공약수는 왼쪽만, 최소공배수는 L자로 왼쪽+아래 전부! 4단원 큰 분모 통분할 때도 이 L라인만 기억하면 1초 컷이야!"라고 정리했어요.',
+          },
+          'divmul5-13': {
+            concept:
+              '유령 문제 낚시: ① 배수는 끝없이 커져 **최대공배수는 없다(✕)**! ② 어떤 수든 약수에 1이 꼭 들어가니 **최소공약수는 무조건 1**!',
+            difficulty:
+              '단어가 비슷하다는 이유로 시험장에서 "최대공배수 = 두 수의 곱"이라고 착각해 OX를 틀립니다.',
+            question:
+              '"공배수가 끝이 없는데 제일 큰 걸 어떻게 잡아? 유령이야! 공약수 중 제일 작은 건 무조건 1이고, 시험엔 최대공약수·최소공배수만 나와!"라고 쐐기를 박았어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 최소공배수·유령 함정 핵심 3장(11·12·13번)을 다뤘으며, 10번 교과서 정의 카드는 원문 확인 후 채워 넣을 예정이고 전체 17종은 완결편 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '최소공배수를 구할 때 왼쪽 줄만 곱해 최대공약수를 쓰거나, "최대공배수·최소공약수" 말장난 문제에 그대로 낚여 오답을 냅니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"공배수 = 최소공배수의 배수!" · "최소공배수는 욕심쟁이 L라인 싹 다 곱!" · "최대공배수는 없어(✕), 최소공약수는 무조건 1!"',
+        closingGreeting: `이제 아이들이 왼쪽만 곱하는 실수를 줄이고, 최소공배수를 4단원 **엄마옷 맞추기(통분)**와 자연스럽게 연결하고 있습니다.
+다음 마지막 4편(완결)에서는 **문장제 판별 치트키 · 세 수 ㄴ자 · 타일 보스**와 **17종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '최소공배수 L라인 계산을 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 문장제 판별 · 세 수 ㄴ자 · 타일 보스 + 17종 무료 PDF',
+        cardIds: ['divmul5-14', 'divmul5-15', 'divmul5-16'],
+        heroBadge: '5-1 약수와 배수 · 완결',
+        heroTitle: '문장제 · 세 수 ㄴ자\n타일 보스 완결!',
+        heroSubtitle: '문장제 판별(14 QR) · 세 수 ㄴ자(15 QR) · 타일 보스(16) + 17종 PDF 3종',
+        heroCardIds: ['divmul5-14', 'divmul5-15', 'divmul5-16'],
+        postTitle:
+          '[수학개념] 약수·배수 문장제 판별과 타일 보스 (17종 PDF) | 초5-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 5학년 1학기 2단원 「약수와 배수」의 마지막 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **문장제 1초 판별(14번 QR)**, **세 수 ㄴ자 주의점(15번 QR)**, **24×16cm 타일 최종 보스(16번)**를 마무리하고 **17종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 5-1 약수와 배수 개념포카 17종 & QR 스캔 모습]
+도감 설명서(00번) + 약수·배수·최대공약수·최소공배수·문장제·세 수·최종 보스·완주 인증(02~17번) = **총 17종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 6종(03·05·09·12·14·15번)**을 스마트폰으로 찍으면 제이맨의 짝꿍 무지개·1과 자기 자신·ㄴ자·L라인·문장제·세 수 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '문장제 판별부터 세 수 ㄴ자·타일 보스까지 5-1-2 완결',
+          records: '문장제·세 수·최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 5-1 약수와 배수 17종 무료 PDF 합본 다운로드',
+          reflection: '5-1 약수와 배수 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '"나누어 주기(작아짐) = 최대공약수 vs 다시 만나기(커짐) = 최소공배수"로 문장제를 1초 판별하고(14번 QR), 세 수 ㄴ자에서 **셋 다 vs 둘만 OK** 규칙을 지키며(15번 QR), 24×16cm 직사각형 자르기(8cm)·붙이기(48cm) 타일 보스를 클리어합니다(16번).',
+        lessonGoalConnection:
+          '14·15·16번을 통과한 아이들은 4단원 「약분과 통분」의 약분 다이어트(최대공약수)와 통분 엄마옷 맞추기(최소공배수)까지 한 줄기로 막힘없이 넘어갑니다.',
+        cardRecords: {
+          'divmul5-14': {
+            concept:
+              '문장제 1초 판별: “가능한 한 많은 친구에게 남김없이 똑같이 나누기” → **작아지니 최대공약수**! “동시에 출발해 처음으로 다시 만나기” → **커지니 최소공배수**! (14번 QR 영상 연동!)',
+            difficulty:
+              '"가장 큰"·"가장 많은" 같은 말만 보고 헷갈리거나, 사과 12개·배 18개를 36명에게 나눠 주는 비현실적인 답을 적어 냅니다.',
+            question:
+              '"문제를 읽고 딱 한 가지만 물어봐! 답이 원래 수보다 **작아져(쪼개기)?** 아니면 **커져(만나기)?** 작아지면 최대공약수, 커지면 최소공배수야!"라고 공식화했어요.',
+          },
+          'divmul5-15': {
+            concept:
+              '세 수(12, 18, 24) ㄴ자 주의점: ① **최대공약수**는 셋 다 나눠질 때까지만(2×3 = **6**)! ② **최소공배수**는 둘(2, 4)만 나눠져도 한 층 더 나누고 3은 그대로 내려 **72**! (15번 QR 영상 연동!)',
+            difficulty:
+              '세 수의 최소공배수를 구할 때 2, 3, 4에서 멈춰버리거나, 안 나눠지는 3을 버리고 0이나 1로 적는 실수가 나옵니다.',
+            question:
+              '"최대공약수는 셋 다 통과해야 하지만, 최소공배수는 둘만 돼도 GO! 못 나눈 3은 낙하산 타고 그대로 내려오면 돼!"라고 눈앞에서 확인시켰어요.',
+          },
+          'divmul5-16': {
+            concept:
+              '최종 보스 **24cm × 16cm 종이**: ① 가장 큰 정사각형으로 **잘라내면** 한 변 = 최대공약수 **8cm**! ② 이어 붙여 가장 작은 정사각형 **만들면** 한 변 = 최소공배수 **48cm**! ③ 8 × 48 = **384**!',
+            difficulty:
+              '자르기와 붙이기를 거꾸로 적용해 "자른 조각 한 변이 48cm"처럼 원래 종이(24cm)보다 큰 답을 쓰고도 눈치채지 못합니다.',
+            question:
+              '"24cm 종이를 자르는데 어떻게 48cm가 나와? 자르면 작아지니 최대공약수 8cm, 이어 붙이면 커지니 최소공배수 48cm! 이제 17번 완주 인증 카드 챙겨 가자!"라며 마무리했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 문장제·세 수·보스 3장(14·15·16번)을 다뤘으며, 00번(도감 설명서)·17번(완주 인증)까지 담긴 **5-1 약수와 배수 전체 17종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '문장제에서 크기 방향(작아짐 vs 커짐)을 놓쳐 반대로 계산하고, 세 수 ㄴ자에서 둘만 나눠지는 단계를 건너뛰거나, 타일 자르기/붙이기를 뒤바꿔 씁니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"쪼개기(작아짐)=최대공약수 · 만나기(커짐)=최소공배수!" · "세 수 최소공배수는 둘만 돼도 GO, 안 되면 그대로 ↓!" · "자름 8cm · 붙임 48cm!"',
+        customOutroText: `**🎁 「5-1 약수와 배수 17종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 6종(03·05·09·12·14·15번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 짝꿍 무지개·1과 자기 자신·ㄴ자·L라인·문장제·세 수 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_5-1약수와배수_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 17장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_5-1약수와배수_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_5-1약수와배수_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 곱셈 짝꿍·ㄴ자·세 수 나눗셈을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(02·04·05·09·12·14번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 「5-1 약수와 배수」 17종 도감을 완결했습니다.
+여기서 단단히 다진 최대공약수·최소공배수 무기를 그대로 들고 **대표단원 5-1-4 「약분과 통분」**까지 막힘없이 달려가길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(6종)이 포함된 17종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초5수학 #5학년1학기약수와배수 #최대공약수 #최소공배수 #거꾸로나눗셈 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '5-1-4': {
+    kind: '5-1-4',
+    label: '5-1 약분과 통분 (4챕터 · 대표단원)',
+    heroTitle: '5학년 1학기 4단원 약분과 통분 (20종)',
+    heroSubtitle: '다이어트(약분)·끝판왕(기약분수)·엄마옷 맞추기(통분)·같은 모양 변신(분수↔소수) QR 10편 & 20종 도감!',
+    heroBadge: 'J-man수학 대표단원 · 5-1 · 20종',
+    defaultTitle:
+      '[수학개념] 크기가 같은 분수, 펌프질×·다이어트÷ | 초5-1',
+    introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번에는 J-man수학의 핵심 대표단원인 5학년 1학기 4단원 「약분과 통분」 20종 도감을 하나의 이야기로 꿰어 4편에 걸쳐 기록해 두려 합니다. **약분 = 공약수로 다이어트, 기약분수 = 더 못 자르는 끝판왕, 통분 = 엄마옷 맞추기(분모 통일), 분수↔소수 = 같은 모양으로 변신** — 그리고 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 쭉 이어지는 흐름을 그대로 담았습니다.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 반반 칼일치 쌍둥이 · 펌프질× 뻥튀기 · 꾹꾹÷ 다이어트 미리보기',
+        cardIds: ['redfrac5-01', 'redfrac5-02', 'redfrac5-03'],
+        heroBadge: '5-1 약분과 통분 · 1편',
+        heroTitle: '크기가 같은 분수\n펌프질× · 다이어트÷',
+        heroSubtitle: '반반 칼일치(01) · 위·아래 같은 수 뻥튀기(02)·다이어트(03) · 약분·통분 예고편(04)',
+        heroCardIds: ['redfrac5-01', 'redfrac5-02', 'redfrac5-03'],
+        postTitle:
+          '[수학개념] 크기가 같은 분수, 펌프질×·다이어트÷ | 초5-1',
+        introWorryNote:
+          '5-1 약분과 통분 첫 시간에는 "1/2과 2/4는 숫자가 다른데 왜 똑같아요?"라며 고개를 갸웃하거나, 크기가 같은 분수를 만들 때 분자만 ×2·÷2 해 버리고 분모는 가만히 둬서 크기를 망가뜨리는 실수가 가장 많이 나옵니다. J-man수학에서는 이 한 장면에서부터 **제이맨의 오류 = 학생의 어려움**을 그대로 꺼내 보여 주며 단원의 첫 문을 열었어요.',
+        textbookTopic: '크기가 같은 분수를 알아보고 만들어 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 반반 칼일치로 같은 분수 감각 세우고 위·아래 짝꿍 ×·÷ 규칙 잡기',
+          records: '제이맨의 펌프질×·다이어트÷ 오류와 함께한 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 크기가 같은 분수 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '0~1 수직선 아래 1/2과 2/4 막대의 색칠 끝선이 딱 맞는 **반반 칼일치** 그림으로 크기가 같은 분수의 뜻을 세우고(01번), **펌프질 × 뻥튀기**(02번: 1/3 → 2/6 → 3/9)와 **꾹꾹 ÷ 다이어트**(03번: 12/20 → 6/10 → 3/5)로 "0이 아닌 같은 수를 위·아래 공평하게!" 규칙을 익힌 뒤 약분(÷)·통분(×)의 예고편(04번)까지 한 줄기로 연결하는 것을 목표로 잡았습니다.',
+        lessonGoalConnection:
+          '단원의 모든 비유가 여기서 출발합니다. 02번·03번 QR 영상을 켜면 제이맨이 위에는 ×2, 아래에는 ×3을 붙이거나 ÷0 카드를 들이밀었다가 경광등 "삐용!"과 함께 꿀밤을 맞는 장면이 나오는데, 교실에서 아이들이 실제로 가장 자주 틀리는 장면과 똑같아 웃으면서도 머리에 콕 박힙니다.',
+        cardRecords: {
+          'redfrac5-01': {
+            concept:
+              '0~1 수직선 아래 1/2 막대와 2/4 막대의 색칠 끝선이 빨간 줄자로 잰 듯 **반반 칼일치**하는 쌍둥이 그림으로, 나눈 조각 수만 다를 뿐 실제 크기는 똑같다는 원리를 눈으로 확인합니다.',
+            difficulty:
+              '분모와 분자의 숫자만 보고 "2보다 4가 더 크니까 2/4가 1/2보다 크다!"라고 오해하는 모습이 가장 먼저 나타납니다.',
+            question:
+              '"분모가 4가 되면서 조각 크기가 반으로 작아진 대신 2조각을 먹었지! 빨간 허리선(끝선)이 딱 맞으니 1/2과 2/4는 쌍둥이, 크기가 같은 분수야!"라며 손가락으로 끝선을 직접 대 보게 했어요.',
+          },
+          'redfrac5-02': {
+            concept:
+              '1/3의 분모와 분자에 각각 0이 아닌 같은 수(×2, ×3)로 **펌프질 × 뻥튀기**를 해 2/6, 3/9를 만드는 첫 번째 변환입니다. (02번 QR 영상 연동!)',
+            difficulty:
+              '영상 속 제이맨처럼 위에는 ×2, 아래에는 ×3처럼 서로 다른 수를 곱하거나, 분자만 ×2 하고 분모를 빼먹어 2/3를 만들어 크기를 망가뜨립니다.',
+            question:
+              '"영상에서 제이맨이 ×2랑 ×3을 섞어 붙이자마자 경광등 삐용 울리고 꿀밤 맞았지? 위·아래 꼭 같은 수로 펌프질해야 뻥튀기해도 크기가 안 변해! 단, 0을 곱하면 0/0으로 다 사라지니 절대 금지!"라고 짚었어요.',
+          },
+          'redfrac5-03': {
+            concept:
+              '03번(12/20을 ÷2→6/10, ÷4→3/5로 **꾹꾹 ÷ 다이어트**)에 이어, 같은 수로 나누어 간단히 하면 **약분(공약수로 다이어트)**, 같은 수를 곱해 분모를 같게 맞추면 **통분(엄마옷 맞추기)**이 된다는 단원 전체 예고편(04번)입니다. (03번 QR 영상 연동!)',
+            difficulty:
+              '나눗셈에서도 분자만 ÷2 하거나, "0으로 나누어도 되나요?"라며 0÷ 금지 조건을 헷갈리고, 약분(÷)과 통분(×)의 방향을 뒤바꿔 말곤 합니다.',
+            question:
+              '"03번 영상에서 제이맨이 ÷0 카드를 붙이자마자 또 경광등 울렸지! 0이 아닌 같은 수로 나누며 줄이면 약분(다이어트), 곱해서 분모를 맞추면 통분(엄마옷 맞추기)이야. 이제 이 두 기술로 4단원을 쭉 뚫어 보자!"라고 정리해 줬어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 크기가 같은 분수 대표 3장(01·02·04번)을 중심으로 다뤘으며, 03번 「크기가 같은 분수 ② 나누기(÷)」를 포함한 전체 20종 카드는 4편 완결 무료 PDF 합본에서 모두 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '숫자가 커지면 분수 크기도 커진다고 오해하거나(1/2 < 2/4), 분모·분자에 서로 다른 수(×2, ×3)를 적용하거나, 0을 곱하고 나누려 하는 오류가 가장 자주 나타납니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"막대 끝선이 반반 칼일치 쌍둥이!" · "위·아래 공평하게 펌프질 × 뻥튀기, 꾹꾹 ÷ 다이어트!" · "단, 0은 곱해도 나눠도 절대 금지!" 세 문장으로 4단원 전체의 규칙을 한 번에 깔아 줬어요.',
+        closingGreeting: `제이맨이 ×2·×3을 섞어 붙였다가 꿀밤 맞고, ÷0 카드를 붙였다가 경광등을 울리는 장면을 보고 나니 아이들이 먼저 "선생님, 위·아래 똑같은 수! 0은 안 돼요!" 하고 외치며 웃더라고요.
+다음 2편에서는 이 **꾹꾹 ÷ 다이어트**를 본격적으로 써먹는 **약분(공약수로 다이어트)**과 **기약분수(더 못 자르는 끝판왕)** 수업을 이어서 기록해 보겠습니다.`,
+        operationNote:
+          '크기가 같은 분수 만들기를 익힌 뒤 분수 기초 감각을 다지고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. 약분(=공약수로 다이어트) · 최대공약수 UFO 한 방 · 기약분수 끝판왕',
+        cardIds: ['redfrac5-04', 'redfrac5-05', 'redfrac5-06'],
+        heroBadge: '5-1 약분과 통분 · 2편',
+        heroTitle: '약분(다이어트) ·\n기약분수(끝판왕)',
+        heroSubtitle: '공약수 싹둑(05) · 차근차근(06 QR) · 최대공약수 ÷6 UFO 빔(07 QR) · 안 짤려! 기약분수(08)',
+        heroCardIds: ['redfrac5-04', 'redfrac5-05', 'redfrac5-06'],
+        postTitle:
+          '[수학개념] 약분은 다이어트, 기약분수는 끝판왕! | 초5-1',
+        introWorryNote:
+          '1편의 꾹꾹 ÷ 다이어트가 2편에서는 진짜 **약분**으로 진화합니다. 그런데 교실에서 꼭 두 가지 오류가 터집니다. 첫째는 위·아래를 각자 다른 수로 나눠 버리는 실수(위 ÷3, 아래 ÷4), 둘째는 12/18을 ÷2 해서 6/9까지만 만들어 놓고 "다 끝났다!"며 중간에 멈추는 실수예요.',
+        textbookTopic: '약분과 기약분수를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 공약수 다이어트 → 최대공약수 UFO 한 방 → 더 못 자르는 끝판왕 기약분수!',
+          records: '쌍 경고등 반전 영상과 함께한 2편 약분·기약분수 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 약분·기약분수 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '피자 21조각 중 14개 vs 3조각 중 2개 비유로 **약분 = 공약수로 다이어트**의 이유를 잡고(05번), 12/18을 공약수로 차근차근 나누다 쌍 경고등을 만나는 반전 흐름(06번 QR)과 거꾸로 나눗셈 최대공약수 **÷6 UFO 빔**으로 한 방에 다이어트하는 방법(07번 QR), 그리고 ÷2·÷3 가위도 "깡! 팅!" 튕겨 나가는 **더 못 자르는 끝판왕 기약분수**(08번)와 2·3·5·7·11 순서 꿀팁(09번)까지 완벽히 연결하는 것이 목표입니다.',
+        lessonGoalConnection:
+          '06번 QR 영상의 백미는 **6/9에서 검정 정답 엔딩이 뜨는 척하다가 쌍 경고등 "끝이 아냐!!"**가 울리는 반전입니다. 아이들이 시험에서 딱 멈추는 지점을 제이맨이 대신 틀려 주니, 자연스럽게 "공약수가 1뿐인 끝판왕까지 갔나?"를 한 번 더 확인하는 습관이 생깁니다.',
+        cardRecords: {
+          'redfrac5-04': {
+            concept:
+              '12/16을 1이 아닌 공약수(÷2 → 6/8, ÷4 → 3/4)로 위·아래 똑같이 나누어 **공약수로 다이어트**하는 것이 약분입니다. 복잡했던 분수가 3/4처럼 한눈에 가벼워집니다.',
+            difficulty:
+              '영상 속 제이맨처럼 위(12)는 3으로, 아래(16)는 4로 각자 나뉘는 다른 수로 쪼개 4/4를 만들어 버리는 함정에 잘 빠집니다.',
+            question:
+              '"피자 21조각 중 14개 먹을래, 3조각 중 2개 먹을래? 똑같은 양이면 가볍게 다이어트한 게 훨씬 보기 좋지! 단, 위·아래를 동시에 나눌 수 있는 **공약수**로만 싹둑 빗금을 그어 주자!"라고 강조했어요.',
+          },
+          'redfrac5-05': {
+            concept:
+              '약분하는 방법 ① **공약수로 차근차근**: 12/18 →(÷2) 6/9 →(÷3) 2/3! 이어지는 07번 카드에서는 거꾸로 나눗셈으로 구한 **최대공약수 6 UFO 빔(÷6)**을 쏴 12/18 → 2/3 한 방 다이어트까지 연결합니다. (06·07번 QR 영상 연동!)',
+            difficulty:
+              '12/18을 ÷2 해서 6/9만 구해 놓고 "이제 끝!" 하고 멈추는 실수가 정말 잦습니다. 공약수 3이 아직 숨어 있다는 걸 놓치기 쉬워요.',
+            question:
+              '"06번 영상에서 6/9에 정답 화면 뜬 줄 알았는데 쌍 경고등 **끝이 아냐!!** 울렸지? ÷3 한 번 더 해야 진짜 2/3! 아예 07번처럼 최대공약수 6을 구해 UFO 빔(÷6)으로 쏘면 딱 한 번에 끝판왕으로 변신!"이라고 비교해 줬어요.',
+          },
+          'redfrac5-06': {
+            concept:
+              '공약수가 1뿐이라 **더 못 자르는 끝판왕**이 바로 **기약분수**입니다! 1/4 선글라스 제이맨에게 ÷2 가위(깡!)와 ÷3 가위(팅!)가 날아왔다가 방패에 튕겨 나가는 "안 짤려!!" 장면으로 뜻을 각인합니다.',
+            difficulty:
+              '기약분수를 "작은 숫자 분수" 정도로만 막연하게 외워 6/9나 25/40, 49/63처럼 큰 공약수(3·5·7)가 숨어 있는 분수를 기약분수로 착각합니다.',
+            question:
+              '"안 짤려! ÷2 가위도 깡!, ÷3 가위도 팅! 더 못 자르는 끝판왕이 기약분수야. 공약수가 안 떠오르면 09번 꿀팁 카드대로 **짝수→2, 홀수→3, 안 되면 5·7·11** 열쇠를 차례로 대 봐! 49/63은 7단 짝꿍이라 기약분수가 아니지!"라며 직접 8/12, 9/12, 25/40, 49/63을 끝판왕으로 변신시켰어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 약분 핵심 3장(05·06·08번)을 중심으로 정리했으며, 07번 「약분 ② 최대공약수로 한 방!」과 09번 「[약분 꿀팁] 2·3·5·7·11」까지 포함된 전체 20종 카드는 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '위·아래를 서로 다른 수로 나누거나(크기 파괴 경광등), 6/9 같은 중간 다이어트 단계에서 멈추거나(쌍 경고등 "끝이 아냐!!"), 25/40·49/63의 숨은 공약수(5·7)를 놓쳐 기약분수로 착각하는 경우가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"약분 = 공약수로 다이어트!" · "최대공약수 UFO 빔(÷6)이면 한 방!" · "기약분수 = 가위가 깡·팅 튕겨 나가는 더 못 자르는 끝판왕!" · "안 보이면 2→3→5→7→11 순서대로!"',
+        closingGreeting: `특히 06번 영상에서 6/9 엔딩인 척했다가 쌍 경고등 "끝이 아냐!!"가 울릴 때 교실이 뒤집어졌고, 그 바로 뒤에 07번 우주선 ÷6 빔으로 한 방에 2/3를 만드는 흐름 덕분에 "약분할 때 끝판왕 확인"을 아무도 잊지 않았습니다.
+다음 3편에서는 분모를 똑같이 입히는 **통분 = 엄마옷 맞추기**와 **노란 X자 · 기~다란 큰 X자** 수업을 이어 가겠습니다.`,
+        operationNote:
+          '약분과 기약분수 만들기를 손으로 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. 통분(=엄마옷 맞추기) · 노란 X자 · 최소공배수 ㄴ자 큰 X자 치트키',
+        cardIds: ['redfrac5-07', 'redfrac5-08', 'redfrac5-09'],
+        heroBadge: '5-1 약분과 통분 · 3편',
+        heroTitle: '통분 = 엄마옷 맞추기\n노란 X자 · 큰 X자',
+        heroSubtitle: '분모 통일(10) · 두 분모 곱 X자(11 QR) · 최소공배수 ㄴ자 큰 X자(12 QR) · 배수 치트키(13)',
+        heroCardIds: ['redfrac5-07', 'redfrac5-08', 'redfrac5-09'],
+        postTitle:
+          '[수학개념] 통분은 엄마옷 맞추기! X자·큰 X자 팁 | 초5-1',
+        introWorryNote:
+          '앞의 2편까지 공약수로 다이어트를 마쳤다면, 이제는 반대 기술인 **통분 = 엄마옷 맞추기(분모 통일)** 차례입니다! 그런데 교실에서는 두 분모를 곱해 공통분모만 바꿔 놓고 분자를 그대로 두거나, X자 대각선에서 왼쪽 분자(1×5=5)와 오른쪽 분자(3×3=9)의 자리를 헷갈리거나, 8과 12처럼 큰 분모에도 8×12=96을 무작정 계산하다 지치는 오류가 줄줄이 나타납니다.',
+        textbookTopic: '분수의 크기를 같게 통분해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 엄마옷 맞추기(통분) 뜻과 노란 X자 · 최소공배수 큰 X자 · 배수 관계 치트키!',
+          records: '제이맨의 노란 X자·거꾸로 나눗셈 영상과 함께한 3편 통분 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 통분 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '분모(엄마)가 다른 1/2과 1/3은 조각 크기가 달라 비교도 덧·뺄셈도 안 된다는 **엄마옷 맞추기**(10번)로 통분과 공통분모의 이유를 세우고, 작은 분모는 **두 분모의 곱 + 노란 X자**(11번 QR), 큰 분모는 거꾸로 나눗셈 `4) 8, 12` **최소공배수 ㄴ자 + 기~다란 큰 X자**(12번 QR)로 가볍게 통분하며, 배수 관계면 큰 분모는 그대로 두는 꿀팁(13번)까지 익히는 것이 목표입니다.',
+        lessonGoalConnection:
+          '02편의 "최대공약수 UFO 빔"에서 배운 거꾸로 나눗셈이 12번 **최소공배수 통분**으로 그대로 이어집니다! 11번 QR 영상에서는 분자를 오른쪽·왼쪽 어느 자리에 써야 하는지, 12번 QR 영상에서는 "8×12=96 너무 커!" 외치다 기~다란 큰 X자로 (3/24, 2/24)를 만드는 과정을 색깔 짝꿍(빨강·파랑) 그대로 보여 줬어요.',
+        cardRecords: {
+          'redfrac5-07': {
+            concept:
+              '분모(엄마)가 2와 3으로 달라 비교할 수 없는 1/2과 1/3의 **엄마옷을 똑같이 분모 6으로 맞추기(통분)**! 막대를 똑같이 6칸으로 자르면 3/6과 2/6이 되어 덧셈·뺄셈·크기 비교가 한 번에 열립니다.',
+            difficulty:
+              '약분(공약수로 다이어트, ÷)과 통분(엄마옷 맞추기, ×) 용어를 뒤섞어 통분 문제에서도 분모를 나누려 들곤 합니다.',
+            question:
+              '"분모 2와 3처럼 엄마옷이 다르면 조각 크기가 달라서 비교 X! 둘 다 똑같이 분모 6(공통분모)으로 **엄마옷 맞추기**를 해 주면 분수의 크기 비교도, 5-1-5 덧·뺄셈도 전부 OK야!"라고 정리했어요.',
+          },
+          'redfrac5-08': {
+            concept:
+              '① **통분 ① 두 분모의 곱(11번 QR)**: 분모가 작으면 제이맨이 들고 온 **노란 X자**로 3×5=15(초록 공통분모)를 먼저 깔고, 빨강 대각선(1×5=5) → 왼쪽 분자, 파랑 대각선(3×3=9) → 오른쪽 분자! ② **통분 ② 최소공배수(12번 QR)**: 분모가 크면 8×12=96 대신 `4) 8, 12` 아래 2·3을 **기~다란 큰 X자**로 곱해 가벼운 공통분모 24로 (3/24, 2/24) 완성!',
+            difficulty:
+              '영상 속 제이맨처럼 1×5=5를 엉뚱한 오른쪽 분자 자리에 적거나, 최소공배수 ㄴ자에서 2와 3을 대각선(큰 X자)이 아닌 같은 쪽 분자에 곱해 버리는 실수가 매우 잦습니다.',
+            question:
+              '"11번 영상처럼 **노란 X자**는 딱 방향을 알려 주는 표지판이야! 빨강 1과 5가 반짝이면 왼쪽 분자에 5, 파랑 3과 3이 반짝이면 오른쪽 분자에 9! 12번처럼 분모가 크면 **96 말고 가벼운 24**로 기~다란 큰 X자 크로스!"라고 색깔과 방향을 맞춰 훈련했어요.',
+          },
+          'redfrac5-09': {
+            concept:
+              '① 두 분모의 **최소공배수**를 공통분모로 정하면 계산이 가장 가볍고, ② **(2/3, 5/6)처럼 한 분모가 다른 분모의 배수라면 큰 분모 6은 그대로!** 2/3 위·아래에만 ×2 해서 (4/6, 5/6)으로 1초 컷 하는 약수·배수 치트키입니다.',
+            difficulty:
+              '배수 관계인 (2/3, 5/6) 앞에서도 기계적으로 3×6=18을 곱해 숫자를 불필요하게 키웠다가 덧·뺄셈 끝에서 약분을 놓치곤 합니다.',
+            question:
+              '"3이 6의 약수잖아! 6은 이미 완벽한 엄마옷을 입고 있으니 가만히 두고, 2/3만 위·아래 ×2 해서 엄마옷 6으로 갈아입히면 (4/6, 5/6) 바로 끝!"이라고 묻자 아이들이 "와, 진짜 빨라요!" 하며 신나했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 통분 핵심 3장(10·11·13번)을 중심으로 정리했으며, 12번 「통분하는 방법 ② 최소공배수 통분」 QR 영상 카드까지 포함한 전체 20종 카드는 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '분모만 곱하고 분자에 곱하는 걸 빼먹거나, X자 계산 결과(1×5=5)를 반대쪽 자리에 적거나, 최소공배수 ㄴ자 몫을 대각선 큰 X자 대신 같은 쪽 분자에 곱하며, 배수 관계에서도 두 분모를 무조건 곱해 큰 수(96 등)를 만듭니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"통분 = 엄마옷 맞추기!" · "작은 분모는 노란 X자(빨강→왼쪽, 파랑→오른쪽)!" · "큰 분모는 96 말고 최소공배수 ㄴ자 기~다란 큰 X자!" · "배수 관계면 큰 분모는 그대로 둬!"',
+        closingGreeting: `특히 11번의 **노란 X자**와 12번의 **기~다란 큰 X자**를 빨강(왼쪽 분자)·파랑(오른쪽 분자)·초록(공통분모) 색깔 규칙으로 통일해 두니, 계산 중간에 쉬는 타이밍마다 아이들이 눈으로 대각선을 쫓으며 "왼쪽 3! 오른쪽 2!" 하고 정확히 맞히더라고요.
+다음 마지막 4편(완결)에서는 엄마옷을 입힌 뒤 **시소 아기 분자 대결(크기 비교)**, **분수↔소수 같은 모양 변신**, **세 분수의 크기 비교 보스**, 그리고 **20종 도감 무료 PDF 3종 합본**을 공개하겠습니다!`,
+        operationNote:
+          '두 분수 통분 연습을 충분히 다지고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 아기 분자 시소 · 분수↔소수 같은 모양 변신 · 세 분수 보스 + 20종 무료 PDF 합본',
+        cardIds: ['redfrac5-10', 'redfrac5-13', 'redfrac5-14'],
+        heroBadge: '5-1 약분과 통분 · 완결',
+        heroTitle: '시소 비교 · 같은 모양 변신\n세 분수 보스 완결',
+        heroSubtitle: '엄마(24) 시소(14 QR) · 분수↔소수 짝꿍(16·17 QR) · 세 분수 비교 보스(18) + 20종 PDF 3종',
+        heroCardIds: ['redfrac5-10', 'redfrac5-13', 'redfrac5-14'],
+        postTitle:
+          '[수학개념] 분수 크기 비교·소수 변신 (20종 PDF) | 초5-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 드디어 J-man수학 대표단원, 5학년 1학기 4단원 「약분과 통분」의 마지막 4편 완결 기록으로 인사드립니다!
+
+이번 완결편에서는 3편에서 맞춘 엄마옷을 입고 펼치는 **아기 분자 시소 크기 비교(14번 QR)**, 분수와 소수가 한 팀으로 뛰는 **같은 모양으로 변신(15·16·17번 QR)**, 그리고 단원 끝판왕 **세 분수의 크기 비교 보스(18번: 2/3, 5/8, 3/4)**까지 하나로 마무리하면서 — **20종 도감 무료 PDF 3종 합본**을 공개합니다!`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 5-1 약분과 통분 개념포카 20종 & QR 스캔 모습]
+도감 설명서(00번) + 크기가 같은 분수 4장(01~04번) + 약분·기약분수 5장(05~09번) + 통분 4장(10~13번) + 크기 비교·분수↔소수 변신 4장(14~17번) + 최종 보스·완주 인증 2장(18~19번) = **총 20종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+특히 핵심 차시 카드 우측 하단의 **▶ 영상 QR**을 스마트폰으로 찍으면 J-man 경광등·UFO 빔·노란 X자·큰 X자·시소 비교·변신 쇼츠까지 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '엄마(24) 시소 비교부터 분수↔소수 같은 모양 변신·세 분수 보스까지 5-1 완결',
+          records: '아기 분자 시소·같은 모양 변신·세 분수 최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 5-1 약분과 통분 20종 무료 PDF 합본 다운로드',
+          reflection: '5-1 약분과 통분 대표단원 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '분모가 다른 두 분수(3/8 vs 5/12)를 최소공배수 24로 통분해 **엄마(분모 24) 시소 위의 아기 분자(9 vs 10)**로 비교하고(14번 QR), 분수↔소수를 **같은 모양으로 변신**시켜 비교한 뒤(15·16·17번), 마지막 **세 분수(2/3, 5/8, 3/4) 크기 비교 보스**(18번)까지 통과하며 5-1-4 20종 전 과정을 완결합니다.',
+        lessonGoalConnection:
+          '16번(분수→소수)의 `2×5=10, 4×25=100` 짝꿍 마법과 17번(소수→분수)의 **"소수점 뒤 칸 수 = 분모의 0 개수 → 마지막엔 꼭 기약분수!"**는 2편의 끝판왕 개념을 한 번 더 소환합니다. 덕분에 단원 전체 20장이 **다이어트 → 끝판왕 → 엄마옷 → 시소 → 변신** 하나의 줄기로 꽉 맞물립니다.',
+        cardRecords: {
+          'redfrac5-10': {
+            concept:
+              '분모가 다르면 비교 불가! 3/8과 5/12의 엄마옷을 최소공배수 24로 맞추면(긴 X자 → 9/24, 10/24), 삼각 받침대 **분모 24 시소** 위에서 아기 분자 10이 더 무거워 쿵 내려갑니다. (14번 QR 시소 영상 연동!)',
+            difficulty:
+              '통분도 안 한 채 분모 숫자만 쳐다보며 "8 < 12니까 3/8 > 5/12"라고 반대로 고르는 실수가 가장 자주 나옵니다.',
+            question:
+              '"영상 속 제이맨이 분모 8과 12를 그대로 비교하려다 경광등 삐용 울렸지! 엄마(분모 24)를 시소 한가운데 받침대로 딱 고정하고, 아기 분자 9와 10만 올려 보자. 어느 쪽이 무거워서 쿵 내려가?"라며 답을 찾게 했어요.',
+          },
+          'redfrac5-13': {
+            concept:
+              '3/10과 0.4처럼 분수와 소수가 섞이면 **같은 모양으로 변신**! ① 둘 다 소수(0.3 < 0.4) 또는 ② 둘 다 분수(3/10 < 4/10)로 팀부터 통일합니다. 16번(분수→소수)에선 **2×5=10, 4×25=100** 짝꿍으로 분모 10·100을 만들고, 17번(소수→분수)에선 **소수점 뒤 칸 수 = 분모의 0 개수**로 바꾼 뒤 기약분수까지 약분합니다! (16·17번 QR 영상 연동!)',
+            difficulty:
+              '1/4을 소수로 바꿀 때 아무 수(×2→2/8)나 곱해 막히거나, 0.75를 75/100으로만 써 놓고 끝판왕 기약분수(3/4)로 약분하는 걸 잊어버립니다.',
+            question:
+              '"16번 영상에서 1/4에 ×2 했더니 2/8 경광등 울렸지? 분모는 꼭 10·100으로! `2×5=10, 4×25=100` 짝꿍만 외우면 1/4=25/100=0.25! 반대로 17번에서도 75/100이 나오면 쌍 경고등 **앗! 기약분수가 아냐!** 기억해서 끝판왕 3/4까지 꼭 다이어트!"라고 연결해 줬어요.',
+          },
+          'redfrac5-14': {
+            concept:
+              '최종 보스 **세 분수의 크기 비교**: `2/3`, `5/8`, `3/4` 세 분모(3, 8, 4)의 최소공배수 **24**로 한 방에 통분하면 `(16/24, 15/24, 18/24)`! 작은 순서부터 `5/8 < 2/3 < 3/4`로 깔끔하게 줄 세워 20종 완주 인증(19번)까지 클리어합니다.',
+            difficulty:
+              '두 분수씩 따로 통분하다가 순서를 뒤바꿔 적거나, 세 분모(3, 8, 4)의 공통분모를 찾지 못해 3×8×4=96으로 계산량이 폭발하는 경우가 많습니다.',
+            question:
+              '"보스라고 쫄 필요 없어! 배수 관계(4는 8의 약수)를 먼저 보면 3과 8의 최소공배수 24 하나면 셋 다 엄마옷 완성! 아기 분자 15·16·18만 보면 `5/8 < 2/3 < 3/4`가 1초 만에 보이지?"라며 시원하게 보스전을 끝냈어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 핵심 3장(14·15·18번)을 중심으로 정리했으며, 16번(분수→소수)·17번(소수→분수)·00번(도감 설명서)·19번(완주 인증)까지 모두 담긴 **5-1 약분과 통분 전체 20종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '통분 전 분모 크기만으로 대소를 판단하거나, 분수→소수에서 분모 10·100 짝꿍(×2, ×25)을 놓치고, 소수→분수에서 75/100을 기약분수(3/4)로 약분하지 않으며, 세 분수(2/3, 5/8, 3/4)를 한 번에 공통분모 24로 통분하는 순서를 헷갈립니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"엄마(분모 24) 시소 위의 아기 분자 대결!" · "분수↔소수는 같은 모양으로 변신! `2×5=10, 4×25=100` & `0 개수 = 뒤 칸 수` → 마지막엔 기약분수 끝판왕!" · "세 분수도 공통분모 24 한 방 통분!"',
+        customOutroText: `**🎁 「5-1 약분과 통분 20종」 J-man수학 대표단원 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 10종(02·03·04·06·07·11·12·14·16·17번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 경광등 오류·UFO ÷6 빔·노란 X자·큰 X자·시소 비교·분수↔소수 변신 쇼츠까지 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_5-1약분과통분_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 20장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_5-1약분과통분_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_5-1약분과통분_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 약분 다이어트·X자 통분·짝꿍 짝짓기를 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 가장 중요한 핵심 개념 6장을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 J-man수학 대표단원 「5학년 1학기 4단원 약분과 통분」 20종을 **반반 칼일치 → 펌프질×·다이어트÷ → 공약수 다이어트 & 기약분수 끝판왕 → 엄마옷 맞추기(노란 X자·큰 X자) → 시소 비교 → 같은 모양 변신 → 세 분수 보스** 하나의 이야기로 완성했습니다.
+교실과 가정에서 아이들이 약분과 통분을 막막한 계산이 아니라 재미있는 만화 속 비유와 제이맨의 실수로 익혀, 다음 단원인 5-1-5 분수의 덧셈·뺄셈까지 자신 있게 넘어가길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(10종)이 포함된 20종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초5수학 #5학년1학기약분과통분 #약분과통분 #기약분수 #최소공배수통분 #분수소수변환 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '5-1-5': {
+    kind: '5-1-5',
+    label: '5-1 분수 덧·뺄셈 (4챕터)',
+    heroTitle: '5학년 1학기 5단원 분수의 덧셈과 뺄셈 (17종)',
+    heroSubtitle: '엄마옷 통분 · 끝판왕 약분 · 대분수 2법 · 받아내림 10 함정 QR 7편 & 17종 도감!',
+    heroBadge: 'J-man수학 · 5-1 · 17종',
+    defaultTitle:
+      '[수학개념] 분모 다른 분수 덧셈, 엄마옷 통분부터! | 초5-1',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 지난 대표단원 「5-1 약분과 통분」에서 익힌 **엄마옷 맞추기(통분)·공약수로 다이어트(약분)·더 못 자르는 끝판왕(기약분수)** 비유를 그대로 이어, 5학년 1학기 5단원 「분수의 덧셈과 뺄셈」 17종 도감을 4편으로 정리합니다. 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 끝까지 한 줄기 이야기로 연결했어요.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 이분모 진분수 덧셈 · 분모+분모 대참사 · 가분수→대분수 변신',
+        cardIds: ['fracadd5-02', 'fracadd5-03', 'fracadd5-04'],
+        heroBadge: '5-1 분수 덧·뺄셈 · 1편',
+        heroTitle: '엄마옷 입고 합체!\n분모+분모 절대 ❌',
+        heroSubtitle: '진분수 덧셈(02 QR) · 분모+분모 함정(03) · 가분수→대분수 변신(04)',
+        heroCardIds: ['fracadd5-02', 'fracadd5-03', 'fracadd5-04'],
+        postTitle:
+          '[수학개념] 분모 다른 분수 덧셈, 엄마옷 통분부터! | 초5-1',
+        introWorryNote:
+          '5-1 분수의 덧셈 첫 시간에는 1/2 + 1/3을 보자마자 분모끼리, 분자끼리 더해 2/5라고 쓰는 오답이 가장 많이 터집니다. 반 판에 1/3을 더했는데 오히려 반 판보다 작아지는 대참사를 제이맨이 먼저 당해 주면서 단원 문을 열었어요.',
+        textbookTopic: '분모가 다른 진분수의 덧셈을 해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 엄마옷 맞추기(통분)로 분모 고정하고 분자끼리 더하기',
+          records: '제이맨의 2/5 대참사와 함께한 1편 진분수 덧셈 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 이분모 진분수 덧셈 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '4단원에서 맞춘 **엄마옷 통분**을 써서 1/2 + 1/3을 3/6 + 2/6 = 5/6으로 합체하고(02번 QR), 분모끼리 더하면 2/5가 되는 대참사를 직접 막아 낸 뒤(03번), 합이 1을 넘는 가분수(17/12)는 대분수 1과 5/12로 깔끔히 변신(04번)시키는 것이 목표입니다.',
+        lessonGoalConnection:
+          '02번 QR 영상에서는 제이맨이 1/2 + 1/3 = 2/5를 적자마자 경광등이 울리고, 최소공배수 6 엄마옷을 입힌 뒤 분자끼리만 3+2=5로 합치는 흐름을 한눈에 보여 줍니다.',
+        cardRecords: {
+          'fracadd5-02': {
+            concept:
+              '1/2 + 1/3은 분모 2와 3의 최소공배수 6으로 **엄마옷 맞추기(통분)** → 3/6 + 2/6 = 5/6! 통분만 끝나면 4학년 동분모 덧셈과 100% 똑같습니다. (02번 QR 영상 연동!)',
+            difficulty:
+              '통분을 마친 뒤에도 엄마옷(분모 6)끼리 또 더해 5/12로 적는 실수가 가끔 튀어나옵니다.',
+            question:
+              '"분모 2와 3이 서로 다른 엄마옷을 입고 있어서 그대로는 못 더해! 먼저 최소공배수 6으로 엄마옷 통일하고, 엄마옷은 그대로 둔 채 아기 분자끼리 3+2=5만 더하자!"라고 짚어 줬어요.',
+          },
+          'fracadd5-03': {
+            concept:
+              '오답 1위 함정: 1/2 + 1/3 = 2/5! 분모 2+3=5, 분자 1+1=2로 더하면 반 판(1/2)보다 작은 피자가 되어 버리는 대참사를 정면으로 깨부수는 카드입니다.',
+            difficulty:
+              '자연수 덧셈 습관이 남아 "위에도 더하고 아래에도 더하면 되겠지"라며 통분 단계를 건너뜁니다.',
+            question:
+              '"피자 반 판(1/2)에 1/3을 더 먹었는데 어떻게 반 판보다 작은 2/5가 돼? 말도 안 되지! 무조건 엄마옷 통분부터!"라고 어림 감각으로 오류를 잡게 했어요.',
+          },
+          'fracadd5-04': {
+            concept:
+              '3/4 + 2/3 = 9/12 + 8/12 = 17/12처럼 합이 1을 넘는 가분수가 나오면, 12/12(=1)를 꺼내 **대분수 1과 5/12**로 변신해 마무리합니다.',
+            difficulty:
+              '가분수 17/12를 그대로 답 칸에 쓰고 끝내거나, 17 ÷ 12의 몫(1)과 나머지(5) 자리를 뒤바꿔 5와 1/12로 적곤 합니다.',
+            question:
+              '"컵에서 17/12이 넘쳐흐르잖아! 12조각 한 묶음(=1)을 자연수 자리로 보내고, 남은 5조각만 5/12로 깔끔히 정리해 주자!"라고 연결했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 진분수 덧셈 핵심 3장(02·03·04번)을 정리했으며, 전체 17종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '통분 없이 분모끼리 더해 2/5를 만들거나, 통분 후 분모 6까지 또 더하거나, 가분수(17/12)를 대분수로 바꿀 때 몫과 나머지 자리를 뒤바꾸는 실수가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"반 판 + 1/3이 반보다 작을 순 없어!" · "엄마옷(최소공배수) 맞추고 엄마옷은 고정, 아기 분자만 +!" · "가분수로 넘치면 12/12(=1) 꺼내 대분수 변신!"',
+        closingGreeting: `4단원에서 배운 **엄마옷 맞추기**를 그대로 끌어오니 아이들이 "아! 먼저 통분하고 분자만 더하는 거!"라며 금방 감을 잡았습니다.
+다음 2편에서는 마지막 약분을 깜빡하는 함정과 **대분수 덧셈 2가지 방법(따로따로 · 가분수 변신) + 받아올림 배달**을 이어 가겠습니다.`,
+        operationNote:
+          '이분모 진분수 덧셈을 손으로 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. 마지막 약분 끝판왕 체크 · 대분수 덧셈 따로/가분수 · 받아올림 +1',
+        cardIds: ['fracadd5-05', 'fracadd5-06', 'fracadd5-08'],
+        heroBadge: '5-1 분수 덧·뺄셈 · 2편',
+        heroTitle: '끝판왕 약분 필수!\n대분수 올림 배달',
+        heroSubtitle: '약분 깜빡 함정(05 QR) · 따로따로(06) · 가분수 변신(07) · 받아올림 +1(08 QR)',
+        heroCardIds: ['fracadd5-05', 'fracadd5-06', 'fracadd5-08'],
+        postTitle:
+          '[수학개념] 약분 깜빡 감점 막고 대분수 올림 배달! | 초5-1',
+        introWorryNote:
+          '계산을 다 맞혀 놓고도 마지막에 10/12에서 멈춰 약분 감점을 당하거나, 대분수 합 3과 17/12를 그대로 적어 틀리는 안타까운 실수가 쏟아지는 구간입니다.',
+        textbookTopic: '대분수의 덧셈을 해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 기약분수 끝판왕 1초 체크 & 대분수 2법 · 받아올림 배달',
+          records: '제이맨의 10/12·3과 17/12 경광등과 함께한 2편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 대분수 덧셈 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '1/4 + 7/12 = 10/12에서 멈추지 않고 공약수 2로 다이어트해 **기약분수 끝판왕 5/6**까지 가는 습관(05번 QR)을 세우고, 대분수 덧셈 ① 따로따로(06번)·② 가분수 변신(07번)과 받아올림 +1 배달(08번 QR)을 마스터합니다.',
+        lessonGoalConnection:
+          '05번과 08번 QR 영상 모두 "여기서 멈추면 경광등!" 반전을 써서, 답을 쓴 뒤 **1) 대분수 변신했나? 2) 기약분수 끝판왕인가?** 2중 검사 습관을 몸에 배게 합니다.',
+        cardRecords: {
+          'fracadd5-05': {
+            concept:
+              '1/4 + 7/12 = 3/12 + 7/12 = 10/12! 여기서 멈추면 아까운 감점! 공약수 2로 다이어트해 **더 못 자르는 끝판왕 기약분수 5/6**까지 마무리합니다. (05번 QR 영상 연동!)',
+            difficulty:
+              '통분과 덧셈을 하느라 에너지를 다 쓴 나머지, 마지막 1초 약분 검사를 빼먹고 10/12에서 연필을 놓습니다.',
+            question:
+              '"영상 속 제이맨이 10/12에서 만세 불렀다가 -5점 경광등 맞았지? 4단원 끝판왕 기억하자! 답 나오면 1초만 더 잘라봐, ÷2 다이어트하면 5/6!"라고 약속했어요.',
+          },
+          'fracadd5-06': {
+            concept:
+              '대분수 덧셈 ① **자연수 팀 + 분수 팀 따로따로**: 1과 1/2 + 2와 1/3 → (1+2) + (3/6+2/6) = 3과 5/6! (07번 가분수 변신 치트키와 비교!)',
+            difficulty:
+              '자연수 1+2만 더하고 분수 팀의 통분을 깜빡하거나, 가분수로 바꾸는 법과 섞어 써서 숫자가 과하게 커집니다.',
+            question:
+              '"자연수는 자연수끼리, 분수는 엄마옷 맞춰 분수끼리! 07번 가분수 변신도 만능 치트키니까 두 방법을 다 알고 내 손에 잘 맞는 걸 골라 쓰자!"라고 정리했어요.',
+          },
+          'fracadd5-08': {
+            concept:
+              '받아올림 대분수 덧셈: 1과 9/12 + 2와 8/12 = 3과 17/12 → 17/12 = 1과 5/12이므로 자연수 3에 풍선 타고 **+1 배달** → 4와 5/12! (08번 QR 영상 연동!)',
+            difficulty:
+              '3과 17/12에서 멈추거나, 17/12의 1을 올려 보내면서 분자에 12를 빼지 않아 4와 17/12를 적곤 합니다.',
+            question:
+              '"17/12에서 12/12(=1) 한 묶음을 자연수 3에 배달해 4가 되면, 분자엔 보낸 만큼 뺀 5만 남아 4와 5/12!"라고 빨간 풍선 그림으로 각인했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 핵심 3장(05·06·08번)을 다뤘으며, 07번 「대분수 덧셈 ② 가분수 변신」까지 포함된 전체 17종은 완결편 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '10/12 같은 중간 분수에서 약분을 잊고 멈추거나, 3과 17/12 대두 가분수를 그대로 두거나, 자연수로 +1을 올리면서 분자에서 분모(12)를 빼지 않는 오류가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"답 나오면 1초 끝판왕 검사(÷2 다이어트)!" · "자연수 팀 + 분수 팀 따로, 헷갈리면 가분수 치트키!" · "분수 합이 1 넘으면 자연수로 +1 배달!"',
+        closingGreeting: `특히 05번 경광등 덕분에 이제는 아이들이 먼저 "선생님, 약분 끝판왕 확인했어요!"라고 체크하는 게 정말 뿌듯합니다.
+다음 3편에서는 드디어 5학년 1학기 최대 난코스 **이분모 뺄셈과 받아내림 10 빌려오기 함정**을 깨부수러 갑니다.`,
+        operationNote:
+          '대분수 덧셈과 마지막 약분 연습을 충분히 하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. 이분모 뺄셈 · 받아내림 1(=분모/분모) 빌리기 · 10 함정 퇴치',
+        cardIds: ['fracadd5-09', 'fracadd5-11', 'fracadd5-13'],
+        heroBadge: '5-1 분수 덧·뺄셈 · 3편',
+        heroTitle: '10 빌리면 대참사!\n자연수 1 = 분모/분모',
+        heroSubtitle: '이분모 뺄셈(09 QR) · 1 빌리기(11) · 가분수 치트키(12) · 10 함정(13 QR)',
+        heroCardIds: ['fracadd5-09', 'fracadd5-11', 'fracadd5-13'],
+        postTitle:
+          '[수학개념] 받아내림할 때 10 빌리면 땡! | 초5-1',
+        introWorryNote:
+          '뺄셈에서 가장 무서운 오답은 단연 "받아내림 10 함정"입니다. 자연수 세로셈 습관 때문에 2와 1/6 − 1과 5/6에서 10을 빌려 11/6으로 만드는 실수가 정말 많이 나와요.',
+        textbookTopic: '분모가 다른 진분수와 대분수의 뺄셈을 해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 엄마옷 입고 빼기 & 받아내림은 10이 아니라 분모만큼!',
+          records: '제이맨의 1/1·11/6 경광등과 함께한 3편 뺄셈 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 분수 뺄셈 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '3/4 − 2/3을 최소공배수 12 엄마옷 통분 후 분자만 빼는 원리(09번 QR)를 익히고, 앞 분자가 작을 때 자연수 1(=12/12)을 빌려 오는 받아내림(11번)과 **10 빌려오기 대참사 방지**(13번 QR)까지 완전히 체득합니다.',
+        lessonGoalConnection:
+          '09번 QR에서는 분모끼리 빼 1/1을 쓰는 경광등, 13번 QR에서는 습관처럼 10을 빌려 11/6을 쓰는 경광등을 직접 보여 주고 "1 = 6/6이니까 1+6=7/6!"을 눈앞에서 교정해 줍니다.',
+        cardRecords: {
+          'fracadd5-09': {
+            concept:
+              '3/4 − 2/3: 최소공배수 12로 엄마옷 통분 → 9/12 − 8/12 = 1/12! 엄마옷(분모 12)은 그대로 두고 아기 분자만 9−8=1 뺍니다. (09번 QR 영상 연동!)',
+            difficulty:
+              '분모 4−3=1, 분자 3−2=1 해서 1/1을 쓰거나, 통분 후 분모까지 빼 버리는 오류가 나옵니다.',
+            question:
+              '"뺄셈도 엄마옷 맞추고 아기 분자끼리만 쏙! 10번처럼 앞 분자가 크면 바로 빼고, 작으면 11번 받아내림 출동!"이라고 연결했어요.',
+          },
+          'fracadd5-11': {
+            concept:
+              '받아내림 뺄셈 ① **자연수 1 빌리기**: 3과 2/12 − 1과 9/12 → 2에서 9를 못 빼니 자연수 3에서 1(=12/12)을 빌려 2와 14/12로 변신! → 1과 5/12! (빌려오기가 헷갈리면 12번 가분수 변신 치트키!)',
+            difficulty:
+              '앞 자연수 3을 2로 줄이는 걸 깜빡하거나, 분자 2에 12를 더하는 대신 12만 써서 2와 12/12로 만들어 버립니다.',
+            question:
+              '"분자가 작아서 못 뺄 땐 자연수 1이 분모 옷(12/12)으로 변신해서 분자 2랑 합체해 14가 돼! 그래도 자꾸 헷갈리면 12번처럼 둘 다 가분수로 바꿔 빼는 게 제일 안전해!"라고 알려 줬어요.',
+          },
+          'fracadd5-13': {
+            concept:
+              '최대 함정: 2와 1/6 − 1과 5/6에서 **10을 빌려 11/6 ❌**! 자연수 1은 10이 아니라 **6/6**이므로 1+6=7/6 ⭕ → 7/6−5/6=2/6 → 끝판왕 약분 1/3! (13번 QR 영상 연동!)',
+            difficulty:
+              '자연수 받아내림의 오랜 관성 때문에 시험 긴장 상태에서 무심코 분자 1 위에 10을 적어 11/6을 만들어 버립니다.',
+            question:
+              '"자연수 1은 10이 아니라 언제나 **분모/분모**야! 피자 한 판이 6조각이면 6/6이지 10/6이 아니잖아! 그리고 2/6에서 멈추지 말고 끝판왕 1/3까지!"라고 못 박았어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 뺄셈 핵심 3장(09·11·13번)을 다뤘으며, 10번(쉬운 대분수 뺄셈)·12번(가분수 치트키)까지 포함된 전체 17종은 완결편 PDF 합본에 담겨 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '분모끼리 빼 1/1을 적거나, 자연수 1을 줄이는 걸 잊거나, 습관처럼 10을 빌려 11/6으로 만드는 대참사가 가장 많이 발생합니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"자연수 1은 10이 아니라 분모/분모!" · "빌린 분모 + 원래 분자 합체!" · "헷갈리면 가분수 변신 치트키 & 마지막 끝판왕 약분 체크!"',
+        closingGreeting: `13번 영상에서 10을 빌리다 경광등이 울리는 장면을 보고 나니, 이제는 받아내림할 때마다 아이들이 "잠깐! 분모가 6이니까 6 더해야지!" 하며 스스로 브레이크를 겁니다.
+다음 마지막 4편(완결)에서는 **세 분수 한 방 통분 · □ 역산 · 분수 카드 최종 보스**와 **17종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '받아내림 대분수 뺄셈을 탄탄하게 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 세 분수 한 방 통분 · □ 역산 · 분수 카드 보스 + 17종 무료 PDF',
+        cardIds: ['fracadd5-14', 'fracadd5-15', 'fracadd5-16'],
+        heroBadge: '5-1 분수 덧·뺄셈 · 완결',
+        heroTitle: '세 분수 · □ 역산\n분수 카드 보스 완결',
+        heroSubtitle: '세 분수 한 방(14 QR) · □ 역산(15 QR) · 최대·최소 보스(16) + 17종 PDF 3종',
+        heroCardIds: ['fracadd5-14', 'fracadd5-15', 'fracadd5-16'],
+        postTitle:
+          '[수학개념] 세 분수·□ 역산·보스 완결 (17종 PDF) | 초5-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 5학년 1학기 5단원 「분수의 덧셈과 뺄셈」의 마지막 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **세 분수 한 방 통분(14번 QR)**, **잘못 계산한 □ 역산(15번 QR)**, **분수 카드 최대·최소 보스(16번)**를 마무리하고 **17종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 5-1 분수의 덧셈과 뺄셈 개념포카 17종 & QR 스캔 모습]
+도감 설명서(00번) + 이분모 덧·뺄셈·대분수 2법·함정·도전·최종 보스·완주 인증(02~17번) = **총 17종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 7종(02·05·08·09·13·14·15번)**을 스마트폰으로 찍으면 제이맨의 경광등 오류·올림 배달·분모 빌리기·세 분수·역산 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '세 분수 한 방 통분부터 □ 역산·카드 보스까지 5-1-5 완결',
+          records: '세 분수·□ 역산·최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 5-1 분수의 덧셈과 뺄셈 17종 무료 PDF 합본 다운로드',
+          reflection: '5-1 분수의 덧셈과 뺄셈 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '세 분모(2, 3, 4)를 최소공배수 12로 한 방 통분해 차례대로 계산하고(14번 QR), □에서 멈추지 않고 바른 답까지 가는 2스텝 역산(15번 QR), 그리고 4장의 분수 카드로 최대 합·최소 합을 구하는 최종 보스(16번)까지 완주합니다.',
+        lessonGoalConnection:
+          '14·15·16번 모두 4단원의 **최소공배수 통분**과 **크기 줄 세우기**가 그대로 핵심 열쇠입니다. "앞에서 배운 개념이 다음 문제의 무기가 된다!"는 J-man수학의 설계를 그대로 느낄 수 있는 마무리예요.',
+        cardRecords: {
+          'fracadd5-14': {
+            concept:
+              '1/2 + 1/3 − 1/4: 세 분모(2, 3, 4)의 최소공배수 12로 한 번에 통분! → 6/12 + 4/12 − 3/12 = 7/12! (14번 QR 영상 연동!)',
+            difficulty:
+              '앞 둘만 통분하고 뒤 분수를 다시 통분하며 두 번 일하다 부호를 실수하거나, 분모 2+3−4=1로 계산해 버립니다.',
+            question:
+              '"세 분모가 한 번에 엄마옷 12로 갈아입으면 6+4−3 = 7/12 1초 컷! 단, 괄호가 있으면 괄호부터 먼저 계산해!"라고 짚어 줬어요.',
+          },
+          'fracadd5-15': {
+            concept:
+              '“어떤 수 □에서 1/3을 빼야 하는데 잘못 더했더니 5/6!” ① 거꾸로 빼서 □ = 5/6 − 1/3 = 3/6(=1/2) ② 원래 식 1/2 − 1/3 = 1/6! (15번 QR 영상 연동!)',
+            difficulty:
+              '1단계에서 □ = 1/2를 구해 놓고 기뻐서 바로 답 칸에 1/2을 써 오답 경광등을 맞습니다.',
+            question:
+              '"영상에서 제이맨이 □=1/2에서 멈췄다가 경광등 맞았지? 문제는 □가 아니라 **바르게 계산한 값**이야! ① □ 찾기 → ② 원래 식에 넣어 바른 답 1/6까지 2스텝!"이라고 약속했어요.',
+          },
+          'fracadd5-16': {
+            concept:
+              '최종 보스 **분수 카드 1/6, 1/2, 2/3, 3/4**: 최소공배수 12로 통분해 줄 세우면(2/12, 6/12, 8/12, 9/12), 최대 합 = 3/4+2/3 = 1과 5/12, 최소 합 = 1/6+1/2 = 2/3!',
+            difficulty:
+              '통분 없이 눈대중으로 크기를 짐작하거나, 최소 합(2/3)에서 약분을 놓쳐 8/12로 멈추곤 합니다.',
+            question:
+              '"보스전도 엄마옷 12 하나면 끝! 줄 세우고 큰 둘 더하면 최대 합, 작은 둘 더하고 약분까지 하면 최소 합! 이제 17번 완주 인증 카드 챙겨 가자!"라며 시원하게 마쳤어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 도전·보스 3장(14·15·16번)을 다뤘으며, 00번(도감 설명서)·17번(완주 인증)까지 모두 담긴 **5-1 분수의 덧셈과 뺄셈 전체 17종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '세 분수에서 통분을 누락하거나 두 번 계산하다 틀리고, □ 역산에서 1단계 □ 값만 쓰고 멈추며, 보스 카드에서 통분 없이 어림하거나 최소 합 8/12를 약분하지 않는 경우가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"세 분모 최소공배수 12 한 방 통분!" · "□에서 멈추지 말고 ① □ 찾기 → ② 바른 답까지 2스텝!" · "보스 카드도 통분으로 줄 세우고 마지막 약분 끝판왕!"',
+        customOutroText: `**🎁 「5-1 분수의 덧셈과 뺄셈 17종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 7종(02·05·08·09·13·14·15번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 경광등 오류·올림 배달·분모 빌리기·세 분수·역산 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_5-1분수의덧셈과뺄셈_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 17장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_5-1분수의덧셈과뺄셈_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_5-1분수의덧셈과뺄셈_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 통분·받아올림·받아내림을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(02·04·05·06·11·13번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 5-1-4 「약분과 통분」의 세계관 비유가 그대로 이어진 「5-1-5 분수의 덧셈과 뺄셈」 17종 도감을 완결했습니다.
+아이들이 분수 덧·뺄셈을 더 이상 두려워하지 않고 **엄마옷 통분 → 계산 → 끝판왕 약분** 3단 콤보로 자신 있게 풀어내길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(7종)이 포함된 17종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초5수학 #5학년1학기분수의덧셈과뺄셈 #이분모분수 #대분수받아내림 #세분수통분 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '5-2-2': {
+    kind: '5-2-2',
+    label: '5-2 분수의 곱셈 (4챕터)',
+    heroTitle: '5학년 2학기 2단원 분수의 곱셈 (13종)',
+    heroSubtitle: '미리 약분 다이어트 · 대각선 X 레이저 · 대분수 3단계 · 세 분수 도미노 QR 9편 & 13종 도감!',
+    heroBadge: 'J-man수학 · 5-2 · 13종',
+    defaultTitle:
+      '[수학개념] 분수 곱셈, 곱하기 전 미리 약분부터! | 초5-2',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 5-1-4 「약분과 통분」과 5-1-5 「분수의 덧셈과 뺄셈」에서 익힌 **공약수로 다이어트(약분) · 더 못 자르는 끝판왕(기약분수)** 비유를 그대로 들고, 5학년 2학기 2단원 「분수의 곱셈」 13종 도감을 4편으로 정리합니다. 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 끝까지 한 줄기 이야기로 연결했어요.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 미리 약분 치트키 · (진분수)×(자연수) · 분모 출입금지 함정',
+        cardIds: ['fracmul-07', 'fracmul-08', 'fracmul-09'],
+        heroBadge: '5-2 분수의 곱셈 · 1편',
+        heroTitle: '미리 약분으로 깃털!\n분모 곱하면 절대 ❌',
+        heroSubtitle: '미리 약분(01 QR) · 진분수×자연수(02 QR) · 분모 곱 함정(03 QR)',
+        heroCardIds: ['fracmul-07', 'fracmul-08', 'fracmul-09'],
+        postTitle:
+          '[수학개념] 분수 곱셈, 곱하기 전 미리 약분부터! | 초5-2',
+        introWorryNote:
+          '5-2 분수의 곱셈을 시작하면 다 곱한 뒤 40/180 같은 거대한 분수를 약분하다 지치거나, 3/4 × 2에서 분모 4에도 2를 곱해 6/8·3/8이라고 쓰는 오답이 쏟아집니다. 제이맨이 무거운 돌덩이에 깔리고 경광등을 맞는 장면으로 첫 문을 열었어요.',
+        textbookTopic: '(분수)×(자연수)를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 곱하기 전 미리 다이어트 & 자연수는 분자 위로만 점프!',
+          records: '제이맨의 돌덩이·경광등과 함께한 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 (진분수)×(자연수) 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '5/12 × 8/15를 그냥 곱하면 40/180 무거운 돌덩이가 되지만 곱하기 전에 미리 약분하면 2/9 깃털 무게가 되는 이유(01번 QR)를 몸으로 느끼고, (진분수)×(자연수)는 분모 잠그고 분자 위로만 점프(02번 QR), 분모에 곱하는 함정(03번 QR)은 확실히 막아 냅니다.',
+        lessonGoalConnection:
+          '01번 QR에서 5-1-4의 **공약수 다이어트**를 곱셈 전으로 앞당기는 이유를 먼저 납득시키니, 뒤이어 나오는 모든 곱셈 차시에서 아이들이 스스로 "먼저 자르자!"라고 말하게 됩니다.',
+        cardRecords: {
+          'fracmul-07': {
+            concept:
+              '5/12 × 8/15를 그냥 곱하면 40/180! 곱하기 전에 공약수 다이어트(미리 X약분)를 하면 1/3 × 2/3 = 2/9 깃털 무게 1초 컷입니다. (01번 QR 영상 연동!)',
+            difficulty:
+              '초반 습관 때문에 "일단 곱하고 나중에 약분해야지" 하다가 큰 숫자 계산에서 실수하고, 마지막 끝판왕 약분도 놓칩니다.',
+            question:
+              '"영상 속 제이맨이 40/180 돌덩이에 깔렸지? 5-1-4에서 배운 공약수 다이어트를 곱하기 전에 먼저 해 주면 숫자가 깃털처럼 가벼워져!"라고 각인했어요.',
+          },
+          'fracmul-08': {
+            concept:
+              '3/4 × 2는 3/4을 2번 더한 것! 분모 4는 그대로 잠그고 자연수 2만 분자 위로 점프해 6/4 → 끝판왕 약분 1과 1/2! (계산 전 2와 4를 ÷2 다이어트하면 더 빠릅니다.) (02번 QR 영상 연동!)',
+            difficulty:
+              '자연수 2를 어디에 올려야 할지 헷갈려 분모에 곱하거나, 가분수 6/4에서 대분수·약분 정리를 깜빡합니다.',
+            question:
+              '"3/4을 두 번 더할 때도 엄마옷(분모 4)은 안 바뀌었지? 그래서 곱셈에서도 분모는 🔒 잠금, 자연수 2는 분자 위로 점프!"라고 5-1-5 덧셈과 이어 줬어요.',
+          },
+          'fracmul-09': {
+            concept:
+              '오답 1위 함정: 3/4 × 2에서 분모 4에도 2를 곱해 6/8·3/8을 쓰면 경광등+꿀밤! 곱셈은 통분(엄마옷 맞추기)이 아니므로 자연수는 위(분자)에만 곱해요. (03번 QR 영상 연동!)',
+            difficulty:
+              '5-1-4 통분에서 "분모·분자에 같은 수 곱하기"를 열심히 한 습관이 남아, 자연수 2를 위아래에 똑같이 곱해 크기가 같은 분수 6/8을 만들어 버립니다.',
+            question:
+              '"위아래에 똑같이 2를 곱하면 그건 엄마옷 통분(크기 그대로 6/8)이잖아! 2배가 되어야 하니까 분모는 출입금지, 위(분자)에만 ×2!"라고 비교해 줬어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 핵심·기본·함정 3장(01·02·03번)을 정리했으며, 전체 13종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '다 곱한 뒤 큰 수(40/180)를 약분하다 지치거나, 5-1-4 통분 습관 때문에 분모·분자에 둘 다 2를 곱해 6/8(크기 그대로)을 적는 실수가 가장 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"곱하기 전 미리 공약수 다이어트!" · "분모는 🔒 잠금, 자연수는 분자 위로 점프!" · "위아래 똑같이 곱하면 통분이지 곱셈이 아니야!"',
+        closingGreeting: `특히 03번에서 통분 습관과 곱셈의 차이를 콕 집어 주니 아이들이 "아! 6/8은 3/4이랑 똑같은 거네!" 하며 무릎을 쳤습니다.
+다음 2편에서는 **(자연수)×(진분수) 묶음 뜻 · 곱의 크기 어림(1이 기준!) · (진분수)×(진분수) 겹친 밭 넓이 원리**를 이어 가겠습니다.`,
+        operationNote:
+          '(진분수)×(자연수)와 미리 약분을 손으로 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. (자연수)×(진분수) · 곱의 크기 어림 · (진분수)×(진분수) 넓이',
+        cardIds: ['fracmul-10', 'fracmul-11', 'fracmul-12'],
+        heroBadge: '5-2 분수의 곱셈 · 2편',
+        heroTitle: '곱해도 작아진다고?!\n겹친 밭 넓이로 끝!',
+        heroSubtitle: '자연수×진분수(04 QR) · 크기 어림(05) · 넓이 원리(06 QR)',
+        heroCardIds: ['fracmul-10', 'fracmul-11', 'fracmul-12'],
+        postTitle:
+          '[수학개념] 곱했는데 왜 작아질까? 겹친 밭 넓이! | 초5-2',
+        introWorryNote:
+          '"곱셈하면 무조건 커지는 거 아니에요?" 아이들이 가장 많이 품는 오개념이 바로 5-2 분수의 곱셈에서 터집니다. 1이 기준이라는 크기 감각과 겹친 밭 넓이 그림으로 원리를 단단히 잡아 주는 구간이에요.',
+        textbookTopic: '(자연수)×(진분수)와 (진분수)×(진분수)를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : ~의 몇 분의 몇 뜻 · 1 기준 크기 어림 · 넓이 그림 원리',
+          records: '묶음·거인/난쟁이 제이맨·겹친 초록 밭 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 곱의 의미와 넓이 모델 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '6 × 2/3가 "6의 2/3(3묶음 중 2묶음 = 4)"임을 이해하고(04번 QR), 1보다 큰 수·1·1보다 작은 수를 곱할 때 결과가 커질지 작아질지 어림하며(05번), 2/3 × 3/4를 12칸 중 겹친 6칸(6/12 = 1/2)으로 설명(06번 QR)할 수 있게 됩니다.',
+        lessonGoalConnection:
+          '05번 어림 카드의 감각이 살아 있으면 시험에서 8 × 3/4를 8보다 크게 잘못 계산했을 때 스스로 이상함을 눈치채고 검산할 수 있습니다.',
+        cardRecords: {
+          'fracmul-10': {
+            concept:
+              '6 × 2/3는 "6을 3묶음으로 나눈 것 중 2묶음 = 4"! 자연수 6을 분자 위에 올려 분모 3과 미리 공약수 3으로 다이어트하면 2 × 2 = 4입니다. (04번 QR 영상 연동!)',
+            difficulty:
+              '순서가 바뀌어 자연수가 앞에 오면 낯설어하며, "6 × 2/3"를 묶음 그림으로 떠올리지 못하고 공식만 외워 적용합니다.',
+            question:
+              '"피자 6조각의 2/3를 먹으면 3묶음(2조각씩) 중 2묶음이니까 4조각이지? 계산은 순서 바꿔도 똑같이 분자에 쏙 올려 미리 약분!"이라고 연결했어요.',
+          },
+          'fracmul-11': {
+            concept:
+              '곱하는 수의 크기가 **1보다 크면 커지고**(6×3/2=9), **1이면 그대로**(6×1=6), **1보다 작으면 작아집니다**(6×1/2=3)!',
+            difficulty:
+              '저학년 자연수 곱셈 경험 때문에 "곱하면 무조건 커진다"고 착각해 크기 비교 문항에서 반대로 부등호를 적습니다.',
+            question:
+              '"거인 제이맨(×3/2=9), 보통 제이맨(×1=6), 꼬마 제이맨(×1/2=3)! 곱셈 결과의 기준은 1이야. 진분수는 1보다 작으니 오히려 작아져!"라고 정리했어요.',
+          },
+          'fracmul-12': {
+            concept:
+              '(진분수)×(진분수) 넓이 원리: 세로 2/3와 가로 3/4가 겹친 초록 밭은 전체 3×4=12칸 중 2×3=6칸 = 6/12 → 끝판왕 약분 1/2! 그래서 아래×아래, 위×위입니다. (06번 QR 영상 연동!)',
+            difficulty:
+              '공식(분모×분모, 분자×분자)만 외웠다가 왜 통분을 안 해도 되는지, 5-1-5 덧셈과 왜 다른지 헷갈려 합니다.',
+            question:
+              '"가로로 4등분, 세로로 3등분하면 전체가 12칸(분모×분모)이지? 파란색이랑 주황색이 겹친 초록 밭만 세면 6칸(분자×분자)! 그래서 6/12 = 1/2이야!"라고 그림으로 증명했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 04·05·06번 세 장을 정리했으며, 전체 13종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '"곱하면 무조건 커진다"는 오개념으로 크기 어림을 틀리거나, (진분수)×(진분수)에서 덧셈 습관이 남아 통분부터 시도하는 경우가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"6의 2/3 = 3묶음 중 2묶음!" · "곱셈 크기 기준은 1 (크면↑, 1이면=, 작으면↓)!" · "겹친 초록 밭 = 아래×아래, 위×위!"',
+        closingGreeting: `넓이 그림으로 겹친 초록 밭을 직접 색칠하고 나니, 이제는 "왜 덧셈은 통분하고 곱셈은 그냥 위×위, 아래×아래예요?"라는 질문에 아이들이 스스로 답할 수 있게 되었습니다.
+다음 3편에서는 속도 치트키 **위·아래 대각선 X 레이저 약분**과 오답 1위 **대분수 쪼개 곱하기 함정·3단계 마스터**를 만나 보겠습니다.`,
+        operationNote:
+          '(진분수)×(진분수) 계산과 크기 어림을 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. 대각선 X 레이저 약분 · 대분수 쪼개기 함정 · 3단계 마스터',
+        cardIds: ['fracmul-13', 'fracmul-14', 'fracmul-15'],
+        heroBadge: '5-2 분수의 곱셈 · 3편',
+        heroTitle: '대각선 X 레이저!\n대분수 쪼개기 ❌',
+        heroSubtitle: 'X약분(07 QR) · 대분수 쪼개기 함정(08 QR) · 3단계(09 QR)',
+        heroCardIds: ['fracmul-13', 'fracmul-14', 'fracmul-15'],
+        postTitle:
+          '[수학개념] 대각선 X약분 & 대분수 쪼개면 땡! | 초5-2',
+        introWorryNote:
+          '분수 곱셈에서 실수가 폭발하는 두 번째 지점이 바로 "옆줄 약분"과 "대분수 따로따로 곱하기"입니다. 덧셈에서는 자연수·분수 따로 계산이 됐는데, 곱셈에서는 절대 안 된다는 사실을 경광등 영상으로 각인해요!',
+        textbookTopic: '대분수의 곱셈을 해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 위↔아래 대각선 X약분 & 대분수는 무조건 가분수 변신!',
+          records: '제이맨의 옆줄 금지·2와 1/6 경광등과 함께한 3편 세 장의 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 대각선 약분과 대분수 곱셈 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '4/9 × 3/8에서 위(분자)와 아래(분모) 대각선 X약분으로 1/6을 구하되 옆줄 약분은 막고(07번 QR), 대분수 쪼개 곱하기(2와 1/6) 대참사를 깨부수며(08번 QR), ① 가분수 변신 → ② X약분 → ③ 곱셈 3단계를 완전히 체득(09번 QR)합니다.',
+        lessonGoalConnection:
+          '07번의 대각선 X 레이저와 08·09번의 가분수 변신을 합치면 4편의 세 분수 도미노 약분과 중학교 유리수 곱셈까지 한 번에 뚫립니다.',
+        cardRecords: {
+          'fracmul-13': {
+            concept:
+              '4/9 × 3/8: 위(분자)와 아래(분모)라면 대각선도 X 레이저 약분 OK! 4↔8(1, 2), 3↔9(1, 3) → 1/6! 단, 옆줄(분자끼리·분모끼리) 약분은 절대 금지입니다. (07번 QR 영상 연동!)',
+            difficulty:
+              '약분에 신이 난 나머지 같은 층에 있는 분모끼리·분자끼리(옆줄) 지워 버리거나, 약분한 숫자를 작게 쓰다 덮어 써서 다시 곱할 때 놓칩니다.',
+            question:
+              '"위(분자)와 아래(분모) 짝꿍일 때만 레이저 발사! 같은 층 옆줄 친구는 절대 건드리지 마! 지운 뒤 새 숫자는 크게 동그라미 쳐 두자!"라고 약속했어요.',
+          },
+          'fracmul-14': {
+            concept:
+              '최대 함정: 1과 1/2 × 2와 1/3을 자연수·분수 따로 쪼개 곱해 2와 1/6을 쓰면 경광등! (자연수×분수 부분이 쏙 빠집니다.) 무조건 가분수 3/2 × 7/3로 변신해야 정답 3과 1/2! (08번 QR 영상 연동!)',
+            difficulty:
+              '5-1-5 대분수 덧셈·뺄셈에서 썼던 "자연수 팀, 분수 팀 따로따로" 전략을 곱셈에 그대로 가져와 큰 오답을 냅니다.',
+            question:
+              '"덧셈은 따로 더해도 되지만 곱셈은 서로 엇갈려 곱할 게 빠지기 때문에 대참사가 나! 제이맨처럼 2와 1/6 경광등 안 맞으려면 무조건 가분수 변신부터!"라고 못 박았어요.',
+          },
+          'fracmul-15': {
+            concept:
+              '대분수 곱셈 3단계: 2와 1/4 × 1과 1/3 → ① 가분수 변신(9/4 × 4/3) ② 위·아래 X약분(9↔3, 4↔4) ③ 남은 수 곱셈 = 3! (09번 QR 영상 연동!)',
+            difficulty:
+              '가분수로 바꾸는 도중 분자 계산(2×4+1=9)을 실수하거나, X약분 뒤 남은 1×3을 더해 4라고 적는 잔실수가 생깁니다.',
+            question:
+              '"1단계 가분수 변신, 2단계 X약분 팡, 3단계 남은 수끼리 곱하기! 약분해서 1이 남았을 때도 더하기가 아니라 곱하기라는 걸 꼭 눈으로 확인해!"라고 짚어 줬어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 QR 3편이 모두 연동된 07·08·09번을 다뤘으며, 전체 13종 도감은 완결편 PDF 합본에 담겨 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '분자끼리·분모끼리 옆줄 약분을 해 버리거나, 5-1-5 덧셈 습관처럼 대분수를 쪼개 곱해 2와 1/6을 쓰고, 약분 뒤 남은 수를 곱하는 대신 더해 버리는 실수가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"위↔아래 대각선만 X 레이저, 옆줄 금지!" · "대분수 곱셈 = 쪼개기 ❌, 가분수 변신 ⭕!" · "① 변신 → ② X약분 → ③ 남은 수 곱셈!"',
+        closingGreeting: `특히 08번 경광등 덕분에 이제는 대분수 곱셈 문제만 보이면 아이들이 연필을 들자마자 "변신부터!"라고 합창합니다.
+다음 마지막 4편(완결)에서는 **세 분수 한 줄 도미노 약분 · 최종 보스 3관문 · 완주 인증**과 **13종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '대각선 X약분과 대분수 곱셈 3단계를 탄탄히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 세 분수 도미노 약분 · 최종 보스 3관문 + 13종 무료 PDF',
+        cardIds: ['fracmul-16', 'fracmul-17', 'fracmul-18'],
+        heroBadge: '5-2 분수의 곱셈 · 완결',
+        heroTitle: '도미노 약분 & 보스!\n13종 완결 무료 PDF',
+        heroSubtitle: '세 분수 도미노(10 QR) · 최종 보스 3관문(11) · 완주(12) + PDF 3종',
+        heroCardIds: ['fracmul-16', 'fracmul-17', 'fracmul-18'],
+        postTitle:
+          '[수학개념] 세 분수 도미노·보스 완결 (13종 PDF) | 초5-2',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 5학년 2학기 2단원 「분수의 곱셈」의 마지막 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **세 분수 한 줄 도미노 X약분(10번 QR)**, **최종 보스 3관문(11번)**, **완주 인증 포카(12번)**를 마무리하고 **13종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 5-2 분수의 곱셈 개념포카 13종 & QR 스캔 모습]
+도감 설명서(00번) + 핵심·기본·필살·함정·도전·최종 보스·완주 인증(01~12번) = **총 13종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 9종(01·02·03·04·06·07·08·09·10번)**을 스마트폰으로 찍으면 제이맨의 돌덩이·경광등·넓이 밭·X 레이저·도미노 약분 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '세 분수 도미노 약분부터 3관문 보스·완주까지 5-2-2 완결',
+          records: '세 분수 도전·최종 보스·완주 인증, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 5-2 분수의 곱셈 13종 무료 PDF 합본 다운로드',
+          reflection: '5-2 분수의 곱셈 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '세 분수(3/4 × 8/9 × 3/5)를 한 줄로 세워 위·아래 도미노 연속 X약분으로 2/5를 한 번에 구하고(10번 QR), 미리 약분·가분수 변신·크기 어림이 총출동하는 최종 보스 3관문(11번)과 완주 인증(12번)까지 완주합니다.',
+        lessonGoalConnection:
+          '여기서 다진 미리 약분과 대각선 X 레이저 무기는 6-1-1·6-2-1 「분수의 나눗셈」에서 나누기를 곱셈으로 뒤집는 순간 그대로 폭발적인 힘을 발휘합니다!',
+        cardRecords: {
+          'fracmul-16': {
+            concept:
+              '3/4 × 8/9 × 3/5: 한 줄로 세워 4↔8(1, 2), 3↔9(1, 3), 남은 3↔3(1, 1) 도미노 연속 X약분! 남은 수만 곱하면 (1×2×1)/(1×1×5) = 2/5 한 번에 끝! (10번 QR 영상 연동!)',
+            difficulty:
+              '분수가 3개면 한 번에 지우다 어떤 수를 이미 약분했는지 헷갈리거나, 옆줄 3끼리 지워 버리는 실수가 나옵니다.',
+            question:
+              '"약분할 때마다 빗금 긋고 위에 새 숫자 동그라미! 4↔8, 3↔9, 남은 3↔3 도미노처럼 쓰러뜨리면 남는 건 2/5 하나뿐이야!"라며 리듬감 있게 연습했어요.',
+          },
+          'fracmul-17': {
+            concept:
+              '최종 보스 3관문: ① 5/12 × 4 = 5/3(=1과 2/3) ② 1과 2/3 × 3/10 = 5/3 × 3/10 = 1/2 ③ 8 × 3/4는 3/4<1이므로 8보다 작다(6)!',
+            difficulty:
+              '관문이 섞이면 2관문에서 가분수 변신을 잊거나 3관문에서 1 기준 어림을 놓치고 8보다 크다고 답하곤 합니다.',
+            question:
+              '"1관문은 분자 점프+약분, 2관문은 가분수 변신+X약분, 3관문은 1보다 작은 수 어림! 세 관문 다 풀었으면 5-2 곱셈 완전 정복이야!"라고 격려했어요.',
+          },
+          'fracmul-18': {
+            concept:
+              '5-2 분수의 곱셈 13장 완주 축하 SSR 인증 카드! 미리 다이어트(약분)부터 세 분수 도미노와 크기 어림까지 X약분 챔피언 등극을 기념합니다.',
+            difficulty:
+              '단원 끝에는 오답이 잦았던 03번(분모 곱 함정)·08번(대분수 쪼개기 함정)을 한 번 더 훑어 보며 기억을 고정하면 효과적입니다.',
+            question:
+              '"포카 13장 다 모았으니 6학년 분수의 나눗셈도 겁먹을 필요 전혀 없어! 나누기도 결국 곱셈 X약분으로 변신하거든!"이라며 자신감을 채워 줬어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 10·11·12번을 다뤘으며, 00번(도감 설명서)부터 12번(완주 인증)까지 모두 담긴 **5-2 분수의 곱셈 전체 13종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '세 분수에서 이미 약분한 수와 남은 수를 혼동하거나, 보스전에서 가분수 변신·1 기준 어림 중 한 단계를 건너뛰는 경우가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"약분마다 빗금 + 새 숫자 동그라미!" · "도미노 X약분 후 남은 수끼리 곱!" · "보스 3관문: 분자 점프 · 가분수 변신 · 1 기준 어림!"',
+        customOutroText: `**🎁 「5-2 분수의 곱셈 13종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 9종(01·02·03·04·06·07·08·09·10번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 돌덩이·경광등·겹친 밭·X 레이저·도미노 약분 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_5-2분수의곱셈_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 13장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_5-2분수의곱셈_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_5-2분수의곱셈_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 대각선 X약분·가분수 변신을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(01·02·04·05·06·09번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 5-1-4 「약분과 통분」의 공약수 다이어트·기약분수 끝판왕이 그대로 이어진 「5-2-2 분수의 곱셈」 13종 도감을 완결했습니다.
+아이들이 분수 곱셈에서 무거운 돌덩이를 내려놓고 **미리 X약분 → 깔끔한 곱 → 끝판왕 확인**으로 6학년 분수 나눗셈까지 자신 있게 달려가길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(9종)이 포함된 13종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초5수학 #5학년2학기분수의곱셈 #미리약분 #대각선약분 #대분수곱셈 #세분수곱셈 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '6-1-1': {
+    kind: '6-1-1',
+    label: '6-1 분수의 나눗셈 (4챕터)',
+    heroTitle: '6학년 1학기 1단원 분수의 나눗셈 (17종)',
+    heroSubtitle: '▲÷●=▲/● · 만능 ×1/● · X 레이저 약분 · 도형·단위량 QR 12편 & 17종 도감!',
+    heroBadge: 'J-man수학 · 6-1 · 17종',
+    defaultTitle:
+      '[수학개념] 3÷5가 왜 5/3이 아닐까? 분수 나눗셈! | 초6-1',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 5-1-4 「약분과 통분」의 **공약수로 다이어트(약분) · 더 못 자르는 끝판왕(기약분수)**과 5-2-2 「분수의 곱셈」의 **대각선 X 레이저**를 그대로 들고, 6학년 1학기 1단원 「분수의 나눗셈」 17종 도감을 4편으로 정리합니다. 영상 속 **제이맨의 오류 = 우리 아이들의 실제 어려움**으로 끝까지 한 줄기 이야기로 연결했어요.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 1÷자연수 · ▲÷● 만능 규칙 · 3÷5 뒤집기 함정',
+        cardIds: ['fracdiv6-1-02', 'fracdiv6-1-03', 'fracdiv6-1-05'],
+        heroBadge: '6-1 분수의 나눗셈 · 1편',
+        heroTitle: '앞이 분자, 뒤가 분모!\n뒤집으면 절대 ❌',
+        heroSubtitle: '1÷4(01 QR) · ▲÷●(02 QR) · 몫>1(03 QR) · 뒤집기 함정(04 QR)',
+        heroCardIds: ['fracdiv6-1-02', 'fracdiv6-1-03', 'fracdiv6-1-05'],
+        postTitle:
+          '[수학개념] 3÷5가 왜 5/3이 아닐까? 분수 나눗셈! | 초6-1',
+        introWorryNote:
+          '6학년 첫 단원 「분수의 나눗셈」에서는 3 ÷ 5를 보자마자 큰 수 5를 분자에 올려 5/3이라고 적는 오답이 정말 많이 터집니다. 피자 나누기 그림과 ÷ 기호의 두 점 원리로 첫 문을 시원하게 열었어요.',
+        textbookTopic: '(자연수)÷(자연수)의 몫을 분수로 나타내어 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : ▲ ÷ ● = ▲/● 규칙 이해 & 분자·분모 뒤집기 함정 차단!',
+          records: '제이맨의 5/3 경광등과 함께한 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 (자연수)÷(자연수) 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '1 ÷ 4 = 1/4(01번 QR)에서 출발해 3 ÷ 4 = 3/4처럼 ▲ ÷ ● = ▲/● 만능 규칙(02번 QR)을 익히고, 5 ÷ 3처럼 앞 수가 클 때의 대분수 변신(03번 QR)과 3 ÷ 5를 5/3으로 뒤집는 함정(04번 QR)을 확실히 막아 냅니다.',
+        lessonGoalConnection:
+          '02번 QR에서 ÷ 기호의 위 점(·)은 앞의 수(분자), 아래 점(·)은 뒤의 수(분모)로 시각화하면 6-2 분수÷분수와 중학교 분수식까지 헷갈릴 일이 사라집니다.',
+        cardRecords: {
+          'fracdiv6-1-02': {
+            concept:
+              '피자 1판을 4명이 똑같이 나누면 1/4판! 1 ÷ ● = 1/●! 나누어지는 앞의 수(1)가 위 분자, 나누는 뒤의 수(●)가 아래 분모입니다. (01번 QR 영상 연동!)',
+            difficulty:
+              '나눗셈을 분수로 바꾸는 첫 순간에 1과 4 중 무엇이 아래로 내려가야 하는지 잠시 망설입니다.',
+            question:
+              '"피자 1판을 4명이 나눠 먹으면 한 사람이 먹는 양은 4분의 1판(1/4)이지? 나누는 사람 수가 언제나 엄마옷(분모) 자리야!"라고 짚어 줬어요.',
+          },
+          'fracdiv6-1-03': {
+            concept:
+              '피자 3판을 4명이 나누면 3/4판! 만능 공식: ▲ ÷ ● = ▲/●! 나눗셈 ÷ 기호의 위 점(·)이 앞의 수(분자), 아래 점(·)이 뒤의 수(분모) 자리입니다. (02번 QR 영상 연동!)',
+            difficulty:
+              '앞의 수 3과 뒤의 수 4를 자리에 맞게 올려놓더라도 몫이 1보다 큰 5 ÷ 3(03번 QR)이 나오면 다시 가분수를 대분수로 바꾸는 걸 놓칩니다.',
+            question:
+              '"÷ 모양을 그대로 봐! 앞의 수는 위 점(분자), 뒤의 수는 아래 점(분모)! 5÷3처럼 앞이 크면 가분수 5/3 만든 뒤 1과 2/3로 변신까지!"라고 이어 줬어요.',
+          },
+          'fracdiv6-1-05': {
+            concept:
+              '오답 1위 함정: 3 ÷ 5를 5/3으로 뒤집어 쓰면 경광등+꿀밤! 3개를 5명이 나누면 1개보다 작아야 하므로 앞(3)이 위, 뒤(5)가 아래 → 3/5입니다. (04번 QR 영상 연동!)',
+            difficulty:
+              '"큰 수가 위, 작은 수가 아래"라는 느낌 때문에 습관적으로 5/3을 적어 버립니다.',
+            question:
+              '"피자 3판을 5명이 먹는데 한 사람당 1판 넘게(5/3판) 먹을 수 있어? 말이 안 되지! 무조건 앞이 위, 뒤가 아래야!"라고 어림 감각으로 바로잡았어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 01·02·04번을 정리했으며, 03번(몫이 1보다 큰 5÷3 = 1과 2/3, QR)까지 포함된 전체 17종은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '3 ÷ 5에서 큰 수 5를 분자에 올려 5/3을 적거나, 5 ÷ 3 같은 가분수 몫을 대분수(1과 2/3)로 정리하는 것을 잊는 실수가 가장 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"÷ 기호의 위 점=앞 수(분자), 아래 점=뒤 수(분모)!" · "3개를 5명이 나누면 1보다 작아 → 3/5!" · "앞이 크면 가분수→대분수!"',
+        closingGreeting: `특히 04번 경광등 덕분에 이제는 3 ÷ 5를 보고도 아이들이 "큰 수 올리면 안 돼, 앞이 위!"라며 스스로 브레이크를 겁니다.
+다음 2편에서는 **분자가 배수일 때 · 짝꿍 분수 ×2 변신 · 만능 공식 ÷ ● = × 1/●**을 만나 보겠습니다.`,
+        operationNote:
+          '(자연수)÷(자연수)를 분수로 바꾸는 연습을 충분히 하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. 분수 ÷ 자연수 3단 진화 — 배수 → 짝꿍 변신 → 만능 ×1/●',
+        cardIds: ['fracdiv6-1-06', 'fracdiv6-1-07', 'fracdiv6-1-08'],
+        heroBadge: '6-1 분수의 나눗셈 · 2편',
+        heroTitle: '÷ ● = × 1/●!\n만능 치트키 공식',
+        heroSubtitle: '분자 배수(05 QR) · 배수 분수 변신(06 QR) · 만능 ×1/●(07 QR)',
+        heroCardIds: ['fracdiv6-1-06', 'fracdiv6-1-07', 'fracdiv6-1-08'],
+        postTitle:
+          '[수학개념] 분수÷자연수는 ×1/자연수로 끝! | 초6-1',
+        introWorryNote:
+          '교과서가 분수 ÷ 자연수를 3단계(분자만 나누기 → 배수 분수로 변신 → ×1/자연수)로 밟아 가는 이유는, 공식만 외우지 않고 "왜 곱셈으로 바뀌는지" 납득하게 하기 위함이에요.',
+        textbookTopic: '(분수)÷(자연수)를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 배수 나누기 · 크기가 같은 분수 변신 · 만능 ×1/● 완성',
+          records: '분수 나눗셈이 만능 곱셈으로 진화하는 2편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 (분수)÷(자연수) 원리 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '6/7 ÷ 3처럼 분자가 배수면 분모 잠그고 분자만 ÷ 3(05번 QR), 안 나눠지는 3/5 ÷ 2는 ×2로 짝꿍 분수 6/10 변신(06번 QR), 그리고 어떤 수든 한 방에 풀리는 만능 공식 ÷ ● = × 1/●(07번 QR)을 완성합니다.',
+        lessonGoalConnection:
+          '07번의 만능 공식이 손에 익으면 바로 뒤 09번(가분수 X약분)·10번(대분수 3단계)뿐 아니라 5-2-2에서 익힌 **대각선 X 레이저**를 그대로 쓸 수 있습니다!',
+        cardRecords: {
+          'fracdiv6-1-06': {
+            concept:
+              '6/7 ÷ 3: 분자 6이 3의 배수면 엄마옷(분모 7)은 잠그고 분자 6만 ÷ 3 → 2/7! 가장 빠르고 깔끔한 1단계 방법입니다. (05번 QR 영상 연동!)',
+            difficulty:
+              '분자 6을 3으로 나누면서 괜히 분모 7까지 건드리려 하거나, 배수가 아닐 때(3/5 ÷ 2)도 억지로 분자를 나누려다 막힙니다.',
+            question:
+              '"분자 6이 3으로 딱 나눠떨어지지? 그땐 고민 없이 엄마옷(분모 7)은 잠그고 분자만 ÷3 = 2/7!"이라고 간단히 정리했어요.',
+          },
+          'fracdiv6-1-07': {
+            concept:
+              '3/5 ÷ 2처럼 분자 3이 2로 안 나눠질 땐, 5-1-4 크기가 같은 분수 원리로 분모·분자에 ×2 → 6/10으로 조각을 더 쪼갠 뒤 ÷ 2 = 3/10! (06번 QR 영상 연동!)',
+            difficulty:
+              '왜 갑자기 2를 곱하는지 이해하지 못하고, 분자에만 2를 곱해 6/5로 만들어 버리는 실수가 나옵니다.',
+            question:
+              '"5-1-4 펌프질(×2) 기억나? 조각을 더 잘게 쪼개 짝꿍 분수 6/10으로 바꾸면 이제 6을 2로 싹둑 나눌 수 있잖아!"라고 연결했어요.',
+          },
+          'fracdiv6-1-08': {
+            concept:
+              '만능 공식: ÷ ● = × 1/●! 3/5 ÷ 4 = 3/5 × 1/4 = 3/20! 4등분 중 1칸이라 ×1/4과 똑같으며, 곱셈으로 바꾼 뒤 약분하면 어떤 수도 한 방입니다. (07번 QR 영상 연동!)',
+            difficulty:
+              '÷ 4를 × 1/4로 바꾸는 과정에서 ÷ 4를 그대로 × 4로 써서 12/5(4배 뻥튀기)를 만드는 오류가 튀어나옵니다.',
+            question:
+              '"4등분 한 것 중 1칸이니까 ×1/4이야! 곱셈으로 변신하자마자 5-2-2 대각선 X 레이저도 마음껏 쏠 수 있어!"라며 08번 함정까지 미리 예방했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 QR 3편이 모두 연동된 05·06·07번을 정리했으며, 전체 17종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '분자가 안 나눠질 때 분모·분자에 같은 수(×2)를 곱하는 원리를 놓치거나, ÷ 4를 × 1/4가 아니라 × 4로 바꿔 버리는 실수가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"배수면 분자만 쏙!" · "안 나눠지면 분모·분자에 ×2 짝꿍 변신!" · "만능 공식: ÷ ● = × 1/●!"',
+        closingGreeting: `세 가지 방법이 하나의 줄기로 이어지니 아이들이 "아, 6/10으로 쪼갠 게 결국 분모에 2를 곱한 ×1/2이랑 똑같네!"라며 스스로 깨달았습니다.
+다음 3편에서는 **×2 뻥튀기 함정 · 대분수 3단계 마스터 · 대분수 쪼개 나누기 함정**을 깨부수러 갑니다.`,
+        operationNote:
+          '(분수)÷(자연수)를 곱셈으로 바꿔 푸는 연습은 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. ×2 뻥튀기 함정 · 대분수 3단계 · 쪼개 나누기 함정 퇴치',
+        cardIds: ['fracdiv6-1-09', 'fracdiv6-1-11', 'fracdiv6-1-12'],
+        heroBadge: '6-1 분수의 나눗셈 · 3편',
+        heroTitle: '대분수 쪼개기 ❌\n변신→×1/●→약분!',
+        heroSubtitle: '×2 함정(08 QR) · X약분(09 QR) · 대분수(10 QR) · 쪼개기 함정(11 QR)',
+        heroCardIds: ['fracdiv6-1-09', 'fracdiv6-1-11', 'fracdiv6-1-12'],
+        postTitle:
+          '[수학개념] 대분수 나눗셈, 쪼개 나누면 땡! | 초6-1',
+        introWorryNote:
+          '나눗셈 시험에서 점수가 깎이는 3대 함정 중 2개가 바로 "분자에 곱해 뻥튀기(6/5)"와 "자연수만 나누고 분수 방치(2와 1/3)"입니다. 경광등 영상으로 단번에 박제해요!',
+        textbookTopic: '(대분수)÷(자연수)를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 뻥튀기 함정 차단 & 대분수 표준 3단계 체득',
+          records: '제이맨의 6/5·2와 1/3 경광등과 함께한 3편 세 장의 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 대분수 나눗셈과 함정 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '3/5 ÷ 2를 6/5로 뻥튀기하는 함정(08번 QR)을 막고, 가분수 X약분(09번 QR)을 거쳐 대분수 ÷ 자연수 표준 3단계(① 가분수 변신 → ② ×1/● → ③ X약분, 10번 QR)를 익히며 쪼개 나누기 함정(11번 QR)을 완전히 퇴치합니다.',
+        lessonGoalConnection:
+          '5-2-2 「분수의 곱셈」에서 "대분수는 쪼개지 말고 가분수 변신!"을 외쳤던 그대로, 나눗셈에서도 똑같은 원칙이 적용되어 아이들 기억이 두 배로 단단해집니다.',
+        cardRecords: {
+          'fracdiv6-1-09': {
+            concept:
+              '함정: 3/5 ÷ 2를 3/5 × 2 = 6/5로 쓰면 경광등! 자연수로 나눌수록 몫은 작아져야 하므로 나누는 2는 아래(분모)에 곱해 3/10입니다. (08번 QR 영상 연동!)',
+            difficulty:
+              '나누기 기호만 곱하기로 바꾸면서 자연수 2를 역수(1/2)로 뒤집는 걸 깜빡해 분자에 곱해 버립니다.',
+            question:
+              '"나눴는데 원래 3/5보다 더 큰 6/5가 되면 이상하지? 나누는 2는 무조건 아래(분모)로 쏙 들어가 ×1/2!"라고 크기 감각으로 막았어요.',
+          },
+          'fracdiv6-1-11': {
+            concept:
+              '대분수 ÷ 자연수 표준 3단계: 2와 2/3 ÷ 4 → ① 가분수 변신(8/3) ② ×1/4 변환 ③ 8↔4 대각선 X약분 → 2/3! (10번 QR 영상 연동!)',
+            difficulty:
+              '가분수 변신 단계에서 분자(2×3+2=8)를 잘못 구하거나, ×1/4로 바꾼 뒤 미리 X약분을 놓쳐 8/12에서 멈춥니다.',
+            question:
+              '"5-2-2 대분수 곱셈이랑 똑같아! ① 가분수 변신 → ② ×1/● → ③ 09번 대각선 X 레이저 약분! 순서만 지키면 100점이야!"라고 연결했어요.',
+          },
+          'fracdiv6-1-12': {
+            concept:
+              '함정: 4와 1/3 ÷ 2에서 자연수 4만 나누고 분수 1/3을 방치해 2와 1/3 ❌! 꼭 가분수 13/3 × 1/2 = 13/6 = 2와 1/6입니다. (11번 QR 영상 연동!)',
+            difficulty:
+              '자연수 4가 2로 예쁘게 나눠떨어지다 보니 무심코 1/3을 그대로 붙여 적는 치명적인 실수가 나옵니다.',
+            question:
+              '"4와 1/3을 반으로 갈랐으면 1/3도 반으로 갈라져야지! 자연수만 자르면 분수 1/3이 울잖아. 무조건 가분수 변신부터!"라고 못 박았어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 08·10·11번을 다뤘으며, 09번(가분수 9/4 ÷ 6 = 3/8, QR)까지 포함된 전체 17종은 4편 완결 PDF 합본에 담겨 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '÷ 2를 × 2로 착각해 분자를 뻥튀기(6/5)하거나, 자연수가 짝수일 때 자연수만 나누고 분수(1/3)는 그대로 두어 2와 1/3을 쓰는 오답이 가장 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"자연수로 나누면 몫은 작아져 → 분모에 곱해!" · "대분수 나눗셈 = 쪼개기 ❌, 가분수 변신 ⭕!" · "① 변신 → ② ×1/● → ③ X약분!"',
+        closingGreeting: `5-2-2 곱셈과 6-1-1 나눗셈에서 같은 경광등 원칙(대분수는 가분수 변신!)이 반복되니 아이들이 정말 금방 체득합니다.
+다음 마지막 4편(완결)에서는 **약분 깜빡 함정 · 도형·단위량 문장제 · 리본 6도막 최종 보스**와 **17종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '대분수 나눗셈 3단계와 X약분을 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 약분 깜빡 · 도형·단위량 응용 · 보스 + 17종 무료 PDF',
+        cardIds: ['fracdiv6-1-13', 'fracdiv6-1-14', 'fracdiv6-1-16'],
+        heroBadge: '6-1 분수의 나눗셈 · 완결',
+        heroTitle: '끝판왕 약분 & 보스!\n17종 완결 무료 PDF',
+        heroSubtitle: '약분 깜빡(12 QR) · 도형 응용(13) · 단위량(14) · 보스(15) + PDF 3종',
+        heroCardIds: ['fracdiv6-1-13', 'fracdiv6-1-14', 'fracdiv6-1-16'],
+        postTitle:
+          '[수학개념] 분수 나눗셈 응용·보스 완결 (17종 PDF) | 초6-1',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 6학년 1학기 1단원 「분수의 나눗셈」의 마지막 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **끝판왕 약분 깜빡 함정(12번 QR)**, **도형 변 길이 도전(13번)**, **리본 6도막 최종 보스(15번)**를 마무리하고 **17종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 6-1 분수의 나눗셈 개념포카 17종 & QR 스캔 모습]
+도감 설명서(00번) + 자연수÷자연수·분수÷자연수·함정·응용·최종 보스·완주 인증(01~16번) = **총 17종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 12종(01~12번 전 차시)**을 스마트폰으로 찍으면 제이맨의 피자 나누기·경광등·X 레이저·대분수 3단계 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '약분 습관 점검부터 도형·단위량 문장제·리본 보스까지 6-1-1 완결',
+          records: '약분 함정·도형 응용·최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 6-1 분수의 나눗셈 17종 무료 PDF 합본 다운로드',
+          reflection: '6-1 분수의 나눗셈 4편 완결을 마치며',
+        },
+        lessonGoal:
+          '6/24에서 멈추지 않고 공약수 6으로 다이어트해 기약분수 1/4을 지키는 습관(12번 QR)을 완성하고, 직사각형·삼각형 변 길이(13번)와 1m 무게 단위량(14번), 4와 1/2 m 리본 6도막 → 정사각형 한 변 역산 보스(15번)까지 완주합니다.',
+        lessonGoalConnection:
+          '15번 보스의 2스텝 풀이와 14번 "1◯당 단위가 ÷ 뒤로!" 감각은 바로 다음 **6-2-1 「분수의 나눗셈(분수÷분수)」** 문장제를 푸는 핵심 무기가 됩니다!',
+        cardRecords: {
+          'fracdiv6-1-13': {
+            concept:
+              '함정: 6/8 ÷ 3 = 6/24에서 멈추면 감점 경광등! 5-1-4 끝판왕 습관으로 공약수 6 다이어트 → 기약분수 1/4까지 마무리합니다. (12번 QR 영상 연동!)',
+            difficulty:
+              '×1/3 계산을 끝낸 안도감에 마지막 1초 약분 검사를 건너뛰고 6/24를 답 칸에 적습니다.',
+            question:
+              '"답 쓰고 연필 놓기 전에 딱 1초만! 더 못 자르는 끝판왕(기약분수) 맞아? ÷6 다이어트해서 1/4까지 꼭 챙기자!"라고 약속했어요.',
+          },
+          'fracdiv6-1-14': {
+            concept:
+              '도형 응용: 직사각형 넓이 2와 4/5 cm², 가로 7 cm면 세로는? 넓이 ÷ 가로 = 14/5 × 1/7 = 2/5 cm! (삼각형은 (넓이×2) ÷ 밑변!) (14번 단위량과 짝꿍 도전 카드!)',
+            difficulty:
+              '문장제에서 무엇을 무엇으로 나눠야 할지 헷갈려 7 ÷ 2와 4/5로 식을 거꾸로 세우거나, 삼각형 넓이에서 ×2를 빼먹습니다.',
+            question:
+              '"직사각형은 넓이 ÷ 가로, 삼각형은 ÷2를 거꾸로 돌려 (넓이×2) ÷ 밑변! 14번 1m당 무게도 1◯당 단위가 ÷ 뒤로 들어가면 끝이야!"라고 공식화했어요.',
+          },
+          'fracdiv6-1-16': {
+            concept:
+              '최종 보스: 4와 1/2 m 리본을 6도막 자른 뒤 한 도막으로 정사각형을 만들면 한 변 길이는? ① 가분수 9/2 m ② 한 도막 9/2 × 1/6 = 3/4 m ③ 한 변 3/4 ÷ 4 = 3/16 m!',
+            difficulty:
+              '1단계 한 도막(3/4 m)만 구해 놓고 기뻐서 멈추거나, 정사각형 네 변을 나누는 마지막 ÷ 4 단계를 놓칩니다.',
+            question:
+              '"한 도막 3/4 m를 구한 다음 정사각형 4변으로 한 번 더 ÷4! 끝까지 X약분으로 정리하면 3/16 m 보스 격파! 이제 16번 완주 인증 포카 챙기자!"라며 응원했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 12·13·15번을 다뤘으며, 00번(도감 설명서)·14번(1m 무게·1분 거리)·16번(완주 인증)까지 모두 담긴 **6-1 분수의 나눗셈 전체 17종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '6/24에서 약분을 깜빡하고 멈추거나, 도형·단위량 문장제에서 나누는 수와 나누어지는 수의 순서를 뒤바꾸고, 2스텝 보스에서 중간 답(3/4 m)만 쓰고 끝내는 경우가 많습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"답 쓴 뒤 1초 끝판왕 기약분수 검사!" · "1◯당 단위 = ÷ 뒤로, 삼각형은 (넓이×2)!" · "보스는 ① 한 도막 → ② ÷4 한 변 2스텝!"',
+        customOutroText: `**🎁 「6-1 분수의 나눗셈 17종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 12종(01~12번 전 차시)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 피자 나누기·경광등·X 레이저·대분수 3단계 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_6-1분수의나눗셈_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 17장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_6-1분수의나눗셈_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_6-1분수의나눗셈_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 ×1/● 변신·대각선 X약분·문장제 식을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(01·02·05·07·09·10번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 5-1-4 「약분과 통분」과 5-2-2 「분수의 곱셈」의 세계관이 그대로 이어진 「6-1-1 분수의 나눗셈」 17종 도감을 완결했습니다.
+아이들이 나눗셈을 곱셈 X약분으로 거침없이 바꿔 풀며 다음 단원 **6-2-1 분수의 나눗셈(분수÷분수)**까지 자신 있게 달려가길 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(12종)이 포함된 17종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초6수학 #6학년1학기분수의나눗셈 #분수나눗셈 #대분수나눗셈 #역수곱셈 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
+  '6-2-1': {
+    kind: '6-2-1',
+    label: '6-2 분수의 나눗셈 (4챕터)',
+    heroTitle: '6학년 2학기 1단원 분수의 나눗셈 (15종)',
+    heroSubtitle: '덜어내기 · 엄마옷 통분 · ÷분수=×뒤집기 · 크기 어림 QR 7편 & 15종 도감!',
+    heroBadge: 'J-man수학 · 6-2 · 15종',
+    defaultTitle:
+      '[수학개념] 분수÷분수, 왜 뒤집어 곱할까? | 초6-2',
+    introParagraph: `안녕하세요, 수학협력강사 해볼입니다. 초등 분수 사칙연산의 최종 완결판! 5-1-4 「약분과 통분」의 **엄마옷 맞추기(통분)·공약수로 다이어트(약분)·끝판왕(기약분수)**와 5-2-2 「분수의 곱셈」의 **대각선 X 레이저**를 그대로 이어, 6학년 2학기 1단원 「분수의 나눗셈」 15종 도감을 4편으로 정리합니다.`,
+    chapters: [
+      {
+        chapterNumber: 1,
+        title: '1편. 덜어내기 뜻 · 분모 지우개(동분모) · 엄마옷 통분 나눗셈',
+        cardIds: ['fracdiv-04', 'fracdiv-05', 'fracdiv-06'],
+        heroBadge: '6-2 분수의 나눗셈 · 1편',
+        heroTitle: '분모 지우개 쓱싹!\n다르면 엄마옷 통분',
+        heroSubtitle: '덜어내기 뜻(01) · 같은 분모(02 QR) · 다른 분모 통분(03 QR)',
+        heroCardIds: ['fracdiv-04', 'fracdiv-05', 'fracdiv-06'],
+        postTitle:
+          '[수학개념] 분수÷분수, 분모 같으면 지우개 쓱싹! | 초6-2',
+        introWorryNote:
+          '분수 ÷ 분수를 처음 배울 때 공식(뒤집어 곱하기)부터 외우면 "왜 나누는데 곱해요?"라는 의문이 평생 남습니다. 덜어내기 그림과 엄마옷 통분으로 원리를 먼저 납득시켜요!',
+        textbookTopic: '(분수)÷(분수)를 알아볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : 덜어내기 뜻 · 같은 분모 분자÷분자 · 다른 분모 통분 후 ÷',
+          records: '분모 지우개와 엄마옷 통분, 1편 세 장의 수업 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '1편 분수 나눗셈의 뜻과 통분 나눗셈 관찰 메모',
+        },
+        lessonGoal:
+          '6/7 ÷ 2/7이 "6/7 안에 2/7가 몇 번 들어있나(3번)"임을 이해하고(01번), 분모가 같으면 지우개로 지워 분자÷분자(02번 QR), 다르면 엄마옷 통분 후 분자÷분자(03번 QR)로 푸는 원리를 세웁니다.',
+        lessonGoalConnection:
+          '5-1-4 「약분과 통분」의 **엄마옷 맞추기**가 여기서도 통합니다! 분모가 같으면 조각 크기가 같으니 분자끼리만 나누면 끝이에요.',
+        cardRecords: {
+          'fracdiv-04': {
+            concept:
+              '6/7 ÷ 2/7은 "6/7 안에 2/7가 몇 번 들어있나?"라는 뜻! 엄마옷(분모 7) 크기가 같으니 1/7 조각 6개에서 2개씩 덜어내면 딱 3번 = 3입니다.',
+            difficulty:
+              '분수를 "몇 번 덜어내는가"의 포함제 상황으로 떠올리지 못하고 무조건 기계적으로 뒤집으려 합니다.',
+            question:
+              '"1/7 조각이 6개 있는데 2개씩 퍼내면 몇 번? 딱 3번이지! 조각 크기가 같으니까 분자끼리 6÷2=3이야!"라고 그림으로 연결했어요.',
+          },
+          'fracdiv-05': {
+            concept:
+              '5/8 ÷ 3/8: 분모가 같으면 엄마옷(조각 크기)이 똑같으니 분모 지우개로 쓱 지우고 분자 ÷ 분자 = 5 ÷ 3 = 5/3 = 1과 2/3! (02번 QR 영상 연동!)',
+            difficulty:
+              '분자끼리 나누어떨어지지 않을 때(5÷3) 어떻게 분수로 적어야 할지 잠시 멈춥니다. (6-1-1의 ▲÷●=▲/● 복습!)',
+            question:
+              '"분모 8 지우개로 지우면 5÷3이 남지? 6-1-1에서 배운 ▲÷●=▲/● 그대로 5/3 → 1과 2/3!"라고 이어 줬어요.',
+          },
+          'fracdiv-06': {
+            concept:
+              '3/4 ÷ 2/5: 조각 크기가 달라 못 나눠요! 최소공배수 20으로 엄마옷 맞추기(통분)하면 15/20 ÷ 8/20 = 15 ÷ 8 = 15/8 = 1과 7/8! (03번 QR 영상 연동!)',
+            difficulty:
+              '통분 후 분모 20까지 또 나누어 15÷8을 20÷20=1로 잘못 결합하거나, 통분 단계를 건너뛰고 바로 3÷2를 씁니다.',
+            question:
+              '"5-1-4 엄마옷 통분으로 분모 20을 맞추고 나면 02번이랑 100% 똑같아! 분모 지우개 쓱싹 → 15÷8 = 1과 7/8!"이라고 정리했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 1편에서는 01·02·03번 세 장을 정리했으며, 전체 15종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '분모가 같을 때 나누어떨어지지 않는 5÷3을 어려워하거나, 분모가 다른 3/4 ÷ 2/5를 통분 없이 분자끼리 나누려 하는 실수가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"같은 분모 = 분모 지우개 쓱싹, 분자÷분자!" · "다른 분모 = 엄마옷 통분 후 분자÷분자!" · "▲÷● = ▲/●!"',
+        closingGreeting: `통분으로 풀 수 있는 걸 먼저 확인하고 나면, 이제 아이들이 "그럼 매번 통분 안 하고 더 빨리 푸는 방법 없어요?"라고 먼저 묻습니다.
+다음 2편에서는 바로 그 해답 **÷ 분수 = × 뒤집기 원리 · (자연수)÷(분수) · 앞 분수까지 물구나무 함정**을 만나 보겠습니다.`,
+        operationNote:
+          '같은 분모·다른 분모 나눗셈을 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 2,
+        title: '2편. ÷ 분수 = × 뒤집기 원리 · 자연수÷분수 · 앞 수 물구나무 함정',
+        cardIds: ['fracdiv-07', 'fracdiv-08', 'fracdiv-09'],
+        heroBadge: '6-2 분수의 나눗셈 · 2편',
+        heroTitle: '÷ 2/5 = × 5/2!\n앞 수는 꼼짝 마!',
+        heroSubtitle: '역수 원리(04 QR) · 자연수÷분수(05) · 앞 수 뒤집기 함정(06 QR)',
+        heroCardIds: ['fracdiv-07', 'fracdiv-08', 'fracdiv-09'],
+        postTitle:
+          '[수학개념] 분수÷분수, 왜 뒤집어 곱할까? | 초6-2',
+        introWorryNote:
+          '초등 수학에서 가장 유명한 공식 "나누기는 뒤집어 곱하기"! 왜 그런지 2단계(×1/2 후 ×5)로 이해하고, 가장 흔한 실수 "앞 수까지 뒤집기"를 경광등으로 박제하는 핵심 편입니다.',
+        textbookTopic: '(분수)÷(분수)를 분수의 곱셈으로 나타내어 계산해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : ÷ 분수 = × 뒤집기 원리 해부 & ÷ 뒤만 물구나무!',
+          records: '제이맨의 역수 해부와 앞 수 물구나무 경광등, 2편 세 장의 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '2편 역수 곱셈 원리 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '÷ 2/5가 ① 2칸 중 1칸 구하기(×1/2) ② 전체 5칸으로 불리기(×5)를 합친 ×5/2임을 이해하고(04번 QR), 자연수÷분수(05번)와 앞 분수까지 뒤집는 함정(06번 QR)을 완전히 막아 냅니다.',
+        lessonGoalConnection:
+          '뒤집어 곱하는 순간 이제 모든 분수 나눗셈이 **5-2-2 「분수의 곱셈」 + 대각선 X 레이저 약분**으로 바뀝니다!',
+        cardRecords: {
+          'fracdiv-07': {
+            concept:
+              '÷ 2/5는 ① 2칸 중 1칸 구하기(÷2 = ×1/2) 후 ② 전체 5칸으로 불리기(×5)! 합치면 결국 한 방에 × 5/2! 그래서 뒤의 분수를 뒤집어 곱합니다. (04번 QR 영상 연동!)',
+            difficulty:
+              '결과만 외워 쓰면 왜 분모와 분자가 자리를 바꾸는지 설명하지 못하고, 나중에 ÷ 대신 ×에서 뒤집는 혼란이 옵니다.',
+            question:
+              '"2/5로 나누는 건 2로 나누고(×1/2) 5를 곱하는(×5) 2단 콤보야! 하나로 합치면 ×5/2 물구나무 변신!"이라고 각인했어요.',
+          },
+          'fracdiv-08': {
+            concept:
+              '6 ÷ 3/4 = 6 × 4/3! 자연수 6과 분모 3을 공약수 3으로 미리 다이어트(약분)하면 2 × 4 = 8! 엄마옷 통분(24/4 ÷ 3/4)과 결과가 똑같습니다.',
+            difficulty:
+              '자연수 6을 뒤집어 1/6로 바꾸거나, 6과 분자 4를 옆줄 약분해 버리는 잔실수가 가끔 나옵니다.',
+            question:
+              '"자연수 6은 그대로 두고 ÷ 뒤의 3/4만 물구나무! 6과 분모 3을 먼저 다이어트하면 2×4=8, 1초 컷!"이라고 정리했어요.',
+          },
+          'fracdiv-09': {
+            concept:
+              '오답 1위 함정: 3/4 ÷ 2/5에서 앞의 3/4까지 4/3로 뒤집어 4/3 × 5/2를 쓰면 경광등! 나누어지는 앞 수는 그대로, 물구나무서는 건 ÷ 뒤의 분수만입니다. (06번 QR 영상 연동!)',
+            difficulty:
+              '"뒤집어 곱하기"라는 말에 신이 난 나머지 눈에 보이는 두 분수를 모두 뒤집어 버립니다.',
+            question:
+              '"제이맨처럼 앞 수 3/4까지 물구나무서면 대참사! 앞 수는 🔒 고정, ÷ 기호 바로 뒤에 있는 애만 물구나무!"라고 못 박았어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 2편에서는 04·05·06번을 정리했으며, 전체 15종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '역수의 원리를 모른 채 공식만 적용하다 앞의 수까지 물구나무 뒤집어 곱하거나, 자연수÷분수에서 자연수 6을 뒤집어 버리는 오류가 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"÷2/5 = ×1/2 후 ×5 = ×5/2!" · "앞 수는 🔒 절대 꼼짝 마!" · "물구나무는 ÷ 뒤의 분수만!"',
+        closingGreeting: `특히 06번 경광등 덕분에 이제는 분수 나눗셈을 보자마자 아이들이 "앞 수 잠금, 뒤 수만 뒤집기!"라며 리듬을 탑니다.
+다음 3편에서는 **÷ 상태 성급 약분 금지 · 대분수 쪼개기 함정 · 대분수÷대분수 3단계 마스터**를 만나 보겠습니다.`,
+        operationNote:
+          '역수 곱셈 변환과 자연수÷분수를 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 3,
+        title: '3편. ÷ 상태 약분 금지 · 대분수 쪼개기 함정 · 3단계 마스터',
+        cardIds: ['fracdiv-10', 'fracdiv-11', 'fracdiv-12'],
+        heroBadge: '6-2 분수의 나눗셈 · 3편',
+        heroTitle: '뒤집고 나서 약분!\n대분수 쪼개기 ❌',
+        heroSubtitle: '÷ 약분 금지(07 QR) · 대분수 함정(08) · 대분수 3단계(09 QR)',
+        heroCardIds: ['fracdiv-10', 'fracdiv-11', 'fracdiv-12'],
+        postTitle:
+          '[수학개념] 분수 나눗셈, ÷ 상태에서 약분 금지! | 초6-2',
+        introWorryNote:
+          '5-2-2 곱셈에서 X약분 치트키를 신나게 익힌 아이들이 6-2-1에서 가장 많이 빠지는 함정이 바로 "÷ 기호 그대로 두고 성급하게 약분하기"입니다!',
+        textbookTopic: '(대분수)÷(대분수)를 계산해 볼까요',
+        lessonSubheadings: {
+          goal: '오늘의 목표 : × 뒤집기 후 X약분 & 대분수 나눗셈 3단계 체득',
+          records: '제이맨의 성급 약분·쪼개기 경광등과 함께한 3편 세 장의 기록',
+          share: '수업 자료 활용과 통합 PDF 안내',
+          reflection: '3편 대분수 나눗셈과 함정 수업을 마치며 남기는 관찰 메모',
+        },
+        lessonGoal:
+          '÷ 상태에서는 약분을 참았다가 × 4/3으로 뒤집은 뒤 대각선 약분(07번 QR), 대분수 쪼개기 함정(08번)을 깨부수고, ① 가분수 변신 → ② × 뒤집기 → ③ X약분 3단계(09번 QR)를 완성합니다.',
+        lessonGoalConnection:
+          '5-2-2(곱셈)·6-1-1(분수÷자연수)·6-2-1(분수÷분수) 세 단원 모두 똑같이 **대분수는 무조건 가분수 변신!**으로 한 줄기 원칙을 관통합니다.',
+        cardRecords: {
+          'fracdiv-10': {
+            concept:
+              '함정: 3/8 ÷ 3/4에서 ÷ 상태 그대로 3↔3, 8↔4 약분하면 경광등! 반드시 × 4/3으로 뒤집어 곱셈으로 만든 뒤 대각선 X 레이저 약분 → 끝판왕 1/2! (07번 QR 영상 연동!)',
+            difficulty:
+              '×4/3으로 뒤집고 나면 실제로는 3↔3, 8↔4가 대각선으로 만나지만, ÷ 상태에서 미리 지우다 보면 나중에 분자·분모가 뒤바뀌는 대참사가 일어납니다.',
+            question:
+              '"÷ 기호가 살아 있을 땐 칼 집어넣어! 무조건 × 뒤집기 변신이 끝난 다음에 X 레이저 약분 발사!"라고 순서를 고정했어요.',
+          },
+          'fracdiv-11': {
+            concept:
+              '함정: 2와 2/3 ÷ 1과 1/3을 자연수끼리(2÷1), 분수끼리(2/3÷1/3) 따로 나누면 대참사! 무조건 가분수 8/3 ÷ 4/3로 통째 변신해야 합니다.',
+            difficulty:
+              '우연히 답이 맞아 보이는 문제(예: 2와 2/3 ÷ 1과 1/3 = 2) 때문에 "따로 나눠도 되나?" 하고 잘못 일반화합니다.',
+            question:
+              '"5-2-2·6-1-1에서도 말했지? 다른 문제에선 완전히 엉뚱한 답이 나와! 대분수 ×·÷는 무조건 가분수 변신부터!"라고 못 박았어요.',
+          },
+          'fracdiv-12': {
+            concept:
+              '대분수 ÷ 대분수 3단계: 2와 1/2 ÷ 1과 1/4 → ① 가분수 변신(5/2 ÷ 5/4) ② × 뒤집기(5/2 × 4/5) ③ 대각선 X 레이저 약분(5↔5, 4↔2) = 2! (09번 QR 영상 연동!)',
+            difficulty:
+              '①에서 ②로 갈 때 가분수 변환과 뒤집기를 한 번에 하려다 앞 수까지 뒤집거나 숫자를 틀립니다.',
+            question:
+              '"한 줄씩 천천히! ① 가분수 변신 → ② × 뒤집기 → ③ X약분! 손이 급하지 않게 딱 3줄만 쓰면 정답률 100%!"라고 연습했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 3편에서는 07·08·09번 세 장을 다뤘으며, 전체 15종 도감은 4편 완결 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '÷ 상태에서 성급히 약분하거나, 대분수를 쪼개 나누거나, 가분수 변환과 뒤집기를 한꺼번에 하다 앞 수까지 뒤집는 실수가 가장 잦습니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"÷ 살아있을 땐 약분 금지, × 뒤집기 먼저!" · "대분수 쪼개기 ❌, 가분수 변신 ⭕!" · "① 변신 → ② 뒤집 → ③ X약분!"',
+        closingGreeting: `특히 07번과 09번 영상을 나란히 보니 "아, 먼저 뒤집고 그다음 약분!" 순서가 머리에 딱 박혔습니다.
+다음 마지막 4편(완결)에서는 **곱셈과 정반대인 크기 어림 · 세 분수 ×·÷ 혼합 한 줄 약분 · 최종 보스 3관문**과 **15종 도감 무료 PDF 합본**을 공개하겠습니다!`,
+        operationNote:
+          '대분수÷대분수 3단계와 X약분을 충분히 연습하고 싶다면 아래 해볼수학 연산 학습지도 함께 활용해 보세요.',
+      },
+      {
+        chapterNumber: 4,
+        title: '4편(완결). 크기 어림 · 세 분수 혼합 · 보스 3관문 + 15종 무료 PDF',
+        cardIds: ['fracdiv-13', 'fracdiv-15', 'fracdiv-16'],
+        heroBadge: '6-2 분수의 나눗셈 · 완결',
+        heroTitle: '초등 분수 사칙 완결!\n15종 완결 무료 PDF',
+        heroSubtitle: '크기 어림(10) · 단위량(11) · 세 분수 혼합(12 QR) · 보스(13) + PDF 3종',
+        heroCardIds: ['fracdiv-13', 'fracdiv-15', 'fracdiv-16'],
+        postTitle:
+          '[수학개념] 분수 나눗셈 혼합·보스 완결 (15종 PDF) | 초6-2',
+        postIntro: `안녕하세요, 수학협력강사 해볼입니다. 초등 분수 사칙연산 시리즈의 마지막 「6-2 분수의 나눗셈」 4편 완결 기록으로 인사드립니다! 이번 완결편에서는 **곱셈과 정반대인 몫 어림(10번)**, **세 분수 ×·÷ 혼합 한 줄 약분(12번 QR)**, **최종 보스 3관문(13번)**을 마무리하고 **15종 도감 무료 PDF 3종 합본**을 공개합니다.`,
+        openingPhotoNote: `[실물 사진 — 다이소 포카 케이스에 담긴 J-man수학 6-2 분수의 나눗셈 개념포카 15종 & QR 스캔 모습]
+도감 설명서(00번) + 원리·뒤집어 곱하기·함정·도전·최종 보스·완주 인증(01~14번) = **총 15종**을 다이소 포카 케이스 규격(58×88mm)으로 정리했습니다.
+핵심 차시 카드 우측 하단의 **▶ 영상 QR 7종(02·03·04·06·07·09·12번)**을 스마트폰으로 찍으면 제이맨의 분모 지우개·역수 해부·경광등·대분수 3단계·혼합 한 줄 약분 쇼츠를 바로 복습할 수 있어요!`,
+        lessonSubheadings: {
+          goal: '크기 어림·혼합 연산·최종 보스까지 초등 분수 사칙연산 완결',
+          records: '크기 어림·세 분수 혼합·최종 보스, 마지막 세 장의 수업 기록',
+          share: '다이소 포카케이스 & 6-2 분수의 나눗셈 15종 무료 PDF 합본 다운로드',
+          reflection: '6-2 분수의 나눗셈 4편(초등 분수 시리즈) 완결을 마치며',
+        },
+        lessonGoal:
+          '5-2-2 곱셈과 정반대로 1보다 작은 진분수로 나누면 몫이 오히려 커지는 원리(10번)를 체득하고, 1◯당 단위량 문장제(11번), ÷만 뒤집는 세 분수 혼합(12번 QR), 최종 보스 3관문(13번)까지 완주합니다.',
+        lessonGoalConnection:
+          '3학년 분수 기초부터 4학년 덧·뺄셈, 5학년 약분·통분·곱셈, 6학년 나눗셈까지 모든 개념이 **엄마옷 통분 · 공약수 다이어트 · 끝판왕 약분 · 대각선 X 레이저** 한 줄기로 완결되었습니다!',
+        cardRecords: {
+          'fracdiv-13': {
+            concept:
+              '5-2-2 곱셈과 정반대! 1보다 큰 수(3/2)로 나누면 6÷3/2=4로 작아지고, 1로 나누면 6 그대로, 1보다 작은 진분수(1/2)로 나누면 6÷1/2=12로 오히려 커집니다!',
+            difficulty:
+              '곱셈의 어림 감각과 헷갈려 "진분수로 나누니 작아지겠지"라고 반대로 부등호를 적습니다.',
+            question:
+              '"나누기는 더 작은 조각으로 쪼개는 거라 조각 수가 늘어나! 6 안에 반 조각(1/2)이 몇 번 들어가? 무려 12번! 곱셈과 정반대, 기준은 1!"이라고 정리했어요.',
+          },
+          'fracdiv-15': {
+            concept:
+              '세 분수 ×·÷ 혼합: 3/4 ÷ 9/8 × 3/5! ÷ 바로 뒤 9/8만 8/9로 물구나무, 원래 ×인 3/5는 그대로! 한 줄로 세워 5-2-2 도미노 X약분하면 2/5 1초 컷! (12번 QR 영상 연동!)',
+            difficulty:
+              '× 뒤에 있는 3/5까지 5/3으로 뒤집어 버리거나, ÷를 뒤집기 전에 먼저 약분해 버립니다.',
+            question:
+              '"÷ 바로 뒤에 있는 분수 딱 하나만 물구나무! × 뒤 분수는 건드리지 마! 변신 끝나면 한 줄 도미노 X약분!"이라고 마무리했어요.',
+          },
+          'fracdiv-16': {
+            concept:
+              '최종 보스 3관문: ① 7/9 ÷ 7/3 = 1/3 ② 2와 1/4 ÷ 1과 1/2 = 9/4 × 2/3 = 1과 1/2 ③ 10 ÷ 2/5는 2/5<1이므로 10보다 크다(25)!',
+            difficulty:
+              '세 관문이 한 번에 나오면 2관문에서 가분수 변환을 잊거나, 3관문에서 10보다 작다고 오답을 적기 쉽습니다.',
+            question:
+              '"1관문 뒤집기+약분, 2관문 가분수 변신+뒤집기, 3관문 진분수 나눗셈은 더 커진다! 다 풀었으면 14번 초등 분수 끝판왕 인증 포카 받아 가!"라며 축하했어요.',
+          },
+        },
+        recordTailNote:
+          '※ 이번 완결편에서는 10·12·13번을 다뤘으며, 00번(도감 설명서)·11번(1시간·1m당)·14번(완주 인증)까지 모두 담긴 **6-2 분수의 나눗셈 전체 15종 도감**은 아래 무료 PDF 합본에서 확인하실 수 있습니다.',
+        difficultyTitle: '학생이 겪는 어려움 (= 제이맨의 오류)',
+        difficultyText:
+          '진분수로 나눌 때 몫이 작아진다고 착각하거나, 혼합 계산에서 × 뒤 분수까지 뒤집고, 보스전에서 가분수 변신·1 기준 어림 중 한 단계를 빠뜨립니다.',
+        tipTitle: '수업에서 던진 핵심 발문 & 영상 꿀팁',
+        tipText:
+          '"나눗셈 어림은 곱셈과 정반대(진분수÷ = 더 커짐)!" · "÷ 뒤만 물구나무, × 뒤는 그대로!" · "보스 3관문 완주 = 초등 분수 끝판왕!"',
+        customOutroText: `**🎁 「6-2 분수의 나눗셈 15종」 무료 PDF 합본**
+인쇄물(포카 3×3 · 중철 소책자 · 단면 학습지) 우측 하단에 **핵심 영상 QR 코드 7종(02·03·04·06·07·09·12번)**이 함께 생성되어, 집에서도 스마트폰 카메라만 비추면 제이맨의 분모 지우개·역수 원리·경광등·대분수 3단계·혼합 한 줄 약분 쇼츠를 바로 복습할 수 있습니다.
+
+**1) [수학 개념 포카 3×3 PDF (풀컬러 · 영상 QR 포함)]**
+[첨부파일: J-man수학_6-2분수의나눗셈_포카3x3_전체_풀컬러.pdf]
+   • 다이소 포카 케이스 규격(58×88mm)에 딱 맞는 15장 풀컬러 세트입니다.
+
+**2) [중철 소책자 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [중철소책자]J-man수학_6-2분수의나눗셈_1-2학습지_전체_잉크절약.pdf]
+   • 양면 출력 후 반 접어 미니 개념 책자로 들고 다니며 QR 영상을 복습하기 좋습니다.
+
+**3) [단면 1/2 학습지 PDF (잉크절약 · 영상 QR 포함)]**
+[첨부파일: [단면인쇄용]J-man수학_6-2분수의나눗셈_1-2학습지_전체_잉크절약.pdf]
+   • 가정 프린터에서 단면으로 뽑아 × 뒤집기·대각선 X약분·혼합 계산을 직접 쓰며 익히기 좋습니다.
+
+※ [인쇄] 메뉴의 **핵심6 PNG** 버튼을 누르면 대표 핵심 개념 6장(01·02·03·04·09·10번)을 잉크절약 원본 크기 PNG 묶음(ZIP)으로도 한 번에 받을 수 있어요!`,
+        closingGreeting: `이렇게 5-1-4 「약분과 통분」부터 달려온 초등 분수 시리즈가 「6-2-1 분수의 나눗셈」 15종 도감으로 멋지게 완결되었습니다!
+이제 중학교 유리수의 사칙연산으로 넘어가도 흔들리지 않는 단단한 직관과 계산력을 응원합니다!`,
+      },
+    ],
+    outroTitle: 'QR 영상 연동 포카 & 무료 PDF 합본 안내',
+    outroText: '4편(완결)에서 핵심 영상 QR(7종)이 포함된 15종 3종 무료 PDF 합본과 핵심 6장 잉크절약 원본 PNG 묶음을 제공합니다.',
+    hashtags:
+      '#초6수학 #6학년2학기분수의나눗셈 #역수원리 #분수나눗셈혼합 #초등분수완결 #QR개념포카 #Jman수학 #초등수학무료PDF #해볼쌤',
+  },
+
   '6-2-4': {
     kind: '6-2-4',
     label: '6-2 비례식·배분 (4챕터)',
@@ -2236,7 +4185,7 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
     heroSubtitle: '비의 성질 · 소수·분수 비 간단히 · 외항=내항 · 비례배분 분모 함정 & 둘레÷2까지!',
     heroBadge: '6학년 2학기 · 16종',
     defaultTitle:
-      '비에 같은 수를 더해도 된다고 믿는 초6 아이, 설탕물 맛 비유로 잡기 (비의 성질)',
+      '[수학개념] 비의 성질, 곱셈과 나눗셈만 허용하기 | 초6-2',
     introParagraph: `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 6학년 2학기 비례식과 비례배분 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`,
     chapters: [
       {
@@ -2244,18 +4193,18 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '1편. 비의 성질 & 소수·분수 비를 가장 작은 자연수의 비로',
         cardIds: ['ratio-guide', 'ratio-01', 'ratio-02', 'ratio-03', 'ratio-04', 'ratio-05'],
         heroBadge: '6-2 비례식·배분 · 1편',
-        heroTitle: '소수·분수 비 1초 컷!\n0 곱하기·덧셈 함정 탈출',
+        heroTitle: '비의 성질 · 소수·분수 비\n덧셈·×0 금지 함정',
         heroSubtitle: '비의 성질(×, ÷) · ×0 블랙홀 금지 · 소수 ×10/×100 · 분모 공배수 곱',
         heroCardIds: ['ratio-01', 'ratio-03', 'ratio-05'],
         postTitle:
-          '비에 같은 수를 더해도 된다고 믿는 초6 아이, 설탕물 맛 비유로 잡기 (비의 성질)',
+          '[수학개념] 비의 성질, 곱셈과 나눗셈만 허용하기 | 초6-2',
         introWorryNote:
           '6-2 비례식 단원에서는 2:3에 똑같이 2를 더해 4:5로 만들어도 같은 비라고 착각하거나, 소수 자릿수가 다른 비(0.5:1.25)에서 앞수만 보고 ×10만 곱해 틀리는 친구가 정말 많았어요.',
         textbookTopic: '비의 성질과 간단한 자연수의 비로 나타내기',
         lessonSubheadings: {
           goal: '오늘의 목표 : 비의 성질 정확히 알고 소수·분수 비 간단히 하기',
           records: '비의 성질과 함정 컷으로 풀어본 첫 수업 장면!',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -2326,16 +4275,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '2편. 비례식 용어 · 외항의 곱 = 내항의 곱 & □ 구하기',
         cardIds: ['ratio-06', 'ratio-07', 'ratio-08', 'ratio-09'],
         heroBadge: '6-2 비례식·배분 · 2편',
-        heroTitle: '외항의 곱 = 내항의 곱!\n순서 뒤바뀜 함정 주의보',
+        heroTitle: '비례식 · 외항 = 내항\n순서 뒤집힘 함정',
         heroSubtitle: '전항·후항·외항·내항 · 무지개 등식 · □ 사냥 2가지 치트키',
         heroCardIds: ['ratio-06', 'ratio-07', 'ratio-09'],
         postTitle:
-          '비례식 세울 때 가로·세로 자꾸 뒤집어 쓰는 아이, 무지개 등식 & 이름표 루틴 (초6 비례식)',
+          '[수학개념] 비례식의 성질, 외항의 곱 = 내항의 곱 | 초6-2',
         textbookTopic: '비례식과 비례식의 성질을 알아볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 외항·내항 성질로 □ 구하고 순서 함정 피하기',
           records: '무지개 등식과 순서 이름표로 풀어본 네 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -2389,16 +4338,16 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '3편. 비례배분 원리 · 공식 2단계 & 분모 합치기 함정',
         cardIds: ['ratio-10', 'ratio-11', 'ratio-12'],
         heroBadge: '6-2 비례식·배분 · 3편',
-        heroTitle: '2:3 배분에 분모 3 쓰면 오답 컷!\n분모는 무조건 둘이 합친 2+3!',
+        heroTitle: '비례배분 원리와 공식\n분모 합(2+3) 함정',
         heroSubtitle: '묶음 그림 원리 · 전체×(내몫/전체합) · 합계 검산까지',
         heroCardIds: ['ratio-10', 'ratio-11', 'ratio-12'],
         postTitle:
-          '2:3 비례배분할 때 분모에 3을 써서 틀리는 아이, 2+3=5 묶음 그림으로 잡기 (초6 수학)',
+          '[수학개념] 비례배분 원리, 전항·후항 합을 분모로 | 초6-2',
         textbookTopic: '비례배분을 해 볼까요',
         lessonSubheadings: {
           goal: '오늘의 목표 : 전체 합(2+3)으로 나누는 비례배분 원리와 검산 익히기',
           records: '묶음 원리부터 분모 함정 차단까지 세 장의 수업 기록',
-          share: '수업 자료 활용과 추후 통합본 안내',
+          share: '수업 자료 활용과 통합 PDF 안내',
           reflection: '수업을 마치며 남기는 관찰 메모',
         },
         lessonGoal:
@@ -2444,11 +4393,11 @@ export const BLOG_POST_BUNDLES: Record<BlogPostKind, BlogPostBundle> = {
         title: '4편(완결). 직사각형 둘레 ÷ 2 도전 · 최종 보스 & 무료 PDF 합본 공개',
         cardIds: ['ratio-13', 'ratio-14', 'ratio-15'],
         heroBadge: '6-2 비례식·배분 · 완결',
-        heroTitle: '둘레 28cm 바로 나누면 땡!\n먼저 ÷2 하고 비례배분 도전!',
+        heroTitle: '직사각형 둘레 비례배분\n둘레 ÷2 먼저 하는 꿀팁',
         heroSubtitle: '직사각형 둘레 응용 · 3관문 보스전 · 비례식 마스터 인증',
         heroCardIds: ['ratio-13', 'ratio-14', 'ratio-15'],
         postTitle:
-          '초6 비례식·비례배분·직사각형 둘레 응용 한 번에 끝내기 (6포켓 포카케이스 & 무료 PDF 합본)',
+          '[수학개념] 둘레 비례배분, 가로+세로 ÷2 주의 팁 (PDF 합본) | 초6-2',
         lessonSubheadings: {
           goal: '직사각형 둘레 ÷2 함정을 뚫고 6-2 비례식·비례배분 최종 보스를 깨는 것이 오늘의 목표',
           records: '직사각형 둘레 응용부터 최종 보스까지, 세 장의 수업 기록',
@@ -2576,7 +4525,7 @@ export function generateBlogPostText(
     records: `${chCards.length}장의 졸라맨 개념포카 수업 기록`,
     share: isLastChapter
       ? `다이소 포카케이스 실물 & ${unitMeta?.shortLabel ?? ''} ${unitCardCount}종 무료 PDF 합본 다운로드`
-      : '수업 자료 활용과 추후 통합본 안내',
+      : '수업 자료 활용과 통합 PDF 안내',
     reflection: '수업을 마치며 남기는 관찰 메모',
     operationTitle: '함께 활용할 수 있는 해볼수학연산',
   };
@@ -2588,6 +4537,13 @@ export function generateBlogPostText(
       const rawTip = useEasyTip && c.easyTipText ? c.easyTipText : c.tipText;
       const cleanTip = cleanCardText(rawTip);
 
+      if (rec?.oneLineNote) {
+        return [
+          `**[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]**`,
+          `- ${rec.oneLineNote}`,
+        ].join('\n');
+      }
+
       return [
         `**[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]**`,
         `- 개념 설명: ${rec?.concept ?? cleanTip}`,
@@ -2596,10 +4552,6 @@ export function generateBlogPostText(
       ].join('\n');
     })
     .join('\n\n');
-
-  const inkFileList = chCards
-    .map((c) => `[첨부파일: ${c.cardCode}_${c.badgeLabel}_블로그미리보기_잉크절약.png]`)
-    .join('\n');
 
   const unitFullName = unitMeta?.fullLabel ?? bundle.label;
   const unitShortName = unitMeta?.shortLabel ?? bundle.label;
@@ -2626,7 +4578,34 @@ export function generateBlogPostText(
 [첨부파일: [단면인쇄용]J-man수학_${fileSlug}_1-2학습지_전체_잉크절약.pdf]
    • 잉크 부담 없이 1장씩 큼직하게 뽑아 직접 밑줄 긋고 필기하며 지도하기 좋은 활동지 버전입니다. 단면 인쇄만 지원하는 가정 프린터에서 사용해요.`;
 
+  const unitGradeSemMatch = unitShortName.match(/^(\d+-\d+)/);
+  const unitGradeSem = unitGradeSemMatch ? `초${unitGradeSemMatch[1]}` : unitShortName;
+  const cleanChapterTopic = ch.title
+    .replace(/^\d+편(?:\(완결\))?\.\s*|^CHAPTER \d+\.\s*/, '')
+    .trim();
+
+  const lastChapter = bundle.chapters[totalChapters - 1];
+  const lastChapterTitle =
+    lastChapter?.postTitle ??
+    `[수학개념] ${unitShortName} 단원 마무리 정리 (PDF 합본) | ${unitGradeSem}`;
+
   if (isLastChapter) {
+    const prevChapterLinksBlock =
+      totalChapters > 1
+        ? [
+            `🌙 ${unitShortName} 이전 수업 기록 함께 보기`,
+            bundle.chapters
+              .slice(0, -1)
+              .map((prevCh, idx) => {
+                const prevTitle =
+                  prevCh.postTitle ??
+                  `[수학개념] ${prevCh.title.replace(/^\d+편(?:\(완결\))?\.\s*|^CHAPTER \d+\.\s*/, '').trim()} | ${unitGradeSem}`;
+                return `• ${idx + 1}편: ${prevTitle}\n  [이전 글 URL 입력]`;
+              })
+              .join('\n'),
+          ].join('\n\n')
+        : '';
+
     const finaleBody = [
       ch.postIntro ??
         `안녕하세요, 수학협력강사 해볼입니다. 드디어 ${unitFullName} 단원의 마지막 ${totalChapters}편 완결 기록으로 인사드립니다!\n\n오늘은 마지막 차시 수업 기록뿐만 아니라, 그동안 제가 오랫동안 꿈꿔 오던 "수학 개념을 포토카드 사이즈로 만들어 포카 케이스에 꽂아 수집한다!" 프로젝트의 ${unitShortName} 전체 무료 PDF 합본까지 한 번에 눌러 담았으니 끝까지 함께해 주세요!`,
@@ -2646,16 +4625,16 @@ export function generateBlogPostText(
       ch.closingPhotoNote ?? `[실물 사진 — 포카 케이스에 꽂혀 완성된 ${unitShortName} 도감 실물 컷]`,
       ch.closingGreeting ??
         `이렇게 「${unitShortName}」 ${totalChapters}편 수업 기록과 함께, 오랫동안 꿈꾸던 '포카 케이스에 꽂아 모으는 수학 개념포카' 합본을 보여 드릴 수 있어 정말 기쁩니다. 교실과 가정에서 아이들이 개념을 즐겁게 수집하는 데 작은 힘이 되길 바랍니다.`,
+      prevChapterLinksBlock,
       bundle.hashtags,
     ]
       .filter((part) => part.trim().length > 0)
       .join('\n\n');
 
-    const friendlyUnitTitle = unitShortName.replace(/^(\d+)-\d+\s*/, '초$1 ');
     return {
       title:
         ch.postTitle ??
-        `${friendlyUnitTitle} ${ch.title.replace(/^\d+편(?:\(완결\))?\.\s*/, '')} 한 번에 끝내기 (포카케이스 활용 & 무료 PDF 합본)`,
+        `[수학개념] ${cleanChapterTopic}, 단원 마무리 정리 (PDF 합본) | ${unitGradeSem}`,
       body: finaleBody,
     };
   }
@@ -2664,10 +4643,13 @@ export function generateBlogPostText(
     ? ch.postIntro ??
       `안녕하세요, 기초학력 및 수학협력강사로 교실에서 아이들을 만나고 있는 해볼입니다. 이번 글부터는 ${unitFullName} 단원을 지도하며 고민했던 지점과 수업 흐름을 차시별로 기록해 두려 합니다.`
     : ch.postIntro ??
-      `안녕하세요, 수학협력강사 해볼입니다. ${safeIdx + 1}번째 기록에서는 ${ch.title.replace(/^\d+편\.\s*/, '')} 수업을 정리해 봅니다.`;
+      `안녕하세요, 수학협력강사 해볼입니다. ${safeIdx + 1}번째 기록에서는 ${cleanChapterTopic} 수업을 정리해 봅니다.`;
+
+  const pdfHubTopLinkBlock = `📌 이 단원 개념카드·소책자 PDF 합본 받으러 가기\n[마지막 글 URL 입력 — ${lastChapterTitle}]`;
 
   const nonFinaleBody = [
     introHeader,
+    pdfHubTopLinkBlock,
     `[1×1 대표 이미지]`,
     ch.introWorryNote ?? ch.difficultyText,
     `[양면 책자로 출력한 실제 학습지 사진 — 인쇄절약모드로 양면책자형으로 프린트했어요]`,
@@ -2677,8 +4659,9 @@ export function generateBlogPostText(
     ch.lessonGoalConnection ?? '',
     `🌙 ${sub.records}`,
     perCardBlocks,
+    ch.recordTailNote ?? '',
     `🌙 ${sub.share}`,
-    `${inkFileList}\n- 현재 각 포카는 풀컬러라서 올려 드리는 PNG 파일은 잉크절약 컬러 버전으로 준비했습니다.\n- 추후 전체 단원 자료 검수를 마친 뒤, 양면 책자로 바로 출력해 사용하실 수 있는 통합 PDF 파일도 함께 올려 안내할 예정입니다.`,
+    `인쇄해 바로 활용하실 수 있는 단원 통합 PDF 파일은 완결편(${totalChapters}편) 글에서 받으실 수 있습니다. 글 상단 링크를 눌러 바로 이동해 보세요.`,
     `🌙 ${sub.reflection}`,
     ch.closingGreeting ??
       `역시 졸라맨 그림에 아이들이 바로 반응해 주니 수업 시작 분위기가 훨씬 부드러워졌어요.\n교과서와 수학 익힘책을 먼저 함께 펼쳐 보고 마무리 복습으로 개념 포카를 활용하니 배운 내용이 오래 남는 느낌이었습니다. 현장에서 비슷한 고민을 하시는 선생님들께 작은 참고가 되었으면 합니다.`,
@@ -2689,8 +4672,12 @@ export function generateBlogPostText(
     .filter((part) => part.trim().length > 0)
     .join('\n\n');
 
+  const fallbackMidTitle = isFirstChapter
+    ? `[수학개념] ${cleanChapterTopic}, 지도 팁 | ${unitGradeSem}`
+    : `[수학개념] ${cleanChapterTopic}, 핵심 원리 | ${unitGradeSem}`;
+
   return {
-    title: ch.postTitle ?? bundle.defaultTitle,
+    title: ch.postTitle ?? fallbackMidTitle,
     body: nonFinaleBody,
   };
 }

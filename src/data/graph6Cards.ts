@@ -13,8 +13,8 @@ export const INITIAL_GRAPH6_CARDS: ConceptCard[] = [
     denominator: 100,
     numerator: 100,
     whole: 0,
-    tipText: '설명서 1장 + 학습·함정·보스·칭찬카드 17장 = 총 18장! 그림·띠·원그래프 비밀을 탐정 J-man과 파헤치자!',
-    easyTipText: '설명서 1장 + 그래프 카드 17장 = 18장! 그림·띠·원그래프 싹 다 정복!',
+    tipText: '설명서 1장 + 학습·함정·보스·칭찬카드 15장 = 총 16장! 그림·띠·원그래프 비밀을 탐정 J-man과 파헤치자!',
+    easyTipText: '설명서 1장 + 그래프 카드 15장 = 16장! 그림·띠·원그래프 싹 다 정복!',
   },
   {
     id: 'graph6-03',
@@ -238,7 +238,7 @@ export const INITIAL_GRAPH6_CARDS: ConceptCard[] = [
     denominator: 100,
     numerator: 100,
     whole: 0,
-    tipText: '그림·띠·원그래프 18장 완주 성공! 100% 철칙과 끝-시작 빼기, 1% 치트키까지 마스터한 넌 이제 데이터 마스터!',
-    easyTipText: '자료와 여러 가지 그래프 18장 완전 정복! 그래프 마스터 J-man 등극 축하해!',
+    tipText: '그림·띠·원그래프 16장 완주 성공! 100% 철칙과 끝-시작 빼기, 1% 치트키까지 마스터한 넌 이제 데이터 마스터!',
+    easyTipText: '자료와 여러 가지 그래프 16장 완전 정복! 그래프 마스터 J-man 등극 축하해!',
   },
 ];

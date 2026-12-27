@@ -6,7 +6,7 @@ export const INITIAL_FRACADD_CARDS: ConceptCard[] = [
     cardCode: '4-2-1-00',
     rarityLabel: 'GUIDE',
     badgeLabel: '도감',
-    memeStat: '선수학습 포함 18종',
+    memeStat: '선수학습 포함 15종',
     title: '분수 덧·뺄셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'fracadd_guide',
@@ -14,9 +14,9 @@ export const INITIAL_FRACADD_CARDS: ConceptCard[] = [
     numerator: 3,
     whole: 1,
     tipText:
-      '설명서 1장 + 선수학습 3장 + 진분수·대분수 덧셈·뺄셈·보스·칭찬 14장 = 총 18장! 받아내림까지 한 번에 끝내자!',
+      '설명서 1장 + 진분수·대분수 덧셈·뺄셈·보스·칭찬 14장 = 총 15장! 받아내림까지 한 번에 끝내자!',
     easyTipText:
-      '18장 풀세트! 분모는 그대로 분자끼리 계산부터 받아내림 치트키까지 다 모으자!',
+      '15장 풀세트! 분모는 그대로 분자끼리 계산부터 받아내림 치트키까지 다 모으자!',
   },
   {
     id: 'fracadd-04',
@@ -252,8 +252,8 @@ export const INITIAL_FRACADD_CARDS: ConceptCard[] = [
     numerator: 100,
     whole: 4,
     tipText:
-      '단위분수 합체부터 자연수-진분수, 대분수 받아내림과 가분수 변신까지 18장 올 클리어! 넌 4학년 분수 마스터!',
+      '단위분수 합체부터 자연수-진분수, 대분수 받아내림과 가분수 변신까지 15장 올 클리어! 넌 4학년 분수 마스터!',
     easyTipText:
-      '와! 4-2 분수의 덧셈과 뺄셈 18장 전부 모았다! 받아내림 펀치 챔피언 등극!',
+      '와! 4-2 분수의 덧셈과 뺄셈 15장 전부 모았다! 받아내림 펀치 챔피언 등극!',
   },
 ];

@@ -241,54 +241,6 @@ export const BigNum4ComicScene: React.FC<BigNum4ComicSceneProps> = ({
       );
     }
 
-    case 'bignum4_prereq_4digit': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            [선수학습] 1000이 10개 모이면 10000(만)!
-          </text>
-
-          <rect x="14" y="34" width="212" height="100" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          {/* Stack of 1000 bills */}
-          <rect x="24" y="48" width="70" height="32" rx="2" fill={softBg('#DBEAFE')} stroke="#2563EB" strokeWidth="2" />
-          <text x="59" y="68" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">
-            1000 × 10
-          </text>
-
-          <path d="M 102 64 L 126 64" stroke="#EA580C" strokeWidth="2.5" />
-          <polygon points="123,60 130,64 123,68" fill="#EA580C" />
-
-          <rect x="134" y="45" width="82" height="38" rx="2" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.2" />
-          <text x="175" y="69" textAnchor="middle" className="font-game" fontSize="17" fill="#DC2626">
-            10000!
-          </text>
-
-          <text x="120" y="106" textAnchor="middle" className="font-game" fontSize="11" fill="#475569">
-            9999 + 1 = 9990 + 10 = 9900 + 100
-          </text>
-          <text x="120" y="123" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-            모두 똑같은 10000 (만)!
-          </text>
-
-          <Stickman x={44} y={145} scale={0.85} pose="happy" armL={[-13, 18]} armR={[15, 4]} />
-          <rect x="78" y="148" width="148" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="152" y="164" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-            “천 원짜리 10장이 만 원 1장!”
-          </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            다섯 자리 수 세계로 출발!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            9999 다음 숫자는 5자리 수 10000(만 또는 일만)!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 만·십만·백만·천만 */
     case 'bignum4_man_meaning': {
       return (

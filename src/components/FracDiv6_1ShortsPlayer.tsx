@@ -35,6 +35,15 @@ const easeInOutCubic = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
+const stageShake = (p: number, hitP: number, amp = 7) => {
+  if (p < hitP || p > hitP + 0.16) return { x: 0, y: 0 };
+  const decay = 1 - (p - hitP) / 0.16;
+  const phase = (p - hitP) * 95;
+  return {
+    x: Math.sin(phase) * amp * decay,
+    y: Math.cos(phase * 1.3) * amp * 0.65 * decay,
+  };
+};
 
 function renderJollaman(
   x: number,
@@ -151,9 +160,152 @@ function renderShatterShards(cx: number, cy: number, p: number, startP: number, 
   );
 }
 
+const FRACDIV61_STEP0_HINTS: Record<
+  FracDiv6_1LessonId,
+  { bubble: string; line1: string; line2: string; warn?: string }
+> = {
+  fracdiv61_one_div_nat: {
+    bubble: '1판 ÷ 4명은 얼마지?',
+    line1: '나누는 수 4는 아래(분모),',
+    line2: '나눠지는 수 1은 위(분자)!',
+  },
+  fracdiv61_nat_div_nat: {
+    bubble: '3 ÷ 4를 분수로 어떻게?',
+    line1: '앞 수(3)는 위(분자)로,',
+    line2: '뒤 수(4)는 아래(분모)로!',
+  },
+  fracdiv61_improper_quotient: {
+    bubble: '5/3이 끝일까?',
+    line1: '분자가 더 크면 가분수!',
+    line2: '대분수 1과 2/3으로 변신!',
+  },
+  fracdiv61_order_swap_trap: {
+    bubble: '큰 수 5가 분모인가?',
+    line1: '크기가 아니라 순서!',
+    line2: '앞(3)이 위, 뒤(5)가 아래!',
+    warn: '앗! 앞 수(3)가 분자, 뒤 수(5)가 분모 → 3/5!',
+  },
+  fracdiv61_num_divisible: {
+    bubble: '6/7 ÷ 3, 분모도 나눠?',
+    line1: '분모 7은 자물쇠로 잠그고',
+    line2: '분자 6만 3으로 나눠 봐!',
+  },
+  fracdiv61_equiv_scale: {
+    bubble: '3이 2로 안 나눠져!',
+    line1: '위·아래에 ×2 해서',
+    line2: '6/10으로 쪼갠 뒤 ÷2!',
+  },
+  fracdiv61_mul_reciprocal: {
+    bubble: '÷ 4를 곱셈으로?',
+    line1: '4로 나누기는 × 1/4과',
+    line2: '똑같아! 3/5 × 1/4!',
+  },
+  fracdiv61_mul_instead_trap: {
+    bubble: '2를 분자에 곱할까?',
+    line1: '나누면 작아져야 해!',
+    line2: '나누는 수 2는 분모로!',
+    warn: '앗! 분자에 곱하면 2배 뻥튀기! 분모에 ×2!',
+  },
+  fracdiv61_improper_div_nat: {
+    bubble: '9/4 × 1/6, 그냥 곱해?',
+    line1: '곱하기 전에 9 ↔ 6',
+    line2: '3으로 먼저 X약분!',
+  },
+  fracdiv61_mixed_div_nat: {
+    bubble: '대분수 ÷ 자연수 순서는?',
+    line1: '①가분수 8/3 → ②× 1/4',
+    line2: '→ ③8↔4 대각선 X약분!',
+  },
+  fracdiv61_mixed_split_trap: {
+    bubble: '4만 2로 나누면 되나?',
+    line1: '분수 1/3도 나눠야 해!',
+    line2: '가분수 13/3 × 1/2로!',
+    warn: '앗! 분수도 꼭 나눠야 해! 가분수 13/3 × 1/2!',
+  },
+  fracdiv61_forget_reduce_trap: {
+    bubble: '6/24 나왔으니 끝!',
+    line1: '아직 약분이 남았어!',
+    line2: '÷6 해서 기약분수 1/4!',
+    warn: '앗! 기약분수 약분 깜빡! ÷6 → 1/4 완성!',
+  },
+};
+
+const easeOutBack = (t: number) => {
+  const x = clamp01(t);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+
+function renderStep0HintAndBubble(
+  p: number,
+  info: { bubble: string; line1: string; line2: string }
+) {
+  const showHint = p >= 0.44;
+  const hintAnim = showHint ? easeOutBack(clamp01((p - 0.44) / 0.24)) : 0;
+  const bubbleAnim = easeOutBack(clamp01(p / 0.18));
+  return (
+    <g pointerEvents="none">
+      {showHint && (
+        <g transform={`translate(108, 358) scale(${hintAnim})`}>
+          <rect x="-4.5" y="22" width="9" height="46" rx="2.5" fill="#B45309" stroke={INK} strokeWidth="2" />
+          <ellipse cx="0" cy="68" rx="14" ry="4.5" fill="rgba(20,27,41,0.22)" />
+          <rect x="-92" y="-22" width="184" height="44" rx="11" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.6" />
+          <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="10.6" fill="#92400E">
+            {info.line1}
+          </text>
+          <text x="0" y="13" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+            {info.line2}
+          </text>
+        </g>
+      )}
+      <g transform={`translate(260, 266) scale(${bubbleAnim})`}>
+        <rect x="-72" y="-18" width="144" height="32" rx="13" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+        <polygon points="18,14 28,23 32,14" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+        <line x1="19" y1="13" x2="31" y2="13" stroke="#FFFFFF" strokeWidth="3" />
+        <text x="0" y="2" textAnchor="middle" className="font-game" fontSize="10.8" fill={INK}>
+          {info.bubble}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function renderTrapWarnBanner(blinkOn: boolean, content: string) {
+  return (
+    <g transform="translate(180, 352)" pointerEvents="none">
+      <rect
+        x="-158"
+        y="-22"
+        width="316"
+        height="44"
+        rx="13"
+        fill="#7F1D1D"
+        stroke={blinkOn ? '#FEF08A' : '#FCA5A5'}
+        strokeWidth="3"
+      />
+      <rect
+        x="-152"
+        y="-17"
+        width="304"
+        height="34"
+        rx="9"
+        fill="none"
+        stroke="#FEF08A"
+        strokeWidth="1.5"
+        strokeDasharray="6 4"
+        opacity="0.7"
+      />
+      <text x="0" y="5.5" textAnchor="middle" className="font-game" fontSize="12.2" fill="#FEF08A">
+        {content}
+      </text>
+    </g>
+  );
+}
+
 function renderBonkFist(
-  fromX: number,
-  fromY: number,
+  _fromX: number,
+  _fromY: number,
   targetX: number,
   targetY: number,
   p: number,
@@ -162,36 +314,10 @@ function renderBonkFist(
 ) {
   if (p < startP || p > endP) return null;
   const localT = clamp01((p - startP) / (endP - startP));
-  const punchCurve = Math.sin(localT * Math.PI);
-  const fistX = lerp(fromX, targetX, Math.min(1, punchCurve * 1.25));
-  const fistY = lerp(fromY, targetY, Math.min(1, punchCurve * 1.25));
-  const impactScale =
-    localT >= 0.35 && localT <= 0.85 ? 0.82 + Math.sin(((localT - 0.35) / 0.5) * Math.PI) * 0.5 : 0;
-
+  const ringR = lerp(12, 34, localT);
   return (
-    <g pointerEvents="none">
-      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke="#FFFFFF" strokeWidth="7.5" strokeLinecap="round" />
-      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
-      <g transform={`translate(${fistX}, ${fistY})`}>
-        <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
-        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
-          퍽!
-        </text>
-      </g>
-      {impactScale > 0 && (
-        <g transform={`translate(${targetX}, ${targetY}) scale(${impactScale})`}>
-          <polygon
-            points="0,-20 6,-7 20,-10 10,1 18,14 4,9 -2,20 -8,7 -20,10 -10,-2 -18,-14 -5,-8"
-            fill="#FDE047"
-            stroke={RED_WARN}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-            꿀밤!
-          </text>
-        </g>
-      )}
+    <g pointerEvents="none" transform={`translate(${targetX}, ${targetY})`}>
+      <circle cx="0" cy="0" r={ringR} fill="none" stroke={RED_WARN} strokeWidth="3.2" opacity={1 - localT * 0.85} />
     </g>
   );
 }
@@ -479,88 +605,88 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
     switch (lessonId) {
       case 'fracdiv61_one_div_nat':
         return [
-          { step: 0, tipBar: '0단계 · 1 ÷ 4! 피자 1판을 4명이 똑같이 나누면 몇 판?' },
-          { step: 1, tipBar: '1단계 · 피자를 4조각 쓱! 한 사람 몫 1조각 = 1/4판!' },
-          { step: 2, tipBar: '2단계 · 앞 1은 위 분자! 뒤 4(사람 수)는 아래 분모!' },
-          { step: 3, tipBar: '3단계 · 검산: 1/4 × 4 = 1판 ✓ 1 ÷ ● = 1/● 완성!' },
+          { step: 0, tipBar: '0단계 · 1÷4, 피자 1판을 4명이 나누면?' },
+          { step: 1, tipBar: '1단계 · 4조각 쓱! 한 사람 몫 = 1/4판!' },
+          { step: 2, tipBar: '2단계 · 앞 1은 분자, 뒤 4는 분모!' },
+          { step: 3, tipBar: '3단계 · 검산: 1/4×4=1 ✓ 1÷●=1/●!' },
         ];
       case 'fracdiv61_nat_div_nat':
         return [
-          { step: 0, tipBar: '0단계 · 3 ÷ 4! 피자 3판을 4명이 똑같이 나누면?' },
-          { step: 1, tipBar: '1단계 · 3판 모두 4등분! 1/4조각씩 3개 = 3/4판!' },
-          { step: 2, tipBar: '2단계 · 공식 ▲÷● = ▲/●! 앞(3)→위, 뒤(4)→아래!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/4 × 4 = 3판 ✓ 기호 ÷ 모양 그대로!' },
+          { step: 0, tipBar: '0단계 · 3÷4, 피자 3판을 4명이 나누면?' },
+          { step: 1, tipBar: '1단계 · 3판 4등분! 1/4×3 = 3/4판!' },
+          { step: 2, tipBar: '2단계 · 공식 ▲÷● = ▲/● 그대로!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/4×4=3 ✓ 분수 완성!' },
         ];
       case 'fracdiv61_improper_quotient':
         return [
-          { step: 0, tipBar: '0단계 · 5 ÷ 3! 앞 수 5가 뒤 수 3보다 크면 몫은?' },
-          { step: 1, tipBar: '1단계 · 앞(5)→위, 뒤(3)→아래! 먼저 가분수 5/3 변신!' },
-          { step: 2, tipBar: '2단계 · 5 안에 3이 1번+나머지 2 → 대분수 1과 2/3!' },
-          { step: 3, tipBar: '3단계 · 검산: 1과 2/3 × 3 = 5 ✓ 가분수→대분수!' },
+          { step: 0, tipBar: '0단계 · 5÷3, 앞 수가 더 크면 몫은?' },
+          { step: 1, tipBar: '1단계 · 앞(5) 위, 뒤(3) 아래 → 5/3!' },
+          { step: 2, tipBar: '2단계 · 5/3 = 대분수 1과 2/3 변신!' },
+          { step: 3, tipBar: '3단계 · 검산: 1과2/3×3=5 ✓ 완성!' },
         ];
       case 'fracdiv61_order_swap_trap':
         return [
-          { step: 0, tipBar: '0단계 · 3 ÷ 5! 큰 수 5가 무조건 아래로 갈까?' },
-          { step: 1, tipBar: '1단계(경보) · 5/3 ❌ 꿀밤! 3개 나눴는데 1 넘어?!' },
-          { step: 2, tipBar: '2단계 · 앞(3)→위, 뒤(5)→아래! 1보다 작은 3/5 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/5 × 5 = 3 ✓ 순서 뒤집기 함정 탈출!' },
+          { step: 0, tipBar: '0단계 · 3÷5, 큰 수 5가 아래일까?' },
+          { step: 1, tipBar: '1단계(경보) · 5/3 ❌ 순서 뒤집기 주의!' },
+          { step: 2, tipBar: '2단계 · 앞(3) 위, 뒤(5) 아래 = 3/5!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/5×5=3 ✓ 함정 탈출!' },
         ];
       case 'fracdiv61_num_divisible':
         return [
-          { step: 0, tipBar: '0단계 · 6/7 ÷ 3! 분자 6이 3으로 딱 나누어떨어지네?' },
-          { step: 1, tipBar: '1단계 · 분모 7 자물쇠! 6조각 ÷ 3명 = 2조각씩!' },
-          { step: 2, tipBar: '2단계 · (6 ÷ 3) / 7 = 2/7! 분모 7은 절대 그대로!' },
-          { step: 3, tipBar: '3단계 · 검산: 2/7 × 3 = 6/7 ✓ 배수면 분자만 ÷ 자연수!' },
+          { step: 0, tipBar: '0단계 · 6/7÷3, 분자 6이 3의 배수!' },
+          { step: 1, tipBar: '1단계 · 분모 7 잠금! 6÷3 = 2조각!' },
+          { step: 2, tipBar: '2단계 · (6÷3)/7 = 2/7! 분모 고정!' },
+          { step: 3, tipBar: '3단계 · 검산: 2/7×3=6/7 ✓ 완성!' },
         ];
       case 'fracdiv61_equiv_scale':
         return [
-          { step: 0, tipBar: '0단계 · 3/5 ÷ 2! 분자 3이 2로 안 나눠질 땐?' },
-          { step: 1, tipBar: '1단계 · 조각을 반씩 더 쪼개! 분모·분자 ×2 → 6/10!' },
-          { step: 2, tipBar: '2단계 · 분자 6 ÷ 2 = 3! 분모 10 지켜 3/10 완성!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/10 × 2 = 3/5 ✓ 배수 분수 변신 성공!' },
+          { step: 0, tipBar: '0단계 · 3/5÷2, 3이 안 나눠질 땐?' },
+          { step: 1, tipBar: '1단계 · 위·아래 ×2 확대 → 6/10!' },
+          { step: 2, tipBar: '2단계 · 분자 6÷2=3 → 3/10 완성!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/10×2=3/5 ✓ 성공!' },
         ];
       case 'fracdiv61_mul_reciprocal':
         return [
-          { step: 0, tipBar: '0단계 · 3/5 ÷ 4! 모든 나눗셈 한 방 만능 공식!' },
-          { step: 1, tipBar: '1단계 · 4로 나누기 = 1/4 구하기! ÷4 → ×1/4 변신!' },
-          { step: 2, tipBar: '2단계 · 3/5 밭을 4등분한 1줄 = 3/(5×4) = 3/20!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/20 × 4 = 3/5 ✓ 만능 공식 ×1/●!' },
+          { step: 0, tipBar: '0단계 · 3/5÷4, 만능 공식 출동!' },
+          { step: 1, tipBar: '1단계 · ÷4를 ×1/4로 뒤집어 변신!' },
+          { step: 2, tipBar: '2단계 · 3/(5×4) = 3/20 완성!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/20×4=3/5 ✓ 마스터!' },
         ];
       case 'fracdiv61_mul_instead_trap':
         return [
-          { step: 0, tipBar: '0단계 · 3/5 ÷ 2! 자연수 2를 위(분자)에 곱해도 될까?' },
-          { step: 1, tipBar: '1단계(경보) · (3×2)/5 = 6/5 ❌ 꿀밤! 2배 뻥튀기?!' },
-          { step: 2, tipBar: '2단계 · 나누는 수는 아래(분모)로! 3/(5×2) = 3/10 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/10 × 2 = 3/5 ✓ 나누면 작아져!' },
+          { step: 0, tipBar: '0단계 · 3/5÷2, 2를 위에 곱할까?' },
+          { step: 1, tipBar: '1단계(경보) · 6/5 ❌ 2배 뻥튀기 오답!' },
+          { step: 2, tipBar: '2단계 · ÷2는 분모로! 3/(5×2)=3/10!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/10×2=3/5 ✓ 탈출!' },
         ];
       case 'fracdiv61_improper_div_nat':
         return [
-          { step: 0, tipBar: '0단계 · 9/4 ÷ 6! 가분수도 × 1/자연수로 약분부터!' },
-          { step: 1, tipBar: '1단계 · ÷ 6을 × 1/6로 변신! → 9/4 × 1/6 세팅!' },
-          { step: 2, tipBar: '2단계 · X 레이저! 9↔6 (÷3→3, 2) = 3/8!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/8 × 6 = 9/4 ✓ 대각선 약분 1초 컷!' },
+          { step: 0, tipBar: '0단계 · 9/4÷6, 가분수도 약분부터!' },
+          { step: 1, tipBar: '1단계 · ÷6 → ×1/6 변신 세팅!' },
+          { step: 2, tipBar: '2단계 · X 약분! 9↔6 (3,2) = 3/8!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/8×6=9/4 ✓ 1초 컷!' },
         ];
       case 'fracdiv61_mixed_div_nat':
         return [
-          { step: 0, tipBar: '0단계 · 2와 2/3 ÷ 4! 대분수 나눗셈 표준 3단계!' },
-          { step: 1, tipBar: '1단계 ① 변신 · 대분수를 가분수 8/3으로 통째 변신!' },
-          { step: 2, tipBar: '2단계 · ×1/4 변신 후 8↔4 레이저 약분(2, 1)!' },
-          { step: 3, tipBar: '3단계 · 남은 수 (2×1)/(3×1) = 2/3 깔끔 클리어!' },
-          { step: 4, tipBar: '4단계 · 검산: 2/3 × 4 = 2와 2/3 ✓ 3단계 마스터!' },
+          { step: 0, tipBar: '0단계 · 2와2/3÷4, 표준 3단계!' },
+          { step: 1, tipBar: '1단계 · 대분수 → 가분수 8/3 변신!' },
+          { step: 2, tipBar: '2단계 · ×1/4 후 8↔4 약분(2,1)!' },
+          { step: 3, tipBar: '3단계 · (2×1)/(3×1) = 2/3 클리어!' },
+          { step: 4, tipBar: '4단계 · 검산: 2/3×4=2와2/3 ✓ 끝!' },
         ];
       case 'fracdiv61_mixed_split_trap':
         return [
-          { step: 0, tipBar: '0단계 · 4와 1/3 ÷ 2! 자연수 4만 나누고 끝내면?' },
-          { step: 1, tipBar: '1단계(경보) · 2와 1/3 ❌ 꿀밤! 1/3은 왜 안 나눠?!' },
-          { step: 2, tipBar: '2단계 · 꼭 가분수! 13/3 × 1/2 = 13/6 = 2와 1/6 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 2와 1/6 × 2 = 4와 1/3 ✓ 쪼개기 탈출!' },
+          { step: 0, tipBar: '0단계 · 4와1/3÷2, 4만 나누면?' },
+          { step: 1, tipBar: '1단계(경보) · 2와1/3 ❌ 꿀밤!' },
+          { step: 2, tipBar: '2단계 · 13/3×1/2=13/6=2와1/6!' },
+          { step: 3, tipBar: '3단계 · 검산: 2와1/6×2=4와1/3 ✓' },
         ];
       case 'fracdiv61_forget_reduce_trap':
         return [
-          { step: 0, tipBar: '0단계 · 6/8 ÷ 3! 계산 뒤 약분을 깜빡하면 어떡해?' },
-          { step: 1, tipBar: '1단계(경보) · 6/24 ❌ 그대로 쓰면 경광등+꿀밤!' },
-          { step: 2, tipBar: '2단계 · 6↔3 약분이나 6/24÷6 → 기약분수 1/4 ⭕!' },
-          { step: 3, tipBar: '3단계 · 검산: 1/4 × 3 = 6/8 ✓ 마지막 기약분수 확인!' },
+          { step: 0, tipBar: '0단계 · 6/8÷3, 약분 깜빡하면?' },
+          { step: 1, tipBar: '1단계(경보) · 6/24 ❌ 기약분수 약분 깜빡!' },
+          { step: 2, tipBar: '2단계 · ÷6 약분 → 기약분수 1/4!' },
+          { step: 3, tipBar: '3단계 · 검산: 1/4×3=6/8 ✓ 확인!' },
         ];
     }
   }, [lessonId]);
@@ -586,12 +712,12 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
 
   const getStepDurationMs = (s: number) => {
     const factor = slowMode ? 1.85 : 1;
-    if (s === 0) return 2200 * factor;
-    if (s === maxStep) return 3800 * factor;
+    if (s === 0) return 3400 * factor;
+    if (s === maxStep) return 4200 * factor;
     if (TRAP_LESSONS.has(lessonId) && s === 1) {
-      return 3900 * factor;
+      return 4600 * factor;
     }
-    return 3300 * factor;
+    return 3600 * factor;
   };
 
   useEffect(() => {
@@ -622,17 +748,13 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
       const next = animProgressRef.current + dt / duration;
 
       if (soundEnabled) {
-        if (isTrapWarningStep && next >= 0.06 && !animAudioCueRef.current.has('siren')) {
+        if (step === 0 && next >= 0.44 && !animAudioCueRef.current.has('hint_pop')) {
+          animAudioCueRef.current.add('hint_pop');
+          cartoonAudio.playSfx('pop');
+        }
+        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('siren')) {
           animAudioCueRef.current.add('siren');
           cartoonAudio.playSfx('siren');
-        }
-        if (isTrapWarningStep && next >= 0.36 && !animAudioCueRef.current.has('bonk')) {
-          animAudioCueRef.current.add('bonk');
-          cartoonAudio.playSfx('bonk');
-        }
-        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
-          animAudioCueRef.current.add('shatter');
-          cartoonAudio.playSfx('shatter');
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.1 && !animAudioCueRef.current.has('step')) {
           animAudioCueRef.current.add('step');
@@ -688,7 +810,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
   };
 
   const p = animProgress;
-  const showRedSirenNow = isTrapWarningStep && p < 0.56;
+  const showRedSirenNow = isTrapWarningStep && p >= 0.56;
 
   const verifyEquationText = useMemo(() => {
     switch (lessonId) {
@@ -2601,13 +2723,21 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
               );
             })()}
 
-            {renderLessonStage()}
+            <g transform={showRedSirenNow ? `translate(${stageShake(p, 0.56, 6).x}, ${stageShake(p, 0.56, 6).y})` : undefined}>
+              {renderLessonStage()}
+              {step === 0 && renderStep0HintAndBubble(p, FRACDIV61_STEP0_HINTS[lessonId])}
+              {showRedSirenNow &&
+                renderTrapWarnBanner(
+                  blinkOn,
+                  FRACDIV61_STEP0_HINTS[lessonId].warn ?? '앗! 다시 한번 확인해 봐!'
+                )}
+            </g>
 
             {/* Gold Verification Badge on Champion Step */}
             {isChampion && p >= 0.2 && (
-              <g transform="translate(20, 344)" opacity={clamp01((p - 0.2) / 0.25)}>
-                <rect x="0" y="0" width="242" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
-                <text x="121" y="23" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+              <g transform="translate(16, 344)" opacity={clamp01((p - 0.2) / 0.25)}>
+                <rect x="0" y="0" width="256" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
+                <text x="128" y="23" textAnchor="middle" className="font-game" fontSize="11.2" fill="#92400E">
                   검산: {verifyEquationText}
                 </text>
               </g>
@@ -2621,7 +2751,7 @@ export const FracDiv6_1ShortsPlayer: React.FC<FracDiv6_1ShortsPlayerProps> = ({
                 y="20"
                 textAnchor="middle"
                 className="font-game"
-                fontSize={activeMeta.tipBar.length > 37 ? 8.8 : activeMeta.tipBar.length > 32 ? 9.4 : 10.2}
+                fontSize={activeMeta.tipBar.length > 34 ? '10.1' : activeMeta.tipBar.length > 29 ? '10.4' : '10.8'}
                 fill={GOLD_SUM}
               >
                 {activeMeta.tipBar}

@@ -260,15 +260,15 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     /* 00. 4-2 분수의 덧셈과 뺄셈 도감 설명서 */
     case 'fracadd_guide': {
       const legend = [
-        { color: '#2563EB', tag: '기본', rank: '★ N', desc: '단위분수·쉬운계산 (5장)' },
-        { color: '#059669', tag: '필살', rank: '★★ R', desc: '변신·받아내림펀치 (5장)' },
-        { color: '#D97706', tag: '핵심', rank: '★★★ SR', desc: '1변신·자연수뺄셈 (2장)' },
+        { color: '#2563EB', tag: '기본', rank: '★ N', desc: '덧셈·뺄셈 기초 (4장)' },
+        { color: '#059669', tag: '필살', rank: '★★ R', desc: '올림·받아내림펀치 (4장)' },
+        { color: '#D97706', tag: '핵심', rank: '★★★ SR', desc: '자연수−진분수 (1장)' },
         { color: '#EA580C', tag: '함정·도전', rank: '★★★ SR', desc: '분모덧셈·빈칸추리 (3장)' },
         { color: '#0F172A', tag: '보스·칭찬', rank: '★★★★ SSR', desc: '최종보스·완주보상 (2장)' },
       ];
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F8FAFC')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
 
           {/* Header with Exact Bible Mini Mascot Jollaman */}
           <g transform="translate(28, 28) scale(0.7)">
@@ -286,7 +286,7 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
             <ellipse cx="9" cy="54" rx="5" ry="2.8" fill="#7C3AED" stroke={INK} strokeWidth="1.2" />
           </g>
 
-          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={INK}>
+          <text x="136" y="23" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
             J-man 포카 도감!
           </text>
           <text x="136" y="40" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
@@ -295,16 +295,16 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
 
           {/* 1. Order bar */}
           <rect x="12" y="54" width="220" height="30" rx="2" fill={shadowInk} />
-          <rect x="10" y="52" width="220" height="30" rx="2" fill={isLightPrint ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 기초 → 덧셈 → 뺄셈·받아내림 → 완주
+          <rect x="10" y="52" width="220" height="30" rx="2" fill={isLightPrint ? '#FFFFFF' : '#FDE047'} stroke={INK} strokeWidth="2.2" />
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
+            순서: 덧셈 → 함정 → 뺄셈·받아내림 → 완주
           </text>
 
           {/* 2. Role & Rarity Table */}
           <rect x="12" y="94" width="220" height="128" rx="2" fill={shadowInk} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 14장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -332,13 +332,15 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#1D4ED8">
-            조각 크기가 같아야 합칠 수 있어!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
+            조각 크기가 같아야 합체 가능!
           </text>
 
-          {/* 5-slot fraction bar at top */}
-          <g transform="translate(20, 44)">
+          {/* 5-slot fraction bar with crisp hard shadow */}
+          <rect x="23" y="42" width="200" height="40" rx="2" fill={shadowInk} />
+          <g transform="translate(20, 39)">
             {[0, 1, 2, 3, 4].map((i) => {
               const filled = i < 3;
               return (
@@ -347,17 +349,17 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
                     x={i * 40}
                     y="0"
                     width="40"
-                    height="36"
+                    height="40"
                     fill={filled ? hlBg('#93C5FD') : '#FFFFFF'}
                     stroke={INK}
-                    strokeWidth="2"
+                    strokeWidth="2.2"
                   />
                   <Frac
                     x={i * 40 + 20}
-                    y={18}
+                    y={20}
                     num={1}
                     den={5}
-                    scale={0.7}
+                    scale={0.78}
                     barWidth={16}
                     numColor={filled ? '#EA580C' : '#94A3B8'}
                     denColor={filled ? '#1D4ED8' : '#94A3B8'}
@@ -367,75 +369,80 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
             })}
           </g>
 
-          {/* Three curved orange arrows jumping from 1/5 blocks into 3/5! */}
-          <path d="M 40 84 Q 70 112 128 118" fill="none" stroke="#EA580C" strokeWidth="2.2" />
-          <path d="M 80 84 Q 100 106 132 116" fill="none" stroke="#EA580C" strokeWidth="2.2" />
-          <path d="M 120 84 Q 126 102 136 114" fill="none" stroke="#EA580C" strokeWidth="2.2" />
+          <path d="M 40 84 Q 70 112 128 118" fill="none" stroke="#EA580C" strokeWidth="2.4" />
+          <path d="M 80 84 Q 100 106 132 116" fill="none" stroke="#EA580C" strokeWidth="2.4" />
+          <path d="M 120 84 Q 126 102 136 114" fill="none" stroke="#EA580C" strokeWidth="2.4" />
 
-          {/* Jollaman lifting the 3rd block */}
-          <Stickman x={54} y={138} scale={0.72} pose="happy" armL={[-13, 12]} armR={[16, -2]} legL={[-8, 38]} legR={[8, 38]} />
+          <Stickman x={48} y={144} scale={0.82} pose="happy" armL={[-13, 12]} armR={[16, -2]} legL={[-8, 38]} legR={[8, 38]} />
 
-          <text x="116" y="150" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
+          <rect x="86" y="128" width="54" height="24" rx="4" fill={isLightPrint ? '#FFFFFF' : '#FED7AA'} stroke="#EA580C" strokeWidth="2" />
+          <text x="113" y="144" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
             3개 합체!
           </text>
 
-          <Frac x={172} y={144} num={3} den={5} scale={1.38} barWidth={26} />
+          <rect x="152" y="108" width="66" height="72" rx="4" fill={shadowInk} />
+          <rect x="149" y="105" width="66" height="72" rx="4" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke={INK} strokeWidth="2.4" />
+          <Frac x={182} y={141} num={3} den={5} scale={1.5} barWidth={28} numColor="#059669" denColor="#1D4ED8" />
 
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            분모(5)는 조각 크기! <tspan fill="#EA580C">분자(3)</tspan>는 조각 개수!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
+            분모(5)=조각 크기! <tspan fill="#EA580C">분자(3)</tspan>=조각 개수!
           </text>
         </svg>
       );
     }
 
-    /* 02. [선수학습] 1은 분모·분자가 같은 분수! (1 = 4/4 = 5/5) */
+    /* 02. [선수학습] 1은 분모·분자가 같은 분수! (1 = 3/3 = 4/4 = 5/5) */
     case 'fracadd_whole_one': {
+      const dark = !isLightPrint;
+      const strokeC = dark ? '#FFFFFF' : INK;
+      const titleC = dark ? '#FDE047' : '#B45309';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#0F172A' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#334155' : INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#B45309">
-            1은 분모에 맞춰 자유자재 변신술!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill={titleC}>
+            1은 분모에 맞춰 변신술!
           </text>
 
-          {/* Left: Giant whole 1 with hero Jollaman zapping it */}
-          <text x="40" y="108" textAnchor="middle" className="font-game" fontSize="66" fill="#047857" stroke={INK} strokeWidth="2">
+          <text x="42" y="116" textAnchor="middle" className="font-game" fontSize="72" fill={dark ? '#34D399' : '#047857'} stroke={dark ? '#FFFFFF' : INK} strokeWidth="2.2">
             1
           </text>
-          <Stickman x={78} y={120} scale={0.62} pose="hero" armL={[-14, 14]} armR={[18, 0]} legL={[-8, 36]} legR={[8, 36]} />
+          <Stickman x={80} y={136} scale={0.68} pose="hero" armL={[-14, 14]} armR={[18, 0]} legL={[-8, 36]} legR={[8, 36]} strokeColor={strokeC} />
 
-          {/* Magic Split Beams */}
-          <path d="M 96 108 Q 124 70 152 68" fill="none" stroke="#EA580C" strokeWidth="2.4" strokeDasharray="4 2" />
-          <path d="M 96 116 L 152 116" fill="none" stroke="#2563EB" strokeWidth="2.4" strokeDasharray="4 2" />
-          <path d="M 96 124 Q 124 156 152 158" fill="none" stroke="#059669" strokeWidth="2.4" strokeDasharray="4 2" />
+          <path d="M 96 108 Q 124 68 148 64" fill="none" stroke="#FB923C" strokeWidth="2.6" strokeDasharray="4 2" />
+          <path d="M 96 116 L 148 114" fill="none" stroke="#60A5FA" strokeWidth="2.6" strokeDasharray="4 2" />
+          <path d="M 96 124 Q 124 156 148 162" fill="none" stroke="#34D399" strokeWidth="2.6" strokeDasharray="4 2" />
 
-          {/* 3 visual transformations on right */}
-          {/* 3/3 */}
-          <Frac x={170} y={66} num={3} den={3} scale={0.95} />
-          <g transform="translate(192, 54)">
-            {[0, 1, 2].map((i) => (
-              <rect key={i} x={i * 12} y="0" width="12" height="22" fill={hlBg('#FED7AA')} stroke={INK} strokeWidth="1.5" />
-            ))}
-          </g>
+          {/* 3 neon transformation cards */}
+          {[
+            { y: 40, n: 3, fill: '#FED7AA', cols: 3 },
+            { y: 92, n: 4, fill: '#BFDBFE', cols: 4 },
+            { y: 144, n: 5, fill: '#A7F3D0', cols: 5 },
+          ].map((row) => (
+            <g key={row.n}>
+              <rect x="150" y={row.y + 2} width="80" height="40" rx="3" fill={dark ? '#000000' : '#CBD5E1'} />
+              <rect x="148" y={row.y} width="80" height="40" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+              <Frac x={166} y={row.y + 20} num={row.n} den={row.n} scale={0.86} barWidth={18} />
+              <g transform={`translate(184, ${row.y + 9})`}>
+                {Array.from({ length: row.cols }).map((_, i) => (
+                  <rect
+                    key={i}
+                    x={i * (36 / row.cols)}
+                    y="0"
+                    width={36 / row.cols}
+                    height="22"
+                    fill={hlBg(row.fill)}
+                    stroke={INK}
+                    strokeWidth="1.4"
+                  />
+                ))}
+              </g>
+            </g>
+          ))}
 
-          {/* 4/4 */}
-          <Frac x={170} y={114} num={4} den={4} scale={0.95} />
-          <g transform="translate(192, 102)">
-            {[0, 1, 2, 3].map((i) => (
-              <rect key={i} x={i * 9} y="0" width="9" height="22" fill={hlBg('#BFDBFE')} stroke={INK} strokeWidth="1.5" />
-            ))}
-          </g>
-
-          {/* 5/5 */}
-          <Frac x={170} y={162} num={5} den={5} scale={0.95} />
-          <g transform="translate(192, 150)">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <rect key={i} x={i * 7.2} y="0" width="7.2" height="22" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="1.5" />
-            ))}
-          </g>
-
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            뺄셈할 땐 상대 <tspan fill="#2563EB">분모</tspan>를 보고 <tspan fill="#059669">1을 변신</tspan>시켜!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={dark ? '#F8FAFC' : INK}>
+            뺄셈할 땐 상대 <tspan fill={dark ? '#60A5FA' : '#2563EB'}>분모</tspan>를 보고 <tspan fill={dark ? '#34D399' : '#059669'}>1을 변신</tspan>시켜!
           </text>
         </svg>
       );
@@ -446,54 +453,50 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
           <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
             자연수 1이 넘어오면 분자 +분모!!
           </text>
 
-          {/* Left: 2 1/4 */}
-          <Frac x={44} y={84} whole={2} num={1} den={4} scale={1.14} />
+          <rect x="13" y="38" width="218" height="72" rx="4" fill={shadowInk} />
+          <rect x="10" y="35" width="218" height="72" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
 
-          {/* Arrow 1: 1 splits into +4! */}
-          <path d="M 62 66 Q 94 42 122 64" fill="none" stroke="#EA580C" strokeWidth="2.4" />
-          <path d="M 116 64 L 124 66 L 120 58" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeLinecap="round" />
-          <text x="92" y="46" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">
-            1 빌려 +4!
+          <Frac x={44} y={76} whole={2} num={1} den={4} scale={1.14} />
+          <path d="M 60 56 Q 88 38 118 54" fill="none" stroke="#EA580C" strokeWidth="2.4" />
+          <path d="M 112 54 L 120 56 L 116 48" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="88" y="48" textAnchor="middle" className="font-game" fontSize="9.5" fill="#EA580C">
+            1→+4!
           </text>
 
-          {/* Middle: 1 5/4 */}
-          <Frac x={128} y={84} whole={1} num={5} den={4} scale={1.14} />
-
-          {/* Arrow 2: another 1 splits into +4! */}
-          <path d="M 146 66 Q 178 42 204 64" fill="none" stroke="#2563EB" strokeWidth="2.4" />
-          <path d="M 198 64 L 206 66 L 202 58" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" />
-          <text x="176" y="46" textAnchor="middle" className="font-game" fontSize="9.8" fill="#2563EB">
-            또 +4!
+          <Frac x={126} y={76} whole={1} num={5} den={4} scale={1.14} />
+          <path d="M 142 56 Q 170 38 196 54" fill="none" stroke="#2563EB" strokeWidth="2.4" />
+          <path d="M 190 54 L 198 56 L 194 48" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="170" y="48" textAnchor="middle" className="font-game" fontSize="9.5" fill="#2563EB">
+            또+4!
           </text>
 
-          {/* Right: 9/4 */}
-          <Frac x={208} y={84} num={9} den={4} scale={1.18} />
+          <Frac x={204} y={76} num={9} den={4} scale={1.2} numColor="#059669" />
 
-          {/* Visual chocolate bars at bottom showing 2 whole + 1/4 */}
-          <g transform="translate(22, 124)">
-            <rect x="0" y="0" width="56" height="24" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="1.8" />
-            <text x="28" y="16" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-              1 (4조각)
+          <g transform="translate(14, 126)">
+            <rect x="0" y="0" width="52" height="28" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="2" />
+            <text x="26" y="18" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
+              1 (4칸)
             </text>
-            <rect x="64" y="0" width="56" height="24" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="1.8" strokeDasharray="3 2" />
+            <rect x="58" y="0" width="56" height="28" fill={hlBg('#FDE047')} stroke={INK} strokeWidth="2" strokeDasharray="3 2" />
             {[1, 2, 3].map((k) => (
-              <line key={k} x1={64 + k * 14} y1="0" x2={64 + k * 14} y2="24" stroke={INK} strokeWidth="1.2" />
+              <line key={k} x1={58 + k * 14} y1="0" x2={58 + k * 14} y2="28" stroke={INK} strokeWidth="1.4" />
             ))}
-            <text x="92" y="38" textAnchor="middle" className="font-game" fontSize="9.5" fill="#EA580C">
+            <text x="86" y="43" textAnchor="middle" className="font-game" fontSize="10" fill="#EA580C">
               쪼개면 +4조각!
             </text>
-            <rect x="128" y="0" width="14" height="24" fill={hlBg('#FED7AA')} stroke={INK} strokeWidth="1.8" />
-            <rect x="142" y="0" width="42" height="24" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="2 2" />
+            <rect x="120" y="0" width="14" height="28" fill={hlBg('#FED7AA')} stroke={INK} strokeWidth="2" />
+            <rect x="134" y="0" width="42" height="28" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="2 2" />
           </g>
 
-          <Stickman x={208} y={142} scale={0.58} pose="sunglasses" armL={[-13, 14]} armR={[14, 6]} legL={[-7, 34]} legR={[7, 34]} />
+          <Stickman x={212} y={142} scale={0.62} pose="sunglasses" armL={[-13, 14]} armR={[14, 6]} legL={[-7, 34]} legR={[7, 34]} />
 
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
             자연수 1이 분자로 넘어가면 <tspan fill="#EA580C">분모만큼(+4)</tspan> 커져!
           </text>
         </svg>
@@ -504,62 +507,65 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_proper_add': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            분모는 그대로! 분자끼리만 더해!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill="#B45309">
+            분모는 잠금! 분자끼리만 찰칵!
           </text>
 
-          {/* Visual 5-slot bar combining 2 blue + 1 orange */}
-          <g transform="translate(20, 40)">
+          {/* Giant 5-slot magnet bar with hard drop shadow */}
+          <rect x="23" y="37" width="200" height="32" rx="2" fill={shadowInk} />
+          <g transform="translate(20, 34)">
             {[0, 1, 2, 3, 4].map((i) => (
               <rect
                 key={i}
                 x={i * 40}
                 y="0"
                 width="40"
-                height="28"
-                fill={i < 2 ? hlBg('#93C5FD') : i === 2 ? hlBg('#FED7AA') : '#FFFFFF'}
+                height="32"
+                fill={i < 2 ? hlBg('#60A5FA') : i === 2 ? hlBg('#FB923C') : '#FFFFFF'}
                 stroke={INK}
-                strokeWidth="2"
+                strokeWidth="2.2"
               />
             ))}
-            <text x="40" y="42" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
+            <text x="40" y="48" textAnchor="middle" className="font-game" fontSize="10.8" fill="#1D4ED8">
               2조각
             </text>
-            <text x="100" y="42" textAnchor="middle" className="font-game" fontSize="10" fill="#EA580C">
-              + 1조각!
+            <text x="100" y="48" textAnchor="middle" className="font-game" fontSize="10.8" fill="#EA580C">
+              +1조각 찰칵!
             </text>
           </g>
 
-          {/* Equation with color arrows */}
-          <Frac x={38} y={136} num={2} den={5} scale={1.15} />
-          <text x="64" y="142" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          {/* Crisp white podium card */}
+          <rect x="13" y="94" width="218" height="60" rx="4" fill={shadowInk} />
+          <rect x="10" y="91" width="218" height="60" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          {/* Green answer highlight box inside podium */}
+          <rect x="182" y="96" width="40" height="50" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2.2" />
+
+          <Frac x={34} y={122} num={2} den={5} scale={1.12} />
+          <text x="56" y="128" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             +
           </text>
-          <Frac x={90} y={136} num={1} den={5} scale={1.15} />
-          <text x="116" y="142" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <Frac x={78} y={122} num={1} den={5} scale={1.12} />
+          <text x="100" y="128" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             =
           </text>
-          <Frac x={156} y={136} num="2+1" den={5} scale={1.12} barWidth={36} />
-          <text x="194" y="142" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <Frac x={134} y={122} num="2+1" den={5} scale={1.08} barWidth={34} />
+          <text x="167" y="128" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             =
           </text>
-          <Frac x={218} y={136} num={3} den={5} scale={1.18} numColor="#059669" denColor="#1D4ED8" />
+          <Frac x={202} y={122} num={3} den={5} scale={1.22} numColor="#059669" denColor="#1D4ED8" />
 
-          {/* Top orange arrow (numerators add) */}
-          <path d="M 38 110 Q 64 94 90 110" fill="none" stroke="#EA580C" strokeWidth="2.4" />
-          <text x="64" y="100" textAnchor="middle" className="font-game" fontSize="10" fill="#EA580C">
-            분자끼리 +
+          {/* Lock badge pill at bottom + sunglasses J-man locking denominator 5 */}
+          <rect x="17" y="164" width="152" height="22" rx="4" fill={shadowInk} />
+          <rect x="15" y="162" width="152" height="22" rx="4" fill={isLightPrint ? '#FFFFFF' : '#DBEAFE'} stroke="#1D4ED8" strokeWidth="2" />
+          <text x="91" y="177" textAnchor="middle" className="font-game" fontSize="10.8" fill="#1D4ED8">
+            🔒 분모 5는 꼼짝 마! 잠금!
           </text>
 
-          {/* Bottom blue bridge (denominator stays 5) */}
-          <path d="M 38 164 Q 96 184 156 164" fill="none" stroke="#2563EB" strokeWidth="2.4" />
-          <text x="96" y="185" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
-            분모 5는 꼼짝 마!!
-          </text>
-
-          <Stickman x={208} y={168} scale={0.52} pose="happy" armL={[-13, 12]} armR={[15, 2]} legL={[-7, 32]} legR={[7, 32]} />
+          <Stickman x={202} y={161} scale={0.54} pose="sunglasses" armL={[-16, 10]} armR={[14, 2]} legL={[-7, 34]} legR={[7, 34]} />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
             1/5이 <tspan fill="#EA580C">2개 + 1개 = 3개</tspan>니까 정답 <tspan fill="#059669">3/5</tspan>!
@@ -572,54 +578,71 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_denom_add_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B91C1C">
-            분모끼리 더하면 조각이 반토막 땡!!
+          {/* Hazard warning top stripe */}
+          <rect x="0" y="0" width="240" height="8" fill={isLightPrint ? '#E2E8F0' : '#DC2626'} />
+          {!isLightPrint &&
+            Array.from({ length: 12 }).map((_, i) => (
+              <polygon key={i} points={`${i * 22},0 ${i * 22 + 10},0 ${i * 22 + 4},8 ${i * 22 - 6},8`} fill="#FACC15" />
+            ))}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B91C1C">
+            분모까지 더하면 대폭발 땡!!
           </text>
 
-          <Frac x={34} y={78} num={2} den={5} scale={1.12} />
-          <text x="58" y="84" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          {/* Wrong equation card */}
+          <rect x="13" y="37" width="160" height="72" rx="4" fill={shadowInk} />
+          <rect x="10" y="34" width="160" height="72" rx="4" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" />
+
+          <Frac x={34} y={62} num={2} den={5} scale={1.1} />
+          <text x="56" y="68" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             +
           </text>
-          <Frac x={82} y={78} num={1} den={5} scale={1.12} />
-          <text x="108" y="84" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={78} y={62} num={1} den={5} scale={1.1} />
+          <text x="100" y="68" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
+          <Frac x={136} y={62} num={3} den={10} scale={1.18} numColor="#94A3B8" denColor="#DC2626" barWidth={26} />
+          <line x1="118" y1="40" x2="154" y2="82" stroke="#DC2626" strokeWidth="3.8" strokeLinecap="round" />
+          <line x1="154" y1="40" x2="118" y2="82" stroke="#DC2626" strokeWidth="3.8" strokeLinecap="round" />
 
-          {/* Wrong 3/10 with red X & lightning */}
-          <Frac x={144} y={78} num={3} den={10} scale={1.18} numColor="#94A3B8" denColor="#DC2626" barWidth={26} />
-          <path d="M 34 104 Q 88 124 140 104" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeDasharray="3 2" />
-          <text x="88" y="128" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+          <path d="M 34 86 Q 84 100 132 86" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeDasharray="3 2" />
+          <text x="84" y="100" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
             5 + 5 = 10?! 절대 금지!
           </text>
-          <line x1="126" y1="54" x2="162" y2="102" stroke="#DC2626" strokeWidth="3.2" />
-          <line x1="162" y1="54" x2="126" y2="102" stroke="#DC2626" strokeWidth="3.2" />
 
-          {/* Shocked skeleton */}
-          <SkeletonJollaman x={202} y={76} scale={0.82} />
+          {/* Electrocuted Skeleton J-man */}
+          <path d="M 184 44 L 190 52 L 183 56" fill="none" stroke="#FACC15" strokeWidth="2.4" />
+          <path d="M 226 42 L 220 50 L 227 54" fill="none" stroke="#FACC15" strokeWidth="2.4" />
+          <SkeletonJollaman x={205} y={56} scale={0.82} />
 
-          {/* Comparison pizza slices: 3/5 vs tiny 3/10 */}
-          <text x="56" y="156" textAnchor="middle" className="font-game" fontSize="10.8" fill="#059669">
-            진짜 답 (3/5)
+          {/* Comparison cards */}
+          <rect x="13" y="121" width="102" height="62" rx="4" fill={shadowInk} />
+          <rect x="10" y="118" width="102" height="62" rx="4" fill={isLightPrint ? '#FFFFFF' : '#ECFDF5'} stroke="#059669" strokeWidth="2.2" />
+          <text x="61" y="136" textAnchor="middle" className="font-game" fontSize="11.2" fill="#059669">
+            진짜 답 3/5 ⭕
           </text>
-          <g transform="translate(22, 164)">
+          <g transform="translate(21, 146)">
             {[0, 1, 2, 3, 4].map((i) => (
-              <rect key={i} x={i * 14} y="0" width="14" height="18" fill={i < 3 ? '#6EE7B7' : '#FFFFFF'} stroke={INK} strokeWidth="1.4" />
+              <rect key={i} x={i * 16} y="0" width="16" height="24" fill={i < 3 ? '#34D399' : '#FFFFFF'} stroke={INK} strokeWidth="1.5" />
             ))}
           </g>
 
-          <text x="174" y="156" textAnchor="middle" className="font-game" fontSize="10.8" fill="#DC2626">
-            망한 답 (3/10)
+          <rect x="129" y="121" width="102" height="62" rx="4" fill={shadowInk} />
+          <rect x="126" y="118" width="102" height="62" rx="4" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
+          <text x="177" y="136" textAnchor="middle" className="font-game" fontSize="11.2" fill="#DC2626">
+            망한 답 3/10 ❌
           </text>
-          <g transform="translate(134, 164)">
+          <g transform="translate(137, 146)">
             {Array.from({ length: 10 }).map((_, i) => (
-              <rect key={i} x={i * 8} y="0" width="8" height="18" fill={i < 3 ? '#FCA5A5' : '#FFFFFF'} stroke={INK} strokeWidth="1.2" />
+              <rect key={i} x={i * 8} y="0" width="8" height="24" fill={i < 3 ? '#FCA5A5' : '#FFFFFF'} stroke={INK} strokeWidth="1.2" />
             ))}
           </g>
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            더했는데 오히려 작아졌지? <tspan fill="#DC2626">분모는 절대 안 더해!</tspan>
+            더했는데 작아지면 땡! <tspan fill="#DC2626">분모는 절대 안 더해!</tspan>
           </text>
         </svg>
       );
@@ -630,57 +653,70 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
-            합이 1을 넘기면 대분수로 변신!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#047857">
+            합이 1을 넘기면 대분수 변신!
           </text>
 
-          {/* 3/4 + 2/4 = 5/4 */}
-          <Frac x={34} y={66} num={3} den={4} scale={1.08} />
-          <text x="58" y="72" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          {/* Top equation card with giant hero result */}
+          <rect x="13" y="34" width="218" height="58" rx="4" fill={shadowInk} />
+          <rect x="10" y="31" width="218" height="58" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="172" y="37" width="50" height="46" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2.2" />
+
+          <Frac x={32} y={60} num={3} den={4} scale={1.08} />
+          <text x="54" y="66" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             +
           </text>
-          <Frac x={82} y={66} num={2} den={4} scale={1.08} />
-          <text x="106" y="72" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={76} y={60} num={2} den={4} scale={1.08} />
+          <text x="98" y="66" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={132} y={66} num={5} den={4} scale={1.14} numColor="#DC2626" />
+          <Frac x={126} y={60} num={5} den={4} scale={1.16} numColor="#DC2626" />
+          <path d="M 145 60 L 166 60" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 160 55 L 168 60 L 160 65" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
+          <Frac x={204} y={60} whole={1} num={1} den={4} scale={1.18} barWidth={18} />
 
-          {/* Arrow to 1 1/4 */}
-          <path d="M 152 66 L 176 66" stroke="#059669" strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M 170 61 L 178 66 L 170 71" fill="none" stroke="#059669" strokeWidth="2.4" strokeLinecap="round" />
-          <Frac x={210} y={66} whole={1} num={1} den={4} scale={1.16} />
-
-          {/* Visual 2 bars showing 4/4 fills 1 whole + 1/4 extra */}
-          <g transform="translate(22, 110)">
+          {/* Overflowing bars */}
+          <rect x="17" y="109" width="84" height="30" rx="2" fill={shadowInk} />
+          <g transform="translate(14, 106)">
             {[0, 1, 2, 3].map((i) => (
               <rect
                 key={`a-${i}`}
-                x={i * 22}
+                x={i * 21}
                 y="0"
-                width="22"
-                height="26"
-                fill={i < 3 ? hlBg('#93C5FD') : hlBg('#FED7AA')}
+                width="21"
+                height="30"
+                fill={i < 3 ? hlBg('#60A5FA') : hlBg('#FB923C')}
                 stroke={INK}
-                strokeWidth="1.8"
+                strokeWidth="2"
               />
             ))}
-            <text x="44" y="42" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-              1판 꽉 참! (4/4 = 1)
+            <text x="42" y="45" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">
+              1판 꽉 참! (4/4=1)
             </text>
+          </g>
 
-            <rect x="104" y="0" width="22" height="26" fill={hlBg('#FED7AA')} stroke={INK} strokeWidth="1.8" />
+          <rect x="109" y="109" width="72" height="30" rx="2" fill={shadowInk} />
+          <g transform="translate(106, 106)">
+            <rect x="0" y="0" width="18" height="30" fill={hlBg('#FB923C')} stroke={INK} strokeWidth="2" />
             {[1, 2, 3].map((i) => (
-              <rect key={`b-${i}`} x={104 + i * 22} y="0" width="22" height="26" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="3 2" />
+              <rect key={`b-${i}`} x={i * 18} y="0" width="18" height="30" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="3 2" />
             ))}
-            <text x="115" y="42" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
+            <text x="36" y="45" textAnchor="middle" className="font-game" fontSize="10.2" fill="#EA580C">
               남은 1/4!
             </text>
           </g>
 
-          <Stickman x={198} y={142} scale={0.58} pose="hero" armL={[-13, 12]} armR={[15, 2]} legL={[-7, 34]} legR={[7, 34]} />
+          {/* Summary badge left + hero cape J-man right */}
+          <rect x="16" y="164" width="160" height="22" rx="4" fill={isLightPrint ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2" />
+          <text x="96" y="179" textAnchor="middle" className="font-game" fontSize="10.8" fill={INK}>
+            5/4 = 4/4 + 1/4 = <tspan fill="#059669">1과 1/4</tspan>
+          </text>
 
-          <text x="120" y="212" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+          <Stickman x={208} y={144} scale={0.78} pose="hero" armL={[-13, 12]} armR={[15, 2]} legL={[-7, 36]} legR={[7, 36]} />
+
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
             가분수 <tspan fill="#DC2626">5/4</tspan>는 <tspan fill="#047857">4/4(=1)</tspan> + <tspan fill="#EA580C">1/4</tspan> = <tspan fill="#059669">1과 1/4</tspan>!
           </text>
         </svg>
@@ -692,54 +728,59 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
           <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#1D4ED8">
             자연수는 자연수 자리에 쏙!
           </text>
 
-          {/* Top: Simple combine 2 + 3/5 = 2 3/5 */}
-          <text x="48" y="64" textAnchor="middle" className="font-game" fontSize="24" fill="#047857">
+          {/* Top snap card + hero J-man */}
+          <rect x="13" y="34" width="168" height="54" rx="4" fill={shadowInk} />
+          <rect x="10" y="31" width="168" height="54" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="34" y="66" textAnchor="middle" className="font-game" fontSize="26" fill="#047857">
             2
           </text>
-          <text x="72" y="62" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <text x="58" y="64" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             +
           </text>
-          <Frac x={98} y={56} num={3} den={5} scale={1.06} />
-          <text x="126" y="62" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={84} y={58} num={3} den={5} scale={1.06} />
+          <text x="112" y="64" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={166} y={56} whole={2} num={3} den={5} scale={1.12} />
-          <text x="206" y="62" textAnchor="middle" className="font-game" fontSize="11" fill="#059669">
-            합체 끝!
+          <rect x="124" y="38" width="48" height="40" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+          <Frac x={154} y={58} whole={2} num={3} den={5} scale={1.08} barWidth={18} />
+
+          <Stickman x={208} y={44} scale={0.72} pose="happy" armL={[-16, 12]} armR={[14, 2]} legL={[-7, 36]} legR={[7, 36]} />
+
+          {/* Bottom +1 balloon carry card */}
+          <rect x="13" y="102" width="218" height="80" rx="4" fill={shadowInk} />
+          <rect x="10" y="99" width="218" height="80" rx="4" fill={isLightPrint ? '#FFFFFF' : '#FFFBEB'} stroke="#EA580C" strokeWidth="2.4" />
+          <text x="119" y="116" textAnchor="middle" className="font-game" fontSize="11.2" fill="#EA580C">
+            분수가 1을 넘으면 자연수로 +1 풍선 점프!
           </text>
 
-          <line x1="16" y1="92" x2="224" y2="92" stroke="#BFDBFE" strokeWidth="2" strokeDasharray="4 3" />
-
-          {/* Bottom: 2/5 + 1 4/5 = 1 6/5 -> 2 1/5! */}
-          <text x="120" y="114" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
-            분수가 1을 넘으면 자연수로 +1 점프!
-          </text>
-
-          <Frac x={34} y={148} num={2} den={5} scale={1.02} />
-          <text x="56" y="154" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+          <Frac x={32} y={151} num={2} den={5} scale={1.04} />
+          <text x="53" y="157" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
             +
           </text>
-          <Frac x={88} y={148} whole={1} num={4} den={5} scale={1.02} />
-          <text x="112" y="154" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+          <Frac x={84} y={151} whole={1} num={4} den={5} scale={1.04} barWidth={18} />
+          <text x="107" y="157" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
             =
           </text>
-          <Frac x={144} y={148} whole={1} num={6} den={5} scale={1.02} numColor="#DC2626" />
+          <Frac x={140} y={151} whole={1} num={6} den={5} scale={1.04} barWidth={18} numColor="#DC2626" />
 
-          {/* Carry arrow from 6/5 to whole 1 -> 2 */}
-          <path d="M 144 126 Q 134 114 124 134" fill="none" stroke="#DC2626" strokeWidth="2" />
-          <text x="170" y="154" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+          <path d="M 142 130 Q 130 116 122 136" fill="none" stroke="#DC2626" strokeWidth="2.4" />
+          <text x="132" y="128" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+            +1
+          </text>
+
+          <text x="166" y="157" textAnchor="middle" className="font-game" fontSize="15" fill="#059669">
             →
           </text>
-          <Frac x={208} y={148} whole={2} num={1} den={5} scale={1.12} />
+          <rect x="176" y="129" width="46" height="44" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+          <Frac x={205} y={151} whole={2} num={1} den={5} scale={1.1} barWidth={17} />
 
-          <Stickman x={34} y={168} scale={0.48} pose="happy" armL={[-12, 12]} armR={[14, 2]} legL={[-7, 32]} legR={[7, 32]} />
-
-          <text x="130" y="212" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
             <tspan fill="#DC2626">6/5 = 1과 1/5</tspan>이니까 앞 자연수에 <tspan fill="#059669">+1</tspan> 올려 <tspan fill="#047857">2와 1/5</tspan>!
           </text>
         </svg>
@@ -748,59 +789,70 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
 
     /* 08. 대분수의 덧셈 2가지 방법! (1 3/5 + 2 4/5 = 4 2/5) */
     case 'fracadd_mixed_add_methods': {
+      const dark = !isLightPrint;
+      const titleC = dark ? '#FDE047' : '#047857';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#1E293B' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#475569' : INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
-            대분수 덧셈! 따로 vs 가분수 2가지 길
+          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.2" fill={titleC}>
+            대분수 덧셈! 2가지 길 선택!
           </text>
 
-          <Frac x={96} y={48} whole={1} num={3} den={5} scale={0.92} />
-          <text x="120" y="54" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
+          {/* Problem pill */}
+          <rect x="52" y="31" width="136" height="36" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="49" y="28" width="136" height="36" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <Frac x={96} y={46} whole={1} num={3} den={5} scale={0.86} barWidth={17} />
+          <text x="120" y="51" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>
             +
           </text>
-          <Frac x={148} y={48} whole={2} num={4} den={5} scale={0.92} />
+          <Frac x={152} y={46} whole={2} num={4} den={5} scale={0.86} barWidth={17} />
 
-          {/* Left Method 1: Separate Whole + Frac */}
-          <text x="60" y="88" textAnchor="middle" className="font-game" fontSize="11" fill="#059669">
-            방법① 따로 더해 합체!
+          <Stickman x={212} y={36} scale={0.5} pose="sunglasses" armL={[-13, 12]} armR={[14, 4]} legL={[-7, 32]} legR={[7, 32]} strokeColor={dark ? '#FDE047' : INK} />
+
+          {/* Method 1 Card */}
+          <rect x="13" y="77" width="102" height="106" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="10" y="74" width="102" height="106" rx="4" fill={isLightPrint ? '#FFFFFF' : '#ECFDF5'} stroke="#059669" strokeWidth="2.4" />
+          <rect x="16" y="80" width="90" height="18" rx="3" fill="#059669" />
+          <text x="61" y="93" textAnchor="middle" className="font-game" fontSize="9.8" fill="#FFFFFF">
+            방법① 따로따로!
           </text>
-          <text x="60" y="106" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            자연수: 1 + 2 = 3
+          <text x="61" y="112" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">
+            자연수: 1+2 = 3
           </text>
-          <text x="26" y="132" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            분수:
-          </text>
-          <Frac x={56} y={128} num={7} den={5} scale={0.78} numColor="#DC2626" />
-          <text x="78" y="132" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
+          <Frac x={40} y={131} num={7} den={5} scale={0.72} numColor="#DC2626" barWidth={16} />
+          <text x="61" y="136" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
             =
           </text>
-          <Frac x={102} y={128} whole={1} num={2} den={5} scale={0.78} />
+          <Frac x={88} y={131} whole={1} num={2} den={5} scale={0.72} barWidth={16} />
+          <rect x="26" y="148" width="70" height="27" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+          <Frac x={67} y={162} whole={4} num={2} den={5} scale={0.86} barWidth={16} />
 
-          <Frac x={64} y={168} whole={4} num={2} den={5} scale={1.06} />
-
-          <line x1="120" y1="76" x2="120" y2="188" stroke="#A7F3D0" strokeWidth="2" strokeDasharray="4 3" />
-
-          {/* Right Method 2: Improper */}
-          <text x="180" y="88" textAnchor="middle" className="font-game" fontSize="11" fill="#2563EB">
+          {/* Method 2 Card */}
+          <rect x="129" y="77" width="102" height="106" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="126" y="74" width="102" height="106" rx="4" fill={isLightPrint ? '#FFFFFF' : '#EFF6FF'} stroke="#2563EB" strokeWidth="2.4" />
+          <rect x="132" y="80" width="90" height="18" rx="3" fill="#2563EB" />
+          <text x="177" y="93" textAnchor="middle" className="font-game" fontSize="9.8" fill="#FFFFFF">
             방법② 가분수 변신!
           </text>
-          <Frac x={152} y={118} num={8} den={5} scale={0.86} />
-          <text x="174" y="124" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+          <Frac x={152} y={118} num={8} den={5} scale={0.82} barWidth={18} />
+          <text x="177" y="123" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
             +
           </text>
-          <Frac x={196} y={118} num={14} den={5} scale={0.86} barWidth={26} />
-
-          <path d="M 176 138 L 176 150" stroke="#2563EB" strokeWidth="2.2" />
-          <Frac x={156} y={168} num={22} den={5} scale={0.88} barWidth={26} />
-          <text x="178" y="174" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+          <Frac x={202} y={118} num={14} den={5} scale={0.82} barWidth={22} />
+          <text x="177" y="142" textAnchor="middle" className="font-game" fontSize="11" fill="#2563EB">
+            ↓ 합체!
+          </text>
+          <rect x="134" y="148" width="86" height="27" rx="3" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2" />
+          <Frac x={153} y={162} num={22} den={5} scale={0.76} barWidth={20} />
+          <text x="174" y="166" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
             =
           </text>
-          <Frac x={208} y={168} whole={4} num={2} den={5} scale={1.0} />
+          <Frac x={202} y={162} whole={4} num={2} den={5} scale={0.82} barWidth={16} />
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            어느 길로 가도 똑같은 정답 <tspan fill="#059669">4와 2/5</tspan> 완성!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={dark ? '#F8FAFC' : INK}>
+            어느 길로 가도 정답은 <tspan fill={dark ? '#34D399' : '#059669'}>4와 2/5</tspan> 완성!
           </text>
         </svg>
       );
@@ -810,32 +862,36 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_proper_sub': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.5" fill="#1D4ED8">
-            뺄셈도 분모는 그대로! 분자만 빼!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#5B21B6">
+            뺄셈도 분모는 잠금! 분자만 점프!
           </text>
 
-          {/* Number line 0 to 1 in 5 steps */}
-          <line x1="20" y1="88" x2="220" y2="88" stroke={INK} strokeWidth="2.6" />
+          {/* Number line stage card */}
+          <rect x="13" y="34" width="218" height="94" rx="4" fill={shadowInk} />
+          <rect x="10" y="31" width="218" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <line x1="22" y1="90" x2="216" y2="90" stroke={INK} strokeWidth="2.8" />
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const tx = 28 + i * 36.8;
             return (
               <g key={i}>
-                <line x1={tx} y1="82" x2={tx} y2="94" stroke={INK} strokeWidth={i === 0 || i === 5 ? 2.6 : 1.6} />
+                <line x1={tx} y1="84" x2={tx} y2="96" stroke={INK} strokeWidth={i === 0 || i === 5 ? 2.8 : 1.8} />
                 {i === 0 && (
-                  <text x={tx} y="108" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
+                  <text x={tx} y="111" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
                     0
                   </text>
                 )}
                 {i === 3 && (
-                  <Frac x={tx} y={108} num={3} den={5} scale={0.68} numColor="#059669" denColor="#059669" />
+                  <Frac x={tx} y={110} num={3} den={5} scale={0.68} numColor="#059669" denColor="#059669" barWidth={14} />
                 )}
                 {i === 4 && (
-                  <Frac x={tx} y={108} num={4} den={5} scale={0.68} />
+                  <Frac x={tx} y={110} num={4} den={5} scale={0.68} barWidth={14} />
                 )}
                 {i === 5 && (
-                  <text x={tx} y="108" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
+                  <text x={tx} y="111" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
                     1
                   </text>
                 )}
@@ -843,34 +899,37 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
             );
           })}
 
-          {/* Forward jump 0 -> 4/5 */}
-          <path d="M 28 82 Q 100 38 175 82" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeDasharray="4 2" />
-          {/* Backward jump 4/5 -> 3/5 */}
-          <path d="M 175 80 Q 156 54 138 80" fill="none" stroke="#DC2626" strokeWidth="2.6" />
-          <path d="M 143 76 L 137 81 L 145 83" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
-          <text x="156" y="54" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            -1/5 쩜프!
+          <path d="M 28 84 Q 100 42 175 84" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeDasharray="4 2" />
+          <path d="M 175 82 Q 156 54 138 82" fill="none" stroke="#DC2626" strokeWidth="3" />
+          <path d="M 143 78 L 137 83 L 145 85" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="134" y="40" width="44" height="17" rx="3" fill={isLightPrint ? '#FFFFFF' : '#FEE2E2'} stroke="#DC2626" strokeWidth="1.6" />
+          <text x="156" y="52" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            -1/5 휙!
           </text>
 
-          <Stickman x={136} y={40} scale={0.44} pose="hero" armL={[-13, 12]} armR={[14, 4]} legL={[-7, 32]} legR={[7, 32]} />
+          <Stickman x={112} y={44} scale={0.48} pose="hero" armL={[-13, 12]} armR={[14, 4]} legL={[-7, 32]} legR={[7, 32]} />
 
-          {/* Equation below */}
-          <Frac x={44} y={162} num={4} den={5} scale={1.12} />
-          <text x="68" y="168" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
+          {/* Crisp equation card below */}
+          <rect x="13" y="139" width="218" height="46" rx="4" fill={shadowInk} />
+          <rect x="10" y="136" width="218" height="46" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="184" y="141" width="38" height="36" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+
+          <Frac x={34} y={159} num={4} den={5} scale={1.06} />
+          <text x="58" y="165" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
             −
           </text>
-          <Frac x={92} y={162} num={1} den={5} scale={1.12} />
-          <text x="116" y="168" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <Frac x={82} y={159} num={1} den={5} scale={1.06} />
+          <text x="104" y="165" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             =
           </text>
-          <Frac x={156} y={162} num="4−1" den={5} scale={1.12} barWidth={34} />
-          <text x="192" y="168" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <Frac x={138} y={159} num="4−1" den={5} scale={1.02} barWidth={34} />
+          <text x="171" y="165" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             =
           </text>
-          <Frac x={216} y={162} num={3} den={5} scale={1.16} numColor="#059669" denColor="#1D4ED8" />
+          <Frac x={203} y={159} num={3} den={5} scale={1.12} numColor="#059669" denColor="#1D4ED8" />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            1/5이 <tspan fill="#EA580C">4개 - 1개 = 3개</tspan>니까 <tspan fill="#059669">3/5</tspan>!
+            1/5이 <tspan fill="#EA580C">4개 − 1개 = 3개</tspan>니까 <tspan fill="#059669">3/5</tspan>!
           </text>
         </svg>
       );
@@ -880,67 +939,74 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_whole_minus_frac': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
           <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B45309">
-            자연수에서 1만 떼어 분수로 변신!!
+            자연수에서 1만 쪼개 4/4로 변신!!
           </text>
 
-          {/* 3 blocks: 1, 1, and 1 split into 4/4 with 1/4 crossed off */}
-          <g transform="translate(22, 42)">
-            <rect x="0" y="0" width="44" height="32" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="2" />
-            <text x="22" y="21" textAnchor="middle" className="font-game" fontSize="15" fill="#047857">
-              1
-            </text>
-            <rect x="52" y="0" width="44" height="32" fill={hlBg('#A7F3D0')} stroke={INK} strokeWidth="2" />
-            <text x="74" y="21" textAnchor="middle" className="font-game" fontSize="15" fill="#047857">
+          {/* 3 blocks strip with hard shadows */}
+          <g transform="translate(16, 36)">
+            <rect x="3" y="3" width="48" height="36" rx="2" fill={shadowInk} />
+            <rect x="0" y="0" width="48" height="36" rx="2" fill={hlBg('#6EE7B7')} stroke={INK} strokeWidth="2.2" />
+            <text x="24" y="24" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
               1
             </text>
 
-            {/* 3rd block split into 4 quarters */}
+            <rect x="57" y="3" width="48" height="36" rx="2" fill={shadowInk} />
+            <rect x="54" y="0" width="48" height="36" rx="2" fill={hlBg('#6EE7B7')} stroke={INK} strokeWidth="2.2" />
+            <text x="78" y="24" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
+              1
+            </text>
+
+            <rect x="115" y="3" width="92" height="36" rx="2" fill={shadowInk} />
             {[0, 1, 2, 3].map((i) => (
               <rect
                 key={i}
-                x={108 + i * 22}
+                x={112 + i * 23}
                 y="0"
-                width="22"
-                height="32"
+                width="23"
+                height="36"
                 fill={i < 3 ? hlBg('#FDE047') : '#F1F5F9'}
                 stroke={INK}
-                strokeWidth="1.8"
+                strokeWidth="2"
               />
             ))}
-            {/* Cross out the 4th quarter (-1/4) */}
-            <line x1="176" y1="3" x2="194" y2="29" stroke="#DC2626" strokeWidth="2.8" />
-            <line x1="194" y1="3" x2="176" y2="29" stroke="#DC2626" strokeWidth="2.8" />
-            <text x="185" y="47" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
-              -1/4 먹음!
+            <line x1="184" y1="4" x2="201" y2="32" stroke="#DC2626" strokeWidth="3" />
+            <line x1="201" y1="4" x2="184" y2="32" stroke="#DC2626" strokeWidth="3" />
+            <text x="180" y="51" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+              -1/4 싹둑!
             </text>
           </g>
 
-          <Stickman x={38} y={132} scale={0.58} pose="hero" armL={[-13, 12]} armR={[16, -2]} legL={[-7, 34]} legR={[7, 34]} />
+          <Stickman x={30} y={136} scale={0.78} pose="hero" armL={[-13, 12]} armR={[16, -2]} legL={[-7, 34]} legR={[7, 34]} />
 
-          {/* Formula transformation */}
-          <text x="78" y="138" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
+          {/* Transformation podium */}
+          <rect x="61" y="102" width="170" height="82" rx="4" fill={shadowInk} />
+          <rect x="58" y="99" width="170" height="82" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          <text x="76" y="131" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
             3
           </text>
-          <text x="98" y="136" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+          <text x="92" y="129" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
             −
           </text>
-          <Frac x={120} y={130} num={1} den={4} scale={0.96} />
-          <text x="142" y="136" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+          <Frac x={110} y={123} num={1} den={4} scale={0.9} barWidth={18} />
+          <text x="129" y="129" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
             =
           </text>
-          <Frac x={174} y={130} whole={2} num={4} den={4} scale={0.96} />
-          <text x="196" y="136" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
+          <Frac x={162} y={123} whole={2} num={4} den={4} scale={0.88} barWidth={17} />
+          <text x="186" y="129" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
             −
           </text>
-          <Frac x={218} y={130} num={1} den={4} scale={0.96} />
+          <Frac x={208} y={123} num={1} den={4} scale={0.9} barWidth={18} />
 
-          <text x="150" y="182" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <rect x="116" y="147" width="82" height="28" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+          <text x="132" y="166" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={186} y={176} whole={2} num={3} den={4} scale={1.12} />
+          <Frac x={172} y={161} whole={2} num={3} den={4} scale={1.06} barWidth={18} />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
             3에서 1만 쪼개 <tspan fill="#059669">2와 4/4</tspan> 만든 뒤 분자끼리 쏙 빼!
@@ -953,42 +1019,61 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_whole_sub_trap': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B91C1C">
+          {/* Hazard top stripe */}
+          <rect x="0" y="0" width="240" height="8" fill={isLightPrint ? '#E2E8F0' : '#DC2626'} />
+          {!isLightPrint &&
+            Array.from({ length: 12 }).map((_, i) => (
+              <polygon key={i} points={`${i * 22},0 ${i * 22 + 10},0 ${i * 22 + 4},8 ${i * 22 - 6},8`} fill="#FACC15" />
+            ))}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
+
+          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B91C1C">
             3 − 1/4 함정! 남은 2 어디 갔어?!
           </text>
 
-          <text x="48" y="66" textAnchor="middle" className="font-game" fontSize="24" fill="#047857">
+          {/* Problem pill */}
+          <rect x="67" y="34" width="110" height="36" rx="4" fill={shadowInk} />
+          <rect x="64" y="31" width="110" height="36" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="92" y="57" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
             3
           </text>
-          <text x="68" y="64" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          <text x="114" y="55" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
             −
           </text>
-          <Frac x={90} y={58} num={1} den={4} scale={1.04} />
+          <Frac x={140} y={49} num={1} den={4} scale={0.94} barWidth={18} />
 
-          {/* Trap 1: 3 1/4 */}
-          <text x="58" y="102" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+          {/* Trap Card 1 */}
+          <rect x="13" y="79" width="102" height="62" rx="4" fill={shadowInk} />
+          <rect x="10" y="76" width="102" height="62" rx="4" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
+          <text x="61" y="92" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
             함정① 더하기 착각!
           </text>
-          <Frac x={58} y={128} whole={3} num={1} den={4} scale={0.96} wholeColor="#94A3B8" numColor="#94A3B8" denColor="#94A3B8" />
-          <line x1="34" y1="112" x2="82" y2="144" stroke="#DC2626" strokeWidth="2.8" />
-          <line x1="82" y1="112" x2="34" y2="144" stroke="#DC2626" strokeWidth="2.8" />
+          <Frac x={67} y={116} whole={3} num={1} den={4} scale={0.92} wholeColor="#94A3B8" numColor="#94A3B8" denColor="#94A3B8" />
+          <line x1="36" y1="99" x2="86" y2="131" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="86" y1="99" x2="36" y2="131" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" />
 
-          {/* Trap 2: 3/4 (forgot 2!) */}
-          <text x="168" y="102" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            함정② 2는 안 데려가?!
+          {/* Trap Card 2 */}
+          <rect x="129" y="79" width="102" height="62" rx="4" fill={shadowInk} />
+          <rect x="126" y="76" width="102" height="62" rx="4" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
+          <text x="177" y="92" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            함정② 2는 어디 감?!
           </text>
-          <Frac x={152} y={128} num={3} den={4} scale={0.96} numColor="#94A3B8" denColor="#94A3B8" />
-          <line x1="136" y1="112" x2="168" y2="144" stroke="#DC2626" strokeWidth="2.8" />
-          <line x1="168" y1="112" x2="136" y2="144" stroke="#DC2626" strokeWidth="2.8" />
+          <Frac x={177} y={116} num={3} den={4} scale={0.92} numColor="#94A3B8" denColor="#94A3B8" />
+          <line x1="158" y1="99" x2="196" y2="131" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="196" y1="99" x2="158" y2="131" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" />
 
-          <Stickman x={204} y={118} scale={0.56} pose="crying" armL={[-13, 12]} armR={[13, 12]} legL={[-7, 32]} legR={[7, 32]} />
-          <SkeletonJollaman x={54} y={156} scale={0.56} />
-
-          <text x="148" y="182" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-            정답: 남은 2 꼭 챙겨 2와 3/4!
+          {/* Bottom rescue strip with Skeleton & Crying J-man */}
+          <rect x="52" y="150" width="136" height="34" rx="4" fill={shadowInk} />
+          <rect x="49" y="147" width="136" height="34" rx="4" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke="#059669" strokeWidth="2.2" />
+          <text x="101" y="168" textAnchor="middle" className="font-game" fontSize="11.2" fill="#059669">
+            남은 2 챙겨 →
           </text>
+          <Frac x={161} y={164} whole={2} num={3} den={4} scale={0.86} barWidth={16} />
+
+          <SkeletonJollaman x={26} y={156} scale={0.5} />
+          <Stickman x={212} y={156} scale={0.5} pose="crying" armL={[-13, 12]} armR={[13, 12]} legL={[-7, 32]} legR={[7, 32]} />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
             1 빌려줬으면 앞 숫자는 꼭 <tspan fill="#DC2626">하나 작은 수(2)</tspan>로!
@@ -1001,38 +1086,52 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_mixed_sub_easy': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#1D4ED8">
-            앞 분자가 더 크면? 그냥 바로 빼기!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
+            앞 분자가 더 크면? 1초 컷 바로 빼기!
           </text>
 
-          {/* Left: 3 4/5 - 1 2/5 */}
-          <Frac x={54} y={92} whole={3} num={4} den={5} scale={1.18} />
-          <text x="86" y="98" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
+          {/* Main equation card */}
+          <rect x="13" y="34" width="218" height="56" rx="4" fill={shadowInk} />
+          <rect x="10" y="31" width="218" height="56" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="172" y="37" width="49" height="44" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+
+          <Frac x={48} y={59} whole={3} num={4} den={5} scale={1.08} barWidth={18} />
+          <text x="79" y="65" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
             −
           </text>
-          <Frac x={122} y={92} whole={1} num={2} den={5} scale={1.18} />
-          <text x="156" y="98" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
+          <Frac x={118} y={59} whole={1} num={2} den={5} scale={1.08} barWidth={18} />
+          <text x="154" y="65" textAnchor="middle" className="font-game" fontSize="18" fill={INK}>
             =
           </text>
-          <Frac x={198} y={92} whole={2} num={2} den={5} scale={1.22} />
+          <Frac x={202} y={59} whole={2} num={2} den={5} scale={1.12} barWidth={18} />
 
-          {/* Green arc for wholes: 3 - 1 = 2 */}
-          <path d="M 32 108 Q 70 134 102 108" fill="none" stroke="#059669" strokeWidth="2.4" />
-          <text x="68" y="136" textAnchor="middle" className="font-game" fontSize="10.5" fill="#059669">
-            자연수 3−1=2
+          {/* Twin subtraction podiums */}
+          <rect x="15" y="100" width="98" height="50" rx="4" fill={shadowInk} />
+          <rect x="12" y="97" width="98" height="50" rx="4" fill={isLightPrint ? '#FFFFFF' : '#D1FAE5'} stroke="#059669" strokeWidth="2.2" />
+          <text x="61" y="114" textAnchor="middle" className="font-game" fontSize="10" fill="#047857">
+            자연수끼리 쏙!
+          </text>
+          <text x="61" y="137" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
+            3 − 1 = 2
           </text>
 
-          {/* Orange arc for numerators: 4 - 2 = 2 */}
-          <path d="M 54 62 Q 88 38 122 62" fill="none" stroke="#EA580C" strokeWidth="2.4" />
-          <text x="88" y="45" textAnchor="middle" className="font-game" fontSize="10.5" fill="#EA580C">
-            분자 4−2=2 (빌릴 필요 X!)
+          <rect x="131" y="100" width="98" height="50" rx="4" fill={shadowInk} />
+          <rect x="128" y="97" width="98" height="50" rx="4" fill={isLightPrint ? '#FFFFFF' : '#FFEDD5'} stroke="#EA580C" strokeWidth="2.2" />
+          <text x="177" y="114" textAnchor="middle" className="font-game" fontSize="10" fill="#EA580C">
+            분자끼리 쏙!
+          </text>
+          <text x="177" y="137" textAnchor="middle" className="font-game" fontSize="18" fill="#EA580C">
+            4 − 2 = 2
           </text>
 
-          <Stickman x={46} y={160} scale={0.62} pose="sunglasses" armL={[-13, 14]} armR={[16, 2]} legL={[-7, 34]} legR={[7, 34]} />
-          <text x="148" y="176" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">
-            1초 컷 럭키 문제!!
+          {/* Cool J-man & lucky banner */}
+          <Stickman x={34} y={162} scale={0.5} pose="sunglasses" armL={[-13, 14]} armR={[16, 2]} legL={[-7, 34]} legR={[7, 34]} />
+          <rect x="64" y="162" width="162" height="24" rx="4" fill={isLightPrint ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2" />
+          <text x="145" y="178" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+            빌릴 필요 없는 1초 컷 럭키 문제!
           </text>
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
@@ -1046,53 +1145,67 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
     case 'fracadd_mixed_borrow': {
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.2" />
 
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B45309">
             1에서 3을 못 빼?! 받아내림 펀치!!
           </text>
 
-          {/* Top: 3 1/4 - 1 3/4 with Jollaman punching 3 -> 2 and boosting 1 -> 5! */}
-          <Frac x={88} y={62} whole={3} num={1} den={4} scale={1.08} />
-          {/* Slash on 3 -> 2 above */}
-          <line x1="60" y1="70" x2="72" y2="58" stroke="#DC2626" strokeWidth="2.4" />
-          <text x="66" y="48" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+          {/* Top Punch Arena Card */}
+          <rect x="13" y="34" width="218" height="82" rx="4" fill={shadowInk} />
+          <rect x="10" y="31" width="218" height="82" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+
+          {/* Impact starburst behind punch */}
+          {!isLightPrint && (
+            <polygon points="62,62 67,52 72,62 82,66 72,72 68,84 62,74 52,70" fill="#FEF08A" stroke="#EA580C" strokeWidth="1.2" />
+          )}
+          <text x="56" y="47" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            팡!
+          </text>
+
+          <Stickman x={34} y={64} scale={0.68} pose="punch" armL={[-10, 18]} armR={[26, 12]} legL={[-8, 36]} legR={[8, 36]} />
+
+          <Frac x={100} y={76} whole={3} num={1} den={4} scale={1.12} barWidth={18} />
+          <line x1="74" y1="84" x2="88" y2="70" stroke="#DC2626" strokeWidth="2.8" />
+          <text x="81" y="59" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
             2
           </text>
-          {/* Punching Jollaman from left */}
-          <Stickman x={26} y={48} scale={0.58} pose="punch" armL={[-10, 18]} armR={[24, 14]} legL={[-8, 36]} legR={[8, 36]} />
-
-          {/* Curved +4 jump from 3 to 1 */}
-          <path d="M 66 56 Q 78 32 90 48" fill="none" stroke="#EA580C" strokeWidth="2.2" />
-          <text x="108" y="48" textAnchor="middle" className="font-game" fontSize="11" fill="#EA580C">
+          <path d="M 81 62 Q 92 40 104 56" fill="none" stroke="#EA580C" strokeWidth="2.4" />
+          <text x="116" y="55" textAnchor="middle" className="font-game" fontSize="11.5" fill="#EA580C">
             +4!
           </text>
 
-          <text x="130" y="68" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          <text x="142" y="82" textAnchor="middle" className="font-game" fontSize="18" fill="#DC2626">
             −
           </text>
-          <Frac x={164} y={62} whole={1} num={3} den={4} scale={1.08} />
+          <Frac x={188} y={76} whole={1} num={3} den={4} scale={1.12} barWidth={18} />
 
-          {/* Arrow down to transformed subtraction */}
-          <path d="M 120 90 L 120 110" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M 114 104 L 120 112 L 126 104" fill="none" stroke="#059669" strokeWidth="2.4" strokeLinecap="round" />
-          <text x="172" y="106" textAnchor="middle" className="font-game" fontSize="10.2" fill="#059669">
-            2와 5/4로 변신!
+          {/* Downward transformation banner */}
+          <path d="M 96 116 L 96 130" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
+          <path d="M 90 125 L 96 132 L 102 125" fill="none" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
+          <rect x="112" y="118" width="106" height="16" rx="3" fill={isLightPrint ? '#FFFFFF' : '#DCFCE7'} stroke="#059669" strokeWidth="1.5" />
+          <text x="165" y="130" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
+            2와 5/4로 파워업!
           </text>
 
-          {/* Bottom row: 2 5/4 - 1 3/4 = 1 2/4 */}
-          <Frac x={44} y={148} whole={2} num={5} den={4} scale={1.12} wholeColor="#DC2626" />
-          <text x="78" y="154" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          {/* Bottom result card */}
+          <rect x="13" y="140" width="218" height="46" rx="4" fill={shadowInk} />
+          <rect x="10" y="137" width="218" height="46" rx="4" fill={isLightPrint ? '#FFFFFF' : '#ECFDF5'} stroke="#059669" strokeWidth="2.4" />
+          <rect x="172" y="142" width="49" height="36" rx="3" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+
+          <Frac x={46} y={160} whole={2} num={5} den={4} scale={1.06} wholeColor="#DC2626" barWidth={18} />
+          <text x="79" y="166" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
             −
           </text>
-          <Frac x={112} y={148} whole={1} num={3} den={4} scale={1.12} />
-          <text x="144" y="154" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={116} y={160} whole={1} num={3} den={4} scale={1.06} barWidth={18} />
+          <text x="152" y="166" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={186} y={148} whole={1} num={2} den={4} scale={1.2} />
+          <Frac x={202} y={160} whole={1} num={2} den={4} scale={1.08} barWidth={18} />
 
           <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            앞 자연수 <tspan fill="#DC2626">-1</tspan> 줄이고, 분자에 <tspan fill="#EA580C">+분모(4)</tspan> 얹으면 끝!
+            앞 자연수 <tspan fill="#DC2626">−1</tspan> 줄이고, 분자에 <tspan fill="#EA580C">+분모(4)</tspan> 얹으면 끝!
           </text>
         </svg>
       );
@@ -1100,50 +1213,61 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
 
     /* 14. [필살] 대분수 뺄셈 ② 가분수 한 방 컷! (3 1/4 - 1 3/4 = 13/4 - 7/4 = 6/4 = 1 2/4) */
     case 'fracadd_mixed_sub_improper': {
+      const dark = !isLightPrint;
+      const titleC = dark ? '#FDE047' : '#047857';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#0F172A' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#334155' : INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#047857">
-            빌려오기 헷갈릴 땐? 둘 다 가분수 치트키!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13" fill={titleC}>
+            빌리기 헷갈리면? 가분수 치트키!
           </text>
 
-          {/* Step 1: 3 1/4 - 1 3/4 */}
-          <Frac x={64} y={56} whole={3} num={1} den={4} scale={1.04} />
-          <text x="96" y="62" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          {/* Top arcade box */}
+          <rect x="13" y="34" width="166" height="52" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="10" y="31" width="166" height="52" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <Frac x={54} y={57} whole={3} num={1} den={4} scale={1.04} barWidth={18} />
+          <text x="92" y="63" textAnchor="middle" className="font-game" fontSize="17" fill="#DC2626">
             −
           </text>
-          <Frac x={130} y={56} whole={1} num={3} den={4} scale={1.04} />
-          <text x="178" y="62" textAnchor="middle" className="font-game" fontSize="10.5" fill="#2563EB">
+          <Frac x={136} y={57} whole={1} num={3} den={4} scale={1.04} barWidth={18} />
+
+          <Stickman x={208} y={38} scale={0.64} pose="hero" armL={[-13, 12]} armR={[15, 2]} legL={[-7, 34]} legR={[7, 34]} strokeColor={dark ? '#FDE047' : INK} />
+
+          {/* Downward neon arrows */}
+          <path d="M 54 85 L 54 106" stroke={dark ? '#FB923C' : '#EA580C'} strokeWidth="2.8" />
+          <path d="M 136 85 L 136 106" stroke={dark ? '#FB923C' : '#EA580C'} strokeWidth="2.8" />
+          <text x="184" y="102" textAnchor="middle" className="font-game" fontSize="10.2" fill={dark ? '#60A5FA' : '#2563EB'}>
             둘 다 가분수!
           </text>
 
-          {/* Downward conversion arrows */}
-          <path d="M 64 82 L 64 102" stroke="#EA580C" strokeWidth="2.4" />
-          <path d="M 130 82 L 130 102" stroke="#EA580C" strokeWidth="2.4" />
+          {/* Bottom transformation arcade card */}
+          <rect x="13" y="112" width="218" height="54" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="10" y="109" width="218" height="54" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="174" y="114" width="49" height="44" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
 
-          {/* Step 2: 13/4 - 7/4 = 6/4 = 1 2/4 */}
-          <Frac x={44} y={136} num={13} den={4} scale={1.08} barWidth={26} />
-          <text x="72" y="142" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          <Frac x={34} y={136} num={13} den={4} scale={1.02} barWidth={24} />
+          <text x="61" y="142" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
             −
           </text>
-          <Frac x={96} y={136} num={7} den={4} scale={1.08} />
-          <text x="120" y="142" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={84} y={136} num={7} den={4} scale={1.02} barWidth={18} />
+          <text x="108" y="142" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={144} y={136} num={6} den={4} scale={1.08} numColor="#059669" />
-          <text x="168" y="142" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={132} y={136} num={6} den={4} scale={1.02} numColor="#059669" barWidth={18} />
+          <text x="158" y="142" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={202} y={136} whole={1} num={2} den={4} scale={1.12} />
+          <Frac x={204} y={136} whole={1} num={2} den={4} scale={1.04} barWidth={17} />
 
-          <Stickman x={40} y={166} scale={0.54} pose="hero" armL={[-13, 12]} armR={[15, 2]} legL={[-7, 32]} legR={[7, 32]} />
-          <text x="142" y="182" textAnchor="middle" className="font-game" fontSize="11.2" fill="#059669">
-            13 − 7 = 6! 받아내림 실수 0%!
+          <rect x="30" y="169" width="180" height="20" rx="4" fill={dark ? '#1E293B' : '#FEF08A'} stroke={dark ? '#FDE047' : INK} strokeWidth="1.8" />
+          <text x="120" y="183" textAnchor="middle" className="font-game" fontSize="10.4" fill={titleC}>
+            13 − 7 = 6! 빌리기 실수 ZERO!
           </text>
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            가분수로 바꾸고 <tspan fill="#EA580C">분자끼리만 쏙 빼고</tspan> 다시 대분수로!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={dark ? '#F8FAFC' : INK}>
+            가분수로 바꾸고 <tspan fill={dark ? '#FB923C' : '#EA580C'}>분자끼리만 쏙 빼고</tspan> 대분수로!
           </text>
         </svg>
       );
@@ -1151,50 +1275,60 @@ export const FracAddComicScene: React.FC<FracAddComicSceneProps> = ({
 
     /* 15. 크기 비교 & 빈칸 □ 구하기 (1 2/5 + □ = 3 1/5) */
     case 'fracadd_compare_blank': {
+      const dark = !isLightPrint;
+      const titleC = dark ? '#FDE047' : '#5B21B6';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+          <rect x="0" y="0" width="240" height="230" fill={dark ? '#1E293B' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={dark ? '#475569' : INK} strokeWidth="2.2" />
 
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill="#5B21B6">
-            덧셈 빈칸 □는 거꾸로 빼서 구해!!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13.2" fill={titleC}>
+            덧셈 빈칸 □는 거꾸로 빼서 구해!
           </text>
 
-          {/* Equation: 1 2/5 + □ = 3 1/5 */}
-          <Frac x={54} y={62} whole={1} num={2} den={5} scale={1.04} />
-          <text x="86" y="68" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          {/* Mystery equation card */}
+          <rect x="13" y="34" width="218" height="54" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="10" y="31" width="218" height="54" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <Frac x={54} y={58} whole={1} num={2} den={5} scale={1.06} barWidth={18} />
+          <text x="86" y="64" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             +
           </text>
-          <rect x="100" y="48" width="28" height="28" rx="3" fill={hlBg('#FEF08A')} stroke="#7C3AED" strokeWidth="2.4" strokeDasharray="3 2" />
-          <text x="114" y="68" textAnchor="middle" className="font-game" fontSize="16" fill="#7C3AED">
+          <rect x="100" y="42" width="30" height="30" rx="3" fill={hlBg('#FEF08A')} stroke="#7C3AED" strokeWidth="2.4" strokeDasharray="3 2" />
+          <text x="115" y="63" textAnchor="middle" className="font-game" fontSize="17" fill="#7C3AED">
             ?
           </text>
-          <text x="144" y="68" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <text x="148" y="64" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
             =
           </text>
-          <Frac x={182} y={62} whole={3} num={1} den={5} scale={1.04} />
+          <Frac x={190} y={58} whole={3} num={1} den={5} scale={1.06} barWidth={18} />
 
-          {/* Reverse subtraction arrow */}
-          <path d="M 182 88 Q 148 112 114 96" fill="none" stroke="#DC2626" strokeWidth="2.4" />
-          <path d="M 120 93 L 112 95 L 117 102" fill="none" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
-          <text x="150" y="116" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
-            거꾸로 빼기!
+          {/* Rewind curved arrow */}
+          <path d="M 186 88 Q 148 112 114 96" fill="none" stroke={dark ? '#FB7185' : '#DC2626'} strokeWidth="2.8" />
+          <path d="M 120 93 L 112 95 L 117 102" fill="none" stroke={dark ? '#FB7185' : '#DC2626'} strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="104" y="101" width="90" height="17" rx="3" fill={dark ? '#BE123C' : '#FEE2E2'} stroke={dark ? '#FFFFFF' : '#DC2626'} strokeWidth="1.4" />
+          <text x="149" y="113" textAnchor="middle" className="font-game" fontSize="9.8" fill={dark ? '#FFFFFF' : '#DC2626'}>
+            ◀◀ 거꾸로 빼기!
           </text>
 
-          {/* Solving row: 2 6/5 - 1 2/5 = 1 4/5 */}
-          <Frac x={44} y={154} whole={2} num={6} den={5} scale={1.04} />
-          <text x="76" y="160" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+          {/* Solving card */}
+          <rect x="13" y="128" width="174" height="54" rx="4" fill={dark ? '#000000' : '#CBD5E1'} />
+          <rect x="10" y="125" width="174" height="54" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="136" y="130" width="44" height="44" rx="3" fill={isLightPrint ? '#F8FAFC' : '#DCFCE7'} stroke="#059669" strokeWidth="2" />
+
+          <Frac x={38} y={152} whole={2} num={6} den={5} scale={0.94} barWidth={17} />
+          <text x="66" y="158" textAnchor="middle" className="font-game" fontSize="15" fill="#DC2626">
             −
           </text>
-          <Frac x={108} y={154} whole={1} num={2} den={5} scale={1.04} />
-          <text x="138" y="160" textAnchor="middle" className="font-game" fontSize="16" fill={INK}>
+          <Frac x={96} y={152} whole={1} num={2} den={5} scale={0.94} barWidth={17} />
+          <text x="124" y="158" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
             =
           </text>
-          <Frac x={176} y={154} whole={1} num={4} den={5} scale={1.16} />
+          <Frac x={164} y={152} whole={1} num={4} den={5} scale={0.98} barWidth={16} />
 
-          <Stickman x={212} y={142} scale={0.54} pose="sunglasses" armL={[-13, 12]} armR={[14, 4]} legL={[-7, 32]} legR={[7, 32]} />
+          <Stickman x={210} y={140} scale={0.66} pose="sunglasses" armL={[-13, 12]} armR={[14, 4]} legL={[-7, 32]} legR={[7, 32]} strokeColor={dark ? '#FDE047' : INK} />
 
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
-            <tspan fill="#7C3AED">3과 1/5</tspan>을 <tspan fill="#EA580C">2와 6/5</tspan>로 빌려 빼면 □ = <tspan fill="#059669">1과 4/5</tspan>!
+          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.2" fill={dark ? '#F8FAFC' : INK}>
+            <tspan fill={dark ? '#C4B5FD' : '#7C3AED'}>3과 1/5</tspan> → <tspan fill={dark ? '#FB923C' : '#EA580C'}>2와 6/5</tspan>로 빌려 빼면 □ = <tspan fill={dark ? '#34D399' : '#059669'}>1과 4/5</tspan>!
           </text>
         </svg>
       );

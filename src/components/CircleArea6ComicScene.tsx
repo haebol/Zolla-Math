@@ -241,47 +241,6 @@ export const CircleArea6ComicScene: React.FC<CircleArea6ComicSceneProps> = ({
       );
     }
 
-    case 'circlearea6_prereq_circle': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            [선수학습] 지름 = 반지름 × 2 1초 복습!
-          </text>
-
-          <rect x="14" y="34" width="212" height="100" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-          <circle cx="72" cy="84" r="36" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
-          <line x1="36" y1="84" x2="108" y2="84" stroke="#2563EB" strokeWidth="2.4" />
-          <line x1="72" y1="84" x2="72" y2="48" stroke="#DC2626" strokeWidth="2.4" />
-          <circle cx="72" cy="84" r="3" fill={INK} />
-
-          <text x="89" y="70" className="font-game" fontSize="10" fill="#DC2626">반 5</text>
-          <text x="72" y="100" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">지름 10</text>
-
-          <g transform="translate(122, 54)" className="font-game" fontSize="11.5">
-            <text x="0" y="14" fill="#1D4ED8">둘레(원주)엔 → 지름!</text>
-            <text x="0" y="36" fill="#DC2626">넓이 공식엔 → 반지름!</text>
-            <text x="0" y="60" fontSize="11" fill="#059669">지름 ÷ 2 = 반지름!</text>
-          </g>
-
-          <Stickman x={44} y={145} scale={0.85} pose="happy" armL={[-13, 18]} armR={[15, 4]} />
-          <rect x="78" y="148" width="148" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="152" y="164" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-            “지름인지 반지름인지부터 확인!”
-          </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            이것만 체크해도 실수가 반으로!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            3학년 원 단원에서 배운 지름=반지름×2 꼭 기억!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 원주 = 지름의 약 3배 */
     case 'circlearea6_circumference_ratio': {
       return (

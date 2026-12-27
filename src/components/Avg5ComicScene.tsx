@@ -222,47 +222,6 @@ export const Avg5ComicScene: React.FC<Avg5ComicSceneProps> = ({
       );
     }
 
-    case 'avg5_prereq_add_div': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 다 모아서 똑같이 나누기!
-          </text>
-
-          <rect x="16" y="34" width="208" height="70" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <circle cx="42" cy="56" r="14" fill="#FDE68A" stroke={INK} strokeWidth="1.8" />
-          <text x="42" y="61" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>3개</text>
-          <text x="68" y="61" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>+</text>
-          <circle cx="94" cy="56" r="14" fill="#BFDBFE" stroke={INK} strokeWidth="1.8" />
-          <text x="94" y="61" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>5개</text>
-          <text x="120" y="61" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>+</text>
-          <circle cx="146" cy="56" r="14" fill="#A7F3D0" stroke={INK} strokeWidth="1.8" />
-          <text x="146" y="61" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>7개</text>
-          <text x="172" y="61" textAnchor="middle" className="font-game" fontSize="13" fill={INK}>=</text>
-          <rect x="184" y="42" width="32" height="28" rx="2" fill="#FEF08A" stroke={INK} strokeWidth="2" />
-          <text x="200" y="61" textAnchor="middle" className="font-game" fontSize="13" fill="#B45309">15</text>
-          <text x="120" y="92" textAnchor="middle" className="font-game" fontSize="10" fill="#475569">
-            1단계: 모두 한 바구니에 모으면 15개!
-          </text>
-
-          <rect x="16" y="116" width="208" height="92" rx="2" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="120" y="138" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            2단계: 3명에게 똑같이 ÷ 3 하면?
-          </text>
-          <rect x="34" y="148" width="48" height="32" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="58" y="169" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>5개</text>
-          <rect x="96" y="148" width="48" height="32" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="120" y="169" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>5개</text>
-          <rect x="158" y="148" width="48" height="32" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="182" y="169" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>5개</text>
-          <text x="120" y="198" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">
-            모두 똑같이 5개씩! → 이게 바로 평균 준비!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 평균의 뜻 (블록 고르게 하기) */
     case 'avg5_mean_equalize': {
       return (

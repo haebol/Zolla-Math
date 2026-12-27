@@ -43,6 +43,13 @@ interface DivBibleJollamanStudioProps {
   onClose: () => void;
   closeLabel?: string;
   isModal?: boolean;
+  bareStage?: boolean;
+  externalPlaying?: boolean;
+  externalSoundEnabled?: boolean;
+  holdAtEnd?: boolean;
+  onAnimationEnd?: () => void;
+  replayToken?: number;
+  globalEnglish?: boolean;
 }
 
 const INK = '#141B29';
@@ -99,6 +106,13 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
   onClose,
   closeLabel = '목록',
   isModal = false,
+  bareStage = false,
+  externalPlaying,
+  externalSoundEnabled,
+  holdAtEnd = false,
+  onAnimationEnd,
+  replayToken = 0,
+  globalEnglish = false,
 }) => {
   const [dividend, setDividend] = useState<number>(
     () => clampDivOperands(initialDividend, initialDivisor).dividend
@@ -113,10 +127,16 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
   const [blinkOn, setBlinkOn] = useState<boolean>(true);
   const [animProgress, setAnimProgress] = useState<number>(0);
 
+  const effectivePlaying = externalPlaying !== undefined ? externalPlaying : isPlaying;
+  const effectiveSound = externalSoundEnabled !== undefined ? externalSoundEnabled : soundEnabled;
+
   const animAudioCueRef = useRef<Set<string>>(new Set());
   const animProgressRef = useRef<number>(0);
   const pendingSeekProgressRef = useRef<number | null>(null);
   const lastAnimStepKeyRef = useRef<string>('');
+  const onAnimationEndRef = useRef<(() => void) | undefined>(onAnimationEnd);
+  onAnimationEndRef.current = onAnimationEnd;
+  const endedFiredRef = useRef<boolean>(false);
 
   useEffect(() => {
     const clamped = clampDivOperands(initialDividend, initialDivisor);
@@ -125,10 +145,12 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     pendingSeekProgressRef.current = 0;
     animProgressRef.current = 0;
     lastAnimStepKeyRef.current = '';
+    animAudioCueRef.current.clear();
+    endedFiredRef.current = false;
     setStepIdx(0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [initialDividend, initialDivisor, trapMode, conceptMode, idleAtOnes, carryFirstQuotient, pinpointVariant]);
+  }, [initialDividend, initialDivisor, trapMode, conceptMode, idleAtOnes, carryFirstQuotient, pinpointVariant, replayToken]);
 
   const math = useMemo(
     () =>
@@ -215,7 +237,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
   // Unlock Web Audio on interaction
   useEffect(() => {
-    if (!soundEnabled) return;
+    if (!effectiveSound) return;
     const unlockHandler = () => cartoonAudio.unlock();
     window.addEventListener('pointerdown', unlockHandler, { once: true, passive: true });
     window.addEventListener('keydown', unlockHandler, { once: true, passive: true });
@@ -223,7 +245,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       window.removeEventListener('pointerdown', unlockHandler);
       window.removeEventListener('keydown', unlockHandler);
     };
-  }, [soundEnabled]);
+  }, [effectiveSound]);
 
   // Blink clock for siren & gold verification highlights
   useEffect(() => {
@@ -262,7 +284,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     animProgressRef.current = startProg;
     setAnimProgress(startProg);
 
-    if (!isPlaying) return;
+    if (!effectivePlaying) return;
 
     const k = currentStep.kind;
     const baseMs =
@@ -322,7 +344,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
         ? 3000
         : 3400;
     const durationMs = slowMode ? baseMs * 1.8 : baseMs;
-    const holdMs =
+    const isFinalStep = stepIdx >= math.steps.length - 1;
+    const baseHoldMs =
       k === 'idle'
         ? 200
         : k === 'verify_gold'
@@ -332,6 +355,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
         : slowMode
         ? 900
         : 450;
+    const holdMs = isFinalStep && holdAtEnd ? Math.max(baseHoldMs, 1000) : baseHoldMs;
 
     let rafId = 0;
     let holdTimer: number | null = null;
@@ -350,6 +374,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     };
 
     const scheduleAdvance = () => {
+      if (isFinalStep && holdAtEnd) {
+        if (!endedFiredRef.current) {
+          holdTimer = window.setTimeout(() => {
+            endedFiredRef.current = true;
+            onAnimationEndRef.current?.();
+          }, holdMs);
+        }
+        return;
+      }
       holdTimer = window.setTimeout(() => {
         pendingSeekProgressRef.current = 0;
         animProgressRef.current = 0;
@@ -372,7 +405,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       animProgressRef.current = prog;
       setAnimProgress(prog);
 
-      if (soundEnabled) {
+      if (effectiveSound) {
         if (k === 'idle') {
           if (prog >= 0.02) fireOnce(`d_idle_${stepIdx}`, 'boing', 0.02);
         } else if (k === 'setup_from_horizontal') {
@@ -633,9 +666,11 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
     currentStep.kind,
     math.steps.length,
     math.rounds,
-    isPlaying,
+    effectivePlaying,
     slowMode,
-    soundEnabled,
+    effectiveSound,
+    holdAtEnd,
+    replayToken,
   ]);
 
   const totalStepsCount = Math.max(1, math.steps.length);
@@ -1754,13 +1789,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
   return (
     <div
       className={
-        isModal
+        bareStage
+          ? 'w-full h-full flex items-center justify-center'
+          : isModal
           ? 'w-full flex flex-col items-center'
           : 'min-h-screen bg-slate-100 text-slate-900 pb-6'
       }
     >
       {/* Top Studio Header (non-modal standalone editor only) */}
-      {!isModal && (
+      {!isModal && !bareStage && (
         <div className="bg-white border-b-2 border-slate-900 sticky top-0 z-20">
           <div className="max-w-xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
             <button
@@ -1821,22 +1858,24 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
       {/* Main Content */}
       <div
         className={
-          isModal
+          bareStage
+            ? 'w-full h-full flex items-center justify-center'
+            : isModal
             ? 'w-full flex flex-col items-center gap-1.5'
             : 'max-w-xl mx-auto px-3 pt-2.5 pb-3 flex flex-col items-center gap-2.5'
         }
         style={
-          isModal
+          isModal && !bareStage
             ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
             : undefined
         }
       >
-        {!isModal && lockedLessonTitle && lessonBadge && (
+        {!isModal && !bareStage && lockedLessonTitle && lessonBadge && (
           <div className="w-full max-w-[390px] text-center text-[11.5px] font-bold text-emerald-800 tracking-tight">
             {lessonBadge}
           </div>
         )}
-        {!isModal && !lockedLessonTitle && (
+        {!isModal && !bareStage && !lockedLessonTitle && (
           <div className="w-full max-w-[390px] border-2 border-slate-900 bg-white p-2 space-y-1.5">
             <div className="grid grid-cols-3 gap-1">
               {DIV_BIBLE_PRESETS.map((preset) => {
@@ -1902,19 +1941,27 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
         {/* 3:4 Portrait Division Bible Canvas — Tap anywhere to toggle Play/Pause */}
         <div
-          role="button"
-          tabIndex={0}
-          aria-label={isPlaying ? '화면 눌러 일시정지' : '화면 눌러 재생'}
-          onClick={handleToggleStagePlay}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              handleToggleStagePlay();
-            }
-          }}
-          className="relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none"
+          role={bareStage ? undefined : 'button'}
+          tabIndex={bareStage ? undefined : 0}
+          aria-label={bareStage ? undefined : isPlaying ? '화면 눌러 일시정지' : '화면 눌러 재생'}
+          onClick={bareStage ? undefined : handleToggleStagePlay}
+          onKeyDown={
+            bareStage
+              ? undefined
+              : (e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    handleToggleStagePlay();
+                  }
+                }
+          }
+          className={
+            bareStage
+              ? 'relative w-full max-h-full aspect-[3/4] overflow-hidden bg-sky-300'
+              : 'relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none'
+          }
         >
-          {!isPlaying && (
+          {!isPlaying && !bareStage && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
               <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
@@ -1966,21 +2013,25 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
               </g>
             )}
 
-            <text
-              x="332"
-              y="24"
-              textAnchor="end"
-              className="font-mono-num font-bold"
-              fontSize="10.5"
-              fill={isChampion ? '#94A3B8' : '#0369A1'}
-            >
-              haebolclass
-            </text>
-            <g transform="translate(343, 19) scale(0.3)">
-              <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-            </g>
+            {!bareStage && (
+              <g>
+                <text
+                  x="332"
+                  y="24"
+                  textAnchor="end"
+                  className="font-mono-num font-bold"
+                  fontSize="10.5"
+                  fill={isChampion ? '#94A3B8' : '#0369A1'}
+                >
+                  haebolclass
+                </text>
+                <g transform="translate(343, 19) scale(0.3)">
+                  <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                </g>
+              </g>
+            )}
 
             {/* Green Grass Hill */}
             <path
@@ -1994,8 +2045,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
 
             {/* Main Vertical Division Stage (pan slightly upward during Gold Finale on 3-row problems) */}
             <g transform={`translate(0, ${cameraPanY})`}>
-              {/* Place-Value Rails & Headers (백, 십, 일) */}
-              {(['백', '십', '일'] as const).map((label, idx) => {
+              {/* Place-Value Rails & Headers (백, 십, 일 / H, T, O) */}
+              {(globalEnglish ? (['H', 'T', 'O'] as const) : (['백', '십', '일'] as const)).map((label, idx) => {
                 if (idx === 0 && !math.isThreeDigit) return null;
                 const isActiveCol =
                   currentStep.kind !== 'idle' &&
@@ -2479,7 +2530,9 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                           <rect x="0" y="0" width="178" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" />
                           <polygon points="42,26 50,26 46,33" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="1.8" />
                           <text x="89" y="16.5" textAnchor="middle" className="font-game" fontSize={firstDigit >= 10 ? '10.1' : '10.8'} fill="#B91C1C">
-                            {firstDigit} 안에 {math.divisor}{subjectParticle} 못 들어가요!
+                            {globalEnglish
+                              ? `${math.divisor} can't fit in ${firstDigit}!`
+                              : `${firstDigit} 안에 ${math.divisor}${subjectParticle} 못 들어가요!`}
                           </text>
                         </g>
                       )}
@@ -2590,8 +2643,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                           <rect x="0" y="0" width="218" height="44" rx="10" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.4" />
                           <polygon points="146,0 162,0 156,-12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.2" />
                           <rect x="145" y="-2" width="18" height="5" fill="#FEF2F2" />
-                          <text x="109" y="27" textAnchor="middle" className="font-game" fontSize="13.5" fill="#B91C1C">
-                            {Math.floor(math.dividend / 10)} 안에 {math.divisor}{tensBubbleParticle} 안 들어가요!
+                          <text x="109" y="27" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '13' : '13.5'} fill="#B91C1C">
+                            {globalEnglish
+                              ? `${math.divisor} doesn't fit in ${Math.floor(math.dividend / 10)}!`
+                              : `${Math.floor(math.dividend / 10)} 안에 ${math.divisor}${tensBubbleParticle} 안 들어가요!`}
                           </text>
                         </g>
                       )}
@@ -2660,8 +2715,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                           <rect x="0" y="0" width="196" height="44" rx="10" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.4" />
                           <polygon points="164,44 180,44 190,56" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.2" />
                           <rect x="163" y="40" width="18" height="6" fill="#FEF2F2" />
-                          <text x="98" y="27" textAnchor="middle" className="font-game" fontSize="14.5" fill="#B91C1C">
-                            {Math.floor(math.dividend / 10)}÷{math.divisor}를 생각해
+                          <text x="98" y="27" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '13.5' : '14.5'} fill="#B91C1C">
+                            {globalEnglish
+                              ? `Try ${Math.floor(math.dividend / 10)} ÷ ${math.divisor} first!`
+                              : `${Math.floor(math.dividend / 10)}÷${math.divisor}를 생각해`}
                           </text>
                         </g>
                       )}
@@ -2679,8 +2736,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     <rect x="0" y="0" width="196" height="44" rx="10" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2.4" />
                     <polygon points="164,44 180,44 190,56" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2.2" />
                     <rect x="163" y="40" width="18" height="6" fill="#EFF6FF" />
-                    <text x="98" y="27" textAnchor="middle" className="font-game" fontSize="14.5" fill="#1E40AF">
-                      {activeRound.workingNumber}÷{math.divisor}를 구해
+                    <text x="98" y="27" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '13.5' : '14.5'} fill="#1E40AF">
+                      {globalEnglish
+                        ? `Now ${activeRound.workingNumber} ÷ ${math.divisor}!`
+                        : `${activeRound.workingNumber}÷${math.divisor}를 구해`}
                     </text>
                   </g>
                 )}
@@ -2692,8 +2751,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   <rect x="0" y="0" width="210" height="44" rx="10" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.5" />
                   <polygon points="182,44 196,44 206,58" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="2.2" />
                   <rect x="180" y="40" width="18" height="6" fill="#FEF2F2" />
-                  <text x="105" y="27" textAnchor="middle" className="font-game" fontSize="14.5" fill="#B91C1C">
-                    일의 자리가 비었어!
+                  <text x="105" y="27" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '13.2' : '14.5'} fill="#B91C1C">
+                    {globalEnglish ? "Ones place can't be empty!" : '일의 자리가 비었어!'}
                   </text>
                 </g>
               )}
@@ -2995,7 +3054,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                             <g transform={`translate(${Math.max(14, COL_X[effectiveLeftCol] - 126)}, ${layout.prodY - 18})`}>
                               <rect x="0" y="0" width="106" height="24" rx="5" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" />
                               <text x="53" y="15.5" textAnchor="middle" className="font-game" fontSize="10" fill="#B91C1C">
-                                {r.workingNumber}−{r.product} 먼저! →
+                                {globalEnglish ? `Sub ${r.workingNumber}−${r.product}! →` : `${r.workingNumber}−${r.product} 먼저! →`}
                               </text>
                             </g>
                           </g>
@@ -3330,7 +3389,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                                 <g transform="translate(148, 28)">
                                   <rect x="0" y="0" width="94" height="24" rx="6" fill="#DCFCE7" stroke="#059669" strokeWidth="2" />
                                   <text x="47" y="16" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-                                    0 · {math.dividend % 10} 부활!!
+                                    {globalEnglish ? `0 · ${math.dividend % 10} back!` : `0 · ${math.dividend % 10} 부활!!`}
                                   </text>
                                 </g>
                               </g>
@@ -3369,7 +3428,9 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                                     fill="#2563EB"
                                   >
                                     {isThoughtCarryOverQ
-                                      ? `${math.divisor}를 ${Math.round(math.divisor / 10) * 10}쯤으로 생각하면..`
+                                      ? globalEnglish
+                                        ? `Round ${math.divisor} → ${Math.round(math.divisor / 10) * 10}...`
+                                        : `${math.divisor}를 ${Math.round(math.divisor / 10) * 10}쯤으로 생각하면..`
                                       : `${math.divisor} × ${currentStep.wrongQuotient} = ${currentStep.wrongProduct}`}
                                   </text>
                                 </g>
@@ -3432,9 +3493,15 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                                   fill="#B91C1C"
                                 >
                                   {isThoughtCarryOverQ
-                                    ? `비상! ${currentStep.wrongProduct}이 ${activeRound.workingNumber}보다 커졌어!`
+                                    ? globalEnglish
+                                      ? `Too big! ${currentStep.wrongProduct} > ${activeRound.workingNumber}!`
+                                      : `비상! ${currentStep.wrongProduct}이 ${activeRound.workingNumber}보다 커졌어!`
                                     : isBonkBlastUnderQ
-                                    ? '비상! 나머지가 작아야해!'
+                                    ? globalEnglish
+                                      ? 'Remainder must be smaller!'
+                                      : '비상! 나머지가 작아야해!'
+                                    : globalEnglish
+                                    ? 'Remainder is too big!'
                                     : '비상! 나머지가 더 커졌어!'}
                                 </text>
                               </g>
@@ -3579,7 +3646,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                                     <g transform={`translate(${COL_X[trapColIdx] + 24}, ${layout.remY - 22})`}>
                                       <rect x="0" y="0" width="84" height="24" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" />
                                       <text x="42" y="16" textAnchor="middle" className="font-game" fontSize="10.5" fill="#B91C1C">
-                                        나머지 {currentStep.wrongRemainder}?! ❌
+                                        {globalEnglish ? `R ${currentStep.wrongRemainder}?! ❌` : `나머지 ${currentStep.wrongRemainder}?! ❌`}
                                       </text>
                                     </g>
                                   )}
@@ -3673,8 +3740,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                         stroke={RED_WARN}
                         strokeWidth="2.2"
                       />
-                      <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
-                        꿀밤!
+                      <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '9' : '9.5'} fill={RED_WARN}>
+                        {globalEnglish ? 'BONK!' : '꿀밤!'}
                       </text>
                     </g>
                   )}
@@ -3721,7 +3788,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   <g transform="translate(18, 109)">
                     <rect x="0" y="0" width="84" height="22" rx="5" fill="#F8FAFC" stroke={INK} strokeWidth="1.8" />
                     <text x="42" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-                      나누는 수 →
+                      {globalEnglish ? 'Divisor →' : '나누는 수 →'}
                     </text>
                   </g>
                 )}
@@ -3731,9 +3798,9 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   currentStep.kind === 'round_first' ||
                   isChampion) && (
                   <g transform="translate(298, 63)">
-                    <rect x="0" y="0" width="46" height="22" rx="5" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
-                    <text x="23" y="14.5" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-                      ← 몫
+                    <rect x="0" y="0" width={globalEnglish ? '54' : '46'} height="22" rx="5" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.8" />
+                    <text x={globalEnglish ? '27' : '23'} y="14.5" textAnchor="middle" className="font-game" fontSize={globalEnglish ? '9.5' : '10.5'} fill="#1D4ED8">
+                      {globalEnglish ? '← Q' : '← 몫'}
                     </text>
                   </g>
                 )}
@@ -3743,7 +3810,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   <g transform="translate(284, 200)">
                     <rect x="0" y="0" width="64" height="22" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
                     <text x="32" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill="#B91C1C">
-                      ← 나머지
+                      {globalEnglish ? '← Rem' : '← 나머지'}
                     </text>
                   </g>
                 )}
@@ -3766,7 +3833,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     <g transform={`translate(${COL_X[1] - 32}, 18)`}>
                       <rect x="0" y="0" width="64" height="20" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
                       <text x="32" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#B91C1C">
-                        ↓ 빈칸 X
+                        {globalEnglish ? '↓ No gap!' : '↓ 빈칸 X'}
                       </text>
                     </g>
                   </g>
@@ -3776,7 +3843,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   <g transform={`translate(${COL_X[1] - 32}, 18)`}>
                     <rect x="0" y="0" width="64" height="20" rx="5" fill="#DCFCE7" stroke="#059669" strokeWidth="1.8" />
                     <text x="32" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
-                      ↓ 0 벽돌!
+                      {globalEnglish ? '↓ Put 0!' : '↓ 0 벽돌!'}
                     </text>
                   </g>
                 )}
@@ -3804,7 +3871,7 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     <g transform={`translate(${COL_X[2] - 30}, 18)`}>
                       <rect x="0" y="0" width="60" height="20" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
                       <text x="30" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#B91C1C">
-                        ↓ 끝 0?
+                        {globalEnglish ? '↓ End 0?' : '↓ 끝 0?'}
                       </text>
                     </g>
                   </g>
@@ -3814,14 +3881,14 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                     <g transform={`translate(${COL_X[2] - 30}, 18)`}>
                       <rect x="0" y="0" width="60" height="20" rx="5" fill="#DCFCE7" stroke="#059669" strokeWidth="1.8" />
                       <text x="30" y="13.5" textAnchor="middle" className="font-game" fontSize="9.8" fill="#047857">
-                        ↓ 끝 0!
+                        {globalEnglish ? '↓ Put 0!' : '↓ 끝 0!'}
                       </text>
                     </g>
                     {math.remainder > 0 && (
                       <g transform={`translate(284, ${maxSubSlot === 0 ? 200 : 286})`}>
                         <rect x="0" y="0" width="64" height="22" rx="5" fill="#FEE2E2" stroke="#DC2626" strokeWidth="1.8" />
                         <text x="32" y="14.5" textAnchor="middle" className="font-game" fontSize="10.2" fill="#B91C1C">
-                          ← 나머지
+                          {globalEnglish ? '← Rem' : '← 나머지'}
                         </text>
                       </g>
                     )}
@@ -3847,10 +3914,10 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
                   strokeWidth="2.6"
                 />
                 <text x="127" y="19" textAnchor="middle" className="font-game" fontSize="12.5" fill={GOLD_SUM}>
-                  나머지가 0, 나누어 떨어져요! ✓
+                  {globalEnglish ? 'No remainder — divides evenly! ✓' : '나머지가 0, 나누어 떨어져요! ✓'}
                 </text>
                 <text x="127" y="35" textAnchor="middle" className="font-mono-num font-bold" fontSize="11.5" fill="#E2E8F0">
-                  몫 {math.quotient} · 나머지 0
+                  {globalEnglish ? `Q ${math.quotient} · R 0` : `몫 ${math.quotient} · 나머지 0`}
                 </text>
               </g>
             )}
@@ -3920,8 +3987,8 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
               <ellipse cx="10" cy="56" rx="5.5" ry="3" fill={isChampion ? GOLD_SUM : '#7C3AED'} stroke={isChampion ? '#FFFFFF' : INK} strokeWidth="1.2" />
             </g>
 
-            {/* Bottom TIP Bar (hidden when empty so no script box renders) */}
-            {currentStep.tipBar && (
+            {/* Bottom TIP Bar (hidden when empty or in bareStage shorts mode) */}
+            {!bareStage && currentStep.tipBar && (
               <g transform="translate(12, 438)">
                 <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
                 <text x="168" y="20" textAnchor="middle" className="font-game" fontSize="10.2" fill={GOLD_SUM}>
@@ -3933,16 +4000,18 @@ export const DivBibleJollamanStudio: React.FC<DivBibleJollamanStudioProps> = ({
         </div>
 
         {/* Single-row Compact Control Bar only (no step tiles below) */}
-        <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
-          <ShortsCompactControlBar
-            progress01={globalProgress01}
-            onSeek01={handleSeekGlobal01}
-            isPlaying={isPlaying}
-            onTogglePlay={handleToggleStagePlay}
-            onBack={onClose}
-            accentColor="emerald"
-          />
-        </div>
+        {!bareStage && (
+          <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
+            <ShortsCompactControlBar
+              progress01={globalProgress01}
+              onSeek01={handleSeekGlobal01}
+              isPlaying={isPlaying}
+              onTogglePlay={handleToggleStagePlay}
+              onBack={onClose}
+              accentColor="emerald"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -354,69 +354,6 @@ export const Length3ComicScene: React.FC<Length3ComicSceneProps> = ({
       );
     }
 
-    case 'len3_prereq_cm':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="14" y="12" width="212" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
-          <text x="120" y="30" textAnchor="middle" fontSize="10.8" fontWeight="900" fill="#1E3A8A">
-            자로 잴 땐 0부터! 1 m = 100 cm!
-          </text>
-
-          <rect x="30" y="54" width="108" height="16" rx="3" fill="#F87171" stroke={INK} strokeWidth="2" />
-          <text x="84" y="65" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#FFFFFF">연필 3 cm</text>
-          <RulerStrip x={22} y={76} startCm={0} cmCount={5} pxPerCm={36} showMm={false} />
-          <circle cx={30} cy={76} r="4.5" fill="none" stroke="#DC2626" strokeWidth="2" />
-
-          <rect x="16" y="122" width="208" height="26" rx="6" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
-          <text x="120" y="139" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#047857">
-            c(센티) = 1/100 → 1 m = 100 cm!
-          </text>
-
-          <Stickman x={44} y={170} scale={0.7} pose="sunglasses" armL={[-12, 16]} armR={[16, 4]} />
-          <SpeechBubble x={76} y={162} w={152} h={48} tailX={62} tailY={176}>
-            <text x="152" y="182" textAnchor="middle" fontSize="9.2" fontWeight="900" fill={INK}>
-              끝을 꼭 ‘0 눈금’에 맞추고,
-            </text>
-            <text x="152" y="199" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#2563EB">
-              100 cm 모이면 1 m 되는 건 기본!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
-    /* 02. [선수학습] 왜 뼘 말고 cm·m 표준 단위를 쓸까? */
-    case 'len3_prereq_unit_why':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#F0FDF4')} />
-          <rect x="14" y="12" width="100" height="84" rx="8" fill="#FEF2F2" stroke="#DC2626" strokeWidth="2" />
-          <text x="64" y="32" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#DC2626">아빠 뼘 = 5뼘</text>
-          <text x="64" y="54" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#2563EB">내 뼘 = 8뼘</text>
-          <text x="64" y="78" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#991B1B">서로 달라 불편!</text>
-
-          <rect x="126" y="12" width="100" height="84" rx="8" fill="#ECFDF5" stroke="#059669" strokeWidth="2.4" />
-          <text x="176" y="34" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#047857">약속 단위 (자)</text>
-          <text x="176" y="58" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#0F172A">딱 1 m!</text>
-          <text x="176" y="78" textAnchor="middle" fontSize="8.8" fontWeight="800" fill="#065F46">누가 재도 같아!</text>
-
-          <rect x="14" y="106" width="212" height="34" rx="7" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="127" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#2563EB">
-            그래서 mm · cm · m · km 약속이 탄생!
-          </text>
-
-          <Stickman x={44} y={168} scale={0.72} pose="happy" armL={[-12, 16]} armR={[16, 4]} />
-          <SpeechBubble x={76} y={162} w={152} h={48} tailX={62} tailY={176}>
-            <text x="152" y="182" textAnchor="middle" fontSize="9.2" fontWeight="900" fill={INK}>
-              같은 크기의 표준 단위를 써야
-            </text>
-            <text x="152" y="199" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#047857">
-              전 세계 친구랑 길이를 비교해!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
     /* 03. 새 단위 ① 1 cm = 10 mm (밀리미터) */
     case 'len3_1mm_1cm':
       return (

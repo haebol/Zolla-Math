@@ -10,13 +10,13 @@ export const INITIAL_AREA5_CARDS: ConceptCard[] = [
     title: '5-1 다각형의 둘레·넓이 도감 설명서',
     themeColor: 'comic',
     sceneType: 'area5_guide',
-    denominator: 18,
-    numerator: 18,
+    denominator: 16,
+    numerator: 16,
     whole: 1,
     tipText:
-      '설명서 1장 + 선수학습 2장 + 둘레·넓이 6공식 + cm²·m²·km² 단위 제곱 계단 + ÷2 함정·보스·칭찬 = 총 18장!',
+      '설명서 1장 + 선수학습 2장 + 둘레·넓이 6공식 + cm²·m²·km² 단위 제곱 계단 + ÷2 함정·보스·칭찬 = 총 16장!',
     easyTipText:
-      '18장 다 모으면 도형 측정 왕! 둘레·넓이 공식부터 m²=10000 cm² 단위 제곱 비밀까지 한 방에!',
+      '16장 다 모으면 도형 측정 왕! 둘레·넓이 공식부터 m²=10000 cm² 단위 제곱 비밀까지 한 방에!',
   },
   {
     id: 'area5-03',
@@ -262,11 +262,11 @@ export const INITIAL_AREA5_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 5-1 다각형 둘레·넓이 18장 완주 인증!',
+    title: '축하해! 5-1 다각형 둘레·넓이 16장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'area5_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 16,
+    numerator: 16,
     whole: 1,
     tipText:
       '둘레·넓이 6공식부터 1 m² = 10000 cm², 1 km² = 1000000 m² 단위 제곱 연결까지 모두 정복! 측정의 신 등극!',

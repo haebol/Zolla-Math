@@ -434,13 +434,67 @@ function triggerDownload(urlOrBlob: string | Blob, filename: string): void {
   }
 }
 
+async function resizePngDataUrl(
+  dataUrl: string,
+  targetSize: { width: number; height?: number }
+): Promise<string> {
+  const img = new Image();
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error('PNG resize image load failed'));
+    img.src = dataUrl;
+  });
+
+  const outW = Math.max(1, Math.round(targetSize.width));
+  const outH = targetSize.height
+    ? Math.max(1, Math.round(targetSize.height))
+    : Math.max(1, Math.round((img.naturalHeight * outW) / Math.max(1, img.naturalWidth)));
+
+  // Progressive step-down prevents aliasing on >2x downscales (e.g. 1920->600, 1320->500)
+  let src: CanvasImageSource = img;
+  let curW = img.naturalWidth;
+  let curH = img.naturalHeight;
+
+  while (curW * 0.5 > outW && curH * 0.5 > outH) {
+    const nextW = Math.max(outW, Math.round(curW * 0.5));
+    const nextH = Math.max(outH, Math.round(curH * 0.5));
+    const stepCanvas = document.createElement('canvas');
+    stepCanvas.width = nextW;
+    stepCanvas.height = nextH;
+    const stepCtx = stepCanvas.getContext('2d');
+    if (!stepCtx) break;
+    stepCtx.imageSmoothingEnabled = true;
+    stepCtx.imageSmoothingQuality = 'high';
+    stepCtx.drawImage(src, 0, 0, nextW, nextH);
+    src = stepCanvas;
+    curW = nextW;
+    curH = nextH;
+  }
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outW;
+  outCanvas.height = outH;
+  const outCtx = outCanvas.getContext('2d');
+  if (!outCtx) return dataUrl;
+  outCtx.fillStyle = '#ffffff';
+  outCtx.fillRect(0, 0, outW, outH);
+  outCtx.imageSmoothingEnabled = true;
+  outCtx.imageSmoothingQuality = 'high';
+  outCtx.drawImage(src, 0, 0, outW, outH);
+  return outCanvas.toDataURL('image/png', 1.0);
+}
+
 export async function exportElementAsPng(
   element: HTMLElement,
   filename: string,
-  pixelRatio = MIN_CAPTURE_SCALE
+  pixelRatio = MIN_CAPTURE_SCALE,
+  targetSize?: { width: number; height?: number }
 ): Promise<void> {
-  const dataUrl = await captureElementToPngDataUrl(element, pixelRatio);
-  triggerDownload(dataUrlToBlob(dataUrl), filename);
+  const rawDataUrl = await captureElementToPngDataUrl(element, pixelRatio);
+  const finalDataUrl = targetSize
+    ? await resizePngDataUrl(rawDataUrl, targetSize)
+    : rawDataUrl;
+  triggerDownload(dataUrlToBlob(finalDataUrl), filename);
 }
 
 export async function exportPagesAsPdf(

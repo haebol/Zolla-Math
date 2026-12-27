@@ -841,18 +841,6 @@ export const DecDiv6_1ComicScene: React.FC<DecDiv6_1ComicSceneProps> = ({
       );
     }
 
-    case 'decdiv6_1_prereq_div_frac': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="14" y="44" width="212" height="90" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="94" textAnchor="middle" className="font-game" fontSize="13" fill="#1D4ED8">
-            소수 = 분모 10·100 분수!
-          </text>
-        </svg>
-      );
-    }
-
     /* 01: [원리] 1차시 · 분수의 나눗셈으로 소수 ÷ 자연수 (6.8 ÷ 2 = 3.4) */
     case 'decdiv6_1_frac_method': {
       const blueC = bwMode ? INK : BLUE_INK;

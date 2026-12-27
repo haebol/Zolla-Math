@@ -39,7 +39,7 @@ function getDefaultHeroConfig(kind: BlogPostKind, chapterIdx: number): HeroCusto
   if (kind === 'intro') {
     return {
       badge: bundle.heroBadge,
-      title: '외우다 지치는 수학은 끝!\nJ-man수학 개념 포카',
+      title: bundle.heroTitle,
       subtitle: bundle.heroSubtitle,
       cardIds: ['gugu-01', 'frac-sp1', 'gugu-14'],
     };
@@ -521,6 +521,34 @@ function buildDefaultHeroConfigs(): Record<string, HeroCustomConfig> {
     '4-1-3-0': getDefaultHeroConfig('4-1-3', 0),
     '4-1-3-1': getDefaultHeroConfig('4-1-3', 1),
     '4-1-3-2': getDefaultHeroConfig('4-1-3', 2),
+    '5-1-1-0': getDefaultHeroConfig('5-1-1', 0),
+    '5-1-1-1': getDefaultHeroConfig('5-1-1', 1),
+    '5-1-1-2': getDefaultHeroConfig('5-1-1', 2),
+    '5-1-1-3': getDefaultHeroConfig('5-1-1', 3),
+    '5-1-2-0': getDefaultHeroConfig('5-1-2', 0),
+    '5-1-2-1': getDefaultHeroConfig('5-1-2', 1),
+    '5-1-2-2': getDefaultHeroConfig('5-1-2', 2),
+    '5-1-2-3': getDefaultHeroConfig('5-1-2', 3),
+    '5-1-4-0': getDefaultHeroConfig('5-1-4', 0),
+    '5-1-4-1': getDefaultHeroConfig('5-1-4', 1),
+    '5-1-4-2': getDefaultHeroConfig('5-1-4', 2),
+    '5-1-4-3': getDefaultHeroConfig('5-1-4', 3),
+    '5-1-5-0': getDefaultHeroConfig('5-1-5', 0),
+    '5-1-5-1': getDefaultHeroConfig('5-1-5', 1),
+    '5-1-5-2': getDefaultHeroConfig('5-1-5', 2),
+    '5-1-5-3': getDefaultHeroConfig('5-1-5', 3),
+    '5-2-2-0': getDefaultHeroConfig('5-2-2', 0),
+    '5-2-2-1': getDefaultHeroConfig('5-2-2', 1),
+    '5-2-2-2': getDefaultHeroConfig('5-2-2', 2),
+    '5-2-2-3': getDefaultHeroConfig('5-2-2', 3),
+    '6-1-1-0': getDefaultHeroConfig('6-1-1', 0),
+    '6-1-1-1': getDefaultHeroConfig('6-1-1', 1),
+    '6-1-1-2': getDefaultHeroConfig('6-1-1', 2),
+    '6-1-1-3': getDefaultHeroConfig('6-1-1', 3),
+    '6-2-1-0': getDefaultHeroConfig('6-2-1', 0),
+    '6-2-1-1': getDefaultHeroConfig('6-2-1', 1),
+    '6-2-1-2': getDefaultHeroConfig('6-2-1', 2),
+    '6-2-1-3': getDefaultHeroConfig('6-2-1', 3),
     '6-2-4-0': getDefaultHeroConfig('6-2-4', 0),
     '6-2-4-1': getDefaultHeroConfig('6-2-4', 1),
     '6-2-4-2': getDefaultHeroConfig('6-2-4', 2),
@@ -603,7 +631,12 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       ...decks['3-2-5'],
       ...decks['4-1-3'],
       ...decks['4-2-1'],
+      ...decks['5-1-1'],
+      ...decks['5-1-2'],
+      ...decks['5-1-4'],
+      ...decks['5-1-5'],
       ...decks['5-2-2'],
+      ...decks['6-1-1'],
       ...decks['6-2-1'],
       ...decks['6-2-4'],
     ],
@@ -616,23 +649,60 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     postKind.startsWith('2-2-') ||
     postKind.startsWith('3-1-') ||
     postKind.startsWith('3-2-') ||
-    postKind.startsWith('4-1-');
+    postKind.startsWith('4-1-') ||
+    postKind.startsWith('5-1-');
 
   // Customizable 1:1 Hero Banner configs per (postKind, chapterIndex) — persisted across tab/view navigation
   const [heroConfigs, setHeroConfigs] = useState<Record<string, HeroCustomConfig>>(
     () => {
       const defaults = buildDefaultHeroConfigs();
-      const staleTitlesByKey: Record<string, string> = {
-        '2-2-2-0': '덧셈이 45° 돌면 곱셈!\n2·3단 리듬 타기',
-        '2-2-2-1': '다 외우지 마!\n×5 기준점과 달력 7단',
-        '2-2-2-2': '끝자리 86420 패턴 &\n×0 블랙홀 함정 탈출',
-        '2-2-2-3': '6·7=42 마의 구간!\n꿀잼 치트키 & 보스 클리어',
-        '3-2-4-0': '분자·분모 자리부터\n묶음의 분수까지!',
-        '3-2-4-1': '똑같이 나누고\n단위분수로 분수만큼!',
-        '3-2-4-2': '진분수 · 가분수\n1과 같은 분수 · 대분수',
-        '3-2-4-3': '대분수와 가분수 변환하기',
-        '3-2-4-4': '분수 크기 비교 · 수직선에 나타내기',
-      };
+      const staleDefaultHeroTitles = new Set<string>([
+        '외우다 지치는 수학은 끝!\nJ-man수학 개념 포카',
+        '덧셈이 45° 돌면 곱셈!\n2·3단 리듬 타기',
+        '몇 묶음·몇 배 = 곱셈!\n2단과 3단 리듬 타기',
+        '다 외우지 마!\n×5 기준점과 달력 7단',
+        '×5 기준점 하나면 충분!\n4단·5단·6단·7단 공략',
+        '끝자리 86420 패턴 &\n×0 블랙홀 함정 탈출',
+        '1씩 커지고 줄어드는 9단 매직!\n거울 보는 1과 블랙홀 0',
+        '6·7=42 마의 구간!\n꿀잼 치트키 & 보스 클리어',
+        '나보다 더 어이없는 구구단 아는 사람\n마의 구간 치트키와 보스전!',
+        '점프하고 꿀밤 때리는 J-man!\nQR 찍으면 움직이는 세로셈',
+        '50×4=200 함정·빈칸 추리!\nQR 영상 포카 PDF 완결판',
+        '세×한 도미노 올림부터\n몇십×몇십 0 먼저 깔기!',
+        '2층엔 0 벽돌 쿵!\n두 자리×두 자리 세로셈',
+        '올림 빗금·최대 곱 퍼즐!\n3-2 곱셈 보스 & PDF 완결',
+        '10원 동전 쪼개고\n내림 합체로 세로셈 정복!',
+        '나머지 < 나누는 수!\n줄맞춤 & 0 함정 탈출',
+        '612÷3=24 아님! 204!\n중간 0 사수 & 검산 마법',
+        '중간 0 · 나머지 · 검산!\n나눗셈 최종 보스 클리어',
+        '반으로 접으면 지름!\n중심 ㅇ · 반지름 1초 구별',
+        '둘로 나누고 가장 길다!\n원의 성질 3가지 공식',
+        '컴퍼스로 원 그리기!\n절대 지름만큼 벌리지 마!',
+        '꽃잎 모양 작도부터\n원 최종 보스까지!',
+        '분자·분모 자리부터\n묶음의 분수까지!',
+        '분수로 나타내기 (묶음으로 세기)',
+        '똑같이 나누고\n단위분수로 분수만큼!',
+        '분수만큼은 얼마 (10의 3/5)',
+        '진분수 · 가분수\n1과 같은 분수 · 대분수',
+        '진분수 · 가분수 · 대분수 알기',
+        '대분수와 가분수 변환하기',
+        '대분수와 가분수\n변환하기',
+        '분수 크기 비교 · 수직선에 나타내기',
+        '크기 비교 · 수직선\n(완결)',
+        '1 L = 1000 mL!\n들이 눈금·받아내림 완전 정복',
+        '클립 1g · 물 1kg · 트럭 1t!\n저울 함정 & 무게 계산',
+        '솜 1kg vs 쇠 1kg?\n단위 변환 · 어림 함정 탈출!',
+        '스페셜! 길이 나라 J-man\n& 측정 최종 보스 클리어!',
+        '250×40은 0이 4개!\n가운데 0에서도 올림 2 생존',
+        '12→10 어림 후 몫 줄이기!\n600÷25는 60÷25부터!',
+        '세 자리 ÷ 두 자리\n어림 몫 조절 꿀팁',
+        '728÷36=2?! 일의 자리 0 사수!\n4-1 곱셈·나눗셈 14종 PDF 완결',
+        '두 자리 수 나눗셈\n끝자리 0 빠짐 함정',
+        '소수·분수 비 1초 컷!\n0 곱하기·덧셈 함정 탈출',
+        '외항의 곱 = 내항의 곱!\n순서 뒤바뀜 함정 주의보',
+        '2:3 배분에 분모 3 쓰면 오답 컷!\n분모는 무조건 둘이 합친 2+3!',
+        '둘레 28cm 바로 나누면 땡!\n먼저 ÷2 하고 비례배분 도전!',
+      ]);
       try {
         const saved = localStorage.getItem(BLOG_HERO_CONFIGS_STORAGE_KEY);
         if (saved) {
@@ -640,18 +710,27 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             for (const [key, val] of Object.entries(parsed)) {
               if (!val || typeof val !== 'object') continue;
-              if (staleTitlesByKey[key] && val.title === staleTitlesByKey[key]) {
-                continue;
-              }
               const base = defaults[key];
+              const isStaleTitle =
+                typeof val.title === 'string' && staleDefaultHeroTitles.has(val.title);
+              const isStaleMuldiv4Hero =
+                key === '4-1-3-0' &&
+                Array.isArray(val.cardIds) &&
+                val.cardIds.includes('muldiv4-01');
               defaults[key] = {
                 badge: typeof val.badge === 'string' ? val.badge : base?.badge ?? '',
-                title: typeof val.title === 'string' ? val.title : base?.title ?? '',
+                title:
+                  typeof val.title === 'string' && !isStaleTitle
+                    ? val.title
+                    : base?.title ?? '',
                 subtitle:
-                  typeof val.subtitle === 'string' ? val.subtitle : base?.subtitle ?? '',
-                cardIds: Array.isArray(val.cardIds)
-                  ? val.cardIds.filter((id): id is string => typeof id === 'string')
-                  : base?.cardIds ?? [],
+                  typeof val.subtitle === 'string' && !isStaleTitle && !isStaleMuldiv4Hero
+                    ? val.subtitle
+                    : base?.subtitle ?? '',
+                cardIds:
+                  Array.isArray(val.cardIds) && !isStaleTitle && !isStaleMuldiv4Hero
+                    ? val.cardIds.filter((id): id is string => typeof id === 'string')
+                    : base?.cardIds ?? [],
                 photoUrl:
                   typeof val.photoUrl === 'string' ? val.photoUrl : base?.photoUrl,
               };
@@ -904,6 +983,20 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       ? '3-2무게와들이'
       : kind === '4-1-3'
       ? '4-1곱셈과나눗셈'
+      : kind === '5-1-1'
+      ? '5-1자연수의혼합계산'
+      : kind === '5-1-2'
+      ? '5-1약수와배수'
+      : kind === '5-1-4'
+      ? '5-1약분과통분'
+      : kind === '5-1-5'
+      ? '5-1분수의덧셈과뺄셈'
+      : kind === '5-2-2'
+      ? '5-2분수의곱셈'
+      : kind === '6-1-1'
+      ? '6-1분수의나눗셈'
+      : kind === '6-2-1'
+      ? '6-2분수의나눗셈'
       : kind === '6-2-4'
       ? '6-2비례식과비례배분'
       : '3-2분수';
@@ -918,7 +1011,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           postKind === 'intro'
             ? 'J-man수학_소개글_대표이미지_1x1.png'
             : `J-man수학_${getUnitSlugLabel(postKind)}_${activeHeroIdx + 1}편_대표이미지_1x1.png`;
-        await exportElementAsPng(el, filename, 3);
+        await exportElementAsPng(el, filename, 3, { width: 600, height: 600 });
       }
     } finally {
       setHeroCaptureJob(null);
@@ -940,7 +1033,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
           await exportElementAsPng(
             el,
             `J-man수학_${unitLabel}_${i + 1}편_대표이미지_1x1.png`,
-            3
+            3,
+            { width: 600, height: 600 }
           );
         }
       }
@@ -968,7 +1062,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         await exportElementAsPng(
           targetEl,
           `${card.cardCode}_${card.badgeLabel}_블로그미리보기_${inkSuffix}.png`,
-          3
+          3,
+          { width: 500 }
         );
       }
     } finally {
@@ -993,6 +1088,12 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
             .replace(/\[\[(\d+)\/(\d+)\]\]/g, '$2분의 $1')
             .replace(/\{\{(.*?)\}\}/g, '$1')
             .replace(/\n+/g, ' ');
+          if (rec?.oneLineNote) {
+            return [
+              `**[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]**`,
+              `- ${rec.oneLineNote}`,
+            ].join('\n');
+          }
           return [
             `**[${idx + 1}번째 포카 사진 — ${c.cardCode.slice(-2)}번 · ${cleanTitle}]**`,
             `- 개념 설명: ${rec?.concept ?? cleanTip}`,
@@ -1005,7 +1106,10 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
       return [
         `🌙 ${ch.lessonSubheadings?.records ?? ch.title}`,
         perCardBlocks,
-      ].join('\n\n');
+        ch.recordTailNote ?? '',
+      ]
+        .filter((part) => part.trim().length > 0)
+        .join('\n\n');
     }
 
     const cardLines = chCards
@@ -1049,6 +1153,13 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
     { id: '3-2-4', label: '3-2 분수 (5챕터)' },
     { id: '3-2-5', label: '3-2 무게·들이 (4챕터)' },
     { id: '4-1-3', label: '4-1 곱셈과 나눗셈 (3챕터)' },
+    { id: '5-1-1', label: '5-1 혼합 계산 (4챕터)' },
+    { id: '5-1-2', label: '5-1 약수와 배수 (4챕터)' },
+    { id: '5-1-4', label: '5-1 약분과 통분 (4챕터)' },
+    { id: '5-1-5', label: '5-1 분수 덧·뺄셈 (4챕터)' },
+    { id: '5-2-2', label: '5-2 분수의 곱셈 (4챕터)' },
+    { id: '6-1-1', label: '6-1 분수의 나눗셈 (4챕터)' },
+    { id: '6-2-1', label: '6-2 분수의 나눗셈 (4챕터)' },
     { id: '6-2-4', label: '6-2 비례·배분 (4챕터)' },
   ];
 
@@ -1110,7 +1221,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         </div>
 
         {/* Tablet/PC: Compact Horizontal Grid */}
-        <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-8 border-2 border-slate-900 bg-white">
+        <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-6 border-2 border-slate-900 bg-white">
           {postTabOptions.map((tab, idx) => {
             const active = postKind === tab.id;
             return (
@@ -1125,9 +1236,9 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                   }
                 }}
                 className={`px-2 py-2 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer border-slate-900 ${
-                  idx >= 4 ? 'sm:border-t lg:border-t-0' : ''
+                  idx >= 6 ? 'sm:border-t lg:border-t' : idx >= 4 ? 'sm:border-t lg:border-t-0' : ''
                 } ${idx % 4 !== 0 ? 'sm:border-l' : 'sm:border-l-0'} ${
-                  idx > 0 ? 'lg:border-l' : 'lg:border-l-0'
+                  idx % 6 !== 0 ? 'lg:border-l' : 'lg:border-l-0'
                 } ${
                   active
                     ? 'bg-slate-900 text-white'
@@ -1149,7 +1260,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
               1. 1:1 대표이미지 ({postKind === 'intro' ? '1장' : `${bundle.chapters.length}장`})
             </h3>
             <p className="hidden sm:block text-xs font-body text-slate-600">
-              따뜻한 모눈종이 감성(미색·검정·보라 강조)의 1920×1920 정사각형 PNG!
+              따뜻한 모눈종이 감성(미색·검정·보라 강조)의 600×600 정사각형 PNG!
               문구와 노출 카드를 자유롭게 바꿀 수 있습니다.
             </p>
           </div>
@@ -1191,6 +1302,8 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
                 ? 'sm:grid-cols-3 lg:grid-cols-6'
                 : bundle.chapters.length === 5
                 ? 'sm:grid-cols-3 lg:grid-cols-5'
+                : bundle.chapters.length === 3
+                ? 'sm:grid-cols-3 lg:grid-cols-3'
                 : bundle.chapters.length === 2
                 ? 'sm:grid-cols-2'
                 : 'sm:grid-cols-4'
@@ -1234,7 +1347,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
               />
             </ResponsiveSquarePreview>
             <span className="text-[11px] font-body text-slate-500">
-              1:1 정사각형 미리보기 (저장 시 1920×1920px PNG)
+              1:1 정사각형 미리보기 (저장 시 600×600px PNG)
             </span>
           </div>
 
@@ -1287,9 +1400,7 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
 
               <div className="space-y-1">
                 <label className="block text-[11px] font-bold text-slate-700">
-                  {isPinpointHeroLayout
-                    ? '메인 타이틀 (엔터로 1~2줄 크게 · 왼쪽 정렬)'
-                    : '메인 제목 (엔터로 줄바꿈 가능)'}
+                  썸네일 제목 (2줄 유지: 1줄 핵심 내용 / 2줄 꿀팁·함정)
                 </label>
                 <textarea
                   rows={isPinpointHeroLayout ? 2 : 4}
@@ -1443,11 +1554,13 @@ export const BlogStudioView: React.FC<BlogStudioViewProps> = ({
         {isUnitEpisodeMode && (
           <div
             className={`grid grid-cols-2 ${
-              bundle.chapters.length === 5
-                ? 'sm:grid-cols-3 lg:grid-cols-5'
-                : bundle.chapters.length === 2
-                ? 'sm:grid-cols-2 lg:grid-cols-2'
-                : 'sm:grid-cols-2 lg:grid-cols-4'
+                bundle.chapters.length === 5
+                  ? 'sm:grid-cols-3 lg:grid-cols-5'
+                  : bundle.chapters.length === 3
+                  ? 'sm:grid-cols-3 lg:grid-cols-3'
+                  : bundle.chapters.length === 2
+                  ? 'sm:grid-cols-2 lg:grid-cols-2'
+                  : 'sm:grid-cols-2 lg:grid-cols-4'
             } border-2 border-slate-900 bg-slate-900 gap-[1px]`}
           >
             {bundle.chapters.map((ch, idx) => {

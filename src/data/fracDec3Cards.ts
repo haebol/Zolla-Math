@@ -10,11 +10,11 @@ export const INITIAL_FRACDEC3_CARDS: ConceptCard[] = [
     title: '3-1 분수와 소수 도감 설명서',
     themeColor: 'comic',
     sceneType: 'fracdec3_guide',
-    denominator: 18,
-    numerator: 18,
+    denominator: 16,
+    numerator: 16,
     whole: 1,
     tipText:
-      '설명서 1장 + 선수학습 2장 + 분수·단위분수 8장 + 소수 0.1~크기비교 5장 + 보스·칭찬 2장 = 총 18장!',
+      '설명서 1장 + 선수학습 2장 + 분수·단위분수 8장 + 소수 0.1~크기비교 5장 + 보스·칭찬 2장 = 총 16장!',
     easyTipText:
       '똑같이 나누기부터 분수, 단위분수, 소수 0.1까지! 이 덱을 끝내면 3-2 분수도 껌이야!',
   },
@@ -262,7 +262,7 @@ export const INITIAL_FRACDEC3_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '3-1 분수와 소수 18장 올 클리어!',
+    title: '3-1 분수와 소수 16장 올 클리어!',
     themeColor: 'boss',
     sceneType: 'fracdec3_praise',
     denominator: 10,

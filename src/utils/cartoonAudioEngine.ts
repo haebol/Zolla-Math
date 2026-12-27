@@ -45,11 +45,21 @@ class CartoonAudioEngine {
     if (!ctx || !this.masterGain) return;
     if (this.bgmTimer !== null) return;
 
-    // Playful 128 BPM cartoon pizzicato / marimba groove (C major / pentatonic bounce)
-    const melody = [523.25, 0, 659.25, 587.33, 523.25, 0, 783.99, 659.25, 587.33, 659.25, 783.99, 0, 880, 783.99, 659.25, 587.33];
-    const bass = [130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0, 146.83, 0, 196.0, 0, 164.81, 0, 196.0, 0];
+    // Light 136 BPM upbeat arcade-marimba groove (balanced quietly underneath SFX)
+    const melody = [
+      659.25, 0, 659.25, 0, 523.25, 659.25, 783.99, 0,
+      392.0, 0, 523.25, 0, 392.0, 329.63, 440.0, 493.88,
+      587.33, 0, 659.25, 587.33, 523.25, 659.25, 783.99, 880.0,
+      783.99, 0, 659.25, 523.25, 587.33, 0, 523.25, 0,
+    ];
+    const bass = [
+      130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+      146.83, 0, 220.0, 0, 196.0, 0, 146.83, 0,
+      164.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+      174.61, 0, 196.0, 0, 196.0, 0, 130.81, 0,
+    ];
 
-    const stepMs = 175;
+    const stepMs = 155;
     this.bgmTimer = window.setInterval(() => {
       if (!this.ctx || !this.masterGain) return;
       const now = this.ctx.currentTime;
@@ -62,12 +72,12 @@ class CartoonAudioEngine {
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(melFreq, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.setValueAtTime(0.048, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
         osc.connect(gain);
         gain.connect(this.masterGain);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + 0.135);
       }
 
       const bassFreq = bass[idx];
@@ -76,12 +86,12 @@ class CartoonAudioEngine {
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(bassFreq, now);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain);
         gain.connect(this.masterGain);
         osc.start(now);
-        osc.stop(now + 0.17);
+        osc.stop(now + 0.15);
       }
     }, stepMs);
   }

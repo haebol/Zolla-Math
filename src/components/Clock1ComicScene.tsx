@@ -398,68 +398,6 @@ export const Clock1ComicScene: React.FC<Clock1ComicSceneProps> = ({
       );
     }
 
-    case 'clock1_prereq_1to12':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="14" y="10" width="212" height="28" rx="6" fill="#DBEAFE" stroke={INK} strokeWidth="2" />
-          <text x="120" y="29" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1E40AF">
-            시계 판 기준 4대장: 12 · 3 · 6 · 9!
-          </text>
-
-          <g transform="translate(0, 6)">
-            <AnalogClock cx={120} cy={98} r={52} hour={12} minute={0} hideMinute highlightNums={[12, 3, 6, 9]} />
-            <line x1="120" y1="54" x2="120" y2="142" stroke="#93C5FD" strokeWidth="1.5" strokeDasharray="3 3" />
-            <line x1="76" y1="98" x2="164" y2="98" stroke="#93C5FD" strokeWidth="1.5" strokeDasharray="3 3" />
-            <circle cx={120} cy={98} r="4" fill={INK} />
-            <path d="M 156 54 A 46 46 0 0 1 174 84" fill="none" stroke="#2563EB" strokeWidth="2.4" />
-            <polygon points="171,82 178,88 178,80" fill="#2563EB" />
-          </g>
-
-          <Stickman x={54} y={196} scale={0.76} pose="happy" armR={[18, -4]} />
-          <SpeechBubble x={92} y={174} w={134} h={42} tailX={74} tailY={190}>
-            <text x="159" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              위 12 · 아래 6 · 오 3 · 왼 9!
-            </text>
-            <text x="159" y="207" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#2563EB">
-              시계 방향으로 1→12 빙글!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
-    /* 02. [선수학습] 둥근 시계 반 바퀴의 비밀! */
-    case 'clock1_prereq_half':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="14" y="10" width="212" height="28" rx="6" fill="#DBEAFE" stroke={INK} strokeWidth="2" />
-          <text x="120" y="29" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1E40AF">
-            12에서 6까지는 딱 반 바퀴(30분)!
-          </text>
-
-          <AnalogClock cx={74} cy={100} r={44} hour={12} minute={30} highlightHalf highlightNums={[12, 6]} />
-
-          <g transform="translate(132, 56)">
-            <rect x="0" y="0" width="94" height="90" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-            <text x="47" y="24" textAnchor="middle" fontSize="11" fontWeight="900" fill="#B45309">피자 딱 반쪽!</text>
-            <text x="47" y="48" textAnchor="middle" fontSize="14" fontWeight="900" fill="#2563EB">12 → 6</text>
-            <text x="47" y="68" textAnchor="middle" fontSize="12" fontWeight="900" fill="#DC2626">= 30분 (반)</text>
-            <text x="47" y="83" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#64748B">한 바퀴=60분!</text>
-          </g>
-
-          <Stickman x={54} y={196} scale={0.76} pose="sunglasses" armR={[18, -4]} />
-          <SpeechBubble x={92} y={174} w={134} h={42} tailX={74} tailY={190}>
-            <text x="159" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-              반 바퀴만 돌았으니까
-            </text>
-            <text x="159" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#2563EB">
-              ‘30분’을 ‘반’이라고도 불러!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
     /* 03. 짧은 바늘(시) vs 긴 바늘(분) 딱 구별! */
     case 'clock1_hands_role':
       return (

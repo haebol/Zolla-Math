@@ -26,6 +26,7 @@ const VIOLET = '#7C3AED';
 const GOLD_SUM = '#FACC15';
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / Math.max(0.0001, b - a));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * clamp01(t);
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 
@@ -33,6 +34,192 @@ const easeInOutCubic = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
+
+const easeOutBack = (t: number) => {
+  const x = clamp01(t);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+
+const stageShake = (p: number, hitP: number, amp = 7) => {
+  if (p < hitP || p > hitP + 0.16) return { x: 0, y: 0 };
+  const decay = 1 - (p - hitP) / 0.16;
+  const phase = (p - hitP) * 95;
+  return {
+    x: Math.sin(phase) * amp * decay,
+    y: Math.cos(phase * 1.3) * amp * 0.65 * decay,
+  };
+};
+
+const FRACMUL_STEP0_HINTS: Record<
+  FracMulLessonId,
+  { bubble: string; line1: string; line2: string; warn?: string }
+> = {
+  fracmul_why_cancel: {
+    bubble: '그냥 곱하면 너무 커!',
+    line1: '곱하기 전에 위↔아래',
+    line2: '미리 약분하면 깃털 무게!',
+  },
+  fracmul_frac_x_whole: {
+    bubble: '자연수 2는 어디에 곱해?',
+    line1: '분모 4는 그대로 잠그고',
+    line2: '자연수 2는 분자 위로 쏙!',
+  },
+  fracmul_whole_denom_trap: {
+    bubble: '분모에도 ×2 할까?',
+    line1: '분모에 곱하면 큰일나!',
+    line2: '분모는 잠그고 위(분자)만 ×2!',
+    warn: '앗! 분모는 그대로! 위(분자)에만 ×2 해야 해!',
+  },
+  fracmul_whole_x_frac: {
+    bubble: '6의 2/3가 몇 개지?',
+    line1: '6을 분자 위로 올리고',
+    line2: '6과 분모 3을 먼저 약분!',
+  },
+  fracmul_area_model: {
+    bubble: '2/3 × 3/4 넓이는?',
+    line1: '겹친 초록 칸을 세어 봐!',
+    line2: '12칸 중 6칸 = 1/2!',
+  },
+  fracmul_cross_cancel: {
+    bubble: '대각선도 약분돼?',
+    line1: '위(분자)와 아래(분모)라면',
+    line2: '대각선 X약분도 OK!',
+  },
+  fracmul_mixed_split_trap: {
+    bubble: '자연수·분수 따로 곱해?',
+    line1: '쪼개 곱하면 빠지는 게 있어!',
+    line2: '무조건 가분수로 변신부터!',
+    warn: '앗! 대분수 쪼개기 금지! 가분수로 변신부터!',
+  },
+  fracmul_mixed_steps: {
+    bubble: '대분수 곱셈 순서가?',
+    line1: '①가분수 변신 → ②X약분',
+    line2: '→ ③남은 수끼리 곱셈!',
+  },
+  fracmul_three_fracs: {
+    bubble: '분수가 세 개나 되네!',
+    line1: '한 줄로 세운 뒤',
+    line2: '위↔아래 도미노 약분 GO!',
+  },
+};
+
+function renderStep0HintAndBubble(
+  p: number,
+  info: { bubble: string; line1: string; line2: string }
+) {
+  const showHint = p >= 0.44;
+  const hintAnim = showHint ? easeOutBack(clamp01((p - 0.44) / 0.24)) : 0;
+  const bubbleAnim = easeOutBack(clamp01(p / 0.18));
+  return (
+    <g pointerEvents="none">
+      {showHint && (
+        <g transform={`translate(108, 358) scale(${hintAnim})`}>
+          <rect x="-4.5" y="22" width="9" height="46" rx="2.5" fill="#B45309" stroke={INK} strokeWidth="2" />
+          <ellipse cx="0" cy="68" rx="14" ry="4.5" fill="rgba(20,27,41,0.22)" />
+          <rect x="-92" y="-22" width="184" height="44" rx="11" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.6" />
+          <text x="0" y="-2" textAnchor="middle" className="font-game" fontSize="10.6" fill="#92400E">
+            {info.line1}
+          </text>
+          <text x="0" y="13" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+            {info.line2}
+          </text>
+        </g>
+      )}
+      <g transform={`translate(260, 266) scale(${bubbleAnim})`}>
+        <rect x="-72" y="-18" width="144" height="32" rx="13" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+        <polygon points="18,14 28,23 32,14" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+        <line x1="19" y1="13" x2="31" y2="13" stroke="#FFFFFF" strokeWidth="3" />
+        <text x="0" y="2" textAnchor="middle" className="font-game" fontSize="10.8" fill={INK}>
+          {info.bubble}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+function renderTrapWarnBanner(blinkOn: boolean, content: string) {
+  return (
+    <g transform="translate(180, 352)" pointerEvents="none">
+      <rect
+        x="-158"
+        y="-22"
+        width="316"
+        height="44"
+        rx="13"
+        fill="#7F1D1D"
+        stroke={blinkOn ? '#FEF08A' : '#FCA5A5'}
+        strokeWidth="3"
+      />
+      <rect
+        x="-152"
+        y="-17"
+        width="304"
+        height="34"
+        rx="9"
+        fill="none"
+        stroke="#FEF08A"
+        strokeWidth="1.5"
+        strokeDasharray="6 4"
+        opacity="0.7"
+      />
+      <text x="0" y="5.5" textAnchor="middle" className="font-game" fontSize="12.6" fill="#FEF08A">
+        {content}
+      </text>
+    </g>
+  );
+}
+
+function renderChampionSparks(cx: number, cy: number, p: number) {
+  const pts = [
+    { a: -135, r: 46, c: GOLD_SUM },
+    { a: -90, r: 54, c: '#FB7185' },
+    { a: -45, r: 46, c: '#34D399' },
+    { a: -165, r: 34, c: '#7DD3FC' },
+    { a: -15, r: 34, c: '#C4B5FD' },
+  ];
+  return (
+    <g transform={`translate(${cx}, ${cy})`} pointerEvents="none">
+      {pts.map((pt, i) => {
+        const rad = (pt.a * Math.PI) / 180;
+        const pulse = 0.8 + 0.28 * Math.sin(p * 16 + i * 1.4);
+        const px = Math.cos(rad) * pt.r * pulse;
+        const py = Math.sin(rad) * pt.r * pulse;
+        return (
+          <g key={i} transform={`translate(${px}, ${py}) rotate(${p * 180 + i * 40})`}>
+            <path d="M 0 -6 L 2 -2 L 6 0 L 2 2 L 0 6 L -2 2 L -6 0 L -2 -2 Z" fill={pt.c} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function renderMiniCard(
+  x: number,
+  y: number,
+  text: string,
+  opts?: { bg?: string; border?: string; color?: string; w?: number; h?: number; fontSize?: number }
+) {
+  const w = opts?.w ?? 46;
+  const h = opts?.h ?? 26;
+  return (
+    <g transform={`translate(${x - w / 2}, ${y - h / 2})`} pointerEvents="none">
+      <rect x="0" y="0" width={w} height={h} rx="7" fill={opts?.bg ?? '#FFFFFF'} stroke={opts?.border ?? INK} strokeWidth="2.2" />
+      <text
+        x={w / 2}
+        y={h / 2 + 4.5}
+        textAnchor="middle"
+        className="font-game"
+        fontSize={opts?.fontSize ?? 12.5}
+        fill={opts?.color ?? EMERALD}
+      >
+        {text}
+      </text>
+    </g>
+  );
+}
 
 function renderJollaman(
   x: number,
@@ -150,8 +337,8 @@ function renderShatterShards(cx: number, cy: number, p: number, startP: number, 
 }
 
 function renderBonkFist(
-  fromX: number,
-  fromY: number,
+  _fromX: number,
+  _fromY: number,
   targetX: number,
   targetY: number,
   p: number,
@@ -160,36 +347,10 @@ function renderBonkFist(
 ) {
   if (p < startP || p > endP) return null;
   const localT = clamp01((p - startP) / (endP - startP));
-  const punchCurve = Math.sin(localT * Math.PI);
-  const fistX = lerp(fromX, targetX, Math.min(1, punchCurve * 1.25));
-  const fistY = lerp(fromY, targetY, Math.min(1, punchCurve * 1.25));
-  const impactScale =
-    localT >= 0.35 && localT <= 0.85 ? 0.82 + Math.sin(((localT - 0.35) / 0.5) * Math.PI) * 0.5 : 0;
-
+  const ringR = lerp(12, 34, localT);
   return (
-    <g pointerEvents="none">
-      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke="#FFFFFF" strokeWidth="7.5" strokeLinecap="round" />
-      <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
-      <g transform={`translate(${fistX}, ${fistY})`}>
-        <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
-        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
-          퍽!
-        </text>
-      </g>
-      {impactScale > 0 && (
-        <g transform={`translate(${targetX}, ${targetY}) scale(${impactScale})`}>
-          <polygon
-            points="0,-20 6,-7 20,-10 10,1 18,14 4,9 -2,20 -8,7 -20,10 -10,-2 -18,-14 -5,-8"
-            fill="#FDE047"
-            stroke={RED_WARN}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-            꿀밤!
-          </text>
-        </g>
-      )}
+    <g pointerEvents="none" transform={`translate(${targetX}, ${targetY})`}>
+      <circle cx="0" cy="0" r={ringR} fill="none" stroke={RED_WARN} strokeWidth="3.2" opacity={1 - localT * 0.85} />
     </g>
   );
 }
@@ -465,70 +626,70 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
     switch (lessonId) {
       case 'fracmul_why_cancel':
         return [
-          { step: 0, tipBar: '0단계 · 5/12 × 8/15! 곱하기 전에 약분을 안 하면?' },
-          { step: 1, tipBar: '1단계 · 그냥 곱하면 40/180 돌덩이! 너무 무거워!' },
-          { step: 2, tipBar: '2단계 · 미리 X약분! 5↔15(1,3), 8↔12(2,3)!' },
-          { step: 3, tipBar: '3단계 · 남은 수 (1×2)/(3×3) = 2/9! 깃털 1초 컷!' },
-          { step: 4, tipBar: '4단계 · 검산: 5/12 × 8/15 = 2/9 ✓ 미리 약분 대성공!' },
+          { step: 0, tipBar: '0단계 · 5/12×8/15, 미리 약분 안 하면?' },
+          { step: 1, tipBar: '1단계 · 그냥 곱하면 40/180 돌덩이!' },
+          { step: 2, tipBar: '2단계 · X약분! 5↔15, 8↔12 컷' },
+          { step: 3, tipBar: '3단계 · (1×2)/(3×3) = 2/9 1초 컷!' },
+          { step: 4, tipBar: '4단계 · 검산: 5/12×8/15 = 2/9 ✓' },
         ];
       case 'fracmul_frac_x_whole':
         return [
-          { step: 0, tipBar: '0단계 · 3/4 × 2! 진분수에 자연수를 어떻게 곱할까?' },
-          { step: 1, tipBar: '1단계 · 분모 4 잠금! 자연수 2는 분자 위로 → (3×2)/4!' },
-          { step: 2, tipBar: '2단계 · 2↔4 미리 약분 → 3/2 = 1과 1/2 완성!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/4 + 3/4 = 6/4 = 1과 1/2 ✓!' },
+          { step: 0, tipBar: '0단계 · 3/4×2, 자연수는 어디에 곱해?' },
+          { step: 1, tipBar: '1단계 · 분모 4 고정! 위 3×2로 쏙!' },
+          { step: 2, tipBar: '2단계 · 2↔4 약분 → 1과 1/2 완성!' },
+          { step: 3, tipBar: '3단계 · 검산: 3/4+3/4 = 1과 1/2 ✓' },
         ];
       case 'fracmul_whole_denom_trap':
         return [
-          { step: 0, tipBar: '0단계 · 3/4 × 2! 혹시 자연수 2를 분모에 곱하면?' },
-          { step: 1, tipBar: '1단계(경보) · 6/8·3/8 ❌ 쓰면 삐용+꿀밤! 통분 아냐!' },
-          { step: 2, tipBar: '2단계 · 분모 출입금지! 2는 분자 위로 → 6/4 = 1과 1/2!' },
-          { step: 3, tipBar: '3단계 · 검산: 분모 4 잠그고 분자만 곱해 1과 1/2 ✓!' },
+          { step: 0, tipBar: '0단계 · 3/4×2, 분모에 곱하면 될까?' },
+          { step: 1, tipBar: '1단계(경보) · 분모에 곱하면 6/8·3/8 오답!' },
+          { step: 2, tipBar: '2단계 · 분모 잠금! 위로 6/4=1과 1/2' },
+          { step: 3, tipBar: '3단계 · 검산: 분자만 ×2 = 1과 1/2 ✓' },
         ];
       case 'fracmul_whole_x_frac':
         return [
-          { step: 0, tipBar: '0단계 · 6 × 2/3! ‘6의 2/3만큼’은 사과 몇 개일까?' },
-          { step: 1, tipBar: '1단계 · 6을 3묶음 나눈 것 중 2묶음! 6이 분자 위로 쏙!' },
-          { step: 2, tipBar: '2단계 · 6과 분모 3 약분(÷3→2,1)! 2×2 = 4 완성!' },
-          { step: 3, tipBar: '3단계 · 검산: 2/3 × 6 = 4 ✓ 순서 바꿔도 똑같이 4!' },
+          { step: 0, tipBar: '0단계 · 6×2/3, 6의 2/3는 몇 개일까?' },
+          { step: 1, tipBar: '1단계 · 3묶음 중 2묶음! 6이 위로 쏙!' },
+          { step: 2, tipBar: '2단계 · 6↔3 약분(2,1) → 2×2 = 4!' },
+          { step: 3, tipBar: '3단계 · 검산: 2/3×6 = 4 똑같아! ✓' },
         ];
       case 'fracmul_area_model':
         return [
-          { step: 0, tipBar: '0단계 · 2/3 × 3/4! 겹친 밭 넓이로 곱셈 원리 찾기!' },
-          { step: 1, tipBar: '1단계 · 세로 2/3 + 가로 3/4! 겹친 초록 6칸(총 12칸)!' },
-          { step: 2, tipBar: '2단계 · 아래×아래(3×4), 위×위(2×3) = 6/12 → 1/2!' },
-          { step: 3, tipBar: '3단계 · 검산: 전체 12칸 중 겹친 6칸 = 1/2 ✓ 넓이 원리!' },
+          { step: 0, tipBar: '0단계 · 2/3×3/4, 겹친 밭 넓이 원리!' },
+          { step: 1, tipBar: '1단계 · 세로 2/3·가로 3/4 = 6칸!' },
+          { step: 2, tipBar: '2단계 · 위×위·아래×아래 = 6/12 = 1/2' },
+          { step: 3, tipBar: '3단계 · 검산: 12칸 중 6칸 = 1/2 ✓' },
         ];
       case 'fracmul_cross_cancel':
         return [
-          { step: 0, tipBar: '0단계 · 4/9 × 3/8! 위·아래 대각선 X 레이저 약분 준비!' },
-          { step: 1, tipBar: '1단계 · X 레이저 ①! 4↔8 (÷4→1,2)! (옆줄 금지!)' },
-          { step: 2, tipBar: '2단계 · X 레이저 ②! 3↔9 (÷3→1,3) 한 방에 쏙!' },
-          { step: 3, tipBar: '3단계 · 남은 수끼리 (1×1)/(3×2) = 1/6! 한 방 클리어!' },
-          { step: 4, tipBar: '4단계 · 검산: 4/9 × 3/8 = 12/72 = 1/6 ✓ X 레이저 정복!' },
+          { step: 0, tipBar: '0단계 · 4/9×3/8, X 레이저 약분 준비!' },
+          { step: 1, tipBar: '1단계 · X ①! 4↔8 (÷4 → 1, 2)!' },
+          { step: 2, tipBar: '2단계 · X ②! 3↔9 (÷3 → 1, 3)!' },
+          { step: 3, tipBar: '3단계 · (1×1)/(3×2) = 1/6 한 방 컷!' },
+          { step: 4, tipBar: '4단계 · 검산: 12/72 = 1/6 정복! ✓' },
         ];
       case 'fracmul_mixed_split_trap':
         return [
-          { step: 0, tipBar: '0단계 · 1과 1/2 × 2과 1/3! 따로 쪼개 곱하면 될까?' },
-          { step: 1, tipBar: '1단계(경보) · 1×2 + 1/6 = 2와 1/6 ❌ 쓰면 삐용+꿀밤!' },
-          { step: 2, tipBar: '2단계 · 무조건 가분수 변신! 3/2 × 7/3 → 3과 1/2!' },
-          { step: 3, tipBar: '3단계 · 검산: 3/2 × 7/3 = 21/6 = 3과 1/2 ✓ 함정 탈출!' },
+          { step: 0, tipBar: '0단계 · 1과1/2×2와1/3, 따로 곱해?' },
+          { step: 1, tipBar: '1단계(경보) · 2와 1/6 ❌ 쪼개 곱하면 오답!' },
+          { step: 2, tipBar: '2단계 · 가분수 변신! 3/2×7/3=3과1/2' },
+          { step: 3, tipBar: '3단계 · 검산: 21/6 = 3과 1/2 ✓' },
         ];
       case 'fracmul_mixed_steps':
         return [
-          { step: 0, tipBar: '0단계 · 2과 1/4 × 1과 1/3! 대분수 곱셈 3단계 공식!' },
-          { step: 1, tipBar: '1단계 ① 변신 · 2과 1/4 → 9/4, 1과 1/3 → 4/3 변신!' },
-          { step: 2, tipBar: '2단계 ② X약분 · 4↔4(1,1), 9↔3(3,1) 레이저 팡팡!' },
-          { step: 3, tipBar: '3단계 ③ 곱셈 · 남은 (3×1)/(1×1) = 3! 정답 완성!' },
-          { step: 4, tipBar: '4단계 · 검산: 9/4 × 4/3 = 36/12 = 3 ✓ 3단계 마스터!' },
+          { step: 0, tipBar: '0단계 · 2와1/4×1과1/3, 3단계 공식!' },
+          { step: 1, tipBar: '1단계 ① 변신 · 9/4 × 4/3 완성!' },
+          { step: 2, tipBar: '2단계 ② X약분 · 4↔4, 9↔3 팡팡!' },
+          { step: 3, tipBar: '3단계 ③ 곱셈 · (3×1)/(1×1) = 3!' },
+          { step: 4, tipBar: '4단계 · 검산: 36/12 = 3 마스터! ✓' },
         ];
       case 'fracmul_three_fracs':
         return [
-          { step: 0, tipBar: '0단계 · 3/4 × 8/9 × 3/5! 한 줄에 세워 도미노 약분!' },
-          { step: 1, tipBar: '1단계 · 도미노 ①·②! 4↔8(1,2), 3↔9(1,3) 약분!' },
-          { step: 2, tipBar: '2단계 · 도미노 ③! 남은 3과 끝 분자 3 약분(1,1)!' },
-          { step: 3, tipBar: '3단계 · 남은 수 (1×2×1)/(1×1×5) = 2/5! 한 방 컷!' },
-          { step: 4, tipBar: '4단계 · 검산: 3/4 × 8/9 × 3/5 = 72/180 = 2/5 ✓!' },
+          { step: 0, tipBar: '0단계 · 세 분수 한 줄 도미노 약분!' },
+          { step: 1, tipBar: '1단계 · 도미노 ①·②! 4↔8, 3↔9!' },
+          { step: 2, tipBar: '2단계 · 도미노 ③! 남은 3↔3 약분!' },
+          { step: 3, tipBar: '3단계 · (1×2×1)/(1×1×5) = 2/5!' },
+          { step: 4, tipBar: '4단계 · 검산: 72/180 = 2/5 ✓!' },
         ];
     }
   }, [lessonId]);
@@ -560,12 +721,12 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
   const getStepDurationMs = (s: number) => {
     const factor = slowMode ? 1.85 : 1;
-    if (s === 0) return 2200 * factor;
-    if (s === maxStep) return 3800 * factor;
+    if (s === 0) return 3400 * factor;
+    if (s === maxStep) return 4200 * factor;
     if ((lessonId === 'fracmul_whole_denom_trap' || lessonId === 'fracmul_mixed_split_trap') && s === 1) {
-      return 3900 * factor;
+      return 4600 * factor;
     }
-    return 3300 * factor;
+    return 3600 * factor;
   };
 
   useEffect(() => {
@@ -596,17 +757,13 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
       const next = animProgressRef.current + dt / duration;
 
       if (soundEnabled) {
-        if (isTrapWarningStep && next >= 0.06 && !animAudioCueRef.current.has('siren')) {
+        if (step === 0 && next >= 0.44 && !animAudioCueRef.current.has('hint_pop')) {
+          animAudioCueRef.current.add('hint_pop');
+          cartoonAudio.playSfx('pop');
+        }
+        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('siren')) {
           animAudioCueRef.current.add('siren');
           cartoonAudio.playSfx('siren');
-        }
-        if (isTrapWarningStep && next >= 0.36 && !animAudioCueRef.current.has('bonk')) {
-          animAudioCueRef.current.add('bonk');
-          cartoonAudio.playSfx('bonk');
-        }
-        if (isTrapWarningStep && next >= 0.56 && !animAudioCueRef.current.has('shatter')) {
-          animAudioCueRef.current.add('shatter');
-          cartoonAudio.playSfx('shatter');
         }
         if (!isTrapWarningStep && step > 0 && step < maxStep && next >= 0.1 && !animAudioCueRef.current.has('step')) {
           animAudioCueRef.current.add('step');
@@ -662,30 +819,61 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
   };
 
   const p = animProgress;
-  const showRedSirenNow = isTrapWarningStep && p < 0.56;
+  const showRedSirenNow = isTrapWarningStep && p >= 0.56;
 
   const verifyEquationText = useMemo(() => {
     switch (lessonId) {
       case 'fracmul_why_cancel':
-        return '5/12 × 8/15 = (1×2)/(3×3) = 2/9 ✓';
+        return '5/12×8/15 = 2/9 ✓';
       case 'fracmul_frac_x_whole':
-        return '3/4 + 3/4 = 6/4 = 1과 1/2 ✓';
+        return '3/4+3/4 = 1과 1/2 ✓';
       case 'fracmul_whole_denom_trap':
-        return '분모 고정! 위(분자)만 ×2 → 1과 1/2 ✓';
+        return '분모 고정! 6/4 = 1과 1/2 ✓';
       case 'fracmul_whole_x_frac':
-        return '6의 2/3 = 2/3 × 6 = 4 ✓';
+        return '6의 2/3 = 2/3×6 = 4 ✓';
       case 'fracmul_area_model':
-        return '전체 12칸 중 겹친 6칸 = 1/2 ✓';
+        return '12칸 중 6칸 = 1/2 ✓';
       case 'fracmul_cross_cancel':
-        return '4/9 × 3/8 = 12/72 = 1/6 ✓';
+        return '4/9×3/8 = 12/72 = 1/6 ✓';
       case 'fracmul_mixed_split_trap':
-        return '가분수 3/2 × 7/3 = 7/2 = 3과 1/2 ✓';
+        return '3/2×7/3 = 7/2 = 3과 1/2 ✓';
       case 'fracmul_mixed_steps':
-        return '9/4 × 4/3 = 36/12 = 3 ✓';
+        return '9/4×4/3 = 36/12 = 3 ✓';
       case 'fracmul_three_fracs':
-        return '3/4 × 8/9 × 3/5 = 72/180 = 2/5 ✓';
+        return '72/180 = 2/5 ✓';
     }
   }, [lessonId]);
+
+  const stageShakeOffset = useMemo(() => {
+    if (lessonId === 'fracmul_whole_denom_trap' || lessonId === 'fracmul_mixed_split_trap') {
+      if (step === 1) return stageShake(p, 0.45, 9);
+      if (step === 2) return stageShake(p, 0.66, 5);
+    } else if (lessonId === 'fracmul_why_cancel') {
+      if (step === 1) return stageShake(p, 0.14, 7);
+      if (step === 2) return stageShake(p, 0.44, 4.5);
+      if (step === 3) return stageShake(p, 0.18, 4.5);
+    } else if (lessonId === 'fracmul_frac_x_whole') {
+      if (step === 1) return stageShake(p, 0.36, 4);
+      if (step === 2) return stageShake(p, 0.56, 5);
+    } else if (lessonId === 'fracmul_whole_x_frac') {
+      if (step === 1) return stageShake(p, 0.52, 4);
+      if (step === 2) return stageShake(p, 0.55, 5);
+    } else if (lessonId === 'fracmul_area_model') {
+      if (step === 2) return stageShake(p, 0.45, 4.5);
+    } else if (lessonId === 'fracmul_cross_cancel') {
+      if (step === 1 || step === 2) return stageShake(p, 0.42, 4.5);
+      if (step === 3) return stageShake(p, 0.25, 5);
+    } else if (lessonId === 'fracmul_mixed_steps') {
+      if (step === 1) return stageShake(p, 0.35, 4);
+      if (step === 2) return stageShake(p, 0.52, 4.5);
+      if (step === 3) return stageShake(p, 0.22, 5.5);
+    } else if (lessonId === 'fracmul_three_fracs') {
+      if (step === 1) return stageShake(p, 0.5, 4.5);
+      if (step === 2) return stageShake(p, 0.45, 4.5);
+      if (step === 3) return stageShake(p, 0.25, 5.5);
+    }
+    return { x: 0, y: 0 };
+  }, [lessonId, step, p]);
 
   const renderTopHeaderChip = (label: string, color: string) => (
     <g transform="translate(180, 62)">
@@ -915,6 +1103,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
 
             return (
               <>
+                {/* impact bursts removed */}
+                {step === 3 && p < 0.42 && renderMiniCard(jX, jY - 30, '2/9', { color: EMERALD, border: EMERALD, bg: '#ECFDF5', w: 46, h: 25 })}
                 {beamEl}
                 {renderJollaman(
                   jX,
@@ -1112,6 +1302,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             }
             return (
               <>
+                {/* impact bursts removed */}
                 {carryProp}
                 {renderJollaman(
                   jX,
@@ -1136,7 +1327,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
     }
 
     if (lessonId === 'fracmul_whole_denom_trap') {
-      const trapVisible = step === 1 && p < 0.58;
+      const trapVisible = step === 1 && p < 0.88;
+      const trapFling = step === 1 ? seg(p, 0.54, 0.88) : 0;
       const bonkProgress = step === 1 ? p : 0;
       const showCorrect = step >= 2;
       const showFinalDenomResult = step > 2 || (step === 2 && p >= 0.68);
@@ -1170,9 +1362,12 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
               2
             </text>
 
-            {/* Trap wrong answers getting bonked! */}
+            {/* Trap wrong answers getting bonked & flung off-screen! */}
             {trapVisible && (
-              <g transform="translate(222, 0)">
+              <g
+                transform={`translate(${222 - trapFling * 140}, ${-trapFling * 62 + trapFling * trapFling * 135}) rotate(${-trapFling * 420})`}
+                opacity={clamp01(1 - trapFling * 0.9)}
+              >
                 <rect x="-66" y="-44" width="132" height="88" rx="12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="3" />
                 <text x="0" y="-22" textAnchor="middle" className="font-game" fontSize="12" fill={RED_WARN}>
                   분모에 곱하면 땡!
@@ -1189,6 +1384,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             )}
 
             {step === 1 && renderShatterShards(222, 0, p, 0.56, 0.96)}
+            {/* impact bursts removed */}
 
             {showCorrect && (
               <>
@@ -1224,9 +1420,9 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           {/* Shield card */}
           <g transform="translate(150, 286)">
             <rect
-              x="-118"
+              x="-132"
               y="-34"
-              width="236"
+              width="264"
               height="68"
               rx="10"
               fill={step === 1 ? '#FEE2E2' : isChampion ? '#1E293B' : '#ECFDF5'}
@@ -1238,12 +1434,12 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
               y="-8"
               textAnchor="middle"
               className="font-game"
-              fontSize="13.5"
+              fontSize="11.6"
               fill={step === 1 ? RED_WARN : isChampion ? GOLD_SUM : EMERALD}
             >
               {step === 1 ? '통분이 아니야! 분모 4는 절대 잠금!' : '분모 4 그대로! (3×2)/4 = 6/4 = 1과 1/2 ⭕'}
             </text>
-            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#F8FAFC' : '#334155'}>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.2" fill={isChampion ? '#F8FAFC' : '#334155'}>
               자연수 곱셈은 무조건 위(분자)에만!
             </text>
           </g>
@@ -1291,8 +1487,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                 dArmR = [18, -18];
                 helperProp = (
                   <g transform="translate(56, 206)">
-                    <rect x="-26" y="-11" width="52" height="22" rx="6" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="2" />
-                    <text x="0" y="4" textAnchor="middle" className="font-game" fontSize="10" fill={BLUE_P}>
+                    <rect x="-28" y="-11" width="56" height="22" rx="6" fill="#DBEAFE" stroke={BLUE_P} strokeWidth="2" />
+                    <text x="0" y="4" textAnchor="middle" className="font-game" fontSize="10.2" fill={BLUE_P}>
                       분모 잠금
                     </text>
                   </g>
@@ -1504,6 +1700,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             }
             return (
               <>
+                {/* impact bursts removed */}
                 {propEl}
                 {renderJollaman(
                   jX,
@@ -1669,6 +1866,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             }
             return (
               <>
+                {/* impact bursts removed */}
+                {step === 2 && p < 0.48 && renderMiniCard(jX, jY - 28, '1/2', { color: EMERALD, border: EMERALD, bg: '#ECFDF5', w: 46, h: 25 })}
                 {paintTool}
                 {renderJollaman(
                   jX,
@@ -1757,19 +1956,19 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           {/* Bottom Rule Reminder */}
           <g transform="translate(150, 294)">
             <rect
-              x="-118"
+              x="-132"
               y="-26"
-              width="236"
+              width="264"
               height="52"
               rx="10"
               fill={isChampion ? '#1E293B' : '#FEF2F2'}
               stroke={isChampion ? GOLD_SUM : RED_WARN}
               strokeWidth="2.2"
             />
-            <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="12.5" fill={isChampion ? GOLD_SUM : RED_WARN}>
+            <text x="0" y="-4" textAnchor="middle" className="font-game" fontSize="11.6" fill={isChampion ? GOLD_SUM : RED_WARN}>
               옆줄(분자끼리 · 분모끼리) 약분은 절대 땡!
             </text>
-            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#F8FAFC' : INK}>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="10.8" fill={isChampion ? '#F8FAFC' : INK}>
               위(분자) ↔ 아래(분모) 대각선만 X 레이저 OK!
             </text>
           </g>
@@ -1826,6 +2025,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             }
             return (
               <>
+                {/* impact bursts removed */}
+                {step === 3 && p < 0.42 && renderMiniCard(jX, jY - 28, '1/6', { color: EMERALD, border: EMERALD, bg: '#ECFDF5', w: 46, h: 25 })}
                 {beamEl}
                 {renderJollaman(
                   jX,
@@ -1850,7 +2051,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
     }
 
     if (lessonId === 'fracmul_mixed_split_trap') {
-      const trapVisible = step === 1 && p < 0.58;
+      const trapVisible = step === 1 && p < 0.88;
+      const trapFling = step === 1 ? seg(p, 0.54, 0.88) : 0;
       const showConvert = step >= 2;
       const cancel3 = step >= 2 && (step > 2 || p > 0.35);
       const showAns = step >= 2 && (step > 2 || p > 0.65);
@@ -1871,9 +2073,12 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             {renderFrac(200, 0, 1, 3, { whole: 2, scale: 1.05, barWidth: 30, isChampion })}
           </g>
 
-          {/* Trap Box: 2와 1/6 ❌ getting bonked */}
+          {/* Trap Box: 2와 1/6 ❌ getting bonked & flung off-screen */}
           {trapVisible && (
-            <g transform="translate(152, 242)">
+            <g
+              transform={`translate(${152 - trapFling * 140}, ${242 - trapFling * 62 + trapFling * trapFling * 135}) rotate(${-trapFling * 420})`}
+              opacity={clamp01(1 - trapFling * 0.9)}
+            >
               <rect x="-112" y="-46" width="224" height="92" rx="12" fill="#FEF2F2" stroke={RED_WARN} strokeWidth="3" />
               <text x="0" y="-22" textAnchor="middle" className="font-game" fontSize="12.5" fill={RED_WARN}>
                 1×2=2, 1/2×1/3=1/6 따로 곱하기?!
@@ -1887,6 +2092,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           )}
 
           {step === 1 && renderShatterShards(152, 242, p, 0.56, 0.96)}
+          {/* impact bursts removed */}
 
           {/* Correct Transform: 3/2 × 7/3 = 7/2 = 3과 1/2 */}
           {showConvert && (
@@ -2018,6 +2224,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
                     <line x1="312" y1="292" x2="312" y2="338" />
                   </g>
                 )}
+                {step === 2 && p < 0.36 && renderMiniCard(jX, jY - 28, '3/2·7/3', { color: ORANGE, border: ORANGE, bg: '#FFF7ED', w: 58, h: 25, fontSize: 11.2 })}
                 {beamEl}
                 {renderJollaman(
                   jX,
@@ -2196,6 +2403,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             }
             return (
               <>
+                {/* impact bursts removed */}
+                {step === 1 && p < 0.55 && renderMiniCard(jX, jY - 28, '9/4·4/3', { color: BLUE_P, border: BLUE_P, bg: '#EFF6FF', w: 58, h: 25, fontSize: 11.2 })}
                 {beamEl}
                 {renderJollaman(
                   jX,
@@ -2308,19 +2517,19 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
         {showFinalAns && (
           <g transform="translate(150, 294)">
             <rect
-              x="-118"
+              x="-132"
               y="-26"
-              width="236"
+              width="264"
               height="52"
               rx="10"
               fill={isChampion ? '#1E293B' : '#F5F3FF'}
               stroke={isChampion ? GOLD_SUM : VIOLET}
               strokeWidth="2.4"
             />
-            <text x="0" y="-3" textAnchor="middle" className="font-game" fontSize="13.5" fill={isChampion ? GOLD_SUM : VIOLET}>
+            <text x="0" y="-3" textAnchor="middle" className="font-game" fontSize="12.2" fill={isChampion ? GOLD_SUM : VIOLET}>
               남은 수: (1×2×1) / (1×1×5) = 2/5!
             </text>
-            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.5" fill={isChampion ? '#E2E8F0' : '#4C1D95'}>
+            <text x="0" y="16" textAnchor="middle" className="font-body font-bold" fontSize="11.0" fill={isChampion ? '#E2E8F0' : '#4C1D95'}>
               한 줄로 세워 위·아래 도미노 약분 끝!
             </text>
           </g>
@@ -2396,6 +2605,8 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
           }
           return (
             <>
+              {/* impact bursts removed */}
+              {step === 3 && p < 0.42 && renderMiniCard(jX, jY - 28, '2/5', { color: VIOLET, border: VIOLET, bg: '#F5F3FF', w: 46, h: 25 })}
               {beamEl}
               {renderJollaman(
                 jX,
@@ -2586,13 +2797,29 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
               );
             })()}
 
-            {renderLessonStage()}
+            <g transform={`translate(${stageShakeOffset.x}, ${stageShakeOffset.y})`}>
+              {renderLessonStage()}
+              {step === 0 && renderStep0HintAndBubble(p, FRACMUL_STEP0_HINTS[lessonId])}
+              {showRedSirenNow &&
+                renderTrapWarnBanner(
+                  blinkOn,
+                  FRACMUL_STEP0_HINTS[lessonId].warn ?? '앗! 다시 한번 확인해 봐!'
+                )}
+              {isChampion && renderChampionSparks(304, 336, p)}
+            </g>
 
             {/* Gold Verification Badge on Champion Step */}
             {isChampion && p >= 0.2 && (
-              <g transform="translate(20, 344)" opacity={clamp01((p - 0.2) / 0.25)}>
-                <rect x="0" y="0" width="242" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
-                <text x="121" y="23" textAnchor="middle" className="font-game" fontSize="12.5" fill="#92400E">
+              <g transform="translate(14, 344)" opacity={clamp01((p - 0.2) / 0.25)}>
+                <rect x="0" y="0" width="262" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
+                <text
+                  x="131"
+                  y="22.5"
+                  textAnchor="middle"
+                  className="font-game"
+                  fontSize={verifyEquationText.length > 22 ? '11.2' : '12.2'}
+                  fill="#92400E"
+                >
                   검산: {verifyEquationText}
                 </text>
               </g>
@@ -2601,7 +2828,7 @@ export const FracMulShortsPlayer: React.FC<FracMulShortsPlayerProps> = ({
             {/* Bottom TIP Bar */}
             {(() => {
               const tipLen = activeMeta.tipBar.length;
-              const tipFontSize = tipLen > 35 ? 8.8 : tipLen > 31 ? 9.4 : 10.2;
+              const tipFontSize = tipLen > 30 ? 10.1 : tipLen > 26 ? 10.4 : 10.8;
               return (
                 <g transform="translate(12, 438)">
                   <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />

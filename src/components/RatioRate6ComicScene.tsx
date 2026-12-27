@@ -279,55 +279,6 @@ export const RatioRate6ComicScene: React.FC<RatioRate6ComicSceneProps> = ({
       );
     }
 
-    case 'ratiorate6_prereq_div_frac': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            [선수학습] 나눗셈 1초 분수·소수 변신!
-          </text>
-
-          <rect x="14" y="34" width="212" height="100" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-
-          <text x="44" y="84" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>
-            3 ÷ 4
-          </text>
-          <path d="M 72 78 L 96 78" stroke="#2563EB" strokeWidth="2.5" />
-          <polygon points="93,74 100,78 93,82" fill="#2563EB" />
-
-          <Frac x={120} y={78} num={3} den={4} scale={1.15} />
-
-          <path d="M 142 78 L 166 78" stroke="#059669" strokeWidth="2.5" />
-          <polygon points="163,74 170,78 163,82" fill="#059669" />
-          <text x="155" y="68" textAnchor="middle" className="font-game" fontSize="9.5" fill="#059669">
-            ×25
-          </text>
-
-          <text x="196" y="84" textAnchor="middle" className="font-game" fontSize="18" fill="#059669">
-            0.75
-          </text>
-          <text x="120" y="122" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            앞 숫자(3)는 분자! 뒤 숫자(4)는 분모!
-          </text>
-
-          <Stickman x={44} y={145} scale={0.85} pose="sunglasses" armL={[-13, 18]} armR={[15, 4]} />
-          <rect x="78" y="148" width="148" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="152" y="164" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
-            “3 ÷ 4 = 3/4 = 75/100 = 0.75!”
-          </text>
-          <text x="152" y="179" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            이것만 알면 비율 계산 절반 끝!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            나눗셈 ÷ 뒤의 수가 항상 분모 자리로 간다!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 뺄셈 비교 vs 나눗셈 비교 */
     case 'ratiorate6_diff_vs_mul': {
       return (
@@ -910,7 +861,7 @@ export const RatioRate6ComicScene: React.FC<RatioRate6ComicSceneProps> = ({
           {/* Beaker */}
           <g transform="translate(54, 86)">
             <path d="M -22 -32 L -18 32 L 18 32 L 22 -32" fill="none" stroke={INK} strokeWidth="2.4" />
-            <path d="M -19 -6 L -17 30 L 17 30 L 19 -6 Z" fill={softBg('#BAE6FD')} />
+            <path d="M -19 -6 L -17 30 L 17 30 L 19 -6 Z" fill="#BAE6FD" />
             <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.5" fill="#0369A1">
               물 170g
             </text>

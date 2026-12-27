@@ -13,8 +13,8 @@ export const INITIAL_RULE5_CARDS: ConceptCard[] = [
     denominator: 4,
     numerator: 1,
     whole: 0,
-    tipText: '설명서 1장 + 학습·함정·보스·칭찬카드 17장 = 총 18장! 두 양(□와 △) 사이의 비밀 규칙을 탐정 J-man과 파헤치자!',
-    easyTipText: '설명서 1장 + 대응 관계 카드 17장 = 18장! □와 △ 짝꿍 규칙 싹 다 정복!',
+    tipText: '설명서 1장 + 학습·함정·보스·칭찬카드 16장 = 총 17장! 두 양(□와 △) 사이의 비밀 규칙을 탐정 J-man과 파헤치자!',
+    easyTipText: '설명서 1장 + 대응 관계 카드 16장 = 17장! □와 △ 짝꿍 규칙 싹 다 정복!',
   },
   {
     id: 'rule5-02',
@@ -253,7 +253,7 @@ export const INITIAL_RULE5_CARDS: ConceptCard[] = [
     denominator: 4,
     numerator: 4,
     whole: 0,
-    tipText: '대응 관계 18장 완주 성공! 표 세로 읽기, 2단계 식(×,+), 기호 검산까지 완벽 마스터한 넌 이제 대응 관계 마스터!',
-    easyTipText: '5-1 대응 관계 18장 완전 정복! 대응 마스터 J-man 등극 축하해!',
+    tipText: '대응 관계 17장 완주 성공! 표 세로 읽기, 2단계 식(×,+), 기호 검산까지 완벽 마스터한 넌 이제 대응 관계 마스터!',
+    easyTipText: '5-1 대응 관계 17장 완전 정복! 대응 마스터 J-man 등극 축하해!',
   },
 ];

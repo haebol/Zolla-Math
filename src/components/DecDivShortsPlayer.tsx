@@ -49,6 +49,129 @@ const easeInOutCubic = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
+const seg = (p: number, a: number, b: number) => clamp01((p - a) / Math.max(0.0001, b - a));
+const easeOutBack = (t: number) => {
+  const x = clamp01(t);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+const stageShake = (p: number, hitP: number, amp = 7) => {
+  if (p < hitP || p > hitP + 0.16) return { x: 0, y: 0 };
+  const decay = 1 - (p - hitP) / 0.16;
+  const phase = (p - hitP) * 95;
+  return {
+    x: Math.sin(phase) * amp * decay,
+    y: Math.cos(phase * 1.3) * amp * 0.65 * decay,
+  };
+};
+
+function renderImpactBurst(
+  x: number,
+  y: number,
+  t: number,
+  label: string,
+  color = '#EF4444',
+  size = 1
+) {
+  if (t <= 0 || t >= 1) return null;
+  const scale = easeOutBack(clamp01(t * 2.1)) * (1 - Math.max(0, t - 0.65) * 0.45) * size;
+  const opacity = t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28;
+  const sparks = [
+    { a: -2.4, r: 24 + t * 22 },
+    { a: -1.6, r: 22 + t * 24 },
+    { a: -0.7, r: 26 + t * 20 },
+    { a: 0.2, r: 22 + t * 18 },
+    { a: 2.3, r: 20 + t * 20 },
+  ];
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`} opacity={opacity}>
+      {sparks.map((sp, i) => (
+        <polygon
+          key={`dd-ib-${i}`}
+          points="0,-5 2.4,0 0,5 -2.4,0"
+          fill={i % 2 === 0 ? GOLD_SUM : color}
+          stroke={INK}
+          strokeWidth="0.9"
+          transform={`translate(${Math.cos(sp.a) * sp.r}, ${Math.sin(sp.a) * sp.r}) rotate(${sp.a * 57})`}
+        />
+      ))}
+      <polygon
+        points="-22,-6 -9,-10 -3,-22 5,-10 19,-14 14,-2 26,5 12,9 14,21 2,12 -9,22 -9,9 -24,6 -12,-1"
+        fill="#FFFFFF"
+        stroke={color}
+        strokeWidth="2.4"
+      />
+      <text
+        x="0"
+        y="4.5"
+        textAnchor="middle"
+        className="font-game"
+        fontSize="11.5"
+        fill={color}
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function renderChampionSparks(cx: number, cy: number, p: number) {
+  const dots = [
+    { a: -2.6, r: 34, c: GOLD_SUM },
+    { a: -1.9, r: 42, c: '#38BDF8' },
+    { a: -1.1, r: 38, c: '#F472B6' },
+    { a: -0.4, r: 44, c: '#34D399' },
+    { a: 0.3, r: 32, c: GOLD_SUM },
+    { a: -2.2, r: 52, c: '#FFFFFF' },
+    { a: -0.8, r: 50, c: GOLD_SUM },
+  ];
+  return (
+    <g>
+      {dots.map((d, i) => {
+        const pulse = (Math.sin(p * Math.PI * 6 + i * 1.1) + 1) * 0.5;
+        const rr = d.r + pulse * 10;
+        return (
+          <g
+            key={`dd-cs-${i}`}
+            transform={`translate(${cx + Math.cos(d.a) * rr}, ${cy + Math.sin(d.a) * rr}) scale(${0.65 + pulse * 0.55})`}
+            opacity={0.55 + pulse * 0.45}
+          >
+            <polygon points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8" fill={d.c} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function renderMiniCard(
+  x: number,
+  y: number,
+  text: string,
+  fill: string,
+  stroke: string,
+  textColor: string,
+  opts?: { width?: number; height?: number; rotate?: number; scale?: number; fontSize?: number }
+) {
+  const w = opts?.width ?? Math.max(30, text.length * 10 + 14);
+  const h = opts?.height ?? 26;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${opts?.rotate ?? 0}) scale(${opts?.scale ?? 1})`}>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="6" fill={fill} stroke={stroke} strokeWidth="2.2" />
+      <text
+        x="0"
+        y="5"
+        textAnchor="middle"
+        className="font-mono-num font-bold"
+        fontSize={opts?.fontSize ?? 13}
+        fill={textColor}
+      >
+        {text}
+      </text>
+    </g>
+  );
+}
 
 type JollamanPose = 'normal' | 'panic' | 'strain' | 'happy';
 
@@ -62,7 +185,11 @@ function renderJollaman(
   armLeft?: [number, number],
   armRight?: [number, number],
   pose: JollamanPose = 'normal',
-  sweat = false
+  sweat = false,
+  opts?: {
+    carryNode?: React.ReactNode;
+    bonkHammer?: { swing: number };
+  }
 ) {
   const alX = armLeft?.[0] ?? (isChampion ? -16 : -14);
   const alY = armLeft?.[1] ?? (isChampion ? 10 : 28);
@@ -139,6 +266,19 @@ function renderJollaman(
       <line x1="0" y1="38" x2="9" y2="56" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="3.5" strokeLinecap="round" />
       <ellipse cx="-11" cy="58" rx="6" ry="3.2" fill="#059669" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.4" />
       <ellipse cx="11" cy="58" rx="6" ry="3.2" fill="#059669" stroke={isChampion ? GOLD_SUM : INK} strokeWidth="1.4" />
+      {opts?.bonkHammer && (
+        <g transform={`translate(${alX}, ${alY}) rotate(${lerp(28, -98, opts.bonkHammer.swing)})`}>
+          <line x1="0" y1="0" x2="0" y2="-26" stroke="#92400E" strokeWidth="4" strokeLinecap="round" />
+          <rect x="-12" y="-38" width="24" height="14" rx="4" fill="#EF4444" stroke={INK} strokeWidth="2.2" />
+          <rect x="-12" y="-38" width="5" height="14" rx="2" fill={GOLD_SUM} />
+          <rect x="7" y="-38" width="5" height="14" rx="2" fill={GOLD_SUM} />
+        </g>
+      )}
+      {opts?.carryNode && (
+        <g transform={`translate(${(alX + arX) / 2}, ${Math.min(alY, arY) - 16})`}>
+          {opts.carryNode}
+        </g>
+      )}
     </g>
   );
 }
@@ -191,8 +331,8 @@ function renderBonkFist(
       <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke="#FFFFFF" strokeWidth="7.5" strokeLinecap="round" />
       <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
       <g transform={`translate(${fistX}, ${fistY})`}>
-        <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
-        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
+        <circle cx="0" cy="0" r="12" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
+        <text x="0" y="3.8" textAnchor="middle" className="font-game" fontSize="10.2" fill={RED_WARN}>
           퍽!
         </text>
       </g>
@@ -330,52 +470,52 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     switch (lessonId) {
       case 'decdiv_25_2_d4':
         return [
-          { step: 0, tipBar: '0단계 · 25.2 ÷ 4! 세로셈 소수점은 위로 쏙!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 점 안 찍고 63 ❌ 쓰면 대참사!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 63 꿀밤 → 점 위로 쏙 6 찍기!' },
-          { step: 3, tipBar: '3단계 · 2 내려 12 ÷ 4 = 3! 12−12=0 → 6.3!' },
-          { step: 4, tipBar: '4단계 · 확인: 4 × 6.3 = 25.2 ✓ 정답 6.3 완성!' },
+          { step: 0, tipBar: '0단계 · 25.2÷4, 점은 위로 쏙!' },
+          { step: 1, tipBar: '1단계 · 앗! 점 빼고 63 쓰면 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 63 꿀밤 → 점 위로 쏙!' },
+          { step: 3, tipBar: '3단계 · 12÷4=3 → 정답 6.3!' },
+          { step: 4, tipBar: '4단계 · 확인: 4×6.3 = 25.2 ✓' },
         ];
       case 'decdiv_1_32_d4':
         return [
-          { step: 0, tipBar: '0단계 · 1.32 ÷ 4! 1 < 4 일 땐 0. 출발!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 앞 0 빼먹고 3.3 ❌ 썼다!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 3.3 꿀밤 → 0 벽돌+점 찍고 13÷4=3!' },
-          { step: 3, tipBar: '3단계 · 2 내려 12 ÷ 4 = 3 → 0.33 완성!' },
-          { step: 4, tipBar: '4단계 · 확인: 4 × 0.33 = 1.32 ✓ 정답 0.33 사수!' },
+          { step: 0, tipBar: '0단계 · 1.32÷4, 0.으로 출발!' },
+          { step: 1, tipBar: '1단계 · 앞 0 빼고 3.3 쓰면 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 3.3 꿀밤 → 0. 벽돌!' },
+          { step: 3, tipBar: '3단계 · 12÷4=3 → 정답 0.33!' },
+          { step: 4, tipBar: '4단계 · 확인: 4×0.33 = 1.32 ✓' },
         ];
       case 'decdiv_6_24_d3':
         return [
-          { step: 0, tipBar: '0단계 · 6.24 ÷ 3! 전국 오답 1위 가운데 0!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 2·4 한꺼번에 내려 2.8 ❌ 썼다!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 2.8 꿀밤 → 2 < 3 위 0 벽돌!' },
-          { step: 3, tipBar: '3단계 · 4 내려 24 ÷ 3 = 8 → 2.08 ⭕ 완성!' },
-          { step: 4, tipBar: '4단계 · 확인: 3 × 2.08 = 6.24 ✓ 가운데 0 사수!' },
+          { step: 0, tipBar: '0단계 · 6.24÷3, 가운데 0 주의!' },
+          { step: 1, tipBar: '1단계 · 2·4 같이 내려 2.8 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 2.8 꿀밤 → 위 0 벽돌!' },
+          { step: 3, tipBar: '3단계 · 24÷3=8 → 정답 2.08!' },
+          { step: 4, tipBar: '4단계 · 확인: 3×2.08 = 6.24 ✓' },
         ];
       case 'decdiv_8_6_d4':
         return [
-          { step: 0, tipBar: '0단계 · 8.6 ÷ 4! 안 떨어지면 숨은 0 출동!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 나머지 2 남기고 2.1에서 멈췄다!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 멈춤 꿀밤! 8.60 숨은 0 소환!' },
-          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 ÷ 4 = 5 → 2.15 완성!' },
-          { step: 4, tipBar: '4단계 · 확인: 4 × 2.15 = 8.6 ✓ 끝까지 완주!' },
+          { step: 0, tipBar: '0단계 · 8.6÷4, 숨은 0 출동!' },
+          { step: 1, tipBar: '1단계 · 2 남기고 2.1서 멈추면 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 8.60 숨은 0 소환!' },
+          { step: 3, tipBar: '3단계 · 20÷4=5 → 정답 2.15!' },
+          { step: 4, tipBar: '4단계 · 확인: 4×2.15 = 8.6 ✓' },
         ];
       case 'decdiv_3_d4':
         return [
-          { step: 0, tipBar: '0단계 · 3 ÷ 4! 자연수÷자연수 소수 변신!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 3 < 4인데 앞 0. 없이 7.5 ❌!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 7.5 꿀밤 → 0.과 3.00 변신!' },
-          { step: 3, tipBar: '3단계 · 숨은 0 내려 20 ÷ 4 = 5 → 0.75 완성!' },
-          { step: 4, tipBar: '4단계 · 확인: 4 × 0.75 = 3 ✓ 정답 0.75 완성!' },
+          { step: 0, tipBar: '0단계 · 3÷4, 소수로 변신 도전!' },
+          { step: 1, tipBar: '1단계 · 앞 0. 없이 7.5 쓰면 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 7.5 꿀밤 → 0.과 3.00!' },
+          { step: 3, tipBar: '3단계 · 20÷4=5 → 정답 0.75!' },
+          { step: 4, tipBar: '4단계 · 확인: 4×0.75 = 3 ✓' },
         ];
       case 'decdiv_15_6_d3':
       default:
         return [
-          { step: 0, tipBar: '0단계 · 15.6 ÷ 3! 먼저 15÷3=5쯤 어림해요!' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 어림 5 무시하고 점 없이 52 ❌!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 52 꿀밤! 어림 5 자리 점 위로 쏙!' },
-          { step: 3, tipBar: '3단계 · 6 내려 6 ÷ 3 = 2 → 어림 5 근처 5.2!' },
-          { step: 4, tipBar: '4단계 · 확인: 3 × 5.2 = 15.6 ✓ 어림 1초 검산!' },
+          { step: 0, tipBar: '0단계 · 15.6÷3, 15÷3=5쯤 어림!' },
+          { step: 1, tipBar: '1단계 · 어림 무시 52 쓰면 ❌!' },
+          { step: 2, tipBar: '2단계 · 삐용! 52 꿀밤 → 5 뒤 점!' },
+          { step: 3, tipBar: '3단계 · 6÷3=2 → 어림 근처 5.2!' },
+          { step: 4, tipBar: '4단계 · 확인: 3×5.2 = 15.6 ✓' },
         ];
     }
   }, [lessonId]);
@@ -545,6 +685,28 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
 
   const p = step === 0 ? 0 : animProgress;
 
+  const stageShakeOffset = useMemo(() => {
+    let sx = 0;
+    let sy = 0;
+    const add = (hitP: number, amp = 6) => {
+      const sh = stageShake(p, hitP, amp);
+      sx += sh.x;
+      sy += sh.y;
+    };
+    if (step === 1) add(0.35, 4.5);
+    if (step === 2) {
+      add(0.28, 8.5);
+      add(0.64, 6.5);
+    }
+    if (step === 3) {
+      add(0.38, 5);
+      add(0.54, 5.5);
+      add(0.86, 6);
+    }
+    if (isChampion) add(0.2, 6);
+    return { x: sx, y: sy };
+  }, [step, p, isChampion]);
+
   const hasTensCol = lessonId === 'decdiv_25_2_d4' || lessonId === 'decdiv_15_6_d3';
   const hasHunCol = !hasTensCol;
   const bracketLeftX = hasTensCol ? 98 : 148;
@@ -611,7 +773,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // -----------------------------------------------------------------------
     if (lessonId === 'decdiv_25_2_d4') {
       const showSub1 = (step === 1 && p >= 0.22) || step >= 2;
-      const showWrong63 = step === 1 || (step === 2 && p < 0.36);
+      const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+      const showWrong63 = step === 1 || (step === 2 && trapFling < 0.99);
       const liftDotT = step === 2 && p >= 0.45 ? clamp01((p - 0.45) / 0.36) : step >= 3 ? 1 : 0;
       const showRoofDot = (step === 2 && p >= 0.8) || step >= 3;
       const showQ6 = (step === 2 && p >= 0.56) || step >= 3;
@@ -658,6 +821,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 'happy'
           : 'normal';
       const jSweat = step === 1 || (step === 2 && p < 0.55) || (step === 3 && p < 0.42);
+      const jOpts = {
+        bonkHammer:
+          step === 2 && p >= 0.14 && p < 0.44
+            ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+            : undefined,
+        carryNode:
+          step === 2 && p >= 0.46 && p < 0.82
+            ? renderMiniCard(-18, -30, '.', '#FEF3C7', ORANGE, RED_WARN, { width: 22, height: 22, fontSize: 16 })
+            : step === 3 && p >= 0.1 && p < 0.4
+            ? renderMiniCard(-18, -28, '2', '#ECFDF5', EMERALD, EMERALD, { width: 24, height: 24, fontSize: 13 })
+            : undefined,
+      };
 
       return (
         <g>
@@ -675,20 +850,30 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           )}
 
           {showWrong63 && (
-            <g transform={`translate(${shakeX}, 0)`}>
-              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">6</text>
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
-              <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="188" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="94" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  소수점 어디 갔어?! 63 ❌
-                </text>
+            <g>
+              <g
+                transform={`translate(${shakeX + trapFling * 145}, ${-Math.sin(trapFling * Math.PI) * 58 + trapFling * 18}) rotate(${trapFling * 340}, ${DOT_RAIL_X}, 74)`}
+                opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+              >
+                <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">6</text>
+                <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
               </g>
+              {step === 1 && (
+                <g transform="translate(18, 340)">
+                  <rect x="0" y="0" width="188" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                  <text x="94" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                    소수점 어디 갔어?! 63 ❌
+                  </text>
+                </g>
+              )}
             </g>
           )}
 
+          {step === 1 && renderImpactBurst(DOT_RAIL_X, 58, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
           {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX - 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
+          {step === 2 && renderImpactBurst(DOT_RAIL_X, 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+          {step === 2 && renderImpactBurst(DOT_RAIL_X, 88, seg(p, 0.76, 1), '쏙!', ORANGE, 0.88)}
 
           {showQ6 && (
             <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">6</text>
@@ -704,6 +889,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
+          {step === 3 && renderImpactBurst(COL_X[2], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+          {step === 3 && renderImpactBurst(COL_X[2], SLOT_Y[1].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+          {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
           {renderJollaman(
             jX,
             jY,
@@ -714,7 +903,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
             jPose,
-            jSweat
+            jSweat,
+            jOpts
           )}
         </g>
       );
@@ -724,7 +914,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // CASE 2: 1.32 ÷ 4 = 0.33 (앞 0 실종 3.3❌ → 경광등+꿀밤 → 0. 벽돌 0.33⭕)
     // -----------------------------------------------------------------------
     if (lessonId === 'decdiv_1_32_d4') {
-      const showWrong33 = step === 1 || (step === 2 && p < 0.36);
+      const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+      const showWrong33 = step === 1 || (step === 2 && trapFling < 0.99);
       const carryZeroBrick = step === 2 && p >= 0.4 && p < 0.64;
       const showZeroBrick = (step === 2 && p >= 0.64) || step >= 3;
       const showRoofDot = (step === 2 && p >= 0.72) || step >= 3;
@@ -773,6 +964,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 'happy'
           : 'normal';
       const jSweat = step === 1 || (step === 2 && p < 0.65) || (step === 3 && p < 0.42);
+      const jOpts = {
+        bonkHammer:
+          step === 2 && p >= 0.14 && p < 0.44
+            ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+            : undefined,
+        carryNode:
+          step === 2 && p >= 0.4 && p < 0.64
+            ? renderMiniCard(-18, -30, '0', '#FFEDD5', ORANGE, ORANGE, { width: 24, height: 24, fontSize: 13 })
+            : step === 3 && p >= 0.1 && p < 0.4
+            ? renderMiniCard(-18, -28, '2', '#ECFDF5', EMERALD, EMERALD, { width: 24, height: 24, fontSize: 13 })
+            : undefined,
+      };
 
       return (
         <g>
@@ -783,23 +986,33 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           {renderDotLift(showRoofDot, step === 2 && p >= 0.55 && p < 0.75, clamp01((p - 0.55) / 0.2))}
 
           {showWrong33 && (
-            <g transform={`translate(${shakeX}, 0)`}>
-              <rect x={COL_X[1] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" strokeDasharray="3 2" />
-              <text x={COL_X[1]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
-              <circle cx={(COL_X[2] + COL_X[3]) / 2} cy="80" r="4.8" fill={RED_WARN} />
-              <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
-              <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="196" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="98" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  앞 0. 빼먹으면 3.3 ❌ 대참사!
-                </text>
+            <g>
+              <g
+                transform={`translate(${shakeX + trapFling * 150}, ${-Math.sin(trapFling * Math.PI) * 56 + trapFling * 20}) rotate(${trapFling * 320}, ${COL_X[2]}, 74)`}
+                opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+              >
+                <rect x={COL_X[1] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2" strokeDasharray="3 2" />
+                <text x={COL_X[1]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
+                <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
+                <circle cx={(COL_X[2] + COL_X[3]) / 2} cy="80" r="4.8" fill={RED_WARN} />
+                <text x={COL_X[3]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">3</text>
               </g>
+              {step === 1 && (
+                <g transform="translate(18, 340)">
+                  <rect x="0" y="0" width="196" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                  <text x="98" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                    앞 0. 빼먹으면 3.3 ❌ 대참사!
+                  </text>
+                </g>
+              )}
             </g>
           )}
 
+          {step === 1 && renderImpactBurst((COL_X[2] + COL_X[3]) / 2, 58, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
           {step === 2 && renderShatterShards((COL_X[2] + COL_X[3]) / 2, 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX + 8, jY - 8, (COL_X[2] + COL_X[3]) / 2, 74, p, 0.2, 0.42)}
+          {step === 2 && renderImpactBurst((COL_X[2] + COL_X[3]) / 2, 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+          {step === 2 && renderImpactBurst(COL_X[1], 72, seg(p, 0.62, 0.92), '쿵!', ORANGE, 0.9)}
 
           {carryZeroBrick &&
             renderZeroBrick(
@@ -828,6 +1041,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
+          {step === 3 && renderImpactBurst(COL_X[3], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+          {step === 3 && renderImpactBurst(COL_X[3], SLOT_Y[1].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+          {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
           {renderJollaman(
             jX,
             jY,
@@ -838,7 +1055,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
             jPose,
-            jSweat
+            jSweat,
+            jOpts
           )}
         </g>
       );
@@ -849,7 +1067,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // -----------------------------------------------------------------------
     if (lessonId === 'decdiv_6_24_d3') {
       const showBaseMath = step >= 1;
-      const showWrong8 = step === 1 || (step === 2 && p < 0.35);
+      const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+      const showWrong8 = step === 1 || (step === 2 && trapFling < 0.99);
       const carryZeroBrick = step === 2 && p >= 0.4 && p < 0.62;
       const showZeroBrick = (step === 2 && p >= 0.62) || step >= 3;
       const pull4T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
@@ -893,6 +1112,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 'happy'
           : 'normal';
       const jSweat = step === 1 || (step === 2 && p < 0.62) || (step === 3 && p < 0.42);
+      const jOpts = {
+        bonkHammer:
+          step === 2 && p >= 0.14 && p < 0.44
+            ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+            : undefined,
+        carryNode:
+          step === 2 && p >= 0.4 && p < 0.62
+            ? renderMiniCard(-18, -30, '0', '#FEE2E2', RED_WARN, RED_WARN, { width: 24, height: 24, fontSize: 13 })
+            : step === 3 && p >= 0.1 && p < 0.4
+            ? renderMiniCard(-18, -28, '4', '#ECFDF5', EMERALD, EMERALD, { width: 24, height: 24, fontSize: 13 })
+            : undefined,
+      };
 
       return (
         <g>
@@ -911,19 +1142,29 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           )}
 
           {showWrong8 && (
-            <g transform={`translate(${shakeX}, 0)`}>
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">8</text>
-              <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="198" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="99" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  전국 오답 1위!! 2.8 ❌ (2.08!)
-                </text>
+            <g>
+              <g
+                transform={`translate(${shakeX + trapFling * 145}, ${-Math.sin(trapFling * Math.PI) * 58 + trapFling * 18}) rotate(${trapFling * 350}, ${COL_X[2]}, 74)`}
+                opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+              >
+                <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">8</text>
               </g>
+              {step === 1 && (
+                <g transform="translate(18, 340)">
+                  <rect x="0" y="0" width="218" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                  <text x="109" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                    전국 오답 1위!! 2.8 ❌ (2.08!)
+                  </text>
+                </g>
+              )}
             </g>
           )}
 
+          {step === 1 && renderImpactBurst(COL_X[2], 58, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
           {step === 2 && renderShatterShards(COL_X[2], 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX - 8, jY - 8, COL_X[2], 74, p, 0.2, 0.42)}
+          {step === 2 && renderImpactBurst(COL_X[2], 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+          {step === 2 && renderImpactBurst(COL_X[2], 74, seg(p, 0.62, 0.92), '쿵!', RED_WARN, 0.9)}
 
           {carryZeroBrick &&
             renderZeroBrick(
@@ -950,6 +1191,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
+          {step === 3 && renderImpactBurst(COL_X[3], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+          {step === 3 && renderImpactBurst(COL_X[3], SLOT_Y[1].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+          {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
           {renderJollaman(
             jX,
             jY,
@@ -960,7 +1205,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
             jPose,
-            jSweat
+            jSweat,
+            jOpts
           )}
         </g>
       );
@@ -972,7 +1218,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // -----------------------------------------------------------------------
     if (lessonId === 'decdiv_8_6_d4') {
       const showBaseMath = step >= 1;
-      const showWrongStop = step === 1 || (step === 2 && p < 0.36);
+      const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+      const showWrongStop = step === 1 || (step === 2 && trapFling < 0.99);
       const showHiddenZeroTop = (step === 2 && p >= 0.62) || step >= 3;
       const pull0T = step === 3 ? clamp01((p - 0.1) / 0.28) : step >= 4 ? 1 : 0;
       const showPull0 = (step === 3 && p >= 0.1) || step >= 4;
@@ -980,6 +1227,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
       const showQ5 = (step === 3 && p >= 0.54) || step >= 4;
       const showSub3 = (step === 3 && p >= 0.7) || step >= 4;
       const showRem0 = (step === 3 && p >= 0.86) || step >= 4;
+      const shakeX = step === 2 && p >= 0.2 && p < 0.34 ? Math.sin(p * 110) * 3.5 : 0;
 
       const jX =
         step === 2 && p < 0.46
@@ -1014,6 +1262,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 'happy'
           : 'normal';
       const trapSweat = step === 1 || (step === 2 && p < 0.6) || (step === 3 && p < 0.42);
+      const trapOpts = {
+        bonkHammer:
+          step === 2 && p >= 0.14 && p < 0.44
+            ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+            : undefined,
+        carryNode:
+          step === 2 && p >= 0.42 && p < 0.64
+            ? renderMiniCard(-18, -30, '0', '#FFEDD5', ORANGE, ORANGE, { width: 24, height: 24, fontSize: 13 })
+            : step === 3 && p >= 0.1 && p < 0.4
+            ? renderMiniCard(-18, -28, '0', '#FFEDD5', ORANGE, ORANGE, { width: 24, height: 24, fontSize: 13 })
+            : undefined,
+      };
 
       return (
         <g>
@@ -1036,19 +1296,29 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           {showWrongStop && (
             <g>
               {/* Glowing red question box on empty .01 quotient slot (NO '… 2' next to quotient!) */}
-              <rect x={COL_X[3] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" strokeDasharray="3 2" />
-              <text x={COL_X[3]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
-              <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="210" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="105" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  나머지 2 남기고 끝?! 숨은 0 내려!
-                </text>
+              <g
+                transform={`translate(${shakeX + trapFling * 145}, ${-Math.sin(trapFling * Math.PI) * 58 + trapFling * 18}) rotate(${trapFling * 330}, ${COL_X[3]}, 70)`}
+                opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+              >
+                <rect x={COL_X[3] - 15} y="54" width="30" height="32" rx="4" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" strokeDasharray="3 2" />
+                <text x={COL_X[3]} y="78" textAnchor="middle" className="font-game" fontSize="18" fill={RED_WARN}>?</text>
               </g>
+              {step === 1 && (
+                <g transform="translate(18, 340)">
+                  <rect x="0" y="0" width="224" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                  <text x="112" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                    나머지 2 남기고 끝?! 숨은 0 내려!
+                  </text>
+                </g>
+              )}
             </g>
           )}
 
+          {step === 1 && renderImpactBurst(COL_X[3], 56, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
           {step === 2 && renderShatterShards(COL_X[3], 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX + 8, jY - 8, COL_X[3], 74, p, 0.2, 0.42)}
+          {step === 2 && renderImpactBurst(COL_X[3], 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+          {step === 2 && renderImpactBurst(COL_X[3], 122, seg(p, 0.62, 0.92), '쿵!', ORANGE, 0.9)}
 
           {showHiddenZeroTop && renderZeroBrick(COL_X[3], 122, isChampion, 0.92, 'orange')}
           {showPull0 && (
@@ -1062,6 +1332,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             <text x={COL_X[3]} y={SLOT_Y[2].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
+          {step === 3 && renderImpactBurst(COL_X[3], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+          {step === 3 && renderImpactBurst(COL_X[3], SLOT_Y[2].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+          {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
           {renderJollaman(
             jX,
             jY,
@@ -1072,7 +1346,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
             trapPose,
-            trapSweat
+            trapSweat,
+            trapOpts
           )}
         </g>
       );
@@ -1082,7 +1357,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // CASE 5: 3 ÷ 4 = 0.75 (7.5 ❌ → 경광등+꿀밤 → 3.00 변신 + 0.75 ⭕)
     // -----------------------------------------------------------------------
     if (lessonId === 'decdiv_3_d4') {
-      const showWrong75 = step === 1 || (step === 2 && p < 0.36);
+      const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+      const showWrong75 = step === 1 || (step === 2 && trapFling < 0.99);
       const showFixedBricks = (step === 2 && p >= 0.56) || step >= 3;
       const showQ7 = (step === 2 && p >= 0.74) || step >= 3;
       const showSub1 = (step === 2 && p >= 0.84) || step >= 3;
@@ -1130,6 +1406,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           ? 'happy'
           : 'normal';
       const natSweat = step === 1 || (step === 2 && p < 0.58) || (step === 3 && p < 0.42);
+      const natOpts = {
+        bonkHammer:
+          step === 2 && p >= 0.14 && p < 0.44
+            ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+            : undefined,
+        carryNode:
+          step === 2 && p >= 0.42 && p < 0.62
+            ? renderMiniCard(-18, -30, '0', '#FFEDD5', ORANGE, ORANGE, { width: 24, height: 24, fontSize: 13 })
+            : step === 3 && p >= 0.12 && p < 0.4
+            ? renderMiniCard(-18, -28, '0', '#FFEDD5', ORANGE, ORANGE, { width: 24, height: 24, fontSize: 13 })
+            : undefined,
+      };
 
       return (
         <g>
@@ -1138,21 +1426,31 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           {renderDotLift(showFixedBricks, step === 2 && p >= 0.44 && p < 0.62, clamp01((p - 0.44) / 0.18))}
 
           {showWrong75 && (
-            <g transform={`translate(${shakeX}, 0)`}>
-              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">7</text>
-              <circle cx={DOT_RAIL_X} cy="80" r="4.8" fill={RED_WARN} />
-              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
-              <g transform="translate(18, 340)">
-                <rect x="0" y="0" width="208" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-                <text x="104" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                  3 &lt; 4인데 7.5 ❌?! 앞 0. 빠졌다!
-                </text>
+            <g>
+              <g
+                transform={`translate(${shakeX + trapFling * 145}, ${-Math.sin(trapFling * Math.PI) * 58 + trapFling * 18}) rotate(${trapFling * 340}, ${DOT_RAIL_X}, 74)`}
+                opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+              >
+                <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">7</text>
+                <circle cx={DOT_RAIL_X} cy="80" r="4.8" fill={RED_WARN} />
+                <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
               </g>
+              {step === 1 && (
+                <g transform="translate(18, 340)">
+                  <rect x="0" y="0" width="222" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                  <text x="111" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                    3 &lt; 4인데 7.5 ❌?! 앞 0. 빠졌다!
+                  </text>
+                </g>
+              )}
             </g>
           )}
 
+          {step === 1 && renderImpactBurst(DOT_RAIL_X, 58, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
           {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
           {step === 2 && renderBonkFist(jX + 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
+          {step === 2 && renderImpactBurst(DOT_RAIL_X, 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+          {step === 2 && renderImpactBurst(COL_X[1], 72, seg(p, 0.56, 0.88), '쿵!', ORANGE, 0.9)}
 
           {showFixedBricks && (
             <g>
@@ -1181,6 +1479,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             <text x={COL_X[3]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
           )}
 
+          {step === 3 && renderImpactBurst(COL_X[3], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+          {step === 3 && renderImpactBurst(COL_X[3], SLOT_Y[1].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+          {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
           {renderJollaman(
             jX,
             jY,
@@ -1191,7 +1493,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
             step === 3 && p < 0.38 ? [-18, -6] : undefined,
             undefined,
             natPose,
-            natSweat
+            natSweat,
+            natOpts
           )}
         </g>
       );
@@ -1201,7 +1504,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
     // CASE 6: 15.6 ÷ 3 = 5.2 (8차시 · 15÷3=5 어림으로 점 위치 확정: 52❌ → 5.2⭕)
     // -----------------------------------------------------------------------
     const showSub1 = (step === 1 && p >= 0.22) || step >= 2;
-    const showWrong52 = step === 1 || (step === 2 && p < 0.36);
+    const trapFling = step === 2 ? seg(p, 0.28, 0.8) : 0;
+    const showWrong52 = step === 1 || (step === 2 && trapFling < 0.99);
     const liftDotT = step === 2 && p >= 0.45 ? clamp01((p - 0.45) / 0.36) : step >= 3 ? 1 : 0;
     const showRoofDot = (step === 2 && p >= 0.8) || step >= 3;
     const showQ5 = (step === 2 && p >= 0.56) || step >= 3;
@@ -1248,6 +1552,18 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
         ? 'happy'
         : 'normal';
     const estSweat = step === 1 || (step === 2 && p < 0.55) || (step === 3 && p < 0.42);
+    const estOpts = {
+      bonkHammer:
+        step === 2 && p >= 0.14 && p < 0.44
+          ? { swing: Math.sin(seg(p, 0.14, 0.38) * Math.PI) }
+          : undefined,
+      carryNode:
+        step === 2 && p >= 0.46 && p < 0.82
+          ? renderMiniCard(-18, -30, '.', '#FEF3C7', ORANGE, RED_WARN, { width: 22, height: 22, fontSize: 16 })
+          : step === 3 && p >= 0.1 && p < 0.4
+          ? renderMiniCard(-18, -28, '6', '#ECFDF5', EMERALD, EMERALD, { width: 24, height: 24, fontSize: 13 })
+          : undefined,
+    };
 
     return (
       <g>
@@ -1273,20 +1589,30 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
         {showSub1 && renderMinusRow(0, 1, ['1', '5'], SLOT_Y[0].prodY, SLOT_Y[0].lineY, bracketRightX, isChampion ? '#E2E8F0' : BLUE_Q)}
 
         {showWrong52 && (
-          <g transform={`translate(${shakeX}, 0)`}>
-            <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
-            <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">2</text>
-            <g transform="translate(18, 340)">
-              <rect x="0" y="0" width="206" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
-              <text x="103" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
-                어림 5인데 52 ❌는 10배 뻥튀기!
-              </text>
+          <g>
+            <g
+              transform={`translate(${shakeX + trapFling * 145}, ${-Math.sin(trapFling * Math.PI) * 58 + trapFling * 18}) rotate(${trapFling * 340}, ${DOT_RAIL_X}, 74)`}
+              opacity={step === 2 ? 1 - trapFling * 0.95 : 1}
+            >
+              <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">5</text>
+              <text x={COL_X[2]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={RED_WARN} stroke="#FFFFFF" strokeWidth="5" paintOrder="stroke">2</text>
             </g>
+            {step === 1 && (
+              <g transform="translate(18, 340)">
+                <rect x="0" y="0" width="222" height="26" rx="6" fill="#FEE2E2" stroke={RED_WARN} strokeWidth="2.2" />
+                <text x="111" y="17" textAnchor="middle" className="font-game" fontSize="11" fill={RED_WARN}>
+                  어림 5인데 52 ❌는 10배 뻥튀기!
+                </text>
+              </g>
+            )}
           </g>
         )}
 
+        {step === 1 && renderImpactBurst(DOT_RAIL_X, 58, seg(p, 0.25, 0.72), '땡!', RED_WARN, 0.92)}
         {step === 2 && renderShatterShards(DOT_RAIL_X, 74, p, 0.3, 0.6)}
         {step === 2 && renderBonkFist(jX - 8, jY - 8, DOT_RAIL_X, 74, p, 0.2, 0.42)}
+        {step === 2 && renderImpactBurst(DOT_RAIL_X, 66, seg(p, 0.26, 0.56), '빡!', RED_WARN, 0.96)}
+        {step === 2 && renderImpactBurst(DOT_RAIL_X, 88, seg(p, 0.76, 1), '쏙!', ORANGE, 0.88)}
 
         {showQ5 && (
           <text x={COL_X[1]} y="82" textAnchor="middle" className="font-mono-num font-bold" fontSize="36" fill={isChampion ? GOLD_SUM : BLUE_Q} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="5" paintOrder="stroke">5</text>
@@ -1302,6 +1628,10 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           <text x={COL_X[2]} y={SLOT_Y[1].remY} textAnchor="middle" className="font-mono-num font-bold" fontSize="32" fill={isChampion ? GOLD_SUM : EMERALD} stroke={isChampion ? INK : '#FFFFFF'} strokeWidth="4.6" paintOrder="stroke">0</text>
         )}
 
+        {step === 3 && renderImpactBurst(COL_X[2], 66, seg(p, 0.5, 0.76), '탁!', EMERALD, 0.86)}
+        {step === 3 && renderImpactBurst(COL_X[2], SLOT_Y[1].remY - 8, seg(p, 0.82, 1), '쾅!', EMERALD, 0.88)}
+        {isChampion && renderImpactBurst(COL_X[2], 92, seg(p, 0.08, 0.52), '쾅!', '#D97706', 0.96)}
+
         {renderJollaman(
           jX,
           jY,
@@ -1312,7 +1642,8 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
           step === 3 && p < 0.38 ? [-18, -6] : undefined,
           undefined,
           estPose,
-          estSweat
+          estSweat,
+          estOpts
         )}
       </g>
     );
@@ -1545,13 +1876,16 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
               );
             })()}
 
-            {renderLessonStage()}
+            <g transform={`translate(${stageShakeOffset.x}, ${stageShakeOffset.y})`}>
+              {renderLessonStage()}
+              {isChampion && renderChampionSparks(296, 372, p)}
+            </g>
 
             {/* Gold Verification Badge on Champion Step */}
             {isChampion && p >= 0.2 && (
-              <g transform={`translate(24, ${goldBannerY})`} opacity={clamp01((p - 0.2) / 0.25)}>
-                <rect x="0" y="0" width="234" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
-                <text x="117" y="23" textAnchor="middle" className="font-game" fontSize="14" fill="#92400E">
+              <g transform={`translate(14, ${goldBannerY})`} opacity={clamp01((p - 0.2) / 0.25)}>
+                <rect x="0" y="0" width="256" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
+                <text x="128" y="23" textAnchor="middle" className="font-game" fontSize="12.5" fill="#92400E">
                   확인: {verifyEquationText}
                 </text>
               </g>
@@ -1565,7 +1899,7 @@ export const DecDivShortsPlayer: React.FC<DecDivShortsPlayerProps> = ({
                 y="20"
                 textAnchor="middle"
                 className="font-game"
-                fontSize={activeMeta.tipBar.length > 35 ? '9.1' : activeMeta.tipBar.length > 30 ? '9.7' : '10.2'}
+                fontSize={activeMeta.tipBar.length > 27 ? '10.1' : activeMeta.tipBar.length > 23 ? '10.4' : '10.8'}
                 fill={GOLD_SUM}
               >
                 {activeMeta.tipBar}

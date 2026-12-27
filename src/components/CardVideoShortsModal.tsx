@@ -13,6 +13,14 @@ import { FracDiv6_1ShortsPlayer } from './FracDiv6_1ShortsPlayer';
 import { AddSubShortsPlayer } from './AddSubShortsPlayer';
 import { AddSubExtraShortsPlayer } from './AddSubExtraShortsPlayer';
 import { AddSubEarlyShortsPlayer } from './AddSubEarlyShortsPlayer';
+import { RedFrac5ShortsPlayer } from './RedFrac5ShortsPlayer';
+import { FracAdd4ShortsPlayer } from './FracAdd4ShortsPlayer';
+import { Mixed5ShortsPlayer } from './Mixed5ShortsPlayer';
+import { DivMul5ShortsPlayer } from './DivMul5ShortsPlayer';
+import { FracAdd5ShortsPlayer } from './FracAdd5ShortsPlayer';
+import { FracDiv6_2ShortsPlayer } from './FracDiv6_2ShortsPlayer';
+import { FracDec3ShortsPlayer } from './FracDec3ShortsPlayer';
+import { Ratio6ShortsPlayer } from './Ratio6ShortsPlayer';
 
 export interface ActiveCardVideoModal {
   target: CardVideoTarget;
@@ -200,6 +208,78 @@ export const CardVideoShortsModal: React.FC<CardVideoShortsModalProps> = ({
 
         {target.kind === 'add_sub_early_lesson' && (
           <AddSubEarlyShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'red_frac5_lesson' && (
+          <RedFrac5ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'frac_add4_lesson' && (
+          <FracAdd4ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'mixed5_lesson' && (
+          <Mixed5ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'divmul5_lesson' && (
+          <DivMul5ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'fracadd5_lesson' && (
+          <FracAdd5ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'fracdiv6_2_lesson' && (
+          <FracDiv6_2ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'fracdec3_lesson' && (
+          <FracDec3ShortsPlayer
+            isModal
+            lessonId={target.lessonId}
+            closeLabel={closeLabel}
+            onClose={onClose}
+          />
+        )}
+
+        {target.kind === 'ratio6_lesson' && (
+          <Ratio6ShortsPlayer
             isModal
             lessonId={target.lessonId}
             closeLabel={closeLabel}

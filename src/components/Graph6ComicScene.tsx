@@ -289,125 +289,6 @@ export const Graph6ComicScene: React.FC<Graph6ComicSceneProps> = ({
       );
     }
 
-    case 'graph6_prereq_bar_line': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1E3A8A">
-            4학년 막대·꺾은선 → 6학년 비율그래프!
-          </text>
-
-          {/* Left: 막대그래프 */}
-          <rect x="12" y="34" width="66" height="72" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="45" y="48" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
-            막대 (크기)
-          </text>
-          <line x1="20" y1="96" x2="70" y2="96" stroke={INK} strokeWidth="1.6" />
-          <rect x="24" y="68" width="10" height="28" fill="#60A5FA" stroke={INK} strokeWidth="1.4" />
-          <rect x="40" y="56" width="10" height="40" fill="#3B82F6" stroke={INK} strokeWidth="1.4" />
-          <rect x="56" y="76" width="10" height="20" fill="#93C5FD" stroke={INK} strokeWidth="1.4" />
-
-          {/* Middle: 꺾은선그래프 */}
-          <rect x="86" y="34" width="68" height="72" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="48" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">
-            꺾은선 (변화)
-          </text>
-          <line x1="94" y1="96" x2="146" y2="96" stroke={INK} strokeWidth="1.6" />
-          <polyline
-            points="98,86 112,72 126,78 142,58"
-            fill="none"
-            stroke="#10B981"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {[
-            [98, 86],
-            [112, 72],
-            [126, 78],
-            [142, 58],
-          ].map(([px, py], i) => (
-            <circle key={i} cx={px} cy={py} r="2.6" fill="#FFFFFF" stroke="#047857" strokeWidth="1.8" />
-          ))}
-
-          {/* Right: 6학년 띠·원 비율! */}
-          <rect x="162" y="34" width="66" height="72" rx="2" fill={softBg('#FEF3C7')} stroke="#D97706" strokeWidth="2.2" />
-          <text x="195" y="48" textAnchor="middle" className="font-game" fontSize="9.5" fill="#B45309">
-            6학년 (비율%)
-          </text>
-          <path d={pieSlicePath(195, 76, 20, 0, 50)} fill="#F59E0B" stroke={INK} strokeWidth="1.6" />
-          <path d={pieSlicePath(195, 76, 20, 50, 85)} fill="#60A5FA" stroke={INK} strokeWidth="1.6" />
-          <path d={pieSlicePath(195, 76, 20, 85, 100)} fill="#34D399" stroke={INK} strokeWidth="1.6" />
-
-          {/* Confused vs Solved J-man */}
-          <Stickman x={54} y={142} scale={0.9} pose="think" armL={[-13, 20]} armR={[10, 8]} />
-          <rect x="84" y="124" width="144" height="62" rx="3" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="156" y="143" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            “전체 중에서 몇 %인지는
-          </text>
-          <text x="156" y="159" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
-            막대만 봐선 헷갈려!”
-          </text>
-          <text x="156" y="177" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            → 띠 · 원그래프로 한눈에!
-          </text>
-
-          <text x="120" y="214" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>
-            목적에 따라 쓰는 그래프가 달라져!
-          </text>
-        </svg>
-      );
-    }
-
-    /* 02: [선수학습] 전체 = 100% (백분율) */
-    case 'graph6_prereq_percent100': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
-          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="13" fill="#B45309">
-            비율그래프의 절대 법칙: 합계 = 100%!
-          </text>
-
-          {/* Formula Banner */}
-          <rect x="18" y="34" width="204" height="36" rx="2" fill={INK} />
-          <rect x="15" y="31" width="204" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="117" y="54" textAnchor="middle" className="font-game" fontSize="12.5" fill={INK}>
-            백분율(%) = <tspan fill="#EA580C">부분</tspan> ÷ <tspan fill="#1D4ED8">전체</tspan> × 100
-          </text>
-
-          {/* Stacked 4 blocks = 100% */}
-          <rect x="18" y="84" width="80" height="30" fill="#60A5FA" stroke={INK} strokeWidth="2" />
-          <rect x="98" y="84" width="60" height="30" fill="#FACC15" stroke={INK} strokeWidth="2" />
-          <rect x="158" y="84" width="40" height="30" fill="#34D399" stroke={INK} strokeWidth="2" />
-          <rect x="198" y="84" width="24" height="30" fill="#F87171" stroke={INK} strokeWidth="2" />
-          <text x="58" y="103" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>40%</text>
-          <text x="128" y="103" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>30%</text>
-          <text x="178" y="103" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>20%</text>
-          <text x="210" y="103" textAnchor="middle" className="font-game" fontSize="9.5" fill={INK}>10%</text>
-
-          {/* Bracket & 100% */}
-          <path d="M 18 118 L 18 124 L 222 124 L 222 118" fill="none" stroke="#DC2626" strokeWidth="2.2" />
-          <text x="120" y="140" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
-            40 + 30 + 20 + 10 = 딱 100%!
-          </text>
-
-          {/* Hero J-man lifting the 100% weight */}
-          <Stickman x={54} y={160} scale={0.86} pose="headband" armL={[-16, -2]} armR={[16, -2]} />
-          <rect x="92" y="154" width="134" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="159" y="172" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">
-            99%여도 땡! 101%여도 땡!
-          </text>
-          <text x="159" y="190" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">
-            다 더해서 100% 나와야 통과!
-          </text>
-
-          <text x="120" y="220" textAnchor="middle" className="font-game" fontSize="10.5" fill="#92400E">
-            (6-1-4 비와 비율에서 배운 백분율 그대로 활용!)
-          </text>
-        </svg>
-      );
-    }
-
     /* 03: 그림그래프 읽기 */
     case 'graph6_pictograph_read': {
       return (
@@ -737,7 +618,7 @@ export const Graph6ComicScene: React.FC<Graph6ComicSceneProps> = ({
               textAnchor="middle"
               className="font-game"
               fontSize="11"
-              fill={pt.v === 70 ? '#EF4444' : isBw ? INK : '#E2E8F0'}
+              fill={pt.v === 70 ? '#EF4444' : isInkSaving ? INK : '#E2E8F0'}
             >
               {pt.v}
             </text>
@@ -913,7 +794,7 @@ export const Graph6ComicScene: React.FC<Graph6ComicSceneProps> = ({
             <path d={pieSlicePath(72, 106, 44, 0, 25)} fill="#93C5FD" stroke={INK} strokeWidth="2" />
             <path d={pieSlicePath(72, 106, 44, 25, 60)} fill="#FACC15" stroke="#EF4444" strokeWidth="2.8" />
             <path d={pieSlicePath(72, 106, 44, 60, 100)} fill="#86EFAC" stroke={INK} strokeWidth="2" />
-            <text x="125" y="110" className="font-game" fontSize="10" fill={isBw ? INK : '#93C5FD'}>25</text>
+            <text x="125" y="110" className="font-game" fontSize="10" fill={isBw ? INK : isInkSaving ? '#1D4ED8' : '#93C5FD'}>25</text>
             <text x="41" y="156" className="font-game" fontSize="10" fill="#EF4444">60</text>
             <text x="72" y="132" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B91C1C">
               ?%

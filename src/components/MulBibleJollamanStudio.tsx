@@ -28,6 +28,13 @@ interface MulBibleJollamanStudioProps {
   playbackSpeed?: number;
   normalSpeedOnCarryBonk?: boolean;
   skipFloor2ShiftTrap?: boolean;
+  bareStage?: boolean;
+  externalPlaying?: boolean;
+  externalSoundEnabled?: boolean;
+  holdAtEnd?: boolean;
+  onAnimationEnd?: () => void;
+  replayToken?: number;
+  globalEnglish?: boolean;
 }
 
 interface StepMeta {
@@ -66,6 +73,13 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   playbackSpeed = 1,
   normalSpeedOnCarryBonk = false,
   skipFloor2ShiftTrap = false,
+  bareStage = false,
+  externalPlaying,
+  externalSoundEnabled,
+  holdAtEnd = false,
+  onAnimationEnd,
+  replayToken = 0,
+  globalEnglish = false,
 }) => {
   const [numA, setNumA] = useState<number>(() => clampMulOperands(initialNumA, initialNumB).a);
   const [numB, setNumB] = useState<number>(() => clampMulOperands(initialNumA, initialNumB).b);
@@ -76,13 +90,18 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   const [blinkOn, setBlinkOn] = useState<boolean>(true);
   const [animProgress, setAnimProgress] = useState<number>(0);
 
-  const effectiveSound = soundEnabled && !previewMode;
-  const effectivePlaying = isPlaying && !previewPaused;
+  const effectiveSound =
+    externalSoundEnabled !== undefined ? externalSoundEnabled : soundEnabled && !previewMode;
+  const effectivePlaying =
+    externalPlaying !== undefined ? externalPlaying : isPlaying && !previewPaused;
 
   const animAudioCueRef = useRef<Set<string>>(new Set());
   const animProgressRef = useRef<number>(0);
   const pendingSeekProgressRef = useRef<number | null>(null);
   const lastAnimStepKeyRef = useRef<string>('');
+  const onAnimationEndRef = useRef<(() => void) | undefined>(onAnimationEnd);
+  onAnimationEndRef.current = onAnimationEnd;
+  const endedFiredRef = useRef<boolean>(false);
 
   const math = useMemo(
     () => analyzeMulBible(numA, numB, { skipFloor2ShiftTrap }),
@@ -94,12 +113,14 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     pendingSeekProgressRef.current = 0;
     animProgressRef.current = 0;
     lastAnimStepKeyRef.current = '';
+    animAudioCueRef.current.clear();
+    endedFiredRef.current = false;
     setNumA(clamped.a);
     setNumB(clamped.b);
     setStep(previewMode ? 1 : 0);
     setAnimProgress(0);
     setIsPlaying(true);
-  }, [initialNumA, initialNumB, previewMode, skipFloor2ShiftTrap]);
+  }, [initialNumA, initialNumB, previewMode, skipFloor2ShiftTrap, replayToken]);
 
   // Keep current step valid when switching between 2-digit and 1-digit multiplier presets (e.g. 27x4)
   useEffect(() => {
@@ -112,7 +133,11 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
   const COL_STEP = math.colCount === 5 ? 52 : 62;
   const colLabels =
     math.colCount === 5
-      ? (['만', '천', '백', '십', '일'] as const)
+      ? globalEnglish
+        ? (['10K', '1K', 'H', 'T', 'O'] as const)
+        : (['만', '천', '백', '십', '일'] as const)
+      : globalEnglish
+      ? (['1K', 'H', 'T', 'O'] as const)
       : (['천', '백', '십', '일'] as const);
   const onesCol = math.onesCol;
   const tensCol = math.tensCol;
@@ -365,7 +390,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       : slowMode
       ? 900
       : 450;
-    const holdMs = rawHoldMs / speedDivisor;
+    const baseHoldMs = rawHoldMs / speedDivisor;
+    const holdMs = isFinalStep && holdAtEnd ? Math.max(baseHoldMs, 1000) : baseHoldMs;
 
     let rafId = 0;
     let holdTimer: number | null = null;
@@ -384,6 +410,15 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     };
 
     const scheduleAdvance = () => {
+      if (isFinalStep && holdAtEnd) {
+        if (!endedFiredRef.current) {
+          holdTimer = window.setTimeout(() => {
+            endedFiredRef.current = true;
+            onAnimationEndRef.current?.();
+          }, holdMs);
+        }
+        return;
+      }
       holdTimer = window.setTimeout(() => {
         pendingSeekProgressRef.current = 0;
         animProgressRef.current = 0;
@@ -544,6 +579,8 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
     s3PullStart,
     s3MorphAt,
     s3Carry1HStart,
+    holdAtEnd,
+    replayToken,
   ]);
 
   // Blink timer for Step 3 carry bonk siren, Step 5 red siren & Steps 8~9 gold '+'
@@ -1488,7 +1525,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
         if (effectiveSound) cartoonAudio.unlock();
       }}
       className={
-        previewMode
+        bareStage || previewMode
           ? 'w-full h-full flex items-center justify-center'
           : isModal
           ? 'w-full flex flex-col items-center'
@@ -1496,7 +1533,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       }
     >
       {/* Top Header (standalone editor only) */}
-      {!isModal && !previewMode && (
+      {!isModal && !previewMode && !bareStage && (
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-900">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -1551,20 +1588,20 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
       {/* Single-Column 3:4 Bible Shorts Stage */}
       <div
         className={
-          previewMode
+          bareStage || previewMode
             ? 'w-full h-full flex items-center justify-center'
             : isModal
             ? 'w-full flex flex-col items-center gap-1.5'
             : 'flex flex-col items-center gap-2.5'
         }
         style={
-          isModal && !previewMode
+          isModal && !previewMode && !bareStage
             ? { width: 'min(390px, calc((100dvh - 88px) * 0.75), calc(100vw - 20px))' }
             : undefined
         }
       >
         {/* Slim Tier Presets + Inline Inputs (standalone non-modal only) */}
-        {!isModal && !previewMode && !lockedLessonTitle && (
+        {!isModal && !previewMode && !bareStage && !lockedLessonTitle && (
           <div className="w-full max-w-[390px] flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex flex-wrap items-center gap-1">
               {MUL_BIBLE_PRESETS.map((preset) => {
@@ -1618,18 +1655,18 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
 
         {/* 3:4 Portrait Bible Canvas — Tap anywhere to toggle Play/Pause */}
         <div
-          role={previewMode ? undefined : 'button'}
-          tabIndex={previewMode ? undefined : 0}
+          role={previewMode || bareStage ? undefined : 'button'}
+          tabIndex={previewMode || bareStage ? undefined : 0}
           aria-label={
-            previewMode
+            previewMode || bareStage
               ? undefined
               : isPlaying
               ? '화면 눌러 일시정지'
               : '화면 눌러 재생'
           }
-          onClick={previewMode ? undefined : handleToggleStagePlay}
+          onClick={previewMode || bareStage ? undefined : handleToggleStagePlay}
           onKeyDown={
-            previewMode
+            previewMode || bareStage
               ? undefined
               : (e) => {
                   if (e.key === ' ' || e.key === 'Enter') {
@@ -1639,12 +1676,12 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
                 }
           }
           className={
-            previewMode
+            previewMode || bareStage
               ? 'relative w-full max-h-full aspect-[3/4] overflow-hidden bg-sky-300'
               : 'relative w-full max-w-[390px] aspect-[3/4] border-2 border-slate-900 overflow-hidden shadow-[4px_4px_0px_#141B29] bg-sky-300 cursor-pointer touch-manipulation focus:outline-none'
           }
         >
-          {!isPlaying && !previewMode && (
+          {!isPlaying && !previewMode && !bareStage && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-slate-950/15">
               <div className="w-14 h-14 rounded-full bg-slate-950/70 border-2 border-white text-white flex items-center justify-center shadow-lg">
                 <Play className="w-6 h-6 fill-current ml-0.5" />
@@ -1696,21 +1733,25 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               </g>
             )}
 
-            <text
-              x="332"
-              y="26"
-              textAnchor="end"
-              className="font-mono-num font-bold"
-              fontSize="10.5"
-              fill={isChampion ? '#94A3B8' : '#0369A1'}
-            >
-              haebolclass
-            </text>
-            <g transform="translate(343, 21) scale(0.3)">
-              <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-              <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
-            </g>
+            {!bareStage && (
+              <g>
+                <text
+                  x="332"
+                  y="26"
+                  textAnchor="end"
+                  className="font-mono-num font-bold"
+                  fontSize="10.5"
+                  fill={isChampion ? '#94A3B8' : '#0369A1'}
+                >
+                  haebolclass
+                </text>
+                <g transform="translate(343, 21) scale(0.3)">
+                  <circle cx="0" cy="0" r="11" fill="none" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="0" y1="11" x2="0" y2="28" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                  <line x1="-10" y1="18" x2="10" y2="14" stroke={isChampion ? GOLD_SUM : '#0369A1'} strokeWidth="4" />
+                </g>
+              </g>
+            )}
 
             {/* Green Grass Hill */}
             <path
@@ -2127,7 +2168,7 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               <g transform={`translate(${COL_X[tensCol] - 58}, 224)`}>
                 <rect x="0" y="0" width="116" height="24" rx="6" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
                 <text x="58" y="15.5" textAnchor="middle" className="font-game" fontSize="10" fill="#B91C1C">
-                  0이라서 올림 {math.carry1} 지울 뻔!!
+                  {globalEnglish ? `Keep carry ${math.carry1}!` : `0이라서 올림 ${math.carry1} 지울 뻔!!`}
                 </text>
               </g>
             )}
@@ -2771,25 +2812,27 @@ export const MulBibleJollamanStudio: React.FC<MulBibleJollamanStudioProps> = ({
               <ellipse cx="10" cy="56" rx="5.5" ry="3" fill={isChampion ? GOLD_SUM : '#7C3AED'} stroke={isChampion ? '#FFFFFF' : INK} strokeWidth="1.2" />
             </g>
 
-            {/* Bottom TIP Bar */}
-            <g transform="translate(12, 438)">
-              <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
-              <text
-                x="168"
-                y="20"
-                textAnchor="middle"
-                className="font-game"
-                fontSize={activeMeta.tipBar.length > 44 ? '9.3' : activeMeta.tipBar.length > 38 ? '9.9' : '10.5'}
-                fill={GOLD_SUM}
-              >
-                {activeMeta.tipBar}
-              </text>
-            </g>
+            {/* Bottom TIP Bar (hidden in bareStage shorts mode) */}
+            {!bareStage && (
+              <g transform="translate(12, 438)">
+                <rect x="0" y="0" width="336" height="32" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1.6" />
+                <text
+                  x="168"
+                  y="20"
+                  textAnchor="middle"
+                  className="font-game"
+                  fontSize={activeMeta.tipBar.length > 44 ? '9.3' : activeMeta.tipBar.length > 38 ? '9.9' : '10.5'}
+                  fill={GOLD_SUM}
+                >
+                  {activeMeta.tipBar}
+                </text>
+              </g>
+            )}
           </svg>
         </div>
 
         {/* Single-row Compact Control Bar only (no step tiles below) */}
-        {!previewMode && (
+        {!previewMode && !bareStage && (
           <div className={isModal ? 'w-full' : 'w-full max-w-[390px]'}>
             <ShortsCompactControlBar
               progress01={globalProgress01}

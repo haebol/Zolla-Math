@@ -316,7 +316,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
       ? getVideoLinkForCard(card.id)
       : null;
   const hasVideoButton = !qrLink && !hasCustomHandwriting && Boolean(onVideoButtonClick);
-  const hasRightActionSlot = Boolean(qrLink || hasVideoButton);
+  const hasQrSlot = Boolean(qrLink);
 
   const resolvedOuterBg = isLightPrint ? '#FFFFFF' : palette.outerBg;
   const resolvedOuterPattern = isLightPrint ? 'none' : palette.outerPattern;
@@ -388,7 +388,7 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
     : '#141B29';
   const resolvedTipBoxBg = isLightPrint ? '#FFFFFF' : palette.tipBoxBg;
 
-  const resolvedTipTagLabel = useEasyTip ? '쉬운말' : palette.tipTagLabel;
+  const resolvedTipTagLabel = useEasyTip ? (card.easyTipLabel ?? '쉬운말') : palette.tipTagLabel;
 
   return (
     <div
@@ -529,12 +529,14 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               boxShadow: 'none',
             }}
             className={`relative h-[86px] w-full rounded-[2px] border-[1.6px] ${
-              hasRightActionSlot
+              hasQrSlot
                 ? 'px-[7px] py-[4px] flex items-center justify-between gap-[6px]'
+                : hasVideoButton
+                ? 'px-[7px] pt-[5px] pb-[22px] flex items-center'
                 : 'px-[9px] pt-[5px] pb-[12px] flex items-center'
             } shrink-0 overflow-hidden`}
           >
-            <div className={`flex-1 min-w-0 flex items-start ${hasRightActionSlot ? 'gap-[5px]' : 'gap-[7px]'}`}>
+            <div className={`flex-1 min-w-0 flex items-start ${hasQrSlot || hasVideoButton ? 'gap-[5px]' : 'gap-[7px]'}`}>
               <span
                 style={{
                   backgroundColor: resolvedTipTagBg,
@@ -548,20 +550,30 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
               <p
                 style={{ color: palette.tipBoxText }}
                 className={`flex-1 min-w-0 font-body font-bold ${
-                  hasRightActionSlot
+                  hasQrSlot
                     ? plainTipLen >= 52
-                      ? 'text-[8.6px] leading-[1.22]'
+                      ? 'text-[9.4px] leading-[1.36]'
                       : plainTipLen >= 34
-                      ? 'text-[9.3px] leading-[1.26]'
-                      : 'text-[9.8px] leading-[1.3]'
+                      ? 'text-[10.1px] leading-[1.38]'
+                      : 'text-[10.6px] leading-[1.42]'
+                    : hasVideoButton
+                    ? plainTipLen >= 56
+                      ? 'text-[9.4px] leading-[1.36]'
+                      : plainTipLen >= 34
+                      ? 'text-[10.2px] leading-[1.4]'
+                      : 'text-[10.8px] leading-[1.44]'
                     : plainTipLen >= 60
-                    ? 'text-[8.9px] leading-[1.24]'
+                    ? 'text-[9.6px] leading-[1.36]'
                     : plainTipLen >= 42
-                    ? 'text-[9.7px] leading-[1.28]'
-                    : 'text-[10.8px] leading-[1.35]'
+                    ? 'text-[10.3px] leading-[1.4]'
+                    : 'text-[10.8px] leading-[1.46]'
                 } break-keep whitespace-pre-line`}
               >
-                <RichFractionText text={displayTipText} small />
+                <RichFractionText
+                  text={displayTipText}
+                  small
+                  highlightStyle={useEasyTip && resolvedTipTagLabel !== '교과서' ? 'easy' : 'textbook'}
+                />
               </p>
             </div>
 
@@ -638,9 +650,9 @@ export const ConceptPhotocard: React.FC<ConceptPhotocardProps> = ({
                 style={{
                   boxShadow: '1.5px 1.5px 0px #141B29',
                 }}
-                className="self-end shrink-0 border-[1.5px] border-[#141B29] bg-[#FCD34D] hover:bg-[#FBBF24] text-[#141B29] rounded-[2px] px-[7px] py-[4.5px] inline-flex items-center gap-[3px] font-game text-[10px] leading-none cursor-pointer pointer-events-auto transition-colors whitespace-nowrap"
+                className="absolute bottom-[4px] right-[6px] border-[1.5px] border-[#141B29] bg-[#FCD34D] hover:bg-[#FBBF24] text-[#141B29] rounded-[2px] px-[7px] py-[4px] inline-flex items-center gap-[3px] font-game text-[9.8px] leading-none cursor-pointer pointer-events-auto transition-colors whitespace-nowrap"
               >
-                <span className="text-[8.5px]" aria-hidden="true">▶</span>
+                <span className="text-[8.2px]" aria-hidden="true">▶</span>
                 <span>영상</span>
               </button>
             ) : (

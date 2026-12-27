@@ -339,9 +339,9 @@ const LessonStageFrame: React.FC<{
       {(() => {
         const jx = jollaman.x ?? 211;
         const jy = jollaman.y ?? 140;
-        const speechCx = Math.min(204, Math.max(38, jx - 2));
         const speechW = jollaman.speech ? Math.max(56, Math.min(82, jollaman.speech.length * 6.8 + 10)) : 56;
         const speechHalfW = speechW / 2;
+        const speechCx = Math.min(237 - speechHalfW, Math.max(3 + speechHalfW, jx - 2));
         return (
           <>
             {jollaman.speech && (
@@ -1841,71 +1841,6 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
       );
     }
 
-    case 'muldiv4_prereq_3by1_div': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="194" x2="240" y2="194" stroke={INK} strokeWidth="2.4" />
-
-          <rect x="13" y="12" width="218" height="28" rx="2" fill={INK} />
-          <rect x="10" y="9" width="218" height="28" rx="2" fill={softBg('#DBEAFE')} stroke={INK} strokeWidth="2.2" />
-          <text x="119" y="28" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
-            3학년 기본기 그대로 업그레이드!
-          </text>
-
-          {/* Left: 214 x 3 */}
-          <rect x="12" y="48" width="102" height="92" rx="2" fill={INK} />
-          <rect x="9" y="45" width="102" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="60" y="61" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            오른쪽부터 ×!
-          </text>
-          <text x="78" y="82" textAnchor="end" className="font-game" fontSize="16" fill={INK}>
-            2 1 4
-          </text>
-          <text x="78" y="101" textAnchor="end" className="font-game" fontSize="16" fill={INK}>
-            ×    3
-          </text>
-          <line x1="25" y1="107" x2="86" y2="107" stroke={INK} strokeWidth="2" />
-          <text x="78" y="126" textAnchor="end" className="font-game" fontSize="17" fill="#EA580C">
-            6 4 2
-          </text>
-
-          {/* Right: 84 / 4 */}
-          <rect x="130" y="48" width="102" height="92" rx="2" fill={INK} />
-          <rect x="127" y="45" width="102" height="92" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="178" y="61" textAnchor="middle" className="font-game" fontSize="10.5" fill="#047857">
-            왼쪽부터 ÷!
-          </text>
-          <text x="184" y="82" textAnchor="middle" className="font-game" fontSize="15" fill="#047857">
-            2 1
-          </text>
-          <path d="M 164 87 L 204 87 M 164 87 Q 160 99 164 111" fill="none" stroke={INK} strokeWidth="2.2" />
-          <text x="150" y="106" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            4
-          </text>
-          <text x="184" y="106" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
-            8 4
-          </text>
-          <text x="184" y="126" textAnchor="middle" className="font-game" fontSize="13" fill="#64748B">
-            나머지 0
-          </text>
-
-          <Stickman x={54} y={145} scale={0.88} pose="sunglasses" armL={[-12, 20]} armR={[16, 12]} />
-          <rect x="96" y="148" width="134" height="36" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="163" y="164" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            한 자리 → 두 자리만
-          </text>
-          <text x="163" y="178" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            늘어나도 규칙은 100% 같아!
-          </text>
-
-          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1E40AF">
-            곱셈은 뒤에서, 나눗셈은 앞에서 출발!
-          </text>
-        </svg>
-      );
-    }
-
     /* 01: [원리] (세 자리)×(몇) → ×10배 원리 (교과서 143×2→143×20 + 274×6→274×60) */
     case 'muldiv4_tens_10x_concept': {
       const bwMode = inkMode === 'bw_worksheet';
@@ -2044,8 +1979,8 @@ export const MulDiv4ComicScene: React.FC<MulDiv4ComicSceneProps> = ({
           carries={[
             { colIdx: 2, digit: 5, floor: 1 },
             { colIdx: 1, digit: 3, floor: 1 },
-            { colIdx: 2, digit: 2, floor: 2 },
-            { colIdx: 1, digit: 1, floor: 2 },
+            { colIdx: 1, digit: 2, floor: 2 },
+            { colIdx: 0, digit: 1, floor: 2 },
           ]}
           partialTags={{ floor1: '248×7', floor2: '248×30' }}
           jollaman={{ pose: 'strain', armL: [-16, 14], armR: [16, 14], sweat: true, x: 214, y: 162, scale: 0.54 }}

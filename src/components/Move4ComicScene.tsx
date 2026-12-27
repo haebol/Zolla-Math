@@ -458,57 +458,6 @@ export const Move4ComicScene: React.FC<Move4ComicSceneProps> = ({
       );
     }
 
-    /* 03: 필살! 모눈종이 밀기 = 꼭짓점 한 개만 점 찍어 이동! */
-    case 'move4_slide_count_dots': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
-
-          {/* Grid background */}
-          {Array.from({ length: 10 }, (_, i) => (
-            <line key={`v-${i}`} x1={20 + i * 22} y1="42" x2={20 + i * 22} y2="176" stroke="#CBD5E1" strokeWidth="1" />
-          ))}
-          {Array.from({ length: 7 }, (_, i) => (
-            <line key={`h-${i}`} x1="20" y1={42 + i * 22} x2="218" y2={42 + i * 22} stroke="#CBD5E1" strokeWidth="1" />
-          ))}
-          <rect x="20" y="42" width="198" height="132" fill="none" stroke={INK} strokeWidth="2" />
-
-          {/* Original triangle */}
-          <polygon points="42,64 42,108 86,108" fill={softBg('#BAE6FD')} stroke={INK} strokeWidth="2.2" />
-          {/* Red tracking dot at top vertex (42, 64) */}
-          <circle cx="42" cy="64" r="5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-
-          {/* Red path: right 4 grid units (42 -> 130), down 2 grid units (64 -> 108) */}
-          <path d="M 47 64 L 125 64" stroke="#EF4444" strokeWidth="2.6" strokeDasharray="4 2" />
-          <text x="86" y="57" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            오른쪽 4칸!
-          </text>
-          <path d="M 130 68 L 130 102" stroke="#EF4444" strokeWidth="2.6" strokeDasharray="4 2" />
-          <polygon points="126,99 130,106 134,99" fill="#EF4444" />
-          <text x="157" y="88" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
-            아래 2칸!
-          </text>
-
-          {/* Target triangle */}
-          <polygon points="130,108 130,152 174,152" fill={softBg('#86EFAC')} stroke={INK} strokeWidth="2.4" />
-          <circle cx="130" cy="108" r="5" fill="#EF4444" stroke={INK} strokeWidth="1.4" />
-
-          {/* Smug sunglasses J-man */}
-          <Jman x={202} y={118} scale={0.76} pose="sunglasses" armL={[-16, 8]} armR={[12, 16]} />
-
-          <ComicBubble x={12} y={8} w={216} h={28} shadowColor={bubbleShadow}>
-            <text x="120" y="27" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
-              비법: 빨간 점 하나만 찍고 칸 수 세어!
-            </text>
-          </ComicBubble>
-
-          <text x="120" y="206" textAnchor="middle" className="font-game" fontSize="12.5" fill="#047857">
-            꼭짓점 한 개 이동 → 나머지 변 슥 이어 그리면 끝!
-          </text>
-        </svg>
-      );
-    }
-
     /* 04: 함정! 밀었는데 돌아가면 땡! 해골 감전 J-man */
     case 'move4_slide_trap': {
       const skelStroke = isInkSaving ? INK : '#FFFFFF';

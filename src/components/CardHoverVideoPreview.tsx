@@ -2,6 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { CardVideoTarget } from '../data/videoCardLinks';
 import { MulBibleJollamanStudio } from './MulBibleJollamanStudio';
 import { MulLessonShortsPlayer } from './MulLessonShortsPlayer';
+import { RedFrac5ShortsPlayer } from './RedFrac5ShortsPlayer';
+import { FracAdd4ShortsPlayer } from './FracAdd4ShortsPlayer';
+import { Mixed5ShortsPlayer } from './Mixed5ShortsPlayer';
+import { DivMul5ShortsPlayer } from './DivMul5ShortsPlayer';
+import { FracAdd5ShortsPlayer } from './FracAdd5ShortsPlayer';
+import { FracDiv6_2ShortsPlayer } from './FracDiv6_2ShortsPlayer';
+import { FracDec3ShortsPlayer } from './FracDec3ShortsPlayer';
+import { Ratio6ShortsPlayer } from './Ratio6ShortsPlayer';
 
 interface CardHoverVideoPreviewProps {
   target: CardVideoTarget;
@@ -86,6 +94,78 @@ export const CardHoverVideoPreview: React.FC<CardHoverVideoPreviewProps> = ({
 
         {target.kind === 'mul_lesson' && (
           <MulLessonShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'red_frac5_lesson' && (
+          <RedFrac5ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'frac_add4_lesson' && (
+          <FracAdd4ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'mixed5_lesson' && (
+          <Mixed5ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'divmul5_lesson' && (
+          <DivMul5ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'fracadd5_lesson' && (
+          <FracAdd5ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'fracdiv6_2_lesson' && (
+          <FracDiv6_2ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'fracdec3_lesson' && (
+          <FracDec3ShortsPlayer
+            lessonId={target.lessonId}
+            onClose={NOOP_CLOSE}
+            previewMode
+            previewPaused={previewEnded}
+          />
+        )}
+
+        {target.kind === 'ratio6_lesson' && (
+          <Ratio6ShortsPlayer
             lessonId={target.lessonId}
             onClose={NOOP_CLOSE}
             previewMode

@@ -239,25 +239,25 @@ export const FracDec3ComicScene: React.FC<FracDec3ComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "분수·소수기초 (6장)"
+          desc: "분수·소수기초 (4장)"
         },
         {
           color: "#059669",
           tag: "필살",
           rank: "★★ R",
-          desc: "읽기·크기비교 (4장)"
+          desc: "짝꿍·단위·합체 (4장)"
         },
         {
           color: "#D97706",
           tag: "핵심",
           rank: "★★★ SR",
-          desc: "단위분수·0.1 (2장)"
+          desc: "분모=분자·0.1 (2장)"
         },
         {
           color: "#EA580C",
           tag: "함정",
           rank: "★★★ SR",
-          desc: "분모·색칠함정 (3장)"
+          desc: "남은칸·단위·비교 (3장)"
         },
         {
           color: "#0F172A",
@@ -304,7 +304,7 @@ export const FracDec3ComicScene: React.FC<FracDec3ComicSceneProps> = ({
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 15장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -327,766 +327,671 @@ export const FracDec3ComicScene: React.FC<FracDec3ComicSceneProps> = ({
       );
     }
 
-    case 'fracdec3_prereq_equal':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#1D4ED8" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [선수학습] 똑같이 나누기만 분수 인정!
-          </text>
-
-          {/* Left: Equal OK */}
-          <rect x="14" y="44" width="102" height="98" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <circle cx="65" cy="84" r="27" fill="#FEF08A" stroke={INK} strokeWidth="2.2" />
-          <path d="M 65 57 L 65 84 L 92 84 A 27 27 0 0 0 65 57 Z" fill="#FB923C" stroke={INK} strokeWidth="1.8" />
-          <line x1="65" y1="57" x2="65" y2="111" stroke={INK} strokeWidth="2" />
-          <line x1="38" y1="84" x2="92" y2="84" stroke={INK} strokeWidth="2" />
-          <text x="65" y="131" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-            O 똑같다! (1/4)
-          </text>
-
-          {/* Right: Unequal NO */}
-          <rect x="124" y="44" width="102" height="98" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <rect x="142" y="60" width="66" height="48" rx="3" fill="#FEF08A" stroke={INK} strokeWidth="2.2" />
-          <rect x="142" y="60" width="15" height="48" fill="#FCA5A5" stroke={INK} strokeWidth="1.8" />
-          <line x1="157" y1="60" x2="157" y2="108" stroke={INK} strokeWidth="2" />
-          <text x="175" y="131" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-            X 크기 다름! 반칙!
-          </text>
-
-          <Stickman x={40} y={164} scale={0.82} pose="panic" sweat armL={[-16, 6]} armR={[16, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={170}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              작은 조각 1개 주면서 절반이라니!
-            </text>
-            <text x="150" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              크기와 모양이 똑같이 나눠져야
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#047857">
-              비로소 분수로 쓸 수 있어!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
-    /* 02: [선수학습] 1 cm = 10 mm 눈금 연결 */
-    case 'fracdec3_prereq_10mm':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#1D4ED8" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="10.8" fontWeight="900" fill="#FFFFFF">
-            [선수학습] 3-1 길이 1 cm = 10 mm 연결!
-          </text>
-
-          {/* Magnified 1 cm ruler */}
-          <rect x="14" y="46" width="212" height="92" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <rect x="26" y="64" width="188" height="36" fill="#FEF9C3" stroke={INK} strokeWidth="2" />
-          <rect x="26" y="64" width="18.8" height="36" fill="#FB923C" opacity="0.85" />
-          {Array.from({ length: 11 }).map((_, idx) => {
-            const tx = 26 + idx * 18.8;
-            const h = idx === 0 || idx === 10 ? 18 : idx === 5 ? 14 : 9;
-            return (
-              <line
-                key={idx}
-                x1={tx}
-                y1="64"
-                x2={tx}
-                y2={64 + h}
-                stroke={INK}
-                strokeWidth={idx === 0 || idx === 10 ? 2.2 : 1.3}
-              />
-            );
-          })}
-          <text x="26" y="116" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={INK}>
-            0
-          </text>
-          <text x="214" y="116" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">
-            1 cm (10 mm)
-          </text>
-          <text x="115" y="130" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-            1칸 = 1 mm = 1/10 cm = 0.1 cm!
-          </text>
-
-          <Stickman x={40} y={162} scale={0.82} pose="sunglasses" armR={[18, 8]} />
-          <SpeechBubble x={72} y={152} w={156} h={64} tailX={56} tailY={166}>
-            <text x="150" y="172" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              이미 자 눈금에서 만나봤지?!
-            </text>
-            <text x="150" y="190" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              1 cm를 10칸 나눈 1 mm가 바로
-            </text>
-            <text x="150" y="207" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              분수 1/10, 소수 0.1의 정체!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
-
-    /* 03: 분수의 뜻 3/4 */
+    /* 03: 분수의 뜻 3/4 (웜 옐로우 + 3-2-4 레전드 엄마·아기 어부바!) */
     case 'fracdec3_meaning':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#2563EB" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11.2" fontWeight="900" fill="#FFFFFF">
-            분수의 뜻: 전체 4조각 중 3조각!
+          <rect width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="14.5" fill="#92400E">
+            분(分) = 나눌 분! 4조각 중 3!
           </text>
 
-          {/* 4-bar chocolate */}
-          <rect x="16" y="46" width="120" height="90" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {[0, 1, 2, 3].map((i) => (
-            <rect
-              key={i}
-              x={26 + i * 25}
-              y="62"
-              width="25"
-              height="44"
-              fill={i < 3 ? '#FB923C' : '#F1F5F9'}
-              stroke={INK}
-              strokeWidth="2"
-            />
-          ))}
-          <text x="76" y="125" textAnchor="middle" fontSize="9.8" fontWeight="900" fill={INK}>
-            전체 4칸 중 색칠 3칸!
-          </text>
+          {/* Left: Mom (분모) piggybacking smiling Baby (분자) — exact 3-2-4 vibe */}
+          <g transform="translate(56, 108)">
+            {/* Mom dress body */}
+            <path d="M -12 18 L 12 18 L 18 52 L -18 52 Z" fill={softBg('#EC4899')} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+            <line x1="-8" y1="52" x2="-10" y2="82" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            <line x1="8" y1="52" x2="10" y2="82" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
+            {/* Mom head */}
+            <circle cx="0" cy="-2" r="16" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+            <path d="M -7 -4 Q -4 -8 -1 -4 M 1 -4 Q 4 -8 7 -4" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+            <path d="M -6 5 Q 0 11 6 5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+            {/* Ribbon */}
+            <polygon points="10,-16 20,-22 18,-10" fill="#EC4899" stroke={INK} strokeWidth="1.6" />
+            {/* Baby held up on shoulder */}
+            <g transform="translate(22, -26)">
+              <circle cx="0" cy="-14" r="11.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.5" />
+              <LoopHair x={0} y={-25.5} />
+              <circle cx="-4" cy="-15" r="1.5" fill={INK} />
+              <circle cx="4" cy="-15" r="1.5" fill={INK} />
+              <path d="M -4 -9 Q 0 -5 4 -9" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+              <rect x="-8" y="-2" width="16" height="22" rx="6" fill={softBg('#FDBA74')} stroke={INK} strokeWidth="2.2" />
+            </g>
+            {/* Mom arm lifting baby */}
+            <path d="M 10 22 L 22 -2" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+          </g>
 
-          {/* Big Anatomy Fraction */}
-          <rect x="144" y="46" width="82" height="90" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <SvgFrac x={172} y={90} num={3} den={4} scale={1.3} />
-          <text x="206" y="75" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#EA580C">
-            분자(부분)
-          </text>
-          <text x="206" y="114" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#1D4ED8">
-            분모(전체)
-          </text>
+          {/* Right: Giant Anatomy Fraction Box */}
+          <rect x="125" y="54" width="102" height="92" rx="6" fill={INK} />
+          <rect x="121" y="50" width="102" height="92" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+          <SvgFrac x={156} y={96} num={3} den={4} scale={1.75} numColor="#EA580C" denColor="#1D4ED8" />
+          <text x="198" y="81" textAnchor="middle" className="font-game" fontSize="10.2" fill="#EA580C">분자</text>
+          <text x="198" y="93" textAnchor="middle" className="font-game" fontSize="8.8" fill="#EA580C">(부분)</text>
+          <line x1="176" y1="96" x2="216" y2="96" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="3 2" />
+          <text x="198" y="114" textAnchor="middle" className="font-game" fontSize="10.2" fill="#1D4ED8">분모</text>
+          <text x="198" y="126" textAnchor="middle" className="font-game" fontSize="8.8" fill="#1D4ED8">(전체)</text>
 
-          <Stickman x={40} y={162} scale={0.82} pose="happy" armR={[18, 6]} />
-          <SpeechBubble x={72} y={152} w={156} h={64} tailX={56} tailY={166}>
-            <text x="150" y="172" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              아래 분모가 전체(4)를 받치고
-            </text>
-            <text x="150" y="190" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              위 분자가 색칠한 부분(3)을 표시!
-            </text>
-            <text x="150" y="207" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              엄마(분모)가 아기(분자)를 어부바!
-            </text>
-          </SpeechBubble>
+          {/* Mini 4-bar visual */}
+          <g transform="translate(122, 154)">
+            {[0, 1, 2, 3].map((i) => (
+              <rect
+                key={i}
+                x={i * 25}
+                y="0"
+                width="25"
+                height="24"
+                fill={i < 3 ? '#FB923C' : '#FFFFFF'}
+                stroke={INK}
+                strokeWidth="2.2"
+              />
+            ))}
+          </g>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12.2" fill="#92400E">
+            엄마(분모 4)가 아기(분자 3)를 어부바!
+          </text>
         </svg>
       );
 
-    /* 04: 분수 읽기·쓰기 */
+    /* 04: 분수 읽기·쓰기 (스카이 블루 + 로켓 밑→위 발사!) */
     case 'fracdec3_read_write':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#2563EB" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            읽기·쓰기: 무조건 밑에서 위로!
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill="#1D4ED8">
+            읽을 땐 무조건 밑 → 위!!
           </text>
 
-          <rect x="16" y="46" width="208" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <SvgFrac x={64} y={92} num={3} den={5} scale={1.45} />
+          {/* Giant 3/5 card */}
+          <rect x="20" y="40" width="90" height="98" rx="6" fill={INK} />
+          <rect x="16" y="36" width="90" height="98" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+          <SvgFrac x={61} y={85} num={3} den={5} scale={2.05} numColor="#EA580C" denColor="#1D4ED8" />
 
-          {/* Arrow going up */}
-          <path d="M 96 116 L 96 68" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
-          <polygon points="96,60 90,71 102,71" fill="#DC2626" />
-          <text x="96" y="130" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#DC2626">
-            밑 → 위
-          </text>
-
-          <text x="164" y="76" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#1D4ED8">
-            "5분의 3"
-          </text>
-          <text x="164" y="98" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={INK}>
-            쓸 때: 가로선(─) 먼저!
-          </text>
-          <text x="164" y="116" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-            ② 분모(5) → ③ 분자(3)
+          {/* Big rocket arrow launching UP */}
+          <path d="M 122 136 L 122 54" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
+          <polygon points="122,38 110,59 134,59" fill="#DC2626" />
+          <text x="122" y="152" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            밑에서 위로!
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="headband" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              "3분의 5"라고 읽으면 대참사!
-            </text>
-            <text x="150" y="192" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              밑에 깔린 5부터 불러서 "5분의 3"!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              분모(전체)가 항상 먼저 주인공!
-            </text>
-          </SpeechBubble>
+          {/* Big reading badge */}
+          <rect x="142" y="46" width="88" height="58" rx="6" fill={INK} />
+          <rect x="138" y="42" width="88" height="58" rx="6" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.6" />
+          <text x="182" y="79" textAnchor="middle" className="font-game" fontSize="18.5" fill="#1D4ED8">
+            5분의 3
+          </text>
+
+          {/* Write order mini badge */}
+          <rect x="138" y="110" width="88" height="34" rx="4" fill="#FFFFFF" stroke="#059669" strokeWidth="2.2" />
+          <text x="182" y="131" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">
+            ① ─ ② 5 ③ 3
+          </text>
+
+          <Stickman x={54} y={152} scale={0.75} pose="headband" armL={[-13, 18]} armR={[20, -4]} />
+          <text x="150" y="177" textAnchor="middle" className="font-game" fontSize="12.5" fill="#DC2626">
+            “3분의 5 라고 하면 땡!”
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#1E40AF">
+            아래 분모(5)부터 불러서 “5분의 3”!
+          </text>
         </svg>
       );
 
-    /* 05: [함정] 색칠한 부분 vs 남은 부분 */
+    /* 05: [함정] 색칠한 부분 vs 남은 부분 (볼드 로즈 + 경고줄) */
     case 'fracdec3_shaded_trap':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FFF7ED')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#EA580C" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="10.8" fontWeight="900" fill="#FFFFFF">
-            [함정] "색칠한" vs "색칠하지 않은" 부분!
+          <rect width="240" height="230" fill={softBg('#FFF1F2')} />
+          {!isInkSaving && (
+            <g>
+              <rect x="0" y="0" width="240" height="10" fill="#DC2626" />
+              {[0, 28, 56, 84, 112, 140, 168, 196, 224].map((sx) => (
+                <polygon key={sx} points={`${sx},0 ${sx + 14},0 ${sx + 6},10 ${sx - 8},10`} fill="#FACC15" />
+              ))}
+            </g>
+          )}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="30" textAnchor="middle" className="font-game" fontSize="13.5" fill="#B91C1C">
+            🚨 “색칠 안 한” 부분 낚시 주의!
           </text>
 
-          <rect x="16" y="44" width="208" height="98" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 4-grid square: 3 orange, 1 white with ? */}
-          <rect x="28" y="56" width="36" height="36" fill="#FB923C" stroke={INK} strokeWidth="2" />
-          <rect x="64" y="56" width="36" height="36" fill="#FB923C" stroke={INK} strokeWidth="2" />
-          <rect x="28" y="92" width="36" height="36" fill="#FB923C" stroke={INK} strokeWidth="2" />
-          <rect x="64" y="92" width="36" height="36" fill="#FEF08A" stroke="#DC2626" strokeWidth="2.4" strokeDasharray="3 2" />
-          <text x="82" y="116" textAnchor="middle" fontSize="14" fontWeight="900" fill="#DC2626">
-            ?
+          {/* Big 2x2 grid */}
+          <g transform="translate(20, 44)">
+            <rect x="0" y="0" width="46" height="46" fill="#FB923C" stroke={INK} strokeWidth="2.6" />
+            <rect x="46" y="0" width="46" height="46" fill="#FB923C" stroke={INK} strokeWidth="2.6" />
+            <rect x="0" y="46" width="46" height="46" fill="#FB923C" stroke={INK} strokeWidth="2.6" />
+            <rect x="46" y="46" width="46" height="46" fill="#FEF08A" stroke="#DC2626" strokeWidth="3.2" strokeDasharray="5 3" />
+            <text x="69" y="79" textAnchor="middle" className="font-game" fontSize="28" fill="#DC2626">?</text>
+          </g>
+
+          {/* Right comparison stamps */}
+          <rect x="128" y="44" width="98" height="42" rx="5" fill={softBg('#FFEDD5')} stroke="#EA580C" strokeWidth="2.4" />
+          <text x="177" y="61" textAnchor="middle" className="font-game" fontSize="10.2" fill="#EA580C">색칠한 칸</text>
+          <text x="177" y="79" textAnchor="middle" className="font-game" fontSize="17" fill="#EA580C">3/4 ❌</text>
+
+          <rect x="131" y="96" width="98" height="45" rx="5" fill={INK} />
+          <rect x="128" y="93" width="98" height="45" rx="5" fill={softBg('#DCFCE7')} stroke="#059669" strokeWidth="2.8" />
+          <text x="177" y="111" textAnchor="middle" className="font-game" fontSize="10.2" fill="#047857">안 칠한 빈칸!</text>
+          <text x="177" y="131" textAnchor="middle" className="font-game" fontSize="19" fill="#059669">1/4 ⭕</text>
+
+          <Stickman x={48} y={152} scale={0.75} pose="crying" sweat armL={[-13, 18]} armR={[20, -4]} />
+          <rect x="78" y="151" width="148" height="32" rx="4" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.2" />
+          <text x="152" y="171" textAnchor="middle" className="font-game" fontSize="12" fill="#DC2626">
+            “3/4 썼다가 빨간 비 ㅠㅠ”
           </text>
 
-          <text x="162" y="68" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#EA580C">
-            색칠한 부분 = 3/4
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="11.8" fill="#991B1B">
+            문제 끝 “남은 / 안 칠한”에 꼭 밑줄!
           </text>
-          <line x1="114" y1="80" x2="212" y2="80" stroke="#CBD5E1" strokeWidth="1.5" />
-          <text x="162" y="98" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#DC2626">
-            색칠 안 한 부분 = 1/4!
-          </text>
-          <text x="162" y="120" textAnchor="middle" fontSize="9" fontWeight="900" fill={INK}>
-            문제 끝 4글자에 밑줄!
-          </text>
-
-          <Stickman x={40} y={166} scale={0.82} pose="crying" sweat />
-          <SpeechBubble x={72} y={154} w={156} h={64} tailX={56} tailY={170}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              색칠된 3/4 썼다가 빨간 비 ㅠㅠ
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#1D4ED8">
-              "남은 / 색칠하지 않은"이면
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              하얀 빈 칸만 세서 1/4 적자!
-            </text>
-          </SpeechBubble>
         </svg>
       );
 
-    /* 06: 전체 1을 채우는 짝꿍 분수 */
+    /* 06: 전체 1을 채우는 짝꿍 분수 (볼드 민트 + 퍼즐 짝꿍 합체!) */
     case 'fracdec3_complement':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#059669" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [필살] 전체 1을 만드는 짝꿍 분수!
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill="#047857">
+            합치면 딱 1! 짝꿍 분수 찾기
           </text>
 
-          <rect x="16" y="46" width="208" height="92" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {[0, 1, 2, 3, 4].map((i) => (
-            <rect
-              key={i}
-              x={26 + i * 38}
-              y="60"
-              width="38"
-              height="36"
-              fill={i < 2 ? '#34D399' : '#BAE6FD'}
-              stroke={INK}
-              strokeWidth="2"
-            />
-          ))}
-          <text x="64" y="82" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK}>
-            2/5
-          </text>
-          <text x="159" y="82" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-            짝꿍 3/5
-          </text>
-          <text x="120" y="122" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#047857">
-            2/5 + 3/5 = 5/5 = 1 (완성!)
+          {/* Giant 5-bar puzzle snap */}
+          <g transform="translate(20, 44)">
+            {[0, 1].map((i) => (
+              <rect key={`a-${i}`} x={i * 40} y="0" width="40" height="44" fill="#34D399" stroke={INK} strokeWidth="2.6" />
+            ))}
+            {[2, 3, 4].map((i) => (
+              <rect key={`b-${i}`} x={i * 40} y="0" width="40" height="44" fill="#93C5FD" stroke={INK} strokeWidth="2.6" />
+            ))}
+            <text x="40" y="29" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>2/5</text>
+            <text x="140" y="29" textAnchor="middle" className="font-game" fontSize="19" fill="#1E3A8A">3/5</text>
+            {/* Brace labels */}
+            <text x="40" y="61" textAnchor="middle" className="font-game" fontSize="11" fill="#047857">먹은 2칸</text>
+            <text x="140" y="61" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">짝꿍 3칸!</text>
+          </g>
+
+          {/* Big equation ribbon */}
+          <rect x="20" y="106" width="200" height="33" rx="6" fill="#FFFFFF" stroke="#059669" strokeWidth="2.6" />
+          <text x="120" y="129" textAnchor="middle" className="font-game" fontSize="16.5" fill="#047857">
+            2/5 + <tspan fill="#2563EB">3/5</tspan> = 5/5 = <tspan fill="#DC2626">1!</tspan>
           </text>
 
-          <Stickman x={40} y={162} scale={0.82} pose="happy" armR={[18, 6]} />
-          <SpeechBubble x={72} y={152} w={156} h={64} tailX={56} tailY={166}>
-            <text x="150" y="172" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              분모 5를 다 채우려면
-            </text>
-            <text x="150" y="190" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              2조각 먹고 남은 건 5 − 2 = 3조각!
-            </text>
-            <text x="150" y="207" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#EA580C">
-              분자끼리 더해서 분모가 되면 1!
-            </text>
-          </SpeechBubble>
+          {/* Two happy J-men high-fiving! */}
+          <Stickman x={84} y={154} scale={0.7} pose="happy" armL={[-13, 18]} armR={[24, -12]} />
+          <Stickman x={128} y={154} scale={0.7} pose="sunglasses" armL={[-24, -12]} armR={[13, 18]} />
+          <text x="106" y="148" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">짝!</text>
+          <text x="184" y="175" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
+            5 − 2 = 3!
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
+            분자끼리 더해 분모와 같아지면 전체 1판!
+          </text>
         </svg>
       );
 
-    /* 07: 분모=분자면 무조건 1 */
-    case 'fracdec3_whole_one':
+    /* 07: 분모=분자면 무조건 1 (다크 네이비 + 3-2-4 레전드 UFO 빔 변신!) */
+    case 'fracdec3_whole_one': {
+      const darkBg = !isInkSaving;
+      const gold = darkBg ? '#FDE047' : '#B45309';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FFFBEB')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#D97706" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [핵심] 분모 = 분자이면 무조건 1!
+          <rect width="240" height="230" fill={darkBg ? '#0F172A' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={darkBg ? '#475569' : INK} strokeWidth="2.4" />
+
+          {/* UFO + glowing tractor beam */}
+          <polygon points="72,48 34,160 110,160" fill={darkBg ? '#10B981' : '#D1FAE5'} opacity={darkBg ? '0.28' : '0.65'} />
+          <ellipse cx="72" cy="46" rx="28" ry="9" fill={darkBg ? '#94A3B8' : '#CBD5E1'} stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="2" />
+          <path d="M 56 44 Q 72 24 88 44 Z" fill={darkBg ? '#38BDF8' : '#BAE6FD'} stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="2" />
+          <circle cx="58" cy="47" r="2.2" fill="#FACC15" />
+          <circle cx="72" cy="49" r="2.2" fill="#FACC15" />
+          <circle cx="86" cy="47" r="2.2" fill="#FACC15" />
+
+          {/* Top comic speech */}
+          <rect x="122" y="14" width="106" height="36" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="175" y="30" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
+            “999/999는 얼마게?”
+          </text>
+          <text x="175" y="44" textAnchor="middle" className="font-game" fontSize="10.5" fill="#DC2626">
+            무조건 1!!
           </text>
 
-          <rect x="14" y="46" width="212" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 2/2 pizza */}
-          <circle cx="48" cy="84" r="22" fill="#FDE047" stroke={INK} strokeWidth="2" />
-          <line x1="48" y1="62" x2="48" y2="106" stroke={INK} strokeWidth="1.8" />
-          <text x="48" y="124" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B45309">
-            2/2 = 1
+          {/* Left: 4/4 J-man getting beamed */}
+          <g transform="translate(72, 114)">
+            <circle cx="0" cy="-22" r="19" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+            <text x="0" y="-14" textAnchor="middle" className="font-game" fontSize="22" fill="#EA580C">4</text>
+            <rect x="-15" y="-2" width="30" height="34" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+            <text x="0" y="23" textAnchor="middle" className="font-game" fontSize="22" fill="#1D4ED8">4</text>
+            <line x1="-8" y1="32" x2="-10" y2="56" stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="3.2" />
+            <line x1="8" y1="32" x2="10" y2="56" stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="3.2" />
+          </g>
+
+          {/* Yellow transform arrow */}
+          <text x="126" y="114" textAnchor="middle" className="font-game" fontSize="10.5" fill={gold}>빔 맞고 뿅!</text>
+          <path d="M 106 126 L 146 126" stroke="#FACC15" strokeWidth="4.5" strokeLinecap="round" />
+          <polygon points="142,118 156,126 142,134" fill="#FACC15" />
+
+          {/* Right: Giant cool sunglasses 1 character */}
+          <g transform="translate(186, 112)">
+            <path d="M -18 -20 L 0 -38 L 12 -38 L 12 42 L -8 42 L -8 -12 L -18 -4 Z" fill="#FFFFFF" stroke={darkBg ? '#FACC15' : INK} strokeWidth="3.2" strokeLinejoin="round" />
+            {/* Sunglasses */}
+            <rect x="-6" y="-28" width="9" height="6" rx="1" fill={INK} />
+            <rect x="4" y="-28" width="9" height="6" rx="1" fill={INK} />
+            <line x1="-4" y1="42" x2="-8" y2="62" stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="3.2" />
+            <line x1="8" y1="42" x2="12" y2="62" stroke={darkBg ? '#FFFFFF' : INK} strokeWidth="3.2" />
+          </g>
+
+          {/* Bottom banner */}
+          <rect x="16" y="162" width="208" height="25" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+          <text x="120" y="179" textAnchor="middle" className="font-game" fontSize="12.5" fill={INK}>
+            2/2 = 4/4 = 8/8 = <tspan fill="#DC2626">전부 1!</tspan>
           </text>
 
-          <text x="84" y="88" textAnchor="middle" fontSize="14" fontWeight="900" fill="#DC2626">
-            =
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12.2" fill={gold}>
+            분모와 분자가 쌍둥이면 무조건 1!!
           </text>
-
-          {/* 4/4 pizza */}
-          <circle cx="120" cy="84" r="22" fill="#FB923C" stroke={INK} strokeWidth="2" />
-          <line x1="120" y1="62" x2="120" y2="106" stroke={INK} strokeWidth="1.6" />
-          <line x1="98" y1="84" x2="142" y2="84" stroke={INK} strokeWidth="1.6" />
-          <text x="120" y="124" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B45309">
-            4/4 = 1
-          </text>
-
-          <text x="156" y="88" textAnchor="middle" fontSize="14" fontWeight="900" fill="#DC2626">
-            =
-          </text>
-
-          <rect x="172" y="64" width="44" height="40" rx="4" fill="#FEF08A" stroke={INK} strokeWidth="2" />
-          <text x="194" y="90" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">
-            1
-          </text>
-          <text x="194" y="124" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-            한 판 전체!
-          </text>
-
-          <Stickman x={40} y={164} scale={0.82} pose="hero" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B45309">
-              몇 조각으로 자르든 전부 모으면
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#DC2626">
-              2/2도, 4/4도, 100/100도 딱 1!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              분모와 분자가 쌍둥이면 = 1!
-            </text>
-          </SpeechBubble>
         </svg>
       );
+    }
 
-    /* 08: 단위분수 */
+    /* 08: 단위분수 (라벤더 + 레고 블록 조립!) */
     case 'fracdec3_unit_fraction':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#059669" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [필살] 단위분수 = 분자가 1인 블록!
+          <rect width="240" height="230" fill={softBg('#F5F3FF')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.8" fill="#6D28D9">
+            단위분수 = 분자가 1인 레고 블록!
           </text>
 
-          <rect x="16" y="46" width="208" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 3 blocks of 1/4 */}
+          {/* 3 chunky Lego unit-fraction blocks */}
           {[0, 1, 2].map((i) => (
-            <g key={i}>
-              <rect
-                x={26 + i * 40}
-                y="62"
-                width="36"
-                height="38"
-                rx="3"
-                fill="#A7F3D0"
-                stroke={INK}
-                strokeWidth="2"
-              />
-              <SvgFrac x={44 + i * 40} y={81} num={1} den={4} scale={0.8} />
+            <g key={i} transform={`translate(${16 + i * 44}, 54)`}>
+              {/* Lego top studs */}
+              <rect x="7" y="-7" width="10" height="7" rx="1" fill={softBg('#6EE7B7')} stroke={INK} strokeWidth="1.8" />
+              <rect x="23" y="-7" width="10" height="7" rx="1" fill={softBg('#6EE7B7')} stroke={INK} strokeWidth="1.8" />
+              <rect x="2" y="2" width="40" height="58" rx="4" fill={INK} />
+              <rect x="0" y="0" width="40" height="58" rx="4" fill={softBg('#A7F3D0')} stroke={INK} strokeWidth="2.4" />
+              <SvgFrac x={20} y={29} num={1} den={4} scale={1.1} numColor="#DC2626" denColor="#1D4ED8" />
             </g>
           ))}
-          <text x="156" y="85" textAnchor="middle" fontSize="13" fontWeight="900" fill={INK}>
-            =
+
+          <text x="158" y="88" textAnchor="middle" className="font-game" fontSize="22" fill="#6D28D9">=</text>
+
+          {/* Big assembled 3/4 */}
+          <rect x="176" y="54" width="52" height="62" rx="6" fill={INK} />
+          <rect x="172" y="50" width="52" height="62" rx="6" fill={softBg('#FEF08A')} stroke="#6D28D9" strokeWidth="2.6" />
+          <SvgFrac x={198} y={81} num={3} den={4} scale={1.38} numColor="#DC2626" denColor="#1D4ED8" />
+
+          {/* Hero J-man lifting + explanation */}
+          <Stickman x={54} y={150} scale={0.78} pose="hero" armL={[-13, 18]} armR={[20, -6]} />
+          <text x="150" y="150" textAnchor="middle" className="font-game" fontSize="13.5" fill="#6D28D9">
+            1/2, 1/3, 1/4, 1/5…
           </text>
-          <SvgFrac x={190} y={81} num={3} den={4} scale={1.15} />
-          <text x="120" y="126" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-            3/4 은 단위분수 1/4 이 3개 모인 것!
+          <text x="150" y="172" textAnchor="middle" className="font-game" fontSize="12" fill="#047857">
+            “3/4 = 1/4 블록 3개!”
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="sunglasses" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              1/2, 1/3, 1/4, 1/5처럼
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              분자가 1인 1조각이 "단위분수"!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">
-              모든 분수는 단위분수 조립품!
-            </text>
-          </SpeechBubble>
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#5B21B6">
+            분자가 1인 대표 조각 = 단위분수!
+          </text>
         </svg>
       );
 
-    /* 09: 분모가 같은 분수의 크기 비교 */
+    /* 09: 분모가 같은 분수 크기 비교 (웜 옐로우 + 왕관 승리 4/5!) */
     case 'fracdec3_compare_same_den':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#2563EB" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            분모 같으면 분자 큰 쪽이 승리!
+          <rect width="240" height="230" fill={softBg('#FEF9C3')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.8" fill="#92400E">
+            분모 같으면? 분자 큰 쪽이 승리!!
           </text>
 
-          <rect x="16" y="46" width="208" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* Top bar 3/5 */}
-          <text x="34" y="75" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1D4ED8">
-            3/5
-          </text>
+          {/* 3/5 bar */}
+          <text x="32" y="72" textAnchor="middle" className="font-game" fontSize="16" fill="#1D4ED8">3/5</text>
           {[0, 1, 2, 3, 4].map((i) => (
             <rect
               key={`t-${i}`}
-              x={56 + i * 30}
-              y="58"
-              width="30"
-              height="24"
-              fill={i < 3 ? '#93C5FD' : '#F8FAFC'}
+              x={54 + i * 33}
+              y="50"
+              width="33"
+              height="32"
+              fill={i < 3 ? '#93C5FD' : '#FFFFFF'}
               stroke={INK}
-              strokeWidth="1.8"
+              strokeWidth="2.2"
             />
           ))}
 
-          {/* Bottom bar 4/5 */}
-          <text x="34" y="112" textAnchor="middle" fontSize="11" fontWeight="900" fill="#EA580C">
-            4/5
-          </text>
+          {/* 4/5 bar + crown */}
+          <text x="32" y="118" textAnchor="middle" className="font-game" fontSize="16" fill="#EA580C">4/5</text>
           {[0, 1, 2, 3, 4].map((i) => (
             <rect
               key={`b-${i}`}
-              x={56 + i * 30}
-              y="94"
-              width="30"
-              height="24"
-              fill={i < 4 ? '#FB923C' : '#F8FAFC'}
+              x={54 + i * 33}
+              y="96"
+              width="33"
+              height="32"
+              fill={i < 4 ? '#FB923C' : '#FFFFFF'}
+              stroke={INK}
+              strokeWidth="2.2"
+            />
+          ))}
+          <polygon points="160,94 163,83 169,89 173,81 177,89 183,83 186,94" fill="#FACC15" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+
+          {/* Cool sunglasses J-man + giant inequality */}
+          <Stickman x={54} y={152} scale={0.76} pose="sunglasses" armL={[-13, 18]} armR={[20, -4]} />
+          <rect x="98" y="141" width="124" height="44" rx="6" fill={INK} />
+          <rect x="94" y="137" width="124" height="44" rx="6" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.6" />
+          <text x="156" y="167" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">
+            3/5 &lt; <tspan fill="#EA580C">4/5!</tspan>
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#92400E">
+            1칸 크기 같을 땐 더 많이 가진 쪽이 커!
+          </text>
+        </svg>
+      );
+
+    /* 10: [최대 함정] 단위분수 크기 비교 (볼드 로즈 + 1/2 거인 vs 1/8 쪼그라듦!) */
+    case 'fracdec3_compare_unit_trap':
+      return (
+        <svg viewBox="0 0 240 230" className="w-full h-full">
+          <rect width="240" height="230" fill={softBg('#FFF1F2')} />
+          {!isInkSaving && (
+            <g>
+              <rect x="0" y="0" width="240" height="10" fill="#DC2626" />
+              {[0, 28, 56, 84, 112, 140, 168, 196, 224].map((sx) => (
+                <polygon key={sx} points={`${sx},0 ${sx + 14},0 ${sx + 6},10 ${sx - 8},10`} fill="#FACC15" />
+              ))}
+            </g>
+          )}
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="30" textAnchor="middle" className="font-game" fontSize="13.2" fill="#B91C1C">
+            🚨 8이 크다고 1/8이 큰 게 아니야!
+          </text>
+
+          {/* Giant 1/2 */}
+          <text x="30" y="70" textAnchor="middle" className="font-game" fontSize="17" fill="#047857">1/2</text>
+          <rect x="52" y="46" width="88" height="36" fill="#4ADE80" stroke={INK} strokeWidth="2.6" />
+          <rect x="140" y="46" width="88" height="36" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="96" y="70" textAnchor="middle" className="font-game" fontSize="14" fill="#065F46">왕 큼!!</text>
+
+          {/* Tiny microscopic 1/8 */}
+          <text x="30" y="118" textAnchor="middle" className="font-game" fontSize="17" fill="#DC2626">1/8</text>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <rect
+              key={i}
+              x={52 + i * 22}
+              y="96"
+              width="22"
+              height="32"
+              fill={i === 0 ? '#F87171' : '#FFFFFF'}
               stroke={INK}
               strokeWidth="1.8"
             />
           ))}
-          <text x="120" y="133" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#DC2626">
-            3/5 &lt; 4/5 (1칸 더 길다!)
+          <text x="108" y="141" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            ▲ 코딱지 조각…
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="happy" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              분모 5가 같으면 1칸 크기 동일!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              1/5이 3개 vs 4개 → 4/5 승리!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              분모 같을 땐 분자만 비교하자!
-            </text>
-          </SpeechBubble>
+          {/* Panic J-man screaming */}
+          <Stickman x={48} y={152} scale={0.75} pose="panic" sweat armL={[-15, 6]} armR={[16, 6]} />
+          <rect x="80" y="149" width="146" height="35" rx="5" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" />
+          <text x="153" y="172" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
+            1/2 <tspan fill="#DC2626">&gt;</tspan> <tspan fill="#DC2626">1/8</tspan> !
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="11.8" fill="#991B1B">
+            단위분수는 분모가 작을수록 조각이 크다!
+          </text>
         </svg>
       );
 
-    /* 10: [최대 함정] 단위분수는 분모가 클수록 작다 */
-    case 'fracdec3_compare_unit_trap':
+    /* 11: 소수의 탄생 1/10 = 0.1 (다크 슬레이트 + 변신 번개 빔!) */
+    case 'fracdec3_decimal_birth': {
+      const darkBg = !isInkSaving;
+      const gold = darkBg ? '#FDE047' : '#B45309';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FFF7ED')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#DC2626" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">
-            [최대 함정] 단위분수는 분모 클수록 작다!
+          <rect width="240" height="230" fill={darkBg ? '#1E293B' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={darkBg ? '#475569' : INK} strokeWidth="2.4" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill={gold}>
+            ⚡ 소수 탄생! 1/10 = 0.1
           </text>
 
-          <rect x="14" y="44" width="212" height="98" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 1/2 bar */}
-          <text x="34" y="74" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#047857">
-            1/2
-          </text>
-          <rect x="54" y="56" width="80" height="26" fill="#4ADE80" stroke={INK} strokeWidth="2" />
-          <rect x="134" y="56" width="80" height="26" fill="#F8FAFC" stroke={INK} strokeWidth="2" />
+          {/* 10-grid bar */}
+          <g transform="translate(16, 40)">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <rect
+                key={i}
+                x={i * 20.8}
+                y="0"
+                width="20.8"
+                height="28"
+                fill={i === 0 ? '#FB923C' : darkBg ? '#334155' : '#FEF9C3'}
+                stroke={darkBg ? '#FFFFFF' : INK}
+                strokeWidth="1.8"
+              />
+            ))}
+          </g>
 
-          {/* 1/8 bar */}
-          <text x="34" y="110" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#DC2626">
-            1/8
-          </text>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <rect
-              key={i}
-              x={54 + i * 20}
-              y="92"
-              width="20"
-              height="26"
-              fill={i === 0 ? '#FCA5A5' : '#F8FAFC'}
-              stroke={INK}
-              strokeWidth="1.6"
-            />
-          ))}
-          <text x="120" y="135" textAnchor="middle" fontSize="11" fontWeight="900" fill="#DC2626">
-            1/2 &gt; 1/8 (8조각은 쪼그라듦!)
-          </text>
+          {/* Giant 1/10 -> lightning -> glowing 0.1 */}
+          <rect x="20" y="78" width="68" height="58" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+          <SvgFrac x={54} y={107} num={1} den={10} scale={1.38} numColor="#EA580C" denColor="#1D4ED8" />
 
-          <Stickman x={40} y={166} scale={0.82} pose="panic" sweat />
-          <SpeechBubble x={72} y={154} w={156} h={64} tailX={56} tailY={170}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              8이 2보다 크다고 1/8 고르면 땡!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#047857">
-              피자 1판을 8명이 나누면 코딱지!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#1D4ED8">
-              분자=1일 땐 분모 작을수록 큼!
-            </text>
-          </SpeechBubble>
-        </svg>
-      );
+          {/* Lightning bolt */}
+          <path d="M 118 76 L 106 106 L 120 106 L 110 138" fill="none" stroke="#FACC15" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
 
-    /* 11: 소수의 탄생 1/10 = 0.1 */
-    case 'fracdec3_decimal_birth':
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FFFBEB')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#D97706" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11.2" fontWeight="900" fill="#FFFFFF">
-            [핵심] 소수 변신! 1/10 = 0.1
-          </text>
-
-          <rect x="14" y="46" width="212" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 10 grid */}
-          {Array.from({ length: 10 }).map((_, i) => (
-            <rect
-              key={i}
-              x={22 + i * 19.6}
-              y="58"
-              width="19.6"
-              height="28"
-              fill={i === 0 ? '#FB923C' : '#FEF9C3'}
-              stroke={INK}
-              strokeWidth="1.6"
-            />
-          ))}
-
-          {/* 1/10 -> 0.1 */}
-          <SvgFrac x={76} y={114} num={1} den={10} scale={1.05} />
-          <text x="116" y="119" textAnchor="middle" fontSize="16" fontWeight="900" fill="#DC2626">
-            =
-          </text>
-          <text x="164" y="122" textAnchor="middle" className="font-game" fontSize="22" fill="#EA580C">
+          <rect x="136" y="78" width="84" height="58" rx="6" fill={darkBg ? '#7C2D12' : '#FFEDD5'} stroke="#FACC15" strokeWidth="2.8" />
+          <text x="178" y="119" textAnchor="middle" className="font-game" fontSize="34" fill={darkBg ? '#FEF08A' : '#EA580C'}>
             0.1
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="hero" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#B45309">
-              10칸 중 1칸은 분수로 1/10!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#EA580C">
-              점(.)을 달고 소수로 변신하면 0.1!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              1/10 과 0.1 은 완전히 똑같은 크기!
-            </text>
-          </SpeechBubble>
+          <Stickman x={54} y={152} scale={0.73} pose="hero" armL={[-13, 18]} armR={[20, -4]} />
+          <text x="150" y="177" textAnchor="middle" className="font-game" fontSize="13.5" fill={darkBg ? '#F8FAFC' : INK}>
+            “영 점 일” (쌍둥이!)
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill={gold}>
+            10칸 중 1칸은 분수로 1/10, 소수로 0.1!
+          </text>
         </svg>
       );
+    }
 
-    /* 12: 소수 읽기와 소수점 자리 규칙 */
+    /* 12: 소수 읽기와 소수점 자리 규칙 (스카이 블루 + 초대형 빨간 점 .) */
     case 'fracdec3_decimal_read':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect width="240" height="230" fill={softBg('#EFF6FF')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#2563EB" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            소수 읽기와 소수점(.) 자리 규칙!
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill="#1D4ED8">
+            빨간 점(.)이 경계선! 영 점 칠!
           </text>
 
-          <rect x="16" y="46" width="208" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="86" y="98" textAnchor="middle" className="font-game" fontSize="34" fill="#1D4ED8">
-            0
-          </text>
-          <circle cx="112" cy="96" r="4.5" fill="#DC2626" />
-          <text x="138" y="98" textAnchor="middle" className="font-game" fontSize="34" fill="#EA580C">
-            7
+          {/* Giant 0 . 7 display */}
+          <rect x="20" y="42" width="200" height="96" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.8" />
+          <text x="72" y="108" textAnchor="middle" className="font-game" fontSize="56" fill="#1D4ED8">0</text>
+          <circle cx="120" cy="103" r="9.5" fill="#DC2626" stroke={INK} strokeWidth="2.2" />
+          <text x="168" y="108" textAnchor="middle" className="font-game" fontSize="56" fill="#EA580C">7</text>
+
+          {/* Labels */}
+          <text x="72" y="59" textAnchor="middle" className="font-game" fontSize="9.8" fill="#1D4ED8">자연수 없음</text>
+          <text x="120" y="129" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">소수점(.)!</text>
+          <text x="168" y="59" textAnchor="middle" className="font-game" fontSize="9.8" fill="#EA580C">0.1이 7개</text>
+
+          {/* Sunglasses J-man pointing */}
+          <Stickman x={54} y={152} scale={0.75} pose="sunglasses" armL={[-13, 18]} armR={[20, -4]} />
+          <rect x="96" y="146" width="124" height="38" rx="6" fill={softBg('#FEF08A')} stroke={INK} strokeWidth="2.4" />
+          <text x="158" y="171" textAnchor="middle" className="font-game" fontSize="18" fill="#047857">
+            “영 점 칠!”
           </text>
 
-          <text x="64" y="64" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#1D4ED8">
-            자연수(없음)
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#1E40AF">
+            7/10 = 0.7! 점(.) 뒤가 0.1 조각 개수!
           </text>
-          <text x="112" y="122" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#DC2626">
-            소수점(.)
-          </text>
-          <text x="164" y="64" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#EA580C">
-            0.1이 7개!
-          </text>
-          <text x="184" y="96" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#047857">
-            "영 점 칠"
-          </text>
-
-          <Stickman x={40} y={164} scale={0.82} pose="sunglasses" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              7/10 = 0.7 ("영 점 칠")!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="9.8" fontWeight="900" fill="#DC2626">
-              빨간 점(.)은 1 이상과 1 미만 경계!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              점 뒤 숫자가 0.1 조각 개수야!
-            </text>
-          </SpeechBubble>
         </svg>
       );
 
-    /* 13: 소수는 0.1이 몇 개인지 세기 */
+    /* 13: 소수는 0.1이 몇 개인지 세기 (볼드 민트 + 0.1 기차 블록!) */
     case 'fracdec3_decimal_blocks':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
           <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#059669" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [필살] 0.1이 몇 개인지 세면 끝!
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill="#047857">
+            0.1 블록이 몇 개인지 세면 끝!
           </text>
 
-          <rect x="14" y="46" width="212" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {Array.from({ length: 10 }).map((_, i) => (
-            <rect
-              key={i}
-              x={22 + i * 19.6}
-              y="56"
-              width="19.6"
-              height="26"
-              fill={i < 6 ? '#34D399' : '#F1F5F9'}
-              stroke={INK}
-              strokeWidth="1.6"
-            />
-          ))}
-          <text x="81" y="73" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={INK}>
-            0.1 × 6칸 = 0.6
+          {/* 6 connected 0.1 train cars */}
+          <g transform="translate(14, 46)">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <g key={i}>
+                <rect x={i * 35} y="0" width="32" height="36" rx="4" fill="#34D399" stroke={INK} strokeWidth="2.2" />
+                <text x={i * 35 + 16} y="23" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>0.1</text>
+                {i < 5 && <line x1={i * 35 + 32} y1="18" x2={i * 35 + 35} y2="18" stroke={INK} strokeWidth="2.6" />}
+              </g>
+            ))}
+          </g>
+
+          {/* Big result badge */}
+          <rect x="20" y="96" width="200" height="44" rx="6" fill={INK} />
+          <rect x="16" y="92" width="200" height="44" rx="6" fill="#FFFFFF" stroke="#059669" strokeWidth="2.6" />
+          <text x="116" y="121" textAnchor="middle" className="font-game" fontSize="19" fill="#047857">
+            6개 = <tspan fill="#DC2626">0.6!</tspan>
           </text>
 
-          <text x="120" y="106" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#1D4ED8">
-            0.1이 6개 → 0.6 (6/10)
-          </text>
-          <text x="120" y="126" textAnchor="middle" fontSize="10.2" fontWeight="900" fill="#EA580C">
-            0.1이 13개 → 1.3 (1과 0.3)!
+          {/* Bonus turbo tip: 13 -> 1.3 */}
+          <Stickman x={54} y={152} scale={0.75} pose="happy" armL={[-13, 18]} armR={[20, -4]} />
+          <rect x="92" y="146" width="132" height="36" rx="5" fill={softBg('#FEF9C3')} stroke="#D97706" strokeWidth="2.4" />
+          <text x="158" y="169" textAnchor="middle" className="font-game" fontSize="14" fill="#B45309">
+            13개 모이면 <tspan fill="#DC2626">1.3!</tspan>
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="happy" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              0.1 블록이 10개 모이면 딱 1!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              10개 넘으면 소수점 앞이 1로 변신!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">
-              0.1 개수 세기는 10원 동전 세기와 같아!
-            </text>
-          </SpeechBubble>
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#065F46">
+            0.1이 10개 넘으면 소수점 앞이 1로 변신!
+          </text>
         </svg>
       );
 
-    /* 14: 자연수 + 소수 합체 */
+    /* 14: 자연수 + 소수 합체 (웜 크림 + 자석 1 + 0.4 = 1.4!) */
     case 'fracdec3_whole_decimal':
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#ECFDF5')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#059669" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-            [필살] 1과 0.4 합체 = 1.4!
+          <rect width="240" height="230" fill={softBg('#FFFBEB')} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={INK} strokeWidth="2.6" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="14.2" fill="#B45309">
+            자연수 1 + 소수 0.4 = 착 합체!
           </text>
 
-          <rect x="14" y="46" width="212" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 1 bar + 0.4 bar */}
-          <rect x="24" y="58" width="90" height="24" fill="#60A5FA" stroke={INK} strokeWidth="1.8" />
-          <text x="69" y="74" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#FFFFFF">
-            자연수 1 (1 cm)
-          </text>
-          <text x="122" y="74" textAnchor="middle" fontSize="12" fontWeight="900" fill={INK}>
-            +
-          </text>
+          {/* Giant 1 bar + 0.4 bar */}
+          <rect x="18" y="48" width="94" height="38" rx="4" fill="#60A5FA" stroke={INK} strokeWidth="2.6" />
+          <text x="65" y="73" textAnchor="middle" className="font-game" fontSize="15.5" fill="#FFFFFF">1 (1 cm)</text>
+
+          <text x="124" y="75" textAnchor="middle" className="font-game" fontSize="22" fill="#DC2626">+</text>
+
           {[0, 1, 2, 3].map((i) => (
             <rect
               key={i}
-              x={132 + i * 16}
-              y="58"
-              width="16"
-              height="24"
+              x={136 + i * 21}
+              y="48"
+              width="21"
+              height="38"
               fill="#FB923C"
               stroke={INK}
-              strokeWidth="1.6"
+              strokeWidth="2.2"
             />
           ))}
-          <text x="164" y="95" textAnchor="middle" fontSize="9" fontWeight="900" fill="#EA580C">
+          <text x="178" y="102" textAnchor="middle" className="font-game" fontSize="10.8" fill="#EA580C">
             0.4 (4 mm)
           </text>
 
-          <text x="120" y="124" textAnchor="middle" className="font-game" fontSize="16" fill="#047857">
-            1 + 0.4 = 1.4 ("일 점 사")
+          {/* Magnet arrow down */}
+          <text x="120" y="108" textAnchor="middle" className="font-game" fontSize="12" fill="#059669">▼ 합체!</text>
+
+          {/* Giant 1.4 cm badge */}
+          <rect x="50" y="116" width="144" height="52" rx="6" fill={INK} />
+          <rect x="46" y="112" width="144" height="52" rx="6" fill={softBg('#DCFCE7')} stroke="#059669" strokeWidth="2.8" />
+          <text x="118" y="149" textAnchor="middle" className="font-game" fontSize="30" fill="#047857">
+            <tspan fill="#1D4ED8">1</tspan>.<tspan fill="#EA580C">4</tspan> cm
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="hero" armR={[18, 6]} />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1D4ED8">
-              0 자리에 자연수 1이 쏙 들어가서
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill="#EA580C">
-              1 cm 4 mm = 1.4 cm로 변신!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#047857">
-              1보다 큰 수와 0.몇의 합체 공식!
-            </text>
-          </SpeechBubble>
+          <Stickman x={28} y={152} scale={0.72} pose="hero" armL={[-10, 18]} armR={[16, -2]} />
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill="#92400E">
+            0 자리에 1이 쏙! “일 점 사” 완성!
+          </text>
         </svg>
       );
 
-    /* 15: [함정] 0.9 vs 1.2 크기 비교 */
-    case 'fracdec3_decimal_compare_trap':
+    /* 15: [함정] 0.9 vs 1.2 크기 비교 (다크 네이비 + 앞자리 스포트라이트!) */
+    case 'fracdec3_decimal_compare_trap': {
+      const darkBg = !isInkSaving;
+      const gold = darkBg ? '#FDE047' : '#DC2626';
       return (
         <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect width="240" height="230" fill={softBg('#FFF7ED')} />
-          <rect x="10" y="10" width="220" height="26" rx="4" fill="#DC2626" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" fontSize="10.8" fontWeight="900" fill="#FFFFFF">
-            [함정] 0.9 vs 1.2 — 자연수부터 봐!
+          <rect width="240" height="230" fill={darkBg ? '#0F172A' : '#FFFFFF'} />
+          <line x1="0" y1="192" x2="240" y2="192" stroke={darkBg ? '#475569' : INK} strokeWidth="2.4" />
+
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.5" fill={gold}>
+            9에 속지 마! 앞자리(0 vs 1)!!
           </text>
 
-          <rect x="16" y="46" width="208" height="94" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          {/* 0.9 */}
-          <rect x="28" y="60" width="66" height="46" rx="4" fill="#FEF2F2" stroke="#DC2626" strokeWidth="2" />
-          <text x="61" y="90" textAnchor="middle" className="font-game" fontSize="22">
-            <tspan fill="#DC2626">0</tspan>
-            <tspan fill={INK}>.9</tspan>
+          {/* Left 0.9 spotlight on 0 */}
+          <rect x="14" y="44" width="88" height="84" rx="6" fill={darkBg ? '#450A0A' : '#FEE2E2'} stroke="#EF4444" strokeWidth="2.8" />
+          <circle cx="42" cy="86" r="21" fill="none" stroke={gold} strokeWidth="3" strokeDasharray="4 2" />
+          <text x="58" y="99" textAnchor="middle" className="font-game" fontSize="34">
+            <tspan fill={darkBg ? '#FCA5A5' : '#DC2626'}>0</tspan>
+            <tspan fill={darkBg ? '#94A3B8' : '#64748B'}>.9</tspan>
           </text>
-          <text x="61" y="122" textAnchor="middle" fontSize="9" fontWeight="900" fill="#DC2626">
-            앞이 0 (1 미만)
+          <text x="58" y="120" textAnchor="middle" className="font-game" fontSize="10" fill={darkBg ? '#FCA5A5' : '#B91C1C'}>
+            앞이 0 (작음!)
           </text>
 
-          <text x="120" y="90" textAnchor="middle" className="font-game" fontSize="22" fill="#047857">
+          <text x="120" y="98" textAnchor="middle" className="font-game" fontSize="30" fill={darkBg ? '#6EE7B7' : '#059669'}>
             &lt;
           </text>
 
-          {/* 1.2 */}
-          <rect x="146" y="60" width="66" height="46" rx="4" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
-          <text x="179" y="90" textAnchor="middle" className="font-game" fontSize="22">
-            <tspan fill="#059669">1</tspan>
-            <tspan fill={INK}>.2</tspan>
+          {/* Right 1.2 spotlight on 1 + crown */}
+          <rect x="138" y="44" width="88" height="84" rx="6" fill={darkBg ? '#064E3B' : '#DCFCE7'} stroke={darkBg ? '#34D399' : '#059669'} strokeWidth="2.8" />
+          <polygon points="154,52 157,41 163,47 167,39 171,47 177,41 180,52" fill="#FACC15" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="166" cy="86" r="21" fill="none" stroke="#FACC15" strokeWidth="3" />
+          <text x="182" y="99" textAnchor="middle" className="font-game" fontSize="34">
+            <tspan fill={darkBg ? '#FEF08A' : '#059669'}>1</tspan>
+            <tspan fill={darkBg ? '#E2E8F0' : INK}>.2</tspan>
           </text>
-          <text x="179" y="122" textAnchor="middle" fontSize="9" fontWeight="900" fill="#047857">
-            앞이 1 (1 이상!)
+          <text x="182" y="120" textAnchor="middle" className="font-game" fontSize="10" fill={darkBg ? '#6EE7B7' : '#047857'}>
+            앞이 1 (승리!)
           </text>
 
-          <Stickman x={40} y={164} scale={0.82} pose="crying" sweat />
-          <SpeechBubble x={72} y={154} w={156} h={62} tailX={56} tailY={168}>
-            <text x="150" y="174" textAnchor="middle" fontSize="10" fontWeight="900" fill="#DC2626">
-              9가 크다고 0.9 고르면 완전 낚임!
-            </text>
-            <text x="150" y="191" textAnchor="middle" fontSize="10" fontWeight="900" fill="#047857">
-              소수점 앞 자연수(0 vs 1) 먼저 비교!
-            </text>
-            <text x="150" y="208" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1D4ED8">
-              자연수 같을 때만 소수점 뒤 비교!
-            </text>
-          </SpeechBubble>
+          {/* Crying J-man tricked by 9 */}
+          <Stickman x={54} y={152} scale={0.75} pose="crying" sweat armL={[-13, 18]} armR={[20, -4]} />
+          <text x="150" y="168" textAnchor="middle" className="font-game" fontSize="13.2" fill={darkBg ? '#F8FAFC' : INK}>
+            “9 보고 골랐다가 낚임ㅠㅠ”
+          </text>
+
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="12" fill={gold}>
+            소수점 앞 자연수부터 먼저 비교하자!
+          </text>
         </svg>
       );
+    }
 
     /* 16: 최종 보스 */
     case 'fracdec3_boss': {

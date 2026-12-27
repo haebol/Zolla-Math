@@ -72,6 +72,7 @@ interface RichFractionTextProps {
   small?: boolean;
   onDarkHeader?: boolean;
   className?: string;
+  highlightStyle?: 'textbook' | 'easy';
 }
 
 /**
@@ -83,18 +84,32 @@ export const RichFractionText: React.FC<RichFractionTextProps> = ({
   small = false,
   onDarkHeader = false,
   className = '',
+  highlightStyle = 'textbook',
 }) => {
   const parts = text.split(/(\[\[(?:[^\]|]+\|)?[^\]/]+\/[^\]]+\]\]|\{\{[^}]+\}\})/g);
+  let highlightIndex = 0;
 
   return (
     <span className={className}>
       {parts.map((part, idx) => {
         const highlightMatch = part.match(/^\{\{([^}]+)\}\}$/);
         if (highlightMatch) {
+          const isEven = highlightIndex % 2 === 0;
+          highlightIndex += 1;
+          if (highlightStyle === 'easy') {
+            return (
+              <span
+                key={idx}
+                className={`font-bold ${isEven ? 'text-red-600' : 'text-blue-700'}`}
+              >
+                {highlightMatch[1]}
+              </span>
+            );
+          }
           return (
             <span
               key={idx}
-              className="bg-yellow-200 border-b-[2px] border-red-500 px-[2px] font-bold text-slate-900 rounded-[1px]"
+              className="bg-[#FEF08A] border-b-[1.5px] border-red-500 px-[1.5px] font-bold text-slate-900 rounded-[1px]"
             >
               {highlightMatch[1]}
             </span>

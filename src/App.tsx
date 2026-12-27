@@ -31,6 +31,25 @@ import {
   WorksheetDuplexMode,
 } from './types/card';
 import { BINDER_PRESETS, INITIAL_FRACTION_CARDS } from './data/fractionCards';
+import { INITIAL_NUM1_1_CARDS } from './data/num1_1Cards';
+import { INITIAL_SHAPE1_1_CARDS } from './data/shape1_1Cards';
+import { INITIAL_CMP1_1_CARDS } from './data/cmp1_1Cards';
+import { INITIAL_NUM50_CARDS } from './data/num50Cards';
+import { INITIAL_NUM100_CARDS } from './data/num100Cards';
+import { INITIAL_SHAPE1_2_CARDS } from './data/shape1_2Cards';
+import { INITIAL_NUM3D_CARDS } from './data/num3dCards';
+import { INITIAL_FIG2_1_CARDS } from './data/fig2_1Cards';
+import { INITIAL_LEN2_1_CARDS } from './data/len2_1Cards';
+import { INITIAL_SORT2_1_CARDS } from './data/sort2_1Cards';
+import { INITIAL_MUL2_1_CARDS } from './data/mul2_1Cards';
+import { INITIAL_LEN2_2_CARDS } from './data/len2_2Cards';
+import { INITIAL_GRAPH2_2_CARDS } from './data/graph2_2Cards';
+import { INITIAL_RULE2_2_CARDS } from './data/rule2_2Cards';
+import { INITIAL_FIG3_1_CARDS } from './data/fig3_1Cards';
+import { INITIAL_BAR4_1_CARDS } from './data/bar4_1Cards';
+import { INITIAL_RULE4_1_CARDS } from './data/rule4_1Cards';
+import { INITIAL_LINE4_2_CARDS } from './data/line4_2Cards';
+import { INITIAL_POLY4_2_CARDS } from './data/poly4_2Cards';
 import { INITIAL_ADDSUB1_1_CARDS } from './data/addSub1_1Cards';
 import { INITIAL_ADDSUB1_CARDS } from './data/addSub1Cards';
 import { INITIAL_CLOCK1_CARDS } from './data/clock1Cards';
@@ -91,6 +110,7 @@ import {
 import { HandwritingCardCreator } from './components/HandwritingCardCreator';
 import { BlogStudioView } from './components/BlogStudioView';
 import { YouTubeStudioView } from './components/YouTubeStudioView';
+import { VideoCardShortsStudio } from './components/VideoCardShortsStudio';
 import { AdminStudioView } from './components/AdminStudioView';
 import { FractionPlayStudio } from './components/FractionPlayStudio';
 import { MulBibleJollamanStudio } from './components/MulBibleJollamanStudio';
@@ -184,7 +204,8 @@ type TeacherSubTab =
   | 'full_print'
   | 'lab_worksheet'
   | 'blog'
-  | 'youtube';
+  | 'youtube'
+  | 'video_shorts';
 type AdminLabTool =
   | 'hub'
   | 'video_gallery'
@@ -208,16 +229,31 @@ type UnitDomain = 'calc' | 'measure' | 'shape' | 'other';
 type GalleryColMode = 'auto' | 2 | 3 | 4;
 
 const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
+  '1-1-1': 'calc',
+  '1-1-2': 'shape',
   '1-1-3': 'calc',
+  '1-1-4': 'measure',
+  '1-1-5': 'calc',
+  '1-2-1': 'calc',
   '1-2-2': 'calc',
+  '1-2-3': 'shape',
   '1-2-4': 'calc',
   '1-2-5': 'measure',
   '1-2-6': 'calc',
+  '2-1-1': 'calc',
+  '2-1-2': 'shape',
   '2-1-3': 'calc',
+  '2-1-4': 'measure',
+  '2-1-5': 'other',
+  '2-1-6': 'calc',
   '2-2-1': 'calc',
   '2-2-2': 'calc',
+  '2-2-3': 'measure',
   '2-2-4': 'measure',
+  '2-2-5': 'other',
+  '2-2-6': 'other',
   '3-1-1': 'calc',
+  '3-1-2': 'shape',
   '3-1-3': 'calc',
   '3-1-4': 'calc',
   '3-1-5L': 'measure',
@@ -233,10 +269,14 @@ const UNIT_DOMAIN: Record<UnitId, UnitDomain> = {
   '4-1-2': 'shape',
   '4-1-3': 'calc',
   '4-1-4': 'shape',
+  '4-1-5': 'other',
+  '4-1-6': 'other',
   '4-2-1': 'calc',
   '4-2-2': 'shape',
   '4-2-3': 'calc',
   '4-2-4': 'shape',
+  '4-2-5': 'other',
+  '4-2-6': 'shape',
   '5-1-1': 'calc',
   '5-1-2': 'calc',
   '5-1-3': 'other',
@@ -276,16 +316,31 @@ const DOMAIN_PHASE_CONFIG: Record<
 };
 
 const GALLERY_UNIT_ORDER: UnitId[] = [
+  '1-1-1',
+  '1-1-2',
   '1-1-3',
+  '1-1-4',
+  '1-1-5',
+  '1-2-1',
   '1-2-2',
+  '1-2-3',
   '1-2-4',
   '1-2-5',
   '1-2-6',
+  '2-1-1',
+  '2-1-2',
   '2-1-3',
+  '2-1-4',
+  '2-1-5',
+  '2-1-6',
   '2-2-1',
   '2-2-2',
+  '2-2-3',
   '2-2-4',
+  '2-2-5',
+  '2-2-6',
   '3-1-1',
+  '3-1-2',
   '3-1-3',
   '3-1-4',
   '3-1-5L',
@@ -301,10 +356,14 @@ const GALLERY_UNIT_ORDER: UnitId[] = [
   '4-1-2',
   '4-1-3',
   '4-1-4',
+  '4-1-5',
+  '4-1-6',
   '4-2-1',
   '4-2-2',
   '4-2-3',
   '4-2-4',
+  '4-2-5',
+  '4-2-6',
   '5-1-1',
   '5-1-2',
   '5-1-3',
@@ -383,21 +442,36 @@ function clearStoredAdminToken(): void {
 }
 
 // 코드 기본값 공개 설정 (추후 새 단원 해금 시 이 배열에 UnitId를 추가)
-const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '3-1-4', '3-2-1', '4-1-3'];
+const PUBLIC_UNIT_IDS: readonly UnitId[] = ['3-2-4', '2-2-2', '4-1-3', '5-1-4'];
 const PUBLIC_UNIT_SET = new Set<UnitId>(PUBLIC_UNIT_IDS);
 const PUBLIC_PRINT_ENABLED = true;
 
 const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
+  '1-1-1': INITIAL_NUM1_1_CARDS,
+  '1-1-2': INITIAL_SHAPE1_1_CARDS,
   '1-1-3': INITIAL_ADDSUB1_1_CARDS,
+  '1-1-4': INITIAL_CMP1_1_CARDS,
+  '1-1-5': INITIAL_NUM50_CARDS,
+  '1-2-1': INITIAL_NUM100_CARDS,
   '1-2-2': INITIAL_ADDSUB1_CARDS,
+  '1-2-3': INITIAL_SHAPE1_2_CARDS,
   '1-2-4': INITIAL_ADDSUB2_CARDS,
   '1-2-5': INITIAL_CLOCK1_CARDS,
   '1-2-6': INITIAL_ADDSUB_CARDS,
+  '2-1-1': INITIAL_NUM3D_CARDS,
+  '2-1-2': INITIAL_FIG2_1_CARDS,
   '2-1-3': INITIAL_ADDSUB2_1_CARDS,
+  '2-1-4': INITIAL_LEN2_1_CARDS,
+  '2-1-5': INITIAL_SORT2_1_CARDS,
+  '2-1-6': INITIAL_MUL2_1_CARDS,
   '2-2-1': INITIAL_FOURDIGIT_CARDS,
   '2-2-2': INITIAL_GUGUDAN_CARDS,
+  '2-2-3': INITIAL_LEN2_2_CARDS,
   '2-2-4': INITIAL_CLOCK_CARDS,
+  '2-2-5': INITIAL_GRAPH2_2_CARDS,
+  '2-2-6': INITIAL_RULE2_2_CARDS,
   '3-1-1': INITIAL_ADDSUB3_1_CARDS,
+  '3-1-2': INITIAL_FIG3_1_CARDS,
   '3-1-3': INITIAL_DIV3_1_CARDS,
   '3-1-4': INITIAL_MUL3_1_CARDS,
   '3-1-5L': INITIAL_LENGTH3_CARDS,
@@ -413,10 +487,14 @@ const DEFAULT_DECKS: Record<UnitId, ConceptCard[]> = {
   '4-1-2': INITIAL_ANGLE4_CARDS,
   '4-1-3': INITIAL_MULDIV4_CARDS,
   '4-1-4': INITIAL_MOVE4_CARDS,
+  '4-1-5': INITIAL_BAR4_1_CARDS,
+  '4-1-6': INITIAL_RULE4_1_CARDS,
   '4-2-1': INITIAL_FRACADD_CARDS,
   '4-2-2': INITIAL_TRI4_CARDS,
   '4-2-3': INITIAL_DECADD_CARDS,
   '4-2-4': INITIAL_QUAD4_CARDS,
+  '4-2-5': INITIAL_LINE4_2_CARDS,
+  '4-2-6': INITIAL_POLY4_2_CARDS,
   '5-1-1': INITIAL_MIXED5_CARDS,
   '5-1-2': INITIAL_DIVMUL5_CARDS,
   '5-1-3': INITIAL_RULE5_CARDS,
@@ -668,7 +746,8 @@ export default function App() {
         saved === 'full_print' ||
         saved === 'lab_worksheet' ||
         saved === 'blog' ||
-        saved === 'youtube'
+        saved === 'youtube' ||
+        saved === 'video_shorts'
       ) {
         return saved;
       }
@@ -1185,14 +1264,16 @@ export default function App() {
   const basicCount = baseGalleryCards.filter((c) => c.badgeLabel === '기본').length;
   const skillCount = baseGalleryCards.filter((c) => c.badgeLabel === '필살').length;
   const specialCount = baseGalleryCards.filter((c) =>
-    ['도감', '핵심', '함정', '도전', '스페셜', '보스', '칭찬', '손필기'].includes(c.badgeLabel)
+    ['도감', '원리', '선수학습', '핵심', '함정', '도전', '스페셜', '총정리', '보스', '칭찬', '손필기'].includes(
+      c.badgeLabel
+    )
   ).length;
 
   const galleryFilteredCards = baseGalleryCards.filter((c) => {
     if (deckFilter === 'BASIC') return c.badgeLabel === '기본';
     if (deckFilter === 'SKILL') return c.badgeLabel === '필살';
     if (deckFilter === 'SPECIAL_BOSS') {
-      return ['도감', '핵심', '함정', '도전', '스페셜', '보스', '칭찬', '손필기'].includes(
+      return ['도감', '원리', '선수학습', '핵심', '함정', '도전', '스페셜', '총정리', '보스', '칭찬', '손필기'].includes(
         c.badgeLabel
       );
     }
@@ -2059,7 +2140,7 @@ export default function App() {
                   <div className="flex items-center justify-between gap-2 border-t border-slate-100 lg:border-t-0">
                     <nav
                       aria-label="관리자 메뉴"
-                      className="grid grid-cols-4 sm:grid-cols-7 lg:flex lg:items-center lg:gap-1 w-full lg:w-auto"
+                      className="grid grid-cols-4 sm:grid-cols-8 lg:flex lg:items-center lg:gap-1 w-full lg:w-auto"
                     >
                       {(
                         [
@@ -2070,6 +2151,7 @@ export default function App() {
                           { id: 'lab_worksheet', label: '실험', shortLabel: '실험', Icon: Gamepad2 },
                           { id: 'blog', label: '블로그', shortLabel: '블로그', Icon: BookOpen },
                           { id: 'youtube', label: '유튜브', shortLabel: '유튜브', Icon: Youtube },
+                          { id: 'video_shorts', label: '영상 카드 쇼츠', shortLabel: '쇼츠', Icon: Play },
                         ] as const
                       ).map(({ id, label, shortLabel, Icon }) => {
                         const active = teacherSubTab === id;
@@ -2639,6 +2721,12 @@ export default function App() {
             {teacherSubTab === 'youtube' && (
               <div className="max-w-[1200px] mx-auto px-2 sm:px-6 py-3">
                 <YouTubeStudioView fractionCards={decks['3-2-4']} />
+              </div>
+            )}
+
+            {teacherSubTab === 'video_shorts' && (
+              <div className="max-w-[1200px] mx-auto px-2 sm:px-4 py-2">
+                <VideoCardShortsStudio unitId="4-1-3" />
               </div>
             )}
           </div>

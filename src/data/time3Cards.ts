@@ -14,9 +14,9 @@ export const INITIAL_TIME3_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText:
-      '설명서 1장 + 시계·60진법 선수학습 2장 + 초침·1분=60초·시각과 시간·받아올림/받아내림·보스·칭찬 15장 = 총 18장!',
+      '설명서 1장 + 초침·1분=60초·시각과 시간·받아올림/받아내림·보스·칭찬 15장 = 총 16장!',
     easyTipText:
-      '18장 다 모으면 3학년 시간 왕! 1분=60초부터 60 빌려오기 뺄셈까지 한 번에 마스터!',
+      '16장 다 모으면 3학년 시간 왕! 1분=60초부터 60 빌려오기 뺄셈까지 한 번에 마스터!',
   },
   {
     id: 'time3-03',
@@ -262,11 +262,11 @@ export const INITIAL_TIME3_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 3-1 시간 18장 완주 인증!',
+    title: '축하해! 3-1 시간 16장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'time3_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 16,
+    numerator: 16,
     whole: 1,
     tipText:
       '초침 읽기, 1분=60초 환산, 시각과 시간 구별, 60 받아올림·받아내림까지 전부 정복했어! 3학년 시간 왕 인정!',

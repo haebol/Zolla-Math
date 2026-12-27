@@ -253,63 +253,6 @@ export const Rule5ComicScene: React.FC<Rule5ComicSceneProps> = ({
       );
     }
 
-    case 'rule5_prereq_pattern': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <line x1="0" y1="204" x2="240" y2="204" stroke={INK} strokeWidth="2.4" />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">
-            4학년 ‘한 줄’ ➔ 5학년 ‘두 줄 짝꿍’!
-          </text>
-
-          {/* 4th grade one-row strip */}
-          <rect x="14" y="34" width="212" height="44" rx="2" fill={INK} />
-          <rect x="12" y="32" width="212" height="44" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="20" y="48" className="font-game" fontSize="9.5" fill="#64748B">4학년 한 줄:</text>
-          {[2, 4, 6, 8].map((num, idx) => (
-            <g key={num} transform={`translate(${94 + idx * 32}, 52)`}>
-              <rect x="-11" y="-11" width="22" height="22" rx="3" fill={softBg('#E0F2FE')} stroke={INK} strokeWidth="1.6" />
-              <text x="0" y="4.5" textAnchor="middle" className="font-game" fontSize="11.5" fill={INK}>{num}</text>
-              {idx < 3 && (
-                <text x="16" y="-8" textAnchor="middle" className="font-game" fontSize="8.5" fill="#EA580C">+2</text>
-              )}
-            </g>
-          ))}
-
-          {/* Jump arrow */}
-          <path d="M 75 82 Q 120 96 165 88" fill="none" stroke="#EF4444" strokeWidth="2.4" strokeDasharray="4 2" />
-          <polygon points="163,83 171,88 163,93" fill="#EF4444" />
-
-          {/* Jumping J-man */}
-          <Stickman x={48} y={136} scale={0.88} pose="happy" armL={[-16, -6]} armR={[16, -8]} />
-          <text x="48" y="200" textAnchor="middle" className="font-game" fontSize="9.5" fill="#047857">점프!</text>
-
-          {/* 5th grade two-row table */}
-          <rect x="92" y="102" width="138" height="72" rx="2" fill={INK} />
-          <rect x="90" y="100" width="138" height="72" rx="2" fill={softBg('#FEF9C3')} stroke={INK} strokeWidth="2.2" />
-          <text x="159" y="116" textAnchor="middle" className="font-game" fontSize="10" fill="#B45309">
-            5학년 두 줄 (□ ↔ △)
-          </text>
-          <line x1="90" y1="122" x2="228" y2="122" stroke={INK} strokeWidth="1.5" />
-          <line x1="90" y1="147" x2="228" y2="147" stroke={INK} strokeWidth="1.5" />
-          {['□', '1', '2', '3'].map((val, idx) => (
-            <g key={val}>
-              <text x={108 + idx * 33} y="139" textAnchor="middle" className="font-game" fontSize="11" fill="#1D4ED8">{val}</text>
-              {idx > 0 && (
-                <line x1={91 + idx * 33} y1="122" x2={91 + idx * 33} y2="172" stroke={INK} strokeWidth="1.2" />
-              )}
-            </g>
-          ))}
-          {['△', '4', '8', '12'].map((val, idx) => (
-            <text key={val} x={108 + idx * 33} y="164" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">{val}</text>
-          ))}
-          <text x="159" y="192" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            위아래 짝끼리 연결!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 두 양 사이의 대응 관계 */
     case 'rule5_two_quantities': {
       return (

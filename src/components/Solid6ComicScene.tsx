@@ -222,59 +222,6 @@ export const Solid6ComicScene: React.FC<Solid6ComicSceneProps> = ({
       );
     }
 
-    case 'solid6_prereq_prism_vs_cylinder': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 각진 밑면 vs 둥근 원 밑면!
-          </text>
-
-          {/* 왼쪽: 6-1 각기둥/각뿔 */}
-          <rect x="14" y="34" width="98" height="148" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="63" y="51" textAnchor="middle" className="font-game" fontSize="10" fill="#475569">
-            6-1 각기둥·각뿔
-          </text>
-          {/* 삼각기둥 */}
-          <polygon points="38,76 63,62 88,76" fill="#E2E8F0" stroke={INK} strokeWidth="1.8" />
-          <polygon points="38,76 63,76 63,116 38,116" fill="#CBD5E1" stroke={INK} strokeWidth="1.8" />
-          <polygon points="63,76 88,76 88,116 63,116" fill="#94A3B8" stroke={INK} strokeWidth="1.8" />
-          {/* 사각뿔 */}
-          <polygon points="63,128 40,156 86,156" fill="#E2E8F0" stroke={INK} strokeWidth="1.8" />
-          <text x="63" y="174" textAnchor="middle" className="font-game" fontSize="9.2" fill="#334155">
-            밑면 = 다각형 (각짐)
-          </text>
-
-          {/* 오른쪽: 6-2 원기둥/원뿔/구 */}
-          <rect x="128" y="34" width="98" height="148" rx="2" fill="#FEFCE8" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="177" y="51" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">
-            6-2 원기둥·원뿔·구
-          </text>
-          {/* 원기둥 */}
-          <ellipse cx="155" cy="108" rx="14" ry="5" fill="#93C5FD" stroke={INK} strokeWidth="1.6" />
-          <rect x="141" y="72" width="28" height="36" fill="#BFDBFE" />
-          <line x1="141" y1="72" x2="141" y2="108" stroke={INK} strokeWidth="1.8" />
-          <line x1="169" y1="72" x2="169" y2="108" stroke={INK} strokeWidth="1.8" />
-          <ellipse cx="155" cy="72" rx="14" ry="5" fill="#60A5FA" stroke={INK} strokeWidth="1.6" />
-
-          {/* 원뿔 */}
-          <ellipse cx="198" cy="108" rx="14" ry="5" fill="#6EE7B7" stroke={INK} strokeWidth="1.6" />
-          <path d="M 184 108 L 198 68 L 212 108" fill="#A7F3D0" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-
-          {/* 구 */}
-          <circle cx="177" cy="140" r="15" fill="#FDE047" stroke={INK} strokeWidth="1.8" />
-          <text x="177" y="174" textAnchor="middle" className="font-game" fontSize="9.2" fill="#EA580C">
-            밑면·겉면 = 둥근 원!
-          </text>
-
-          <rect x="18" y="192" width="204" height="28" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="210" textAnchor="middle" className="font-game" fontSize="10" fill="#1D4ED8">
-            선분 대신 ‘원’과 ‘굽은 면’으로 변신한 입체도형!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 원기둥의 뜻과 구성 요소 */
     case 'solid6_cylinder_def': {
       return (

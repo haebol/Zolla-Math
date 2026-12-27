@@ -3,7 +3,7 @@ import { Play } from 'lucide-react';
 import { VIDEO_CATALOG, VideoCatalogItem } from '../data/videoCardLinks';
 import { ActiveCardVideoModal } from './CardVideoShortsModal';
 
-type VideoUnitFilter = 'ALL' | '1-1-3' | '1-2-2' | '1-2-4' | '1-2-6' | '2-1-3' | '3-1-1' | '3-2-1' | '3-2-2' | '3-1' | '4-1-3' | '4-2-3' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-2-2';
+type VideoUnitFilter = 'ALL' | '1-1-3' | '1-2-2' | '1-2-4' | '1-2-6' | '2-1-3' | '3-1-1' | '3-1-6' | '3-2-1' | '3-2-2' | '3-1' | '4-1-3' | '4-2-1' | '4-2-3' | '5-1-1' | '5-1-2' | '5-1-4' | '5-1-5' | '5-2-2' | '5-2-4' | '6-1-1' | '6-1-3' | '6-1-4' | '6-2-1' | '6-2-2' | '6-2-4';
 type VideoCategoryFilter = 'ALL' | 'lesson' | 'bible' | 'card';
 export type GalleryColMode = 'auto' | 2 | 3 | 4;
 
@@ -22,16 +22,25 @@ const UNIT_LABELS: Record<VideoUnitFilter, string> = {
   '1-2-6': '1-2 받아올림',
   '2-1-3': '2-1 덧뺄',
   '3-1-1': '3-1 덧뺄',
+  '3-1-6': '3-1 분수소수',
   '3-2-1': '3-2 곱셈',
   '3-2-2': '3-2 나눗셈',
   '3-1': '3-1 기초',
   '4-1-3': '4-1 곱셈나눗',
+  '4-2-1': '4-2 분수덧뺄',
   '4-2-3': '4-2 소수덧뺄',
+  '5-1-1': '5-1 혼합계산',
+  '5-1-2': '5-1 약수배수',
+  '5-1-4': '5-1 약분통분',
+  '5-1-5': '5-1 분수덧뺄',
   '5-2-2': '5-2 분수곱',
   '5-2-4': '5-2 소수곱',
   '6-1-1': '6-1 분수나눗',
   '6-1-3': '6-1 소수나눗',
+  '6-1-4': '6-1 비와비율',
+  '6-2-1': '6-2 분수나눗',
   '6-2-2': '6-2 소수나눗',
+  '6-2-4': '6-2 비례식',
 };
 
 const CARD_BASE_W = 275;
@@ -406,7 +415,7 @@ export const VideoGalleryView: React.FC<VideoGalleryViewProps> = ({
       {/* Unit Filter Strip matching 도감 Grade Bar */}
       <div className="pb-4 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 text-xs sm:text-sm font-bold tracking-tight">
-          {(['ALL', '1-1-3', '1-2-2', '1-2-4', '1-2-6', '2-1-3', '3-1-1', '3-2-1', '3-2-2', '3-1', '4-1-3', '4-2-3', '5-2-2', '5-2-4', '6-1-1', '6-1-3', '6-2-2'] as const).map((uf) => {
+          {(['ALL', '1-1-3', '1-2-2', '1-2-4', '1-2-6', '2-1-3', '3-1-1', '3-2-1', '3-2-2', '3-1', '4-1-3', '4-2-1', '4-2-3', '5-1-1', '5-1-2', '5-1-4', '5-1-5', '5-2-2', '5-2-4', '6-1-1', '6-1-3', '6-2-1', '6-2-2'] as const).map((uf) => {
             const active = unitFilter === uf;
             return (
               <button

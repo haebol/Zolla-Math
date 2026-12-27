@@ -49,6 +49,15 @@ const easeInOutCubic = (t: number) => {
   const x = clamp01(t);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
+const stageShake = (p: number, hitP: number, amp = 7) => {
+  if (p < hitP || p > hitP + 0.16) return { x: 0, y: 0 };
+  const decay = 1 - (p - hitP) / 0.16;
+  const phase = (p - hitP) * 95;
+  return {
+    x: Math.sin(phase) * amp * decay,
+    y: Math.cos(phase * 1.3) * amp * 0.65 * decay,
+  };
+};
 
 type JollamanPose = 'normal' | 'panic' | 'strain' | 'happy';
 
@@ -184,7 +193,7 @@ function renderBonkFist(
       <line x1={fromX} y1={fromY} x2={fistX} y2={fistY} stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
       <g transform={`translate(${fistX}, ${fistY})`}>
         <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
-        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.5" fill={RED_WARN}>
+        <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="10.5" fill={RED_WARN}>
           퍽!
         </text>
       </g>
@@ -320,7 +329,7 @@ function renderDotShiftArc(
           y={y + 30}
           textAnchor="middle"
           className="font-game"
-          fontSize="9.8"
+          fontSize="10.5"
           fill={color}
           stroke="#FFFFFF"
           strokeWidth="2.8"
@@ -375,59 +384,59 @@ export const DecDiv6_2ShortsPlayer: React.FC<DecDiv6_2ShortsPlayerProps> = ({
     switch (lessonId) {
       case 'decdiv62_1_25_d05':
         return [
-          { step: 0, tipBar: '0단계 · 1.25 ÷ 0.5! 나누는 수 0.5부터 자연수로!' },
-          { step: 1, tipBar: '1단계 · 0.5 → 5 (1칸)! 1.25도 똑같이 1칸 → 12.5!' },
-          { step: 2, tipBar: '2단계 · 옮긴 점 위로 쏙! 12÷5 = 2, 남는 2!' },
-          { step: 3, tipBar: '3단계 · 5 내려 25÷5 = 5! 정답 2.5 완성!' },
-          { step: 4, tipBar: '4단계 · 검산: 0.5 × 2.5 = 1.25 ✓ 같은 1칸 성공!' },
+          { step: 0, tipBar: '0단계 · 1.25÷0.5, 0.5부터 자연수로!' },
+          { step: 1, tipBar: '1단계 · 둘 다 1칸! 12.5 ÷ 5 변신!' },
+          { step: 2, tipBar: '2단계 · 점 위로! 12÷5 = 2, 남는 2!' },
+          { step: 3, tipBar: '3단계 · 5 내려 25÷5=5 → 2.5 완성!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.5×2.5=1.25 ✓ 성공!' },
         ];
       case 'decdiv62_shift_mismatch_trap':
         return [
-          { step: 0, tipBar: '0단계 · 1.25 ÷ 0.5! 앞뒤 몇 칸씩 옮겨야 할까?' },
-          { step: 1, tipBar: '1단계(경고) · 앗! 0.5는 1칸, 1.25는 2칸 → 25 ❌!' },
-          { step: 2, tipBar: '2단계(경보) · 삐용! 25 산산조각! 둘 다 똑같이 1칸 → 2.5 ⭕!' },
-          { step: 3, tipBar: '3단계 · 기준은 무조건 나누는 수(뒤 수)! 같은 칸 이동!' },
-          { step: 4, tipBar: '4단계 · 검산: 0.5 × 2.5 = 1.25 ✓ 10배 함정 탈출!' },
+          { step: 0, tipBar: '0단계 · 1.25÷0.5, 몇 칸씩 옮길까?' },
+          { step: 1, tipBar: '1단계(경고) · 1칸 vs 2칸 → 25 ❌!' },
+          { step: 2, tipBar: '2단계(경보) · 25 꿀밤! 1칸 → 2.5!' },
+          { step: 3, tipBar: '3단계 · 기준은 나누는 수! 같은 칸!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.5×2.5=1.25 ✓ 탈출!' },
         ];
       case 'decdiv62_6_d04':
         return [
-          { step: 0, tipBar: '0단계 · 6 ÷ 0.4! 자연수 6 뒤엔 .0이 숨어 있어!' },
-          { step: 1, tipBar: '1단계 · 0.4 → 4 (1칸)! 6.0 → 60 (뒤에 0 1개 부착!)' },
-          { step: 2, tipBar: '2단계 · 6÷4 = 1, 6−4 = 2! 숨은 0 내려 20!' },
-          { step: 3, tipBar: '3단계 · 20÷4 = 5! 60 ÷ 4 = 15 완성!' },
-          { step: 4, tipBar: '4단계 · 검산: 0.4 × 15 = 6 ✓ 자연수÷소수 마스터!' },
+          { step: 0, tipBar: '0단계 · 6÷0.4, 6 뒤엔 .0이 숨어!' },
+          { step: 1, tipBar: '1단계 · 1칸 이동 → 60 ÷ 4 (0 부착)!' },
+          { step: 2, tipBar: '2단계 · 6÷4=1, 남는 2! 0 내려 20!' },
+          { step: 3, tipBar: '3단계 · 20÷4=5 → 60÷4=15 완성!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.4×15=6 ✓ 마스터!' },
         ];
       case 'decdiv62_8_24_d04_trap':
         return [
-          { step: 0, tipBar: '0단계 · 8.24 ÷ 0.4! 둘 다 1칸 옮겨 82.4 ÷ 4!' },
-          { step: 1, tipBar: '1단계 · 8÷4 = 2! 다음 숫자 2를 내렸는데 2 < 4?!' },
-          { step: 2, tipBar: '2단계(경보) · 2.6 쓰면 삐용! 못 나눌 땐 일의 자리 0 → 20.6!' },
-          { step: 3, tipBar: '3단계 · 24 − 24 = 0! 소수점 앞 0 사수로 20.6!' },
-          { step: 4, tipBar: '4단계 · 검산: 0.4 × 20.6 = 8.24 ✓ 0 함정 클리어!' },
+          { step: 0, tipBar: '0단계 · 8.24÷0.4 → 82.4÷4 변신!' },
+          { step: 1, tipBar: '1단계 · 8÷4=2! 내린 2 < 4 어떡해?' },
+          { step: 2, tipBar: '2단계(경보) · 2.6 땡! 0 넣어 20.6!' },
+          { step: 3, tipBar: '3단계 · 24−24=0! 앞 0 사수 20.6!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.4×20.6=8.24 ✓ 끝!' },
         ];
       case 'decdiv62_8_5_d25':
         return [
-          { step: 0, tipBar: '0단계 · 8.5m ÷ 2.5m! 몇 도막 주고 몇 m 남을까?' },
-          { step: 1, tipBar: '1단계 · 둘 다 1칸 옮겨 85 ÷ 25! 도막 수는 자연수 몫!' },
-          { step: 2, tipBar: '2단계 · 85÷25 = 몫 3도막! 85 − 75 = 남은 수 10!' },
-          { step: 3, tipBar: '3단계 · 남은 10엔 옮기기 전 원래 점 뚝! → 1.0m (1m)!' },
-          { step: 4, tipBar: '4단계 · 검산: 2.5 × 3 + 1.0 = 8.5 ✓ 완벽 정복!' },
+          { step: 0, tipBar: '0단계 · 8.5m÷2.5m, 몫과 나머지는?' },
+          { step: 1, tipBar: '1단계 · 1칸 이동 → 85 ÷ 25!' },
+          { step: 2, tipBar: '2단계 · 몫 3도막! 85−75 = 10!' },
+          { step: 3, tipBar: '3단계 · 나머지는 원래 점 → 1.0m!' },
+          { step: 4, tipBar: '4단계 · 검산: 2.5×3+1.0=8.5 ✓!' },
         ];
       case 'decdiv62_4_7_d08_trap':
         return [
-          { step: 0, tipBar: '0단계 · 4.7 ÷ 0.8! 몫은 자연수, 나머지는 얼마?' },
-          { step: 1, tipBar: '1단계 · 1칸 옮겨 47 ÷ 8 = 몫 5, 47 − 40 = 7!' },
-          { step: 2, tipBar: '2단계(경보) · 나머지 7 ❌ 쓰면 삐용! 원래 점 뚝 → 0.7 ⭕!' },
-          { step: 3, tipBar: '3단계 · 몫은 옮긴 점, 나머지는 원래 점! 철칙 사수!' },
-          { step: 4, tipBar: '4단계 · 검산: 0.8 × 5 + 0.7 = 4.7 ✓ 오답 1위 탈출!' },
+          { step: 0, tipBar: '0단계 · 4.7÷0.8, 나머지는 얼마?' },
+          { step: 1, tipBar: '1단계 · 47÷8 = 몫 5, 남는 7!' },
+          { step: 2, tipBar: '2단계(경보) · 7 땡! 원래 점 → 0.7!' },
+          { step: 3, tipBar: '3단계 · 몫은 옮긴 점, 나머지 원래 점!' },
+          { step: 4, tipBar: '4단계 · 검산: 0.8×5+0.7=4.7 ✓!' },
         ];
       case 'decdiv62_5_d07_round':
         return [
-          { step: 0, tipBar: '0단계 · 5 ÷ 0.7! 안 나눠떨어질 땐 반올림!' },
-          { step: 1, tipBar: '1단계 · 1칸 이동 50 ÷ 7 = 7, 남는 1! 점 위로 쏙!' },
-          { step: 2, tipBar: '2단계 · 숨은 0 내려 10÷7 = 1, 남는 3 (7.1…)' },
-          { step: 3, tipBar: '3단계 · 둘째 자리 30÷7 = 4 → 4 버림! 약 7.1!' },
-          { step: 4, tipBar: '4단계 · 구하는 자리 바로 다음 칸(4) 보고 반올림 ✓!' },
+          { step: 0, tipBar: '0단계 · 5÷0.7, 안 떨어지면 반올림!' },
+          { step: 1, tipBar: '1단계 · 50÷7 = 7, 남는 1! 점 위로!' },
+          { step: 2, tipBar: '2단계 · 10÷7 = 1, 남는 3 (7.1…)' },
+          { step: 3, tipBar: '3단계 · 30÷7 = 4 → 버림! 약 7.1!' },
+          { step: 4, tipBar: '4단계 · 다음 칸(4) 보고 반올림 ✓!' },
         ];
     }
   }, [lessonId]);
@@ -1474,13 +1483,15 @@ export const DecDiv6_2ShortsPlayer: React.FC<DecDiv6_2ShortsPlayerProps> = ({
               );
             })()}
 
-            {renderLessonStage()}
+            <g transform={showRedSirenNow ? `translate(${stageShake(p, 0.36, 7).x}, ${stageShake(p, 0.36, 7).y})` : undefined}>
+              {renderLessonStage()}
+            </g>
 
             {/* Gold Verification Badge on Champion Step */}
             {isChampion && p >= 0.2 && (
-              <g transform={`translate(22, ${goldBannerY})`} opacity={clamp01((p - 0.2) / 0.25)}>
-                <rect x="0" y="0" width="236" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
-                <text x="118" y="23" textAnchor="middle" className="font-game" fontSize="13.5" fill="#92400E">
+              <g transform={`translate(18, ${goldBannerY})`} opacity={clamp01((p - 0.2) / 0.25)}>
+                <rect x="0" y="0" width="248" height="36" rx="8" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2.6" />
+                <text x="124" y="23" textAnchor="middle" className="font-game" fontSize="13" fill="#92400E">
                   검산: {verifyEquationText}
                 </text>
               </g>
@@ -1494,7 +1505,7 @@ export const DecDiv6_2ShortsPlayer: React.FC<DecDiv6_2ShortsPlayerProps> = ({
                 y="20"
                 textAnchor="middle"
                 className="font-game"
-                fontSize={activeMeta.tipBar.length > 36 ? 9.1 : activeMeta.tipBar.length > 31 ? 9.6 : 10.2}
+                fontSize={activeMeta.tipBar.length > 34 ? '10.1' : activeMeta.tipBar.length > 29 ? '10.4' : '10.8'}
                 fill={GOLD_SUM}
               >
                 {activeMeta.tipBar}

@@ -162,7 +162,7 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
           color: "#2563EB",
           tag: "기본",
           rank: "★ N",
-          desc: "약수·배수기초 (2장)"
+          desc: "약수·배수관계 (1장)"
         },
         {
           color: "#059669",
@@ -219,15 +219,15 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
           {/* 1. Order bar */}
           <rect x="12" y="54" width="220" height="30" rx="2" fill={guideShadow} />
           <rect x="10" y="52" width="220" height="30" rx="2" fill={lightMode ? '#FFFFFF' : '#FEF08A'} stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.6" fill={INK}>
-            순서: 약수·배수 → 공약수·배수 → 완주
+          <text x="120" y="71" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
+            순서: 약수·배수 → 공약수·배수 → 문장제 → 보스
           </text>
 
           {/* 2. Role & Rarity Table */}
           <rect x="12" y="94" width="220" height="128" rx="2" fill={guideShadow} />
           <rect x="10" y="92" width="220" height="128" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <text x="20" y="109" className="font-game" fontSize="10.5" fill={INK}>
-            역할 &amp; 희귀도 피라미드 (표지 1 + 17장)
+            역할 &amp; 희귀도 피라미드 (표지 1 + 16장)
           </text>
           {legend.map((row, idx) => {
             const ry = 127 + idx * 20;
@@ -250,723 +250,815 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
       );
     }
 
-    case 'divmul5_prereq_mul_div': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-
-          <rect x="8" y="8" width="110" height="122" rx="2" fill={hlBg('#DCFCE7')} stroke={INK} strokeWidth="1.8" />
-          <text x="63" y="25" textAnchor="middle" className="font-game" fontSize="10.5" fill={colGreen}>
-            나머지 0 = 통과! ⭕
-          </text>
-          <text x="63" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={INK}>
-            12 ÷ 3 = 4
-          </text>
-          <text x="63" y="76" textAnchor="middle" className="font-game" fontSize="10.5" fill={colGreen}>
-            나머지 없음!
-          </text>
-          <text x="63" y="102" textAnchor="middle" className="font-mono-num font-bold" fontSize="11.5" fill={colBlue}>
-            ↔ 3 × 4 = 12
-          </text>
-          <text x="63" y="120" textAnchor="middle" className="font-body font-bold" fontSize="8.2" fill="#475569">
-            (3과 4는 12의 약수!)
-          </text>
-
-          <rect x="123" y="8" width="109" height="122" rx="2" fill={hlBg('#FEE2E2')} stroke={INK} strokeWidth="1.8" />
-          <text x="177.5" y="25" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
-            나머지 남으면 ❌
-          </text>
-          <text x="177.5" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={INK}>
-            12 ÷ 5 = 2 … 2
-          </text>
-          <text x="177.5" y="78" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
-            나머지 2가 남음!
-          </text>
-          <text x="177.5" y="104" textAnchor="middle" className="font-body font-bold" fontSize="9" fill={colRed}>
-            5는 12의 약수 탈락!
-          </text>
-
-          <rect x="8" y="138" width="224" height="84" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <Stickman x={30} y={152} scale={0.55} pose="happy" />
-          <text x="138" y="160" textAnchor="middle" className="font-game" fontSize="11" fill={colBlue}>
-            “나누어떨어진다” = 나머지 0!
-          </text>
-          <text x="138" y="182" textAnchor="middle" className="font-body font-bold" fontSize="9.2" fill={INK}>
-            곱셈구구를 거꾸로 떠올리면
-          </text>
-          <text x="138" y="200" textAnchor="middle" className="font-body font-bold" fontSize="9.2" fill={colGreen}>
-            약수와 배수를 1초 만에 찾을 수 있어!
-          </text>
-        </svg>
-      );
-    }
-
-    /* 2. 약수 뜻 */
+    /* 2. 약수 뜻 (연노랑 배경 + 큰 6 블럭 + 합격/탈락 도장!) */
     case 'divmul5_divisor_meaning': {
       const trials = [
-        { d: 1, q: '6 ÷ 1 = 6', ok: true },
-        { d: 2, q: '6 ÷ 2 = 3', ok: true },
-        { d: 3, q: '6 ÷ 3 = 2', ok: true },
-        { d: 4, q: '6 ÷ 4 = 1…2', ok: false },
-        { d: 5, q: '6 ÷ 5 = 1…1', ok: false },
-        { d: 6, q: '6 ÷ 6 = 1', ok: true },
+        { d: 1, q: '6÷1=6', ok: true, x: 44, y: 56 },
+        { d: 2, q: '6÷2=3', ok: true, x: 120, y: 56 },
+        { d: 3, q: '6÷3=2', ok: true, x: 196, y: 56 },
+        { d: 4, q: '6÷4=1…2', ok: false, x: 44, y: 96 },
+        { d: 5, q: '6÷5=1…1', ok: false, x: 120, y: 96 },
+        { d: 6, q: '6÷6=1', ok: true, x: 196, y: 96 },
       ];
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
 
-          <rect x="8" y="8" width="224" height="148" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="11" fill={colAmber}>
-            6을 나누어떨어지게 하는 수 찾기!
+          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="13.2" fill="#92400E">
+            6을 <tspan fill="#059669">나머지 0</tspan>으로 딱 나누는 수!
           </text>
 
-          {trials.map((t, idx) => {
-            const col = idx % 2;
-            const row = Math.floor(idx / 2);
-            const bx = 14 + col * 108;
-            const by = 34 + row * 38;
-            return (
-              <g key={t.d}>
-                <rect
-                  x={bx}
-                  y={by}
-                  width="102"
-                  height="32"
-                  rx="2"
-                  fill={t.ok ? hlBg('#DCFCE7') : hlBg('#FEE2E2')}
-                  stroke={t.ok ? colGreen : colRed}
-                  strokeWidth="1.5"
-                />
-                <text x={bx + 51} y={by + 20} textAnchor="middle" className="font-mono-num font-bold" fontSize="10.2" fill={t.ok ? colGreen : colRed}>
-                  {t.q} {t.ok ? '⭕' : '❌'}
+          {trials.map((t) => (
+            <g key={t.d} transform={`translate(${t.x}, ${t.y})`}>
+              <rect
+                x="-35"
+                y="-16"
+                width="70"
+                height="32"
+                rx="16"
+                fill={t.ok ? '#FFFFFF' : hlBg('#FEE2E2')}
+                stroke={t.ok ? '#059669' : '#DC2626'}
+                strokeWidth="2.4"
+              />
+              <text
+                x="0"
+                y="5"
+                textAnchor="middle"
+                className="font-game"
+                fontSize={t.ok ? '12.5' : '10.6'}
+                fill={t.ok ? '#059669' : '#DC2626'}
+              >
+                {t.q}
+              </text>
+              {!t.ok && (
+                <text x="27" y="-11" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+                  ✕
                 </text>
-              </g>
-            );
-          })}
+              )}
+              {t.ok && (
+                <circle cx="27" cy="-12" r="6" fill="#059669">
+                </circle>
+              )}
+              {t.ok && (
+                <text x="27" y="-8.5" textAnchor="middle" className="font-game" fontSize="8" fill="#FFFFFF">
+                  O
+                </text>
+              )}
+            </g>
+          ))}
 
-          <rect x="8" y="164" width="224" height="58" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={175} scale={0.5} pose="hero" />
-          <text x="137" y="185" textAnchor="middle" className="font-game" fontSize="11.2" fill={colGreen}>
-            6의 약수 = 1, 2, 3, 6 (총 4개!)
+          {/* Left: Buff J-man holding Giant "6" sign */}
+          <g transform="translate(46, 148)">
+            <circle cx="0" cy="-24" r="11.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+            <LoopHair x={0} y={-35.5} />
+            <rect x="-11" y="-29" width="22" height="3.6" rx="1" fill="#7C3AED" />
+            <circle cx="-4" cy="-24" r="1.6" fill={INK} />
+            <circle cx="4" cy="-24" r="1.6" fill={INK} />
+            <path d="M -4 -18 Q 0 -14 4 -18" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+            <rect x="-20" y="-10" width="40" height="40" rx="8" fill="#059669" stroke={INK} strokeWidth="2.6" />
+            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="26" fill="#FFFFFF">6</text>
+            <line x1="-10" y1="30" x2="-12" y2="43" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <line x1="10" y1="30" x2="12" y2="43" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="-14" cy="44" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+            <ellipse cx="14" cy="44" rx="5.5" ry="3" fill="#7C3AED" stroke={INK} strokeWidth="1.4" />
+          </g>
+
+          {/* Bold comic shadow answer box */}
+          <rect x="91" y="131" width="136" height="58" rx="6" fill={shadowInk} />
+          <rect x="88" y="128" width="136" height="58" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="156" y="148" textAnchor="middle" className="font-game" fontSize="11.5" fill="#B45309">
+            6의 약수 (총 4개!)
           </text>
-          <text x="137" y="205" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            나누어떨어지게 하는 ‘나누는 수’가 바로 약수!
+          <text x="156" y="175" textAnchor="middle" className="font-game" fontSize="21" fill="#059669">
+            1, 2, 3, 6
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.6" fill="#92400E">
+            나머지 없이 딱 떨어지게 하는 수 = <tspan fill="#059669">약수!</tspan>
           </text>
         </svg>
       );
     }
 
-    /* 3. 약수 짝꿍 찾기 무지개 */
+    /* 3. 약수 짝꿍 찾기 무지개 (민트 배경 + 대형 무지개 아치 + 짝꿍 J-man!) */
     case 'divmul5_divisor_pairs': {
       const nums = [1, 2, 3, 4, 6, 12];
       const xs = [26, 63, 100, 140, 177, 214];
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
 
-          <rect x="8" y="8" width="224" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="11" fill={colGreen}>
-            12의 약수 짝꿍 무지개! (곱하면 12)
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13" fill="#065F46">
+            12의 <tspan fill="#DC2626">짝꿍 무지개!</tspan> 곱하면 12
           </text>
 
-          {/* Rainbow arcs */}
-          <path d="M 26 98 Q 120 26 214 98" fill="none" stroke={colRed} strokeWidth="2.4" />
-          <path d="M 63 98 Q 120 48 177 98" fill="none" stroke={colBlue} strokeWidth="2.4" />
-          <path d="M 100 98 Q 120 70 140 98" fill="none" stroke={colGreen} strokeWidth="2.4" />
+          {/* Giant colorful rainbow arcs */}
+          <path d="M 26 112 Q 120 12 214 112" fill="none" stroke={colRed} strokeWidth="3.6" />
+          <path d="M 63 112 Q 120 42 177 112" fill="none" stroke={colBlue} strokeWidth="3.6" />
+          <path d="M 100 112 Q 120 72 140 112" fill="none" stroke={colGreen} strokeWidth="3.6" />
 
-          <text x="120" y="54" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.5" fill={colRed}>1 × 12 = 12</text>
-          <text x="120" y="72" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.5" fill={colBlue}>2 × 6 = 12</text>
-          <text x="120" y="89" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.5" fill={colGreen}>3 × 4 = 12</text>
+          <rect x="86" y="34" width="68" height="17" rx="8.5" fill="#DC2626" stroke={INK} strokeWidth="1.5" />
+          <text x="120" y="46.2" textAnchor="middle" className="font-game" fontSize="10.2" fill="#FFFFFF">1 × 12 = 12</text>
+
+          <rect x="88" y="59" width="64" height="17" rx="8.5" fill="#1D4ED8" stroke={INK} strokeWidth="1.5" />
+          <text x="120" y="71.2" textAnchor="middle" className="font-game" fontSize="10.2" fill="#FFFFFF">2 × 6 = 12</text>
+
+          <rect x="88" y="84" width="64" height="17" rx="8.5" fill="#059669" stroke={INK} strokeWidth="1.5" />
+          <text x="120" y="96.2" textAnchor="middle" className="font-game" fontSize="10.2" fill="#FFFFFF">3 × 4 = 12</text>
 
           {nums.map((n, i) => (
             <g key={n}>
-              <circle cx={xs[i]} cy="112" r="13" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="1.8" />
-              <text x={xs[i]} y="116" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={INK}>{n}</text>
+              <circle cx={xs[i]} cy="120" r="15.5" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
+              <text x={xs[i]} y="125.5" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>
+                {n}
+              </text>
             </g>
           ))}
-          <text x="120" y="143" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colGreen}>
-            양끝에서 안쪽으로 짝지어 적으면 0% 누락!
+
+          {/* Bottom comic warning box + sunglasses J-man */}
+          <Stickman x={38} y={160} scale={0.72} pose="sunglasses" armL={[-13, 12]} armR={[19, -4]} />
+          <rect x="75" y="152" width="154" height="44" rx="6" fill={shadowInk} />
+          <rect x="72" y="149" width="154" height="44" rx="6" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="149" y="168" textAnchor="middle" className="font-game" fontSize="11.2" fill="#DC2626">
+            4×4=16 같은 수는 1번만!
+          </text>
+          <text x="149" y="185" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
+            16의 약수: 1, 2, 4, 8, 16
           </text>
 
-          <rect x="8" y="160" width="224" height="62" rx="2" fill={hlBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={172} scale={0.5} pose="sunglasses" />
-          <text x="137" y="182" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            팁: 똑같은 수 곱(4×4=16)은 한 번만 적기!
-          </text>
-          <text x="137" y="202" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={colBlue}>
-            16의 약수: 1, 2, 4, 8, 16 (5개!)
+          <text x="120" y="218" textAnchor="middle" className="font-game" fontSize="11.2" fill="#065F46">
+            양끝에서 짝지어 적으면 0% 누락!
           </text>
         </svg>
       );
     }
 
-    /* 4. 배수 뜻 */
+    /* 4. 배수 뜻 (다크 네이비 로켓 무한 점프 개그!) */
     case 'divmul5_multiple_meaning': {
       const jumps = [
-        { k: 1, v: 4, x: 28 },
-        { k: 2, v: 8, x: 76 },
-        { k: 3, v: 12, x: 124 },
-        { k: 4, v: 16, x: 172 },
+        { k: 1, v: 4, x: 34, y: 122, fill: '#FEF08A' },
+        { k: 2, v: 8, x: 84, y: 102, fill: '#FDE68A' },
+        { k: 3, v: 12, x: 134, y: 82, fill: '#FDBA74' },
+        { k: 4, v: 16, x: 184, y: 62, fill: '#FCA5A5' },
       ];
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#1E293B')} />
 
-          <rect x="8" y="8" width="224" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="27" textAnchor="middle" className="font-game" fontSize="11.2" fill={colAmber}>
-            4의 배수 = 4를 1배, 2배, 3배… 점프!
+          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="13.2" fill={isLight ? INK : '#FDE047'}>
+            4를 1배·2배·3배… <tspan fill={isLight ? '#0284C7' : '#38BDF8'}>우주 발사!</tspan>
           </text>
 
-          {/* Jump Boxes */}
+          {/* Diagonal rocket exhaust trail */}
+          <line x1="20" y1="138" x2="216" y2="52" stroke="#FACC15" strokeWidth="4" strokeDasharray="6 4" opacity="0.8" />
+
+          {/* Tiny stars */}
+          <circle cx="24" cy="48" r="2" fill={isLight ? '#94A3B8' : '#FFFFFF'} />
+          <circle cx="110" cy="40" r="2" fill={isLight ? '#D97706' : '#FACC15'} />
+          <circle cx="166" cy="136" r="2.2" fill="#38BDF8" />
+          <circle cx="218" cy="116" r="1.8" fill={isLight ? '#94A3B8' : '#FFFFFF'} />
+
+          {/* Stepping planets */}
           {jumps.map((j) => (
             <g key={j.k}>
-              <text x={j.x + 18} y="55" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={colBlue}>
-                ×{j.k}배
+              <text x={j.x} y={j.y - 25} textAnchor="middle" className="font-game" fontSize="11.2" fill={isLight ? '#0284C7' : '#38BDF8'}>
+                ×{j.k}
               </text>
-              <line x1={j.x + 18} y1="60" x2={j.x + 18} y2="74" stroke={colBlue} strokeWidth="2" />
-              <rect x={j.x} y="76" width="36" height="32" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="2" />
-              <text x={j.x + 18} y="97" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={INK}>
+              <circle cx={j.x} cy={j.y} r="19" fill={j.fill} stroke={INK} strokeWidth="2.6" />
+              <text x={j.x} y={j.y + 6.5} textAnchor="middle" className="font-game" fontSize="17.5" fill={INK}>
                 {j.v}
               </text>
             </g>
           ))}
-          <text x="220" y="96" textAnchor="middle" className="font-game" fontSize="14" fill={colRed}>…</text>
-
-          <text x="120" y="135" textAnchor="middle" className="font-game" fontSize="10.2" fill={colRed}>
-            끝없이 계속 커져서 개수가 무한대(∞)!
+          <text x="219" y="50" textAnchor="middle" className="font-game" fontSize="22" fill={isLight ? '#B45309' : '#FACC15'}>
+            ∞!
           </text>
 
-          <rect x="8" y="160" width="224" height="62" rx="2" fill={hlBg('#DBEAFE')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={172} scale={0.5} pose="happy" />
-          <text x="137" y="182" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            약수(유한) vs 배수(무한)!
+          {/* J-man riding rocket on bottom-left */}
+          <g transform="translate(52, 166) rotate(-14)">
+            <ellipse cx="0" cy="0" rx="22" ry="10" fill="#EF4444" stroke={INK} strokeWidth="2.2" />
+            <polygon points="20,-8 34,0 20,8" fill="#FACC15" stroke={INK} strokeWidth="2" />
+            <polygon points="-22,-5 -36,0 -22,5" fill="#FB923C" />
+            <circle cx="-2" cy="-14" r="9.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+            <rect x="-8" y="-17" width="6.5" height="4" rx="1" fill={INK} />
+            <rect x="1.5" y="-17" width="6.5" height="4" rx="1" fill={INK} />
+            <text x="0" y="3.5" textAnchor="middle" className="font-game" fontSize="9.2" fill="#FFFFFF">4배!</text>
+          </g>
+
+          {/* Bottom info banner */}
+          <rect x="100" y="142" width="128" height="48" rx="7" fill="#FFFFFF" stroke="#38BDF8" strokeWidth="2.4" />
+          <text x="164" y="162" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            약수(유한) vs 배수(∞!)
           </text>
-          <text x="137" y="202" textAnchor="middle" className="font-body font-bold" fontSize="9" fill={INK}>
-            “4의 배수를 작은 수부터 5개 쓰시오”처럼 개수를 끊어 내!
+          <text x="164" y="180" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
+            끝이 없어 개수 끊기!
+          </text>
+
+          <rect x="0" y="198" width="240" height="32" fill={softBg('#0F172A')} />
+          <text x="120" y="218" textAnchor="middle" className="font-game" fontSize="11.2" fill={isLight ? INK : '#FDE047'}>
+            어떤 수를 1배, 2배, 3배… 한 수 = 배수!
           </text>
         </svg>
       );
     }
 
-    /* 5. [오답 1위] 1과 자기 자신 함정 */
+    /* 5. [오답 1위] 1과 자기 자신 함정 (연분홍 경고 사이렌!) */
     case 'divmul5_self_one_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <rect x="8" y="7" width="224" height="26" rx="2" fill={isLight ? '#FFFFFF' : '#DC2626'} stroke={INK} strokeWidth="2" />
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="11" fill={isLight ? colRed : '#FFFFFF'}>
-            1과 자기 자신 빼먹으면 즉시 감점!!
-          </text>
-
-          {/* Left: Divisor Trap */}
-          <rect x="8" y="40" width="110" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="63" y="56" textAnchor="middle" className="font-game" fontSize="10" fill={colBlue}>
-            8의 약수 쓰기
-          </text>
-          <text x="63" y="78" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={colRed}>
-            2, 4 ❌ (땡!)
-          </text>
-          <text x="63" y="104" textAnchor="middle" className="font-mono-num font-bold" fontSize="11.5" fill={colGreen}>
-            1, 2, 4, 8 ⭕
-          </text>
-          <text x="63" y="126" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill={INK}>
-            1(제일작음) · 8(제일큼)
-          </text>
-          <text x="63" y="141" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill={colBlue}>
-            무조건 포함!
+          {/* Bold hazard stripe bar */}
+          <rect x="0" y="0" width="240" height="32" fill="#DC2626" />
+          <text x="120" y="21.5" textAnchor="middle" className="font-game" fontSize="12.8" fill="#FEF08A">
+            ⚠ 1과 자기 자신 빼면 즉시 땡!
           </text>
 
-          {/* Right: Multiple Trap */}
-          <rect x="123" y="40" width="109" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="177.5" y="56" textAnchor="middle" className="font-game" fontSize="10" fill={colViolet}>
-            8의 배수 첫 번째?
+          {/* Left panel: Divisor */}
+          <rect x="10" y="42" width="104" height="86" rx="8" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.4" />
+          <text x="62" y="61" textAnchor="middle" className="font-game" fontSize="11.8" fill="#1D4ED8">
+            8의 약수는?
           </text>
-          <text x="177.5" y="78" textAnchor="middle" className="font-mono-num font-bold" fontSize="11" fill={colRed}>
-            16부터 ❌ (땡!)
+          <text x="62" y="83" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626">
+            2, 4 ❌
           </text>
-          <text x="177.5" y="104" textAnchor="middle" className="font-mono-num font-bold" fontSize="11.5" fill={colGreen}>
-            8, 16, 24… ⭕
-          </text>
-          <text x="177.5" y="126" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill={INK}>
-            8 × 1 = 8 (1배!)
-          </text>
-          <text x="177.5" y="141" textAnchor="middle" className="font-body font-bold" fontSize="8.5" fill={colRed}>
-            가장 작은 배수=자기자신
+          <text x="62" y="109" textAnchor="middle" className="font-game" fontSize="15.5" fill="#059669">
+            1,2,4,8 ⭕
           </text>
 
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={28} y={173} scale={0.5} pose="panic" />
-          <text x="136" y="184" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
-            약수이면서 배수인 유일한 수 = 자기 자신!
+          {/* Right panel: Multiple */}
+          <rect x="126" y="42" width="104" height="86" rx="8" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.4" />
+          <text x="178" y="61" textAnchor="middle" className="font-game" fontSize="11.8" fill="#7C3AED">
+            8의 첫 배수?
           </text>
-          <text x="136" y="204" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            8은 8의 가장 큰 약수이자 가장 작은 배수야!
+          <text x="178" y="83" textAnchor="middle" className="font-game" fontSize="13.5" fill="#DC2626">
+            16부터 ❌
+          </text>
+          <text x="178" y="109" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">
+            8,16,24… ⭕
+          </text>
+
+          {/* Panic J-man + giant speech bubble */}
+          <Stickman x={40} y={156} scale={0.78} pose="panic" armL={[-13, 8]} armR={[15, 2]} />
+
+          <rect x="74" y="140" width="154" height="52" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <polygon points="75,163 75,172 64,167" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <rect x="73" y="162" width="4" height="11" fill="#FFFFFF" />
+          <text x="151" y="160" textAnchor="middle" className="font-game" fontSize="11.2" fill={INK}>
+            약수·배수 둘 다 되는 수?
+          </text>
+          <text x="151" y="182" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+            = 자기 자신 (8)!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.2" fill="#9F1239">
+            1은 최소 약수 · 자기 자신은 최소 배수!
           </text>
         </svg>
       );
     }
 
-    /* 6. 약수와 배수의 관계 */
+    /* 6. 약수와 배수의 관계 (연하늘 배경 + 거대 12가 3·4를 어깨에 번쩍!) */
     case 'divmul5_relation': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
 
-          <rect x="8" y="10" width="224" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="34" textAnchor="middle" className="font-mono-num font-bold" fontSize="22" fill={INK}>
-            12 = 3 × 4
+          {/* Huge formula header */}
+          <rect x="24" y="10" width="192" height="44" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+          <text x="120" y="42" textAnchor="middle" className="font-game" fontSize="29" fill={INK}>
+            <tspan fill="#DC2626">12</tspan> = <tspan fill="#059669">3</tspan> × <tspan fill="#1D4ED8">4</tspan>
           </text>
 
-          {/* Left arrow up: 배수 */}
-          <rect x="16" y="54" width="96" height="44" rx="2" fill={hlBg('#DBEAFE')} stroke={colBlue} strokeWidth="1.8" />
-          <text x="64" y="73" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            12는 3과 4의
-          </text>
-          <text x="64" y="90" textAnchor="middle" className="font-game" fontSize="12" fill={colBlue}>
-            배수!
+          {/* Giant 12 Body J-man carrying mini 3 & 4 J-men! */}
+          <g transform="translate(120, 118)">
+            {/* Mini 3 on left shoulder */}
+            <g transform="translate(-44, -22) scale(0.75)">
+              <circle cx="0" cy="-16" r="11" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+              <LoopHair x={0} y={-27} />
+              <text x="0" y="16" textAnchor="middle" className="font-game" fontSize="26" fill="#059669">3</text>
+            </g>
+            {/* Mini 4 on right shoulder */}
+            <g transform="translate(44, -22) scale(0.75)">
+              <circle cx="0" cy="-16" r="11" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+              <LoopHair x={0} y={-27} />
+              <text x="0" y="16" textAnchor="middle" className="font-game" fontSize="26" fill="#1D4ED8">4</text>
+            </g>
+            {/* Buff giant 12 center */}
+            <circle cx="0" cy="-34" r="12.5" fill="#FFFFFF" stroke={INK} strokeWidth="2.6" />
+            <LoopHair x={0} y={-46.5} />
+            <rect x="-9" y="-38" width="8" height="4.8" rx="1" fill={INK} />
+            <rect x="1" y="-38" width="8" height="4.8" rx="1" fill={INK} />
+            <rect x="-26" y="-18" width="52" height="50" rx="12" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2.8" />
+            <text x="0" y="18" textAnchor="middle" className="font-game" fontSize="30" fill="#DC2626">12</text>
+            {/* Buff arms lifting up */}
+            <path d="M -26 -2 L -44 -2 L -44 -14" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M 26 -2 L 44 -2 L 44 -14" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+
+          {/* Two bold pill labels */}
+          <rect x="12" y="158" width="102" height="32" rx="16" fill="#DC2626" stroke={INK} strokeWidth="2" />
+          <text x="63" y="178.5" textAnchor="middle" className="font-game" fontSize="11.2" fill="#FFFFFF">
+            큰 수 12 = 배수!
           </text>
 
-          {/* Right arrow: 약수 */}
-          <rect x="128" y="54" width="96" height="44" rx="2" fill={hlBg('#DCFCE7')} stroke={colGreen} strokeWidth="1.8" />
-          <text x="176" y="73" textAnchor="middle" className="font-game" fontSize="10.5" fill={colGreen}>
-            3과 4는 12의
-          </text>
-          <text x="176" y="90" textAnchor="middle" className="font-game" fontSize="12" fill={colGreen}>
-            약수!
+          <rect x="126" y="158" width="102" height="32" rx="16" fill="#059669" stroke={INK} strokeWidth="2" />
+          <text x="177" y="178.5" textAnchor="middle" className="font-game" fontSize="11.2" fill="#FFFFFF">
+            작은 3·4 = 약수!
           </text>
 
-          <text x="120" y="122" textAnchor="middle" className="font-game" fontSize="10" fill={colRed}>
-            주의: “12는 약수다”만 쓰면 틀림!
-          </text>
-          <text x="120" y="139" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill="#475569">
-            항상 “~는 ~의 약수/배수” 짝으로 말하기!
-          </text>
-
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="sunglasses" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            큰 수(곱한 결과) = 배수 | 작은 수 = 약수!
-          </text>
-          <text x="137" y="203" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colBlue}>
-            20 = 4 × 5 → 20은 4,5의 배수 / 4,5는 20의 약수!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.2" fill="#1E40AF">
+            “12는 약수다” ✕ → 항상 짝으로 말하기!
           </text>
         </svg>
       );
     }
 
-    /* 7. 공약수와 최대공약수 */
+    /* 7. 공약수와 최대공약수 (다크 네이비 스포트라이트 + 왕관 6 킹!) */
     case 'divmul5_gcd_meaning': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#0F172A')} />
 
-          <rect x="8" y="8" width="224" height="146" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="10.8" fill={colAmber}>
-            12와 18의 공약수 · 최대공약수!
-          </text>
+          {!isLight && (
+            <polygon points="154,0 198,0 218,176 134,176" fill="#312E81" opacity="0.6" />
+          )}
 
-          {/* Row 12 */}
-          <text x="24" y="54" className="font-game" fontSize="10" fill={colBlue}>12:</text>
-          <text x="48" y="54" className="font-mono-num font-bold" fontSize="11.5" fill={INK}>
-            1,  2,  3,  4,  6,  12
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="12.8" fill={isLight ? INK : '#FDE047'}>
+            12와 18의 공통 약수 <tspan fill={isLight ? '#0284C7' : '#38BDF8'}>대장 뽑기!</tspan>
           </text>
 
-          {/* Row 18 */}
-          <text x="24" y="84" className="font-game" fontSize="10" fill={colGreen}>18:</text>
-          <text x="48" y="84" className="font-mono-num font-bold" fontSize="11.5" fill={INK}>
-            1,  2,  3,  6,  9,  18
+          {/* White board for number comparison */}
+          <rect x="10" y="34" width="220" height="72" rx="8" fill="#FFFFFF" stroke="#FACC15" strokeWidth="2.4" />
+          <rect x="52" y="42" width="20" height="56" rx="10" fill="#FEF08A" stroke="#2563EB" strokeWidth="1.6" strokeDasharray="3 2" />
+          <rect x="78" y="42" width="20" height="56" rx="10" fill="#FEF08A" stroke="#2563EB" strokeWidth="1.6" strokeDasharray="3 2" />
+          <rect x="104" y="42" width="20" height="56" rx="10" fill="#FEF08A" stroke="#2563EB" strokeWidth="1.6" strokeDasharray="3 2" />
+          <rect x="155" y="40" width="26" height="60" rx="13" fill="#FECACA" stroke="#DC2626" strokeWidth="2.4" />
+
+          <text x="27" y="61" textAnchor="middle" className="font-game" fontSize="12.5" fill="#1D4ED8">12:</text>
+          <text x="62" y="61" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>1</text>
+          <text x="88" y="61" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>2</text>
+          <text x="114" y="61" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>3</text>
+          <text x="140" y="61" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">4</text>
+          <text x="168" y="62" textAnchor="middle" className="font-game" fontSize="16.5" fill="#DC2626">6</text>
+          <text x="201" y="61" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">12</text>
+
+          <text x="27" y="91" textAnchor="middle" className="font-game" fontSize="12.5" fill="#059669">18:</text>
+          <text x="62" y="91" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>1</text>
+          <text x="88" y="91" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>2</text>
+          <text x="114" y="91" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>3</text>
+          <text x="168" y="92" textAnchor="middle" className="font-game" fontSize="16.5" fill="#DC2626">6</text>
+          <text x="195" y="91" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">9</text>
+          <text x="216" y="91" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">18</text>
+
+          {/* Giant Crowned King "6" J-man */}
+          <g transform="translate(184, 152)">
+            <polygon points="-10,-32 -13,-43 -5,-37 0,-46 5,-37 13,-43 10,-32" fill="#FACC15" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+            <circle cx="0" cy="-20" r="12" fill="#FFFFFF" stroke="#FACC15" strokeWidth="2.6" />
+            <rect x="-8.5" y="-24" width="7.5" height="4.5" rx="1" fill={INK} />
+            <rect x="1" y="-24" width="7.5" height="4.5" rx="1" fill={INK} />
+            <rect x="-18" y="-6" width="36" height="36" rx="10" fill="#DC2626" stroke="#FACC15" strokeWidth="2.6" />
+            <text x="0" y="21" textAnchor="middle" className="font-game" fontSize="24" fill="#FFFFFF">6</text>
+          </g>
+
+          <rect x="12" y="128" width="142" height="58" rx="8" fill="#1E293B" stroke="#38BDF8" strokeWidth="2.2" />
+          <text x="83" y="150" textAnchor="middle" className="font-game" fontSize="12.5" fill="#FACC15">
+            공약수 1, 2, 3, 6
+          </text>
+          <text x="83" y="172" textAnchor="middle" className="font-game" fontSize="11.2" fill="#38BDF8">
+            1뿐인 사이 = 서로소!
           </text>
 
-          {/* Highlight Box */}
-          <rect x="16" y="100" width="208" height="44" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="1.6" />
-          <text x="120" y="117" textAnchor="middle" className="font-game" fontSize="10.2" fill={colBlue}>
-            공통 약수(공약수): 1, 2, 3, 6
-          </text>
-          <text x="120" y="135" textAnchor="middle" className="font-game" fontSize="11.5" fill={colRed}>
-            그중 가장 큰 대장 = 최대공약수 6!
-          </text>
-
-          <rect x="8" y="161" width="224" height="61" rx="2" fill={hlBg('#DBEAFE')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="hero" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            최대공약수가 1뿐인 두 수 = “서로소”!
-          </text>
-          <text x="137" y="203" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colBlue}>
-            예: 4와 9는 공약수가 1뿐 → 더 나눌 수 없어!
+          <text x="120" y="215" textAnchor="middle" className="font-game" fontSize="11.8" fill={isLight ? INK : '#FDE047'}>
+            공약수 중 가장 큰 대장 = <tspan fill={isLight ? '#B45309' : '#FACC15'}>최대공약수 6!</tspan>
           </text>
         </svg>
       );
     }
 
-    /* 8. [핵심 성질] 공약수 = 최대공약수의 약수 */
+    /* 8. [핵심 성질] 공약수 = 최대공약수의 약수 (연보라 보물상자 1초 복제!) */
     case 'divmul5_gcd_property': {
+      const ds = [1, 2, 3, 4, 6, 12];
+      const dxs = [28, 65, 102, 139, 176, 213];
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
 
-          <rect x="8" y="8" width="224" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="10.8" fill={colViolet}>
-            최대공약수만 찾으면 공약수는 공짜!
+          <rect x="34" y="12" width="172" height="38" rx="19" fill="#7C3AED" stroke={INK} strokeWidth="2.4" />
+          <text x="120" y="36.5" textAnchor="middle" className="font-game" fontSize="16" fill="#FFFFFF">
+            최대공약수 = <tspan fill="#FEF08A">12!</tspan>
           </text>
 
-          <rect x="52" y="38" width="136" height="34" rx="2" fill={hlBg('#EDE9FE')} stroke={colViolet} strokeWidth="2" />
-          <text x="120" y="59" textAnchor="middle" className="font-game" fontSize="11.5" fill={colViolet}>
-            최대공약수 = 12 라면?
+          <text x="120" y="72" textAnchor="middle" className="font-game" fontSize="12.8" fill="#DC2626">
+            ▼ 12의 약수만 구하면 공짜! ▼
           </text>
 
-          <text x="120" y="92" textAnchor="middle" className="font-game" fontSize="14" fill={colRed}>
-            ↓ 12의 약수 구하기 ↓
+          {ds.map((n, idx) => (
+            <g key={n}>
+              <circle cx={dxs[idx]} cy="102" r="16" fill="#FEF08A" stroke={INK} strokeWidth="2.4" />
+              <text x={dxs[idx]} y="108" textAnchor="middle" className="font-game" fontSize="15" fill={INK}>
+                {n}
+              </text>
+            </g>
+          ))}
+
+          {/* Treasure chest + cheering J-man */}
+          <g transform="translate(52, 166)">
+            <rect x="-22" y="-8" width="44" height="26" rx="4" fill="#D97706" stroke={INK} strokeWidth="2.2" />
+            <rect x="-24" y="-16" width="48" height="10" rx="3" fill="#FACC15" stroke={INK} strokeWidth="2.2" />
+            <circle cx="0" cy="-2" r="4" fill="#FEF08A" stroke={INK} strokeWidth="1.5" />
+          </g>
+          <Stickman x={106} y={152} scale={0.68} pose="happy" armL={[-16, -6]} armR={[16, -6]} />
+
+          <rect x="136" y="142" width="92" height="46" rx="7" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="2.2" />
+          <text x="182" y="162" textAnchor="middle" className="font-game" fontSize="11.2" fill="#059669">
+            공약수 6개
+          </text>
+          <text x="182" y="179" textAnchor="middle" className="font-game" fontSize="10.8" fill="#7C3AED">
+            1초 득템!
           </text>
 
-          <rect x="20" y="104" width="200" height="36" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="1.8" />
-          <text x="120" y="126" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill={INK}>
-            공약수 = 1, 2, 3, 4, 6, 12!
-          </text>
-
-          <rect x="8" y="160" width="224" height="62" rx="2" fill={hlBg('#DCFCE7')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={172} scale={0.5} pose="happy" />
-          <text x="137" y="183" textAnchor="middle" className="font-game" fontSize="10.2" fill={colGreen}>
-            공약수 개수도 12의 약수 개수(6개)와 같다!
-          </text>
-          <text x="137" y="202" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            일일이 두 수의 약수 다 안 써도 100% 맞혀!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
+            두 수의 공약수 = 최대공약수의 약수!
           </text>
         </svg>
       );
     }
 
-    /* 9. 최대공약수 ㄴ자 사다리 */
+    /* 9. 최대공약수 ㄴ자 사다리 (민트 배경 + 왼쪽 세로줄 슬라이드!) */
     case 'divmul5_gcd_ladder': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
 
-          <rect x="8" y="8" width="224" height="148" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="10.8" fill={colGreen}>
-            최대공약수 ㄴ자 사다리 1초 컷!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="12.8" fill="#065F46">
+            ㄴ자 사다리: <tspan fill="#DC2626">왼쪽 줄만 곱!</tspan>
           </text>
 
-          {/* Ladder 18 and 24 */}
-          <rect x="28" y="42" width="32" height="62" rx="2" fill={hlBg('#FEF08A')} stroke={colRed} strokeWidth="2" strokeDasharray="3 2" />
-          <text x="44" y="64" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={colRed}>2</text>
-          <text x="44" y="94" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={colRed}>3</text>
+          {/* Highlight vertical left slide shaft */}
+          <rect x="14" y="36" width="38" height="72" rx="10" fill="#FEF08A" stroke="#DC2626" strokeWidth="2.6" strokeDasharray="4 2" />
+          <text x="33" y="61" textAnchor="middle" className="font-game" fontSize="20" fill="#DC2626">2</text>
+          <text x="33" y="95" textAnchor="middle" className="font-game" fontSize="20" fill="#DC2626">3</text>
 
-          <line x1="66" y1="45" x2="66" y2="72" stroke={INK} strokeWidth="2.4" />
-          <line x1="66" y1="72" x2="176" y2="72" stroke={INK} strokeWidth="2.4" />
-          <text x="121" y="65" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={INK}>18    24</text>
+          <path d="M 59 39 L 59 69 L 154 69" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+          <text x="86" y="61" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>18</text>
+          <text x="128" y="61" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>24</text>
 
-          <line x1="66" y1="76" x2="66" y2="103" stroke={INK} strokeWidth="2.4" />
-          <line x1="66" y1="103" x2="176" y2="103" stroke={INK} strokeWidth="2.4" />
-          <text x="121" y="96" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={INK}> 9    12</text>
+          <path d="M 59 74 L 59 104 L 154 104" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+          <text x="86" y="95" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>9</text>
+          <text x="128" y="95" textAnchor="middle" className="font-game" fontSize="19" fill={INK}>12</text>
 
-          <text x="121" y="126" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={colBlue}> 3     4</text>
-          <text x="195" y="124" className="font-body font-bold" fontSize="8.5" fill="#64748B">끝!(공약수1)</text>
+          <text x="86" y="131" textAnchor="middle" className="font-game" fontSize="19" fill="#1D4ED8">3</text>
+          <text x="128" y="131" textAnchor="middle" className="font-game" fontSize="19" fill="#1D4ED8">4</text>
+          <text x="150" y="130" textAnchor="start" className="font-game" fontSize="10.2" fill="#475569">서로소 STOP!</text>
 
-          <text x="120" y="147" textAnchor="middle" className="font-game" fontSize="11" fill={colRed}>
-            최대공약수 = 왼쪽 줄만 곱하기 = 2 × 3 = 6!
+          {/* Big red arrow down left slide to answer! */}
+          <path d="M 33 111 L 33 142" stroke="#DC2626" strokeWidth="4" strokeLinecap="round" />
+          <polygon points="26,138 33,150 40,138" fill="#DC2626" />
+
+          <rect x="14" y="153" width="124" height="38" rx="7" fill="#DC2626" stroke={INK} strokeWidth="2.2" />
+          <text x="76" y="177.5" textAnchor="middle" className="font-game" fontSize="16" fill="#FFFFFF">
+            2 × 3 = <tspan fill="#FEF08A">6!</tspan>
           </text>
 
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#D1FAE5')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="hero" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10.2" fill={colGreen}>
-            한 번에 큰 수(6)로 바로 나눠도 OK!
-          </text>
-          <text x="137" y="203" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            더 이상 1 빼고 공통으로 나눌 수 없을 때 STOP!
+          <Stickman x={196} y={145} scale={0.76} pose="hero" armL={[-15, 10]} armR={[18, -8]} />
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#065F46">
+            최대공약수 = ㄴ자 왼쪽 세로줄만 곱하기!
           </text>
         </svg>
       );
     }
 
-    /* 10. 공배수와 최소공배수 */
+    /* 10. 공배수와 최소공배수 (연노랑 배경 + 4 vs 6 기차 첫 만남 12 하이파이브!) */
     case 'divmul5_lcm_meaning': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFFBEB')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF9C3')} />
 
-          <rect x="8" y="8" width="224" height="146" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="10.8" fill={colAmber}>
-            4와 6의 공배수 · 최소공배수!
-          </text>
-
-          <text x="20" y="54" className="font-game" fontSize="10" fill={colBlue}>4배수:</text>
-          <text x="58" y="54" className="font-mono-num font-bold" fontSize="11" fill={INK}>
-            4, 8, 12, 16, 20, 24…
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="12.8" fill="#92400E">
+            4와 6이 <tspan fill="#DC2626">처음 만나는 막내!</tspan>
           </text>
 
-          <text x="20" y="84" className="font-game" fontSize="10" fill={colGreen}>6배수:</text>
-          <text x="58" y="84" className="font-mono-num font-bold" fontSize="11" fill={INK}>
-            6, 12, 18, 24, 30…
+          <rect x="10" y="34" width="220" height="72" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <rect x="92" y="40" width="28" height="60" rx="14" fill="#FECACA" stroke="#DC2626" strokeWidth="2.4" />
+          <rect x="179" y="40" width="28" height="60" rx="14" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="1.8" strokeDasharray="3 2" />
+
+          <text x="27" y="61" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">4배수:</text>
+          <text x="58" y="61" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>4</text>
+          <text x="79" y="61" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>8</text>
+          <text x="106" y="62" textAnchor="middle" className="font-game" fontSize="16.5" fill="#DC2626">12</text>
+          <text x="135" y="61" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">16</text>
+          <text x="162" y="61" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">20</text>
+          <text x="193" y="61" textAnchor="middle" className="font-game" fontSize="15" fill="#1D4ED8">24</text>
+          <text x="218" y="61" textAnchor="middle" className="font-game" fontSize="13" fill="#94A3B8">…</text>
+
+          <text x="27" y="91" textAnchor="middle" className="font-game" fontSize="11.5" fill="#059669">6배수:</text>
+          <text x="66" y="91" textAnchor="middle" className="font-game" fontSize="14.5" fill={INK}>6</text>
+          <text x="106" y="92" textAnchor="middle" className="font-game" fontSize="16.5" fill="#DC2626">12</text>
+          <text x="148" y="91" textAnchor="middle" className="font-game" fontSize="14" fill="#94A3B8">18</text>
+          <text x="193" y="91" textAnchor="middle" className="font-game" fontSize="15" fill="#1D4ED8">24</text>
+          <text x="218" y="91" textAnchor="middle" className="font-game" fontSize="13" fill="#94A3B8">…</text>
+
+          {/* Two J-men bumping high-five at 12! */}
+          <Stickman x={54} y={145} scale={0.68} pose="happy" armL={[-12, 12]} armR={[24, -6]} />
+          <Stickman x={100} y={145} scale={0.68} pose="sunglasses" armL={[-24, -6]} armR={[12, 12]} />
+          <circle cx="77" cy="142" r="13" fill="#DC2626" stroke={INK} strokeWidth="2" />
+          <text x="77" y="147" textAnchor="middle" className="font-game" fontSize="13" fill="#FFFFFF">12!</text>
+
+          <rect x="128" y="132" width="100" height="54" rx="7" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.2" />
+          <text x="178" y="152" textAnchor="middle" className="font-game" fontSize="10.4" fill={INK}>
+            서로소(4, 5)는?
+          </text>
+          <text x="178" y="174" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+            4×5 = 20!
           </text>
 
-          <rect x="16" y="100" width="208" height="44" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="1.6" />
-          <text x="120" y="117" textAnchor="middle" className="font-game" fontSize="10.2" fill={colBlue}>
-            공통 배수(공배수): 12, 24, 36, 48…
-          </text>
-          <text x="120" y="135" textAnchor="middle" className="font-game" fontSize="11.5" fill={colRed}>
-            제일 먼저 만나는 막내 = 최소공배수 12!
-          </text>
-
-          <rect x="8" y="161" width="224" height="61" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="sunglasses" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10.5" fill={INK}>
-            팁: 둘이 서로소(예: 4와 5)면 둘이 바로 곱!
-          </text>
-          <text x="137" y="203" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={colRed}>
-            4와 5의 최소공배수 = 4 × 5 = 20!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#92400E">
+            공배수 중 가장 작은 수 = <tspan fill="#DC2626">최소공배수!</tspan>
           </text>
         </svg>
       );
     }
 
-    /* 11. 최소공배수의 배수 = 모든 공배수 */
+    /* 11. 최소공배수의 배수 = 모든 공배수 (연보라 복사기 뿜뿜 개그!) */
     case 'divmul5_lcm_property': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
           <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
 
-          <rect x="8" y="8" width="224" height="145" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="10.8" fill={colViolet}>
-            최소공배수의 배수 = 공배수 무한 생성기!
+          <rect x="34" y="12" width="172" height="38" rx="19" fill="#1D4ED8" stroke={INK} strokeWidth="2.4" />
+          <text x="120" y="36.5" textAnchor="middle" className="font-game" fontSize="16" fill="#FFFFFF">
+            최소공배수 = <tspan fill="#FEF08A">12!</tspan>
           </text>
 
-          <rect x="52" y="38" width="136" height="32" rx="2" fill={hlBg('#EDE9FE')} stroke={colViolet} strokeWidth="2" />
-          <text x="120" y="58" textAnchor="middle" className="font-game" fontSize="11.5" fill={colViolet}>
-            최소공배수 = 12
+          {/* Copier machine shooting out multiples */}
+          <rect x="14" y="70" width="60" height="48" rx="6" fill="#7C3AED" stroke={INK} strokeWidth="2.4" />
+          <text x="44" y="91" textAnchor="middle" className="font-game" fontSize="10.8" fill="#FFFFFF">×1,×2…</text>
+          <text x="44" y="108" textAnchor="middle" className="font-game" fontSize="10.5" fill="#FEF08A">복사기!</text>
+
+          <path d="M 78 94 L 96 94" stroke="#7C3AED" strokeWidth="4" strokeLinecap="round" />
+          <polygon points="92,88 103,94 92,100" fill="#7C3AED" />
+
+          {/* Giant ejected badges */}
+          <rect x="106" y="70" width="122" height="48" rx="8" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.4" />
+          <text x="167" y="91" textAnchor="middle" className="font-game" fontSize="15.5" fill="#1D4ED8">
+            12, 24, 36
+          </text>
+          <text x="167" y="110" textAnchor="middle" className="font-game" fontSize="15.5" fill="#DC2626">
+            48, 60 … ∞!
           </text>
 
-          <text x="120" y="88" textAnchor="middle" className="font-game" fontSize="12" fill={colBlue}>
-            ×1, ×2, ×3, ×4… 곱하면!
+          <Stickman x={46} y={150} scale={0.76} pose="happy" armL={[-15, 10]} armR={[19, -8]} />
+
+          <rect x="86" y="140" width="142" height="50" rx="8" fill={shadowInk} />
+          <rect x="83" y="137" width="142" height="50" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="154" y="157" textAnchor="middle" className="font-game" fontSize="11.2" fill="#DC2626">
+            “50에 가장 가까운 수?”
+          </text>
+          <text x="154" y="177" textAnchor="middle" className="font-game" fontSize="15.5" fill="#1D4ED8">
+            바로 48!!
           </text>
 
-          <rect x="16" y="100" width="208" height="40" rx="2" fill={hlBg('#DBEAFE')} stroke={INK} strokeWidth="1.8" />
-          <text x="120" y="124" textAnchor="middle" className="font-mono-num font-bold" fontSize="12" fill={colBlue}>
-            12, 24, 36, 48, 60… 전부 공배수!
-          </text>
-
-          <rect x="8" y="160" width="224" height="62" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={172} scale={0.5} pose="happy" />
-          <text x="137" y="183" textAnchor="middle" className="font-game" fontSize="10.2" fill={colRed}>
-            “50에 가장 가까운 공배수” → 48!
-          </text>
-          <text x="137" y="202" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            최소공배수만 구하면 어떤 공배수도 바로 찾아!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.5" fill="#5B21B6">
+            두 수의 공배수 = 최소공배수의 배수!
           </text>
         </svg>
       );
     }
 
-    /* 12. 최소공배수 L라인 곱하기 */
+    /* 12. 최소공배수 L라인 곱하기 (다크 네이비 네온 L자 레이저 쇼!) */
     case 'divmul5_lcm_ladder': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#1E293B')} />
 
-          <rect x="8" y="8" width="224" height="148" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="26" textAnchor="middle" className="font-game" fontSize="10.8" fill={colBlue}>
-            최소공배수는 L자 모양 싹 다 곱하기!
+          <text x="120" y="23" textAnchor="middle" className="font-game" fontSize="13" fill={isLight ? INK : '#FDE047'}>
+            ㄴ자 사다리: <tspan fill={isLight ? '#0284C7' : '#38BDF8'}>L자 싹 다 곱!</tspan>
           </text>
 
-          {/* L-shape highlight */}
+          {/* Neon L-shape glowing highlight */}
           <path
-            d="M 28 42 H 60 V 104 H 176 V 134 H 28 Z"
-            fill={hlBg('#DBEAFE')}
-            stroke={colBlue}
-            strokeWidth="2"
-            strokeDasharray="4 2"
+            d="M 14 36 H 50 V 104 H 152 V 138 H 14 Z"
+            fill={isLight ? '#DBEAFE' : '#312E81'}
+            stroke="#38BDF8"
+            strokeWidth="3"
+            strokeDasharray="5 3"
           />
 
-          <text x="44" y="64" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={colBlue}>2</text>
-          <text x="44" y="94" textAnchor="middle" className="font-mono-num font-bold" fontSize="15" fill={colBlue}>3</text>
+          <text x="32" y="61" textAnchor="middle" className="font-game" fontSize="19" fill={isLight ? '#B45309' : '#FACC15'}>2</text>
+          <text x="32" y="95" textAnchor="middle" className="font-game" fontSize="19" fill={isLight ? '#B45309' : '#FACC15'}>3</text>
 
-          <line x1="66" y1="45" x2="66" y2="72" stroke={INK} strokeWidth="2.4" />
-          <line x1="66" y1="72" x2="176" y2="72" stroke={INK} strokeWidth="2.4" />
-          <text x="121" y="65" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={INK}>18    24</text>
+          <path d="M 56 39 L 56 69 L 146 69" fill="none" stroke={isLight ? INK : '#FFFFFF'} strokeWidth="2.8" strokeLinecap="round" />
+          <text x="82" y="61" textAnchor="middle" className="font-game" fontSize="18.5" fill={isLight ? INK : '#FFFFFF'}>18</text>
+          <text x="124" y="61" textAnchor="middle" className="font-game" fontSize="18.5" fill={isLight ? INK : '#FFFFFF'}>24</text>
 
-          <line x1="66" y1="76" x2="66" y2="103" stroke={INK} strokeWidth="2.4" />
-          <line x1="66" y1="103" x2="176" y2="103" stroke={INK} strokeWidth="2.4" />
-          <text x="121" y="96" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={INK}> 9    12</text>
+          <path d="M 56 74 L 56 102 L 146 102" fill="none" stroke={isLight ? INK : '#FFFFFF'} strokeWidth="2.8" strokeLinecap="round" />
+          <text x="82" y="95" textAnchor="middle" className="font-game" fontSize="18.5" fill={isLight ? INK : '#FFFFFF'}>9</text>
+          <text x="124" y="95" textAnchor="middle" className="font-game" fontSize="18.5" fill={isLight ? INK : '#FFFFFF'}>12</text>
 
-          <text x="121" y="125" textAnchor="middle" className="font-mono-num font-bold" fontSize="16" fill={colRed}> 3     4</text>
+          <text x="82" y="129" textAnchor="middle" className="font-game" fontSize="19.5" fill={isLight ? '#B45309' : '#FACC15'}>3</text>
+          <text x="124" y="129" textAnchor="middle" className="font-game" fontSize="19.5" fill={isLight ? '#B45309' : '#FACC15'}>4</text>
 
-          <text x="120" y="149" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            최소공배수 = 2 × 3 × 3 × 4 = 72!
+          {/* Right giant result */}
+          <rect x="160" y="42" width="70" height="72" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="2.6" />
+          <text x="195" y="66" textAnchor="middle" className="font-game" fontSize="11.5" fill="#38BDF8">
+            2×3×3×4
+          </text>
+          <text x="195" y="98" textAnchor="middle" className="font-game" fontSize="24" fill="#FACC15">
+            = 72!
           </text>
 
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#FEF08A')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="hero" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            최대공약수(왼쪽 1줄) vs 최소공배수(L자 전체)!
+          {/* Bottom hero summary */}
+          <rect x="0" y="152" width="240" height="78" fill={softBg('#0F172A')} />
+          <line x1="0" y1="152" x2="240" y2="152" stroke="#38BDF8" strokeWidth="2.2" />
+          <text x="144" y="178" textAnchor="middle" className="font-game" fontSize="12" fill={isLight ? INK : '#FFFFFF'}>
+            최대(왼쪽) vs 최소(L자 전체!)
           </text>
-          <text x="137" y="203" textAnchor="middle" className="font-mono-num font-bold" fontSize="9.2" fill={colRed}>
-            6 × 12 = 72 | 둘의 곱: 18×24 = 6×72!
+          <text x="144" y="200" textAnchor="middle" className="font-game" fontSize="12" fill={isLight ? '#B45309' : '#FACC15'}>
+            꿀공식: 18×24 = 6 × 72!
           </text>
+          <g transform="translate(36, 174) scale(0.68)">
+            <polygon points="-2,16 -20,34 -12,42 -1,29" fill="#EF4444" stroke={INK} strokeWidth="2" />
+            <circle cx="0" cy="0" r="13" fill="#FFFFFF" stroke={isLight ? INK : '#FACC15'} strokeWidth="2.8" />
+            <rect x="-9" y="-4" width="8" height="4.8" rx="1" fill={INK} />
+            <rect x="1" y="-4" width="8" height="4.8" rx="1" fill={INK} />
+            <line x1="0" y1="13" x2="0" y2="33" stroke={isLight ? INK : '#FFFFFF'} strokeWidth="3.2" />
+            <line x1="0" y1="20" x2="18" y2="8" stroke={isLight ? INK : '#FFFFFF'} strokeWidth="3" />
+          </g>
         </svg>
       );
     }
 
-    /* 13. [함정] 최대공배수 / 최소공약수 낚시 */
+    /* 13. [함정] 최대공배수 / 최소공약수 유령 퇴치 (연분홍 배경!) */
     case 'divmul5_impossible_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FEF2F2')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF1F2')} />
 
-          <rect x="8" y="8" width="224" height="26" rx="2" fill={isLight ? '#FFFFFF' : '#DC2626'} stroke={INK} strokeWidth="2" />
-          <text x="120" y="25" textAnchor="middle" className="font-game" fontSize="11" fill={isLight ? colRed : '#FFFFFF'}>
-            존재하지 않는 유령 문제 주의!!
+          <rect x="0" y="0" width="240" height="32" fill="#BE123C" />
+          <text x="120" y="21.5" textAnchor="middle" className="font-game" fontSize="12.5" fill="#FEF08A">
+            ⚠ 유령 문제! 절대 속지 마!
           </text>
 
-          <rect x="8" y="42" width="110" height="112" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="63" y="60" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
+          {/* Left: Ghost 최대공배수 */}
+          <rect x="10" y="44" width="104" height="86" rx="8" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" strokeDasharray="5 3" />
+          <text x="62" y="64" textAnchor="middle" className="font-game" fontSize="12" fill="#DC2626">
             최대공배수? ❌
           </text>
-          <text x="63" y="84" textAnchor="middle" className="font-mono-num font-bold" fontSize="10" fill={INK}>
-            12, 24, 36, 48…
+          <text x="62" y="88" textAnchor="middle" className="font-game" fontSize="12" fill="#475569">
+            12, 24, 36…
           </text>
-          <text x="63" y="108" textAnchor="middle" className="font-game" fontSize="10.2" fill={colRed}>
-            끝이 없어서
-          </text>
-          <text x="63" y="126" textAnchor="middle" className="font-game" fontSize="10.2" fill={colRed}>
-            구할 수 없음!!
+          <text x="62" y="114" textAnchor="middle" className="font-game" fontSize="16" fill="#DC2626">
+            ∞ 못 잡아!
           </text>
 
-          <rect x="123" y="42" width="109" height="112" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
-          <text x="177.5" y="60" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
+          {/* Right: Stone 최소공약수 */}
+          <rect x="126" y="44" width="104" height="86" rx="8" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.4" />
+          <text x="178" y="64" textAnchor="middle" className="font-game" fontSize="12" fill="#1D4ED8">
             최소공약수?
           </text>
-          <text x="177.5" y="84" textAnchor="middle" className="font-mono-num font-bold" fontSize="10" fill={INK}>
+          <text x="178" y="88" textAnchor="middle" className="font-game" fontSize="12" fill="#475569">
             1, 2, 3, 6…
           </text>
-          <text x="177.5" y="108" textAnchor="middle" className="font-game" fontSize="10.2" fill={colBlue}>
-            어떤 수든 무조건
-          </text>
-          <text x="177.5" y="128" textAnchor="middle" className="font-game" fontSize="12.5" fill={colBlue}>
-            항상 1!!
+          <text x="178" y="114" textAnchor="middle" className="font-game" fontSize="16" fill="#1D4ED8">
+            무조건 1!!
           </text>
 
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={28} y={173} scale={0.5} pose="crying" />
-          <text x="136" y="185" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
-            그래서 시험엔 최대공약수 · 최소공배수만 나와!
+          <Stickman x={40} y={156} scale={0.78} pose="crying" armL={[-13, 12]} armR={[15, 4]} />
+
+          <rect x="74" y="140" width="154" height="52" rx="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <text x="151" y="161" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
+            시험엔 최대공약수·최소공배수만!
           </text>
-          <text x="136" y="204" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            말장난 OX 문제에 절대 속지 말자!
+          <text x="151" y="180" textAnchor="middle" className="font-game" fontSize="11.5" fill="#DC2626">
+            말장난 OX 즉시 간파!
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="11.2" fill="#9F1239">
+            배수는 끝없고 · 공약수의 최소는 항상 1!
           </text>
         </svg>
       );
     }
 
-    /* 14. [문장제 판별] 나누어주기 vs 다시 만나기 */
+    /* 14. [문장제 판별] 나누어주기(GCD) vs 다시 만나기(LCM) (연하늘 배경 + 좌우 대결!) */
     case 'divmul5_word_problem_trap': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#FFF7ED')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
 
-          <rect x="8" y="8" width="110" height="145" rx="2" fill={hlBg('#DCFCE7')} stroke={INK} strokeWidth="1.8" />
-          <text x="63" y="26" textAnchor="middle" className="font-game" fontSize="10.5" fill={colGreen}>
-            최대공약수 신호!
+          {/* Left Green Card: GCD */}
+          <rect x="8" y="14" width="106" height="122" rx="8" fill="#FFFFFF" stroke="#059669" strokeWidth="2.6" />
+          <rect x="8" y="14" width="106" height="28" rx="6" fill="#059669" />
+          <text x="61" y="33" textAnchor="middle" className="font-game" fontSize="10.6" fill="#FFFFFF">
+            나누기 = 최대공약수
           </text>
-          <text x="63" y="48" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            사탕 18개, 초코 24개를
-          </text>
-          <text x="63" y="63" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colGreen}>
+          <text x="61" y="64" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
             “남김없이 똑같이”
           </text>
-          <text x="63" y="78" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colRed}>
-            “가장 많은 친구에게”
+          <text x="61" y="84" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            “가장 많은 친구”
           </text>
-          <line x1="18" y1="90" x2="108" y2="90" stroke="#94A3B8" strokeWidth="1.2" />
-          <text x="63" y="109" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
-            쪼개서 나눠 줌!
-          </text>
-          <text x="63" y="130" textAnchor="middle" className="font-game" fontSize="11.5" fill={colGreen}>
-            → 최대공약수 (6명)
+          <text x="61" y="116" textAnchor="middle" className="font-game" fontSize="16" fill="#059669">
+            ↓ 작아짐!
           </text>
 
-          <rect x="123" y="8" width="109" height="145" rx="2" fill={hlBg('#DBEAFE')} stroke={INK} strokeWidth="1.8" />
-          <text x="177.5" y="26" textAnchor="middle" className="font-game" fontSize="10.5" fill={colBlue}>
-            최소공배수 신호!
+          {/* VS burst */}
+          <circle cx="120" cy="74" r="13" fill="#FACC15" stroke={INK} strokeWidth="2" />
+          <text x="120" y="79" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>VS</text>
+
+          {/* Right Blue Card: LCM */}
+          <rect x="126" y="14" width="106" height="122" rx="8" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.6" />
+          <rect x="126" y="14" width="106" height="28" rx="6" fill="#1D4ED8" />
+          <text x="179" y="33" textAnchor="middle" className="font-game" fontSize="10.6" fill="#FFFFFF">
+            만나기 = 최소공배수
           </text>
-          <text x="177.5" y="48" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            12분·15분마다 버스가
-          </text>
-          <text x="177.5" y="63" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colBlue}>
+          <text x="179" y="64" textAnchor="middle" className="font-game" fontSize="11" fill={INK}>
             “동시에 출발해”
           </text>
-          <text x="177.5" y="78" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={colRed}>
-            “처음으로 다시 만남”
+          <text x="179" y="84" textAnchor="middle" className="font-game" fontSize="11" fill="#DC2626">
+            “처음으로 다시”
           </text>
-          <line x1="133" y1="90" x2="222" y2="90" stroke="#94A3B8" strokeWidth="1.2" />
-          <text x="177.5" y="109" textAnchor="middle" className="font-game" fontSize="9.8" fill={INK}>
-            시간이 커지며 만남!
-          </text>
-          <text x="177.5" y="130" textAnchor="middle" className="font-game" fontSize="11.5" fill={colBlue}>
-            → 최소공배수 (60분)
+          <text x="179" y="116" textAnchor="middle" className="font-game" fontSize="16" fill="#1D4ED8">
+            ↑ 커짐!
           </text>
 
-          <rect x="8" y="160" width="224" height="62" rx="2" fill={hlBg('#FEF9C3')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={172} scale={0.5} pose="hero" />
-          <text x="137" y="183" textAnchor="middle" className="font-game" fontSize="10.5" fill={colRed}>
-            핵심: 작아지면 GCD / 커지면 LCM!
+          <Stickman x={40} y={158} scale={0.76} pose="hero" armL={[-15, 10]} armR={[19, -6]} />
+          <rect x="74" y="148" width="154" height="44" rx="7" fill={shadowInk} />
+          <rect x="71" y="145" width="154" height="44" rx="7" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="148" y="164" textAnchor="middle" className="font-game" fontSize="11.2" fill="#059669">
+            쪼개기(작아짐) → 최대공약수
           </text>
-          <text x="137" y="203" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            구하려는 답이 원래 수보다 작은지 큰지 먼저 생각해!
+          <text x="148" y="182" textAnchor="middle" className="font-game" fontSize="11.2" fill="#1D4ED8">
+            모으기(커짐) → 최소공배수
+          </text>
+
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="10.6" fill="#1E40AF">
+            작아지면 최대공약수 · 커지면 최소공배수!
           </text>
         </svg>
       );
     }
 
-    /* 15. 세 수의 최대공약수·최소공배수 */
+    /* 15. 세 수의 최대공약수·최소공배수 (민트 배경 + 낙하산 5 개그!) */
     case 'divmul5_three_numbers': {
       return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#F5F3FF')} />
+        <svg viewBox="0 0 240 230" className="w-full h-full" textRendering="geometricPrecision">
+          <rect x="0" y="0" width="240" height="230" fill={softBg('#ECFDF5')} />
 
-          <rect x="8" y="8" width="224" height="148" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="120" y="24" textAnchor="middle" className="font-game" fontSize="10.2" fill={colViolet}>
-            세 수(12, 18, 30)의 ㄴ자 주의 규칙!
+          <text x="120" y="22" textAnchor="middle" className="font-game" fontSize="12.5" fill="#065F46">
+            세 수(12, 18, 30) <tspan fill="#7C3AED">ㄴ자 규칙 차이!</tspan>
           </text>
 
-          <text x="26" y="48" className="font-mono-num font-bold" fontSize="13" fill={colGreen}>2</text>
-          <line x1="40" y1="34" x2="40" y2="54" stroke={INK} strokeWidth="2" />
-          <line x1="40" y1="54" x2="152" y2="54" stroke={INK} strokeWidth="2" />
-          <text x="96" y="48" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={INK}>12   18   30</text>
+          {/* Left white card: GCD (all 3 must divide) */}
+          <rect x="8" y="34" width="124" height="106" rx="8" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
+          <text x="70" y="51" textAnchor="middle" className="font-game" fontSize="9.8" fill="#059669">
+            최대공약수: 셋 다 ÷
+          </text>
+          <text x="22" y="71" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">2</text>
+          <path d="M 32 57 L 32 76 L 122 76" fill="none" stroke={INK} strokeWidth="2.1" />
+          <text x="77" y="71" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>12  18  30</text>
 
-          <text x="26" y="72" className="font-mono-num font-bold" fontSize="13" fill={colGreen}>3</text>
-          <line x1="40" y1="58" x2="40" y2="78" stroke={INK} strokeWidth="2" />
-          <line x1="40" y1="78" x2="152" y2="78" stroke={INK} strokeWidth="2" />
-          <text x="96" y="72" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={INK}> 6    9   15</text>
+          <text x="22" y="95" textAnchor="middle" className="font-game" fontSize="14.5" fill="#059669">3</text>
+          <path d="M 32 81 L 32 100 L 122 100" fill="none" stroke={INK} strokeWidth="2.1" />
+          <text x="77" y="95" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>6   9  15</text>
 
-          <text x="192" y="72" textAnchor="middle" className="font-game" fontSize="9" fill={colGreen}>
-            ← GCD 끝 (6)!
+          <text x="77" y="119" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">2   3   5</text>
+          <text x="70" y="135" textAnchor="middle" className="font-game" fontSize="9.6" fill="#059669">
+            최대공약수 = 2×3 = 6
           </text>
 
-          <text x="26" y="96" className="font-mono-num font-bold" fontSize="13" fill={colRed}>2</text>
-          <line x1="40" y1="82" x2="40" y2="102" stroke={INK} strokeWidth="2" />
-          <line x1="40" y1="102" x2="152" y2="102" stroke={INK} strokeWidth="2" />
-          <text x="96" y="96" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={colBlue}> 2    3    5</text>
+          {/* Right white card: LCM (even 2 numbers divide, parachute 5 down!) */}
+          <rect x="138" y="34" width="94" height="106" rx="8" fill="#FFFFFF" stroke="#DC2626" strokeWidth="2.4" />
+          <text x="185" y="51" textAnchor="middle" className="font-game" fontSize="9.5" fill="#DC2626">
+            최소공배수: 둘만!
+          </text>
+          <text x="151" y="74" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">2</text>
+          <path d="M 160 60 L 160 80 L 222 80" fill="none" stroke="#DC2626" strokeWidth="2.1" />
+          <text x="191" y="74" textAnchor="middle" className="font-game" fontSize="14" fill={INK}>4  6  5</text>
 
-          <text x="192" y="96" textAnchor="middle" className="font-game" fontSize="8.8" fill={colRed}>
-            2개만 나눠져도!
+          {/* Parachute arrow dropping 5 straight down */}
+          <path d="M 211 78 L 211 91" stroke="#DC2626" strokeWidth="2" strokeDasharray="2 1.5" />
+          <text x="191" y="106" textAnchor="middle" className="font-game" fontSize="14.5" fill="#1D4ED8">
+            2  3  <tspan fill="#DC2626">5</tspan>
+          </text>
+          <text x="185" y="128" textAnchor="middle" className="font-game" fontSize="9.8" fill="#DC2626">
+            안 되면 그대로 ↓
           </text>
 
-          <text x="96" y="119" textAnchor="middle" className="font-mono-num font-bold" fontSize="13.5" fill={colRed}> 1    3    5</text>
-          <text x="192" y="119" textAnchor="middle" className="font-body font-bold" fontSize="8.2" fill={colRed}>
-            3·5는 그대로!
+          <Stickman x={38} y={160} scale={0.72} pose="panic" armL={[-13, 10]} armR={[14, 4]} />
+          <rect x="70" y="148" width="158" height="44" rx="7" fill={shadowInk} />
+          <rect x="67" y="145" width="158" height="44" rx="7" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
+          <text x="146" y="164" textAnchor="middle" className="font-game" fontSize="10.4" fill="#059669">
+            최대공약수 = 2×3 = 6
+          </text>
+          <text x="146" y="182" textAnchor="middle" className="font-game" fontSize="9.8" fill="#7C3AED">
+            최소공배수 = 2×3×2×3×5 = 180
           </text>
 
-          <text x="120" y="144" textAnchor="middle" className="font-game" fontSize="10" fill={colViolet}>
-            GCD = 2×3 = 6  |  LCM = 2×3×2×1×3×5 = 180
-          </text>
-
-          <rect x="8" y="162" width="224" height="60" rx="2" fill={hlBg('#EDE9FE')} stroke={INK} strokeWidth="2" />
-          <Stickman x={29} y={173} scale={0.5} pose="panic" />
-          <text x="137" y="184" textAnchor="middle" className="font-game" fontSize="10" fill={colRed}>
-            안 나눠지는 수(3, 5)는 그대로 밑으로 내리기!
-          </text>
-          <text x="137" y="203" textAnchor="middle" className="font-body font-bold" fontSize="8.8" fill={INK}>
-            GCD는 셋 다 공통일 때만, LCM은 둘만 나눠져도 계속!
+          <text x="120" y="216" textAnchor="middle" className="font-game" fontSize="9.8" fill="#065F46">
+            최대공약수는 셋 다 · 최소공배수는 둘만 돼도 계속!
           </text>
         </svg>
       );
@@ -991,44 +1083,35 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
             최종 보스! 약수·배수 3관문
           </text>
 
-          {/* 3 Gold-shadowed Boss Challenge Podiums */}
+          {/* 3 Clean Boss Cards */}
           <g transform="translate(46, 66)">
-            <rect x="-31" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-34" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="-1" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
+            <rect x="-31" y="-21" width="66" height="48" rx="4" fill={bossShadow} />
+            <rect x="-34" y="-24" width="66" height="48" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="-1" y="-6" textAnchor="middle" className="font-game" fontSize="10" fill="#DC2626">
               1관문
             </text>
-            <text x="-1" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              24×16 자름
-            </text>
-            <text x="-1" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
-              최대 한 변?
+            <text x="-1" y="13" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+              자르기
             </text>
           </g>
           <g transform="translate(120, 66)">
-            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
-              2관문
+            <rect x="-30" y="-21" width="66" height="48" rx="4" fill={bossShadow} />
+            <rect x="-33" y="-24" width="66" height="48" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-6" textAnchor="middle" className="font-game" fontSize="10" fill="#2563EB">
+              종이
             </text>
-            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              24×16 붙임
-            </text>
-            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="9.2" fill="#2563EB">
-              최소 한 변?
+            <text x="0" y="13" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+              24 × 16
             </text>
           </g>
           <g transform="translate(194, 66)">
-            <rect x="-30" y="-23" width="66" height="52" rx="2" fill={bossShadow} />
-            <rect x="-33" y="-26" width="66" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
-            <text x="0" y="-10" textAnchor="middle" className="font-game" fontSize="9.2" fill="#DC2626">
-              3관문
+            <rect x="-30" y="-21" width="66" height="48" rx="4" fill={bossShadow} />
+            <rect x="-33" y="-24" width="66" height="48" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+            <text x="0" y="-6" textAnchor="middle" className="font-game" fontSize="10" fill="#059669">
+              2관문
             </text>
-            <text x="0" y="6" textAnchor="middle" className="font-game" fontSize="9.2" fill={INK}>
-              24와 16의
-            </text>
-            <text x="0" y="19" textAnchor="middle" className="font-game" fontSize="8.6" fill="#2563EB">
-              GCD×LCM=?
+            <text x="0" y="13" textAnchor="middle" className="font-game" fontSize="12" fill={INK}>
+              붙이기
             </text>
           </g>
 
@@ -1050,28 +1133,31 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
             <ellipse cx="11" cy="57" rx="5.5" ry="3.2" fill="#7C3AED" stroke={lightMode ? INK : '#FFFFFF'} strokeWidth="1.2" />
           </g>
 
-          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="10.2" fill={bossTextColor}>
-            “잘라내면 GCD · 붙이면 LCM!”
+          <text x="144" y="120" textAnchor="middle" className="font-game" fontSize="9.8" fill={bossTextColor}>
+            “자르면 최대공약수 · 붙이면 최소공배수!”
           </text>
 
           {/* Crisp white podium for blank boxes */}
-          <rect x="64" y="132" width="164" height="60" rx="2" fill={bossShadow} />
-          <rect x="61" y="129" width="164" height="60" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
+          <rect x="64" y="132" width="164" height="60" rx="4" fill={bossShadow} />
+          <rect x="61" y="129" width="164" height="60" rx="4" fill="#FFFFFF" stroke={INK} strokeWidth="2.4" />
           <g transform="translate(91, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+            <text x="0" y="-17" textAnchor="middle" className="font-game" fontSize="8.2" fill="#DC2626">자르기</text>
+            <rect x="-18" y="-12" width="36" height="28" rx="3" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="7" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
               ?
             </text>
           </g>
           <g transform="translate(143, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+            <text x="0" y="-17" textAnchor="middle" className="font-game" fontSize="8.2" fill="#059669">붙이기</text>
+            <rect x="-18" y="-12" width="36" height="28" rx="3" fill="#ECFDF5" stroke="#059669" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="7" textAnchor="middle" className="font-game" fontSize="14" fill="#059669">
               ?
             </text>
           </g>
           <g transform="translate(195, 159)">
-            <rect x="-18" y="-14" width="36" height="28" rx="2" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="0" y="5" textAnchor="middle" className="font-game" fontSize="14" fill="#DC2626">
+            <text x="0" y="-17" textAnchor="middle" className="font-game" fontSize="8.2" fill="#1D4ED8">두 수 곱</text>
+            <rect x="-18" y="-12" width="36" height="28" rx="3" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="0" y="7" textAnchor="middle" className="font-game" fontSize="14" fill="#1D4ED8">
               ?
             </text>
           </g>
@@ -1156,7 +1242,7 @@ export const DivMul5ComicScene: React.FC<DivMul5ComicSceneProps> = ({
             멋진 도전자, 약수와 배수 올 클리어!
           </text>
           <text x="119" y="156" textAnchor="middle" className="font-body font-bold" fontSize="10.2" fill="#334155">
-            5-1 약수와 배수 개념 완전 정복!
+            5-1 약수와 배수 17장 완전 정복!
           </text>
           <text x="119" y="174" textAnchor="middle" className="font-game" fontSize="10.2" fill="#DC2626">
             ★ J-man수학 공식 마스터 인증 ★

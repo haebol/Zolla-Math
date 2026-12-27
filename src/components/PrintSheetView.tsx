@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Printer,
   Scissors,
@@ -369,7 +369,9 @@ export function selectCardsForSheetMode(
   }
   if (sheetMode === 'special_pack') {
     return cards.filter((c) =>
-      ['도감', '핵심', '함정', '도전', '보스', '칭찬', '스페셜', '손필기'].includes(c.badgeLabel)
+      ['도감', '원리', '선수학습', '핵심', '함정', '도전', '보스', '칭찬', '스페셜', '총정리', '손필기'].includes(
+        c.badgeLabel
+      )
     );
   }
   const target = cards.find((c) => c.id === repeatCardId) ?? cards[0];
@@ -477,16 +479,31 @@ interface PrintSheetViewProps {
 }
 
 const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
+  { id: '1-1-1', label: '1-1 9까지의 수' },
+  { id: '1-1-2', label: '1-1 여러 가지 모양' },
   { id: '1-1-3', label: '1-1 덧셈·뺄셈' },
+  { id: '1-1-4', label: '1-1 비교하기' },
+  { id: '1-1-5', label: '1-1 50까지의 수' },
+  { id: '1-2-1', label: '1-2 100까지의 수' },
   { id: '1-2-2', label: '1-2 덧셈·뺄셈(1)' },
+  { id: '1-2-3', label: '1-2 여러 가지 모양' },
   { id: '1-2-4', label: '1-2 덧셈·뺄셈(2)' },
   { id: '1-2-5', label: '1-2 시계·규칙' },
   { id: '1-2-6', label: '1-2 덧셈·뺄셈(3)' },
+  { id: '2-1-1', label: '2-1 세 자리 수' },
+  { id: '2-1-2', label: '2-1 여러 가지 도형' },
   { id: '2-1-3', label: '2-1 덧셈·뺄셈' },
+  { id: '2-1-4', label: '2-1 길이 재기' },
+  { id: '2-1-5', label: '2-1 분류하기' },
+  { id: '2-1-6', label: '2-1 곱셈' },
   { id: '2-2-1', label: '2-2 네 자리 수' },
   { id: '2-2-2', label: '2-2 곱셈구구' },
+  { id: '2-2-3', label: '2-2 길이 재기' },
   { id: '2-2-4', label: '2-2 시각과 시간' },
+  { id: '2-2-5', label: '2-2 표와 그래프' },
+  { id: '2-2-6', label: '2-2 규칙 찾기' },
   { id: '3-1-1', label: '3-1 덧셈과 뺄셈' },
+  { id: '3-1-2', label: '3-1 평면도형' },
   { id: '3-1-3', label: '3-1 나눗셈' },
   { id: '3-1-4', label: '3-1 곱셈' },
   { id: '3-1-5L', label: '3-1 길이' },
@@ -502,10 +519,14 @@ const PRINT_UNIT_OPTIONS: { id: UnitId; label: string }[] = [
   { id: '4-1-2', label: '4-1 각도' },
   { id: '4-1-3', label: '4-1 곱셈과 나눗셈' },
   { id: '4-1-4', label: '4-1 평면도형의 이동' },
+  { id: '4-1-5', label: '4-1 자료와 막대그래프' },
+  { id: '4-1-6', label: '4-1 규칙 찾기' },
   { id: '4-2-1', label: '4-2 분수 덧·뺄셈' },
   { id: '4-2-2', label: '4-2 삼각형' },
   { id: '4-2-3', label: '4-2 소수 덧·뺄셈' },
   { id: '4-2-4', label: '4-2 사각형' },
+  { id: '4-2-5', label: '4-2 자료와 꺾은선그래프' },
+  { id: '4-2-6', label: '4-2 다각형' },
   { id: '5-1-1', label: '5-1 혼합 계산' },
   { id: '5-1-2', label: '5-1 약수와 배수' },
   { id: '5-1-3', label: '5-1 대응 관계' },
@@ -589,8 +610,17 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     label: string;
   }>({ busy: false, label: '' });
 
+  const core6Cards = useMemo(() => {
+    const cardMap = new Map(cards.map((c) => [c.id, c]));
+    const picked = effectiveConcept6Ids
+      .map((id) => cardMap.get(id))
+      .filter((c): c is ConceptCard => Boolean(c))
+      .slice(0, 6);
+    return picked.length > 0 ? picked : selectConcept6Cards(cards);
+  }, [cards, effectiveConcept6Ids]);
+
   const [stagingJob, setStagingJob] = useState<{
-    kind: 'a4' | 'png_card';
+    kind: 'a4' | 'png_card' | 'core6_png';
     pageIdx: number;
   } | null>(null);
 
@@ -679,7 +709,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     }
   }, [stagingJob]);
 
-  const renderStagingPage = (kind: 'a4' | 'png_card', pageIdx: number) =>
+  const renderStagingPage = (kind: 'a4' | 'png_card' | 'core6_png', pageIdx: number) =>
     new Promise<HTMLDivElement | null>((resolve) => {
       resolveStagingRef.current = resolve;
       setStagingJob({ kind, pageIdx });
@@ -779,6 +809,27 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     }
   };
 
+  const handleSaveCore6Zip = async () => {
+    if (exportState.busy || core6Cards.length === 0) return;
+    setExportState({ busy: true, label: `핵심6 PNG 생성 중 (0/${core6Cards.length})` });
+    try {
+      await exportPagesAsZip(
+        (idx) => renderStagingPage('core6_png', idx),
+        (idx) => {
+          const c = core6Cards[idx];
+          return `${String(idx + 1).padStart(2, '0')}_${c.cardCode}_${c.badgeLabel}_잉크절약.png`;
+        },
+        core6Cards.length,
+        `J-man수학_${unitMeta.fileSlug}_핵심6장_원본_잉크절약.zip`,
+        3,
+        (cur, tot) => setExportState({ busy: true, label: `핵심6 PNG 생성 중 (${cur}/${tot})` })
+      );
+    } finally {
+      setStagingJob(null);
+      setExportState({ busy: false, label: '' });
+    }
+  };
+
   const shortBinderLabel = (id: BinderSizeId, widthMm: number, heightMm: number) => {
     if (id === 'daiso_58x88') return `다이소 ${widthMm}×${heightMm}`;
     return `보드 ${widthMm}×${heightMm}`;
@@ -790,7 +841,7 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
     { id: 'skill_pack', label: `필살 ${cards.filter((c) => c.badgeLabel === '필살').length}` },
     {
       id: 'special_pack',
-      label: `스페셜 ${cards.filter((c) => ['도감', '핵심', '함정', '도전', '보스', '칭찬', '스페셜', '손필기'].includes(c.badgeLabel)).length}`,
+      label: `스페셜 ${cards.filter((c) => ['도감', '원리', '선수학습', '핵심', '함정', '도전', '보스', '칭찬', '스페셜', '총정리', '손필기'].includes(c.badgeLabel)).length}`,
     },
     ...(isPhotocard3x3 ? [{ id: 'single_repeat', label: '1종 9장' }] : []),
   ];
@@ -798,6 +849,17 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
   const renderStagingContent = () => {
     if (!stagingJob) return null;
     const { kind, pageIdx } = stagingJob;
+    if (kind === 'core6_png') {
+      const c = core6Cards[pageIdx] ?? core6Cards[0];
+      return (
+        <ConceptPhotocard
+          card={c}
+          widthPx={550}
+          inkMode="ink_saver"
+          showVideoQr
+        />
+      );
+    }
     if (kind === 'png_card') {
       const c = originalCards[pageIdx] ?? originalCards[0];
       return (
@@ -1039,6 +1101,18 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
 
               <button
                 type="button"
+                disabled={exportState.busy || core6Cards.length === 0}
+                onClick={handleSaveCore6Zip}
+                title="핵심 개념 6장 절약모드 원본크기 PNG 한 번에 저장"
+                aria-label="핵심 개념 6장 절약모드 원본크기 PNG 저장"
+                className="h-7 px-1.5 sm:px-2 border border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              >
+                <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">핵심6 PNG</span>
+              </button>
+
+              <button
+                type="button"
                 disabled={exportState.busy}
                 onClick={handleSaveAllZip}
                 title="PNG 전체 ZIP 저장"
@@ -1074,16 +1148,29 @@ export const PrintSheetView: React.FC<PrintSheetViewProps> = ({
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              disabled={exportState.busy}
-              onClick={() => onTriggerPrint('current')}
-              title="현재 페이지 인쇄"
-              className="h-7 px-2.5 border border-slate-800 bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ml-auto shrink-0"
-            >
-              <Printer className="w-3.5 h-3.5 shrink-0" />
-              <span>현재 페이지 인쇄</span>
-            </button>
+            <div className="flex items-center gap-1 ml-auto shrink-0">
+              <button
+                type="button"
+                disabled={exportState.busy || core6Cards.length === 0}
+                onClick={handleSaveCore6Zip}
+                title="핵심 개념 6장 절약모드 원본크기 PNG 한 번에 저장"
+                aria-label="핵심 개념 6장 절약모드 원본크기 PNG 저장"
+                className="h-7 px-2 border border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              >
+                <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>핵심6 PNG</span>
+              </button>
+              <button
+                type="button"
+                disabled={exportState.busy}
+                onClick={() => onTriggerPrint('current')}
+                title="현재 페이지 인쇄"
+                className="h-7 px-2.5 border border-slate-800 bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              >
+                <Printer className="w-3.5 h-3.5 shrink-0" />
+                <span>현재 페이지 인쇄</span>
+              </button>
+            </div>
           )}
         </div>
 

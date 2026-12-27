@@ -10,13 +10,13 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
     title: '6-1 비와 비율 도감 설명서',
     themeColor: 'comic',
     sceneType: 'ratiorate6_guide',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
-      '설명서 1장 + 비 4가지 읽기 + 비율(분수·소수) + 백분율(%) + 할인·진하기·함정·보스·칭찬 = 총 18장!',
+      '설명서 1장 + 비 4가지 읽기 + 비율(분수·소수) + 백분율(%) + 할인·진하기·함정·보스·칭찬 = 총 17장!',
     easyTipText:
-      '18장 다 모으면 비·비율·백분율(%) 완전 정복! 세일 가격, 소금물 진하기까지 1초 컷!',
+      '17장 다 모으면 비·비율·백분율(%) 완전 정복! 세일 가격, 소금물 진하기까지 1초 컷!',
   },
   {
     id: 'ratiorate6-02',
@@ -118,7 +118,7 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
     tipText:
       '비 {{3 : 5}}의 비율 = {{비교하는 양 ÷ 기준량}} = 3 ÷ 5 = {{3/5}} (또는 소수 {{0.6}})! ‘비’는 3:5, ‘비율’은 하나의 수 3/5 또는 0.6!',
     easyTipText:
-      '비율 구하기 공식: 앞(비교하는 양) ÷ 뒤(기준량)! 분수 3/5이나 소수 0.6 하나 값으로 나와!',
+      '비율 구하기 공식: 앞(비교하는 양) ÷ 뒤(기준량)! 분수 [[3/5]]이나 소수 0.6 하나 값으로 나와!',
   },
   {
     id: 'ratiorate6-08',
@@ -169,7 +169,7 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
     tipText:
       '자주 나오는 셋쌍 암기: {{1/2 = 0.5 = 50%}}, {{1/4 = 0.25 = 25%}}, {{3/4 = 0.75 = 75%}}, {{1/5 = 0.2 = 20%}}, {{1/8 = 0.125 = 12.5%}}!',
     easyTipText:
-      '반(1/2)=50%, 1/4=25%, 3/4=75%, 1/5=20%를 외워 두면 시험 속도가 3배 빨라져!',
+      '반([[1/2]])=50%, [[1/4]]=25%, [[3/4]]=75%, [[1/5]]=20%를 외워 두면 시험 속도가 3배 빨라져!',
   },
   {
     id: 'ratiorate6-11',
@@ -254,7 +254,7 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
     tipText:
       '“할인 후 25%(1/4) 가격인 6000원만 냈다면 원래 정가는?” 비율이 1/4(0.25)일 때 전체 = 부분 ÷ 비율 → {{6000 ÷ 0.25 = 24000원}}!',
     easyTipText:
-      '전체의 25%(1/4)가 6000원이면 전체는 6000 × 4 = 24000원! 기준량 구할 땐 거꾸로 나누자!',
+      '전체의 25%([[1/4]])가 6000원이면 전체는 6000 × 4 = 24000원! 기준량 구할 땐 거꾸로 나누자!',
   },
   {
     id: 'ratiorate6-16',
@@ -279,15 +279,15 @@ export const INITIAL_RATIORATE6_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 6-1 비와 비율 18장 완주 인증!',
+    title: '축하해! 6-1 비와 비율 17장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'ratiorate6_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
       '비 4가지 읽기부터 ‘~에 대한’ 순서 함정, 비율·백분율(%) 삼각 변신, 소금물·할인율 보스까지 클리어! 이제 6-2 비례식과 비례배분도 식은 죽 먹기!',
     easyTipText:
-      '비와 비율 18장 완전 정복! 마트 세일 계산도 소금물 문제도 자신 있게 풀어 보자!',
+      '비와 비율 17장 완전 정복! 마트 세일 계산도 소금물 문제도 자신 있게 풀어 보자!',
   },
 ];

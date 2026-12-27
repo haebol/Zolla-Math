@@ -222,45 +222,6 @@ export const Prism6ComicScene: React.FC<Prism6ComicSceneProps> = ({
       );
     }
 
-    case 'prism6_prereq_poly': {
-      return (
-        <svg viewBox="0 0 240 230" className="w-full h-full">
-          <rect x="0" y="0" width="240" height="230" fill={softBg('#EFF6FF')} />
-          <text x="120" y="21" textAnchor="middle" className="font-game" fontSize="11.5" fill="#1D4ED8">
-            [선수학습] 2D 평면도형 vs 3D 입체도형!
-          </text>
-
-          <rect x="14" y="34" width="100" height="114" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
-          <text x="64" y="52" textAnchor="middle" className="font-game" fontSize="10.2" fill="#475569">
-            평면도형 (2D)
-          </text>
-          <polygon points="44,104 64,66 84,104" fill="#E2E8F0" stroke={INK} strokeWidth="2" />
-          <text x="64" y="128" textAnchor="middle" className="font-game" fontSize="9.5" fill="#475569">
-            종이처럼 납작해!
-          </text>
-
-          <rect x="126" y="34" width="100" height="114" rx="2" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.2" />
-          <text x="176" y="52" textAnchor="middle" className="font-game" fontSize="10.2" fill="#1D4ED8">
-            입체도형 (3D)
-          </text>
-          <polygon points="154,74 176,62 198,74 176,86" fill="#93C5FD" stroke={INK} strokeWidth="1.8" />
-          <polygon points="154,74 176,86 176,114 154,102" fill="#60A5FA" stroke={INK} strokeWidth="1.8" />
-          <polygon points="176,86 198,74 198,102 176,114" fill="#3B82F6" stroke={INK} strokeWidth="1.8" />
-          <text x="176" y="132" textAnchor="middle" className="font-game" fontSize="9.5" fill="#1D4ED8">
-            면·모서리·꼭짓점!
-          </text>
-
-          <rect x="16" y="160" width="208" height="52" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" />
-          <text x="120" y="182" textAnchor="middle" className="font-game" fontSize="10.2" fill={INK}>
-            선분으로 둘러싸인 평면도형(다각형)을 쌓으면
-          </text>
-          <text x="120" y="200" textAnchor="middle" className="font-game" fontSize="10.5" fill="#1D4ED8">
-            각기둥과 각뿔 같은 입체도형이 돼!
-          </text>
-        </svg>
-      );
-    }
-
     /* 02: 각기둥의 뜻 */
     case 'prism6_prism_def': {
       return (

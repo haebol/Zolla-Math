@@ -10,11 +10,11 @@ export const INITIAL_DIV3_1_CARDS: ConceptCard[] = [
     title: '3-1 나눗셈 도감 설명서',
     themeColor: 'comic',
     sceneType: 'div3_1_guide',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
-      '설명서 1장 + 똑같이 나누기 & 덜어내기 + 곱셈·나눗셈 4형제 + 구구단 거꾸로 찾기 + 0·1 함정 + □ 역산 + 보스·칭찬 = 총 18장!',
+      '설명서 1장 + 똑같이 나누기 & 덜어내기 + 곱셈·나눗셈 4형제 + 구구단 거꾸로 찾기 + 0·1 함정 + □ 역산 + 보스·칭찬 = 총 17장!',
     easyTipText:
       '구구단을 거꾸로 쓰면 나눗셈이 1초 만에 풀려! 나누는 수·나누어지는 수 자리만 안 헷갈리면 완승이야!',
   },
@@ -282,8 +282,8 @@ export const INITIAL_DIV3_1_CARDS: ConceptCard[] = [
     title: '칭찬 카드: 3-1 나눗셈 완주 트로피!',
     themeColor: 'boss',
     sceneType: 'div3_1_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 17,
+    numerator: 17,
     whole: 1,
     tipText:
       '축하해! 똑같이 나누기·덜어내기 뜻부터 곱셈과 나눗셈 4형제, □ 역산 함정까지 {{3-1 나눗셈}}을 완전히 정복했어!',

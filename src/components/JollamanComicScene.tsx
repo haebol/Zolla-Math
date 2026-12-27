@@ -59,6 +59,25 @@ import { Vacation12ComicScene } from './Vacation12ComicScene';
 import { Vacation42ComicScene } from './Vacation42ComicScene';
 import { Vacation52ComicScene } from './Vacation52ComicScene';
 import { Vacation62ComicScene } from './Vacation62ComicScene';
+import { Num1_1ComicScene } from './Num1_1ComicScene';
+import { Shape1_1ComicScene } from './Shape1_1ComicScene';
+import { Cmp1_1ComicScene } from './Cmp1_1ComicScene';
+import { Num50ComicScene } from './Num50ComicScene';
+import { Num100ComicScene } from './Num100ComicScene';
+import { Shape1_2ComicScene } from './Shape1_2ComicScene';
+import { Num3dComicScene } from './Num3dComicScene';
+import { Fig2_1ComicScene } from './Fig2_1ComicScene';
+import { Len2_1ComicScene } from './Len2_1ComicScene';
+import { Sort2_1ComicScene } from './Sort2_1ComicScene';
+import { Mul2_1ComicScene } from './Mul2_1ComicScene';
+import { Len2_2ComicScene } from './Len2_2ComicScene';
+import { Graph2_2ComicScene } from './Graph2_2ComicScene';
+import { Rule2_2ComicScene } from './Rule2_2ComicScene';
+import { Fig3_1ComicScene } from './Fig3_1ComicScene';
+import { Bar4_1ComicScene } from './Bar4_1ComicScene';
+import { Rule4_1ComicScene } from './Rule4_1ComicScene';
+import { Line4_2ComicScene } from './Line4_2ComicScene';
+import { Poly4_2ComicScene } from './Poly4_2ComicScene';
 
 interface JollamanComicSceneProps {
   sceneType: EpisodeSceneType;
@@ -489,6 +508,63 @@ export const JollamanComicScene: React.FC<JollamanComicSceneProps> = ({
   }
   if (sceneType.startsWith('vac62_')) {
     return <Vacation62ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('num100_')) {
+    return <Num100ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('shape1_2_')) {
+    return <Shape1_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('num3d_')) {
+    return <Num3dComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('fig2_1_')) {
+    return <Fig2_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('len2_1_')) {
+    return <Len2_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('sort2_1_')) {
+    return <Sort2_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('mul2_1_')) {
+    return <Mul2_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('len2_2_')) {
+    return <Len2_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('graph2_2_')) {
+    return <Graph2_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('rule2_2_')) {
+    return <Rule2_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('fig3_1_')) {
+    return <Fig3_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('bar4_1_')) {
+    return <Bar4_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('rule4_1_')) {
+    return <Rule4_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('line4_2_')) {
+    return <Line4_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('poly4_2_')) {
+    return <Poly4_2ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('num1_1_')) {
+    return <Num1_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('shape1_1_')) {
+    return <Shape1_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('cmp1_1_')) {
+    return <Cmp1_1ComicScene sceneType={sceneType} inkMode={inkMode} />;
+  }
+  if (sceneType.startsWith('num50_')) {
+    return <Num50ComicScene sceneType={sceneType} inkMode={inkMode} />;
   }
 
   switch (sceneType) {

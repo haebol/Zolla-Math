@@ -14,9 +14,9 @@ export const INITIAL_LENGTH3_CARDS: ConceptCard[] = [
     numerator: 1,
     whole: 0,
     tipText:
-      '설명서 1장 + 길이 선수학습 2장 + mm·km 단위 계단(k·c·m 연결)·길이 덧뺄셈·0 채우기 함정·보스·칭찬 15장 = 총 18장!',
+      '설명서 1장 + mm·km 단위 계단(k·c·m 연결)·길이 덧뺄셈·0 채우기 함정·보스·칭찬 15장 = 총 16장!',
     easyTipText:
-      '18장 다 모으면 길이 단위 왕! mm·cm·m·km 단위 계단부터 10·1000 받아내림까지 한 방에!',
+      '16장 다 모으면 길이 단위 왕! mm·cm·m·km 단위 계단부터 10·1000 받아내림까지 한 방에!',
   },
   {
     id: 'len3-03',
@@ -262,11 +262,11 @@ export const INITIAL_LENGTH3_CARDS: ConceptCard[] = [
     rarityLabel: '★★★★ SSR',
     badgeLabel: '칭찬',
     memeStat: '히든 완주보상',
-    title: '축하해! 3-1 길이 18장 완주 인증!',
+    title: '축하해! 3-1 길이 16장 완주 인증!',
     themeColor: 'boss',
     sceneType: 'len3_praise',
-    denominator: 18,
-    numerator: 18,
+    denominator: 16,
+    numerator: 16,
     whole: 1,
     tipText:
       'mm·cm·m·km 단위 계단(k=1000, c=[[1/100]], m=[[1/1000]])부터 10·1000 받아올림/받아내림까지 전부 정복! 측정 왕 등극!',

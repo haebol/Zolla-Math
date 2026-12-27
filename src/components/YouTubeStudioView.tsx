@@ -30,6 +30,8 @@ import {
 } from '../utils/fractionVideoRenderer';
 import { ConceptCard } from '../types/card';
 import { JollamanComicScene } from './JollamanComicScene';
+import { LanguageSelector } from './LanguageSelector';
+import { UiLang } from '../utils/i18n';
 
 interface YouTubeStudioViewProps {
   fractionCards?: ConceptCard[];
@@ -57,7 +59,8 @@ export const YouTubeStudioView: React.FC<YouTubeStudioViewProps> = ({
   const [bgmEnabled, setBgmEnabled] = useState<boolean>(true);
   const [sfxEnabled, setSfxEnabled] = useState<boolean>(true);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(false);
-  const [showKoreanSub, setShowKoreanSub] = useState<boolean>(true);
+  const [studioLang, setStudioLang] = useState<UiLang>('en');
+  const [showKoreanSub, setShowKoreanSub] = useState<boolean>(false);
   const [showSafeZoneGuide, setShowSafeZoneGuide] = useState<boolean>(true);
   const [artworkTick, setArtworkTick] = useState<number>(0);
 
@@ -554,6 +557,15 @@ export const YouTubeStudioView: React.FC<YouTubeStudioViewProps> = ({
               {voiceEnabled ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
               <span>음성</span>
             </button>
+
+            <LanguageSelector
+              lang={studioLang}
+              onChangeLang={(next) => {
+                setStudioLang(next);
+                setShowKoreanSub(next === 'ko');
+              }}
+              ariaLabel="유튜브 스튜디오 언어 선택"
+            />
 
             {exportState.busy ? (
               <button
